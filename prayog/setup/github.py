@@ -212,6 +212,10 @@ def rulesets(lock: dict[str, Any], p: Programme, repo: str) -> list[dict[str, An
             "required_review_thread_resolution": False,
             "allowed_merge_methods": list(common["merge_methods"]),
         }
+        if spec.get("required_reviewers"):   # the release role only: its decider's team, by slug (the setup resolves)
+            pull_request["required_reviewers"] = [
+                {"team": p.team_of(r["decider"]), "file_patterns": list(r["files"]),
+                 "minimum_approvals": int(r["approvals"])} for r in spec["required_reviewers"]]
         rules: list[dict[str, Any]] = [{"type": "non_fast_forward"}, {"type": "pull_request", "parameters": pull_request}]
         if spec.get("block_deletion", common.get("block_deletion")):
             rules.insert(0, {"type": "deletion"})

@@ -721,6 +721,18 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for role, r in (rs.get("roles") or {}).items():
         if r.get("checks") != [check.get("name")]:
             fail(f"bindings.github.rulesets.roles.{role}: checks is the one check [{check.get('name')}]", errors)
+    for role, r in (rs.get("roles") or {}).items():
+        rev = r.get("required_reviewers")
+        if role != "release" and rev is not None:
+            fail(f"bindings.github.rulesets.roles.{role}: only the release role names required_reviewers", errors)
+    rev = ((rs.get("roles") or {}).get("release") or {}).get("required_reviewers")
+    if rev != [{"decider": "release-decider", "files": ["*"], "approvals": 1}]:
+        fail("bindings.github.rulesets.roles.release.required_reviewers: the release decider's team approves every "
+             "file, once", errors)
+    if any(f.get("integrate_decider") not in (None, "design-decider") for f in (contract.get("kind_flows") or {}).values()) \
+            or (contract.get("gates") or {}).get("integrate", {}).get("decider") != "design-decider":
+        fail("kind_flows.<kind>.integrate_decider: the design decider signs the integrate gate (the release team "
+             "approves only into the release branch)", errors)
     if (gh.get("workflow_permissions") or {}).get("can_approve_pull_request_reviews") is not False:
         fail("bindings.github.workflow_permissions: no workflow approves a pull request", errors)
     access = gh.get("team_access") or {}

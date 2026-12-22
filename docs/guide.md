@@ -158,7 +158,8 @@ a bug triaged from shop-api issue 31.
 `/write-prd` refuses only a kind with its own path (`wrong-kind`). Lane jump —
 a kind naming lanes it skips — is provisioned, not built (contract `lane_jump`).
 
-Each kind's flow and integrate decider are in the contract's `kind_flows`.
+Each kind's flow and integrate decider are in the contract's `kind_flows`: the design decider signs the
+integrate gate; only the release team approves into the release branch (its ruleset names that team's review).
 
 ## Papers vs evidence
 

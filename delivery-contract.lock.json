@@ -260,7 +260,16 @@
             "checks": [
               "prayog"
             ],
-            "require_up_to_date": true
+            "require_up_to_date": true,
+            "required_reviewers": [
+              {
+                "decider": "release-decider",
+                "files": [
+                  "*"
+                ],
+                "approvals": 1
+              }
+            ]
           }
         }
       },
@@ -2525,7 +2534,7 @@
         "findings": "build-task",
         "failed": "stop"
       },
-      "decider": "release-decider",
+      "decider": "design-decider",
       "merge": {
         "from": "integrate",
         "into": "integration"
@@ -3161,7 +3170,7 @@
     },
     "integrate": {
       "class": "verification",
-      "decider": "release-decider",
+      "decider": "design-decider",
       "decider_from": "kind_flows.integrate_decider",
       "repo_role": "service",
       "merge": {
@@ -3332,7 +3341,7 @@
   "kind_flows": {
     "initiative": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     },
     "harness": {
@@ -3341,22 +3350,22 @@
     },
     "enhancement": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     },
     "bug": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     },
     "incident-fix": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     },
     "chore": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     },
     "rollout": {
@@ -3365,12 +3374,12 @@
     },
     "data-migration": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     },
     "deprecation": {
       "flow": "feature",
-      "integrate_decider": "release-decider",
+      "integrate_decider": "design-decider",
       "done_at": "closure"
     }
   },

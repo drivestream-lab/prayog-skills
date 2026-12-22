@@ -729,7 +729,7 @@ gates:
   # integrate branch. After the merge the feature branch is deleted.
   integrate:
     class: verification
-    decider: release-decider
+    decider: design-decider
     decider_from: kind_flows.integrate_decider
     repo_role: service
     merge: { from: integrate, into: integration }
@@ -783,8 +783,9 @@ gates:
     profiles: [meta-pm, solution-design, app]
 
 # Kind flows: how each kind's code reaches the integration branch, and who
-# signs its integrate gate. Governance may override `flow` and
-# `integrate_decider` per kind (never below the integrate gate).
+# signs its integrate gate: the design decider, whose team owns the repo's code
+# (the release team approves only into the release branch). Governance may
+# override `flow` and `integrate_decider` per kind.
 #   feature   task PRs → feature/{id}; its integrate branch
 #             {kind}/{id}-integrate → integration through the integrate gate
 #   none      the kind builds no code
@@ -839,15 +840,15 @@ gates:
     escalation: ux-escalation   # a refusal past gate_rounds is this kind's question to its owner
 
 kind_flows:
-  initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
+  initiative:     { flow: feature, integrate_decider: design-decider, done_at: closure }
   harness:        { flow: none, done_at: harness }
-  enhancement:    { flow: feature, integrate_decider: release-decider, done_at: closure }
-  bug:            { flow: feature, integrate_decider: release-decider, done_at: closure }
-  incident-fix:   { flow: feature, integrate_decider: release-decider, done_at: closure }
-  chore:          { flow: feature, integrate_decider: release-decider, done_at: closure }
+  enhancement:    { flow: feature, integrate_decider: design-decider, done_at: closure }
+  bug:            { flow: feature, integrate_decider: design-decider, done_at: closure }
+  incident-fix:   { flow: feature, integrate_decider: design-decider, done_at: closure }
+  chore:          { flow: feature, integrate_decider: design-decider, done_at: closure }
   rollout:        { flow: none, done_at: rollout }
-  data-migration: { flow: feature, integrate_decider: release-decider, done_at: closure }
-  deprecation:    { flow: feature, integrate_decider: release-decider, done_at: closure }
+  data-migration: { flow: feature, integrate_decider: design-decider, done_at: closure }
+  deprecation:    { flow: feature, integrate_decider: design-decider, done_at: closure }
 
 # Lane jump, provisioned (off; nothing reads it): a kind may later name the lanes it skips.
 lane_jump: { status: provisioned, shape: '{<kind>: [<lane>, …]} — the lanes a kind skips' }
@@ -1422,7 +1423,10 @@ bindings:
     # a push, merges by merge commit only and has no bypass actor. An App's
     # approval counts like a person's. Each role requires its `checks` (the
     # one `prayog` check) plus the programme's governance
-    # `required_checks.<role>` for the repo.
+    # `required_checks.<role>` for the repo. Only the release role names its
+    # reviewers (`required_reviewers`: the decider's team must approve, for
+    # every file): only the release team approves into the release branch;
+    # integration and feature take any approval the common rules allow.
     rulesets:
       common:
         merge_methods: [merge]
@@ -1446,6 +1450,7 @@ bindings:
         release:
           checks: [prayog]
           require_up_to_date: true
+          required_reviewers: [{ decider: release-decider, files: ['*'], approvals: 1 }]
     # The team permission each decider role's team needs at least on a repo:
     # GitHub counts an approval toward a ruleset's required approvals only from
     # someone with write access (`push`). The lock lists, per repo role, every

@@ -155,6 +155,14 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Changed — rc.9.2: only the release team approves into main; the design decider signs integrate
+
+- Contract `bindings.github.rulesets.roles.release.required_reviewers`: the release decider's team must approve
+  every file of a pull request into the release branch; the integration and feature rulesets name no reviewers.
+  The setup manifest carries it symbolically (`team`, `file_patterns`, `minimum_approvals`); the setup resolves
+  the team.
+- `kind_flows.<kind>.integrate_decider` is `design-decider` for every delivery kind (was the release decider).
+
 ### Added — rc.9.2: board traceability
 
 The board is a one-way picture: only `/sync-board` writes or closes a ticket, no paper, gate or check reads it,

@@ -182,6 +182,16 @@ def test_every_ruleset_needs_one_approval_of_the_last_push_and_the_prayog_check(
                 rules["required_status_checks"]["required_status_checks"]
 
 
+def test_only_the_release_ruleset_names_its_reviewers_the_release_team() -> None:
+    for repo in FACTS["repos"]:
+        by_role = {rs["name"].rsplit("-", 1)[-1]: {r["type"]: r.get("parameters") for r in rs["rules"]}
+                   for rs in render(repo)["github"]["rulesets"]}
+        for role in ("integration", "feature"):
+            assert "required_reviewers" not in by_role[role]["pull_request"], (repo, role)
+        assert by_role["release"]["pull_request"]["required_reviewers"] == \
+            [{"team": "pe-team", "file_patterns": ["*"], "minimum_approvals": 1}], repo
+
+
 def test_one_workflow_on_the_automatic_token() -> None:
     m = render("example-api")
     flows = [p for p in m["files"] if p.startswith(".github/workflows/")]

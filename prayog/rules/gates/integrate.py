@@ -7,7 +7,7 @@ The integrate gate brings the integrate branch `{kind}/{id}-integrate` to the
 integration branch. The integrate branch is cut from the tip of feature/{id}; its opener (or its agent)
 commits the drop and any merge of the integration branch on it, because
 feature/{id} takes only task and closeout pull requests. It is the one strict
-gate: the decider is kind_flows.<kind>.integrate_decider (release-decider by
+gate: the decider is kind_flows.<kind>.integrate_decider (design-decider by
 default), who approves its head on the forge. prayog check also
 checks the signed closeouts and derives the drops (spec, work-manifest, test
 cases, task records, closeouts; the tests stay with the code, where the team keeps them).

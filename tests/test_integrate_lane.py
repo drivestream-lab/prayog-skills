@@ -87,6 +87,16 @@ class Fixture:
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
+class IntegrateDeciderTest(unittest.TestCase):
+    def test_the_design_decider_approves_the_integrate_gate_for_every_delivery_kind(self) -> None:
+        """The release team approves only into the release branch; the integrate gate is the code owners' (R1b)."""
+        from prayog import manifest as pm
+        building = [k for k, f in pm.contract()["kind_flows"].items() if f.get("flow") == "feature"]
+        self.assertTrue(building)
+        self.assertEqual({k: pm.gate_decider("integrate", k) for k in building},
+                         {k: "design-decider" for k in building})
+
+
 class CloseoutLintTest(unittest.TestCase):
     def setUp(self) -> None:
         self.fx = Fixture("feature")
@@ -104,7 +114,7 @@ class CloseoutLintTest(unittest.TestCase):
             self.fx.policy(wave_signoff=setting)
             self.assertIn(needle, closeout_lint.after_pass(self.w1)[0])
         self.assertIn("/build-task", closeout_lint.after_pass(self.w1)[0])
-        self.assertIn("release-decider approves it", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
+        self.assertIn("integrate PR initiative/INIT-SHOP-012-integrate → develop) → design-decider approves it", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
 
     def test_untraced_requirement(self) -> None:
         edit_manifest(self.w1, lambda m: m.update(reqs=[r for r in m["reqs"] if r["req"] != "REQ-02"]))
