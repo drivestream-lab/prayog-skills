@@ -163,6 +163,52 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
         self.assertEqual({t["key"]: t["blocked_by"] for t in out["tickets"] if t["blocked_by"]},
                          {"INIT-SHOP-012/shop-web/W1": ["INIT-SHOP-012/contract/CTR-01"]})
 
+    def test_a_task_a_builder_may_claim_is_ready(self) -> None:
+        """Ready: the plan signed, its wave blocked by no open ticket (the plan's order, the contracts it needs),
+        every task of the repo's earlier waves merged, and no assignee."""
+        f = facts("INIT-SHOP-012")
+        f["reached"].append("plan")
+        for k in ("INIT-SHOP-012/shop-api/TSK-W2-01", "INIT-SHOP-012/shop-web/TSK-W1-01"):
+            f["tickets"][k] = {}
+        state = lambda f: {k: t["state"] for k, t in by_key(shop(f)[0]).items()  # noqa: E731
+                           if k.endswith(("TSK-W2-01", "web/TSK-W1-01"))}
+        self.assertEqual(state(f), {"INIT-SHOP-012/shop-api/TSK-W2-01": "ready",
+                                    "INIT-SHOP-012/shop-web/TSK-W1-01": "ready"})
+        unsigned = copy.deepcopy(f)
+        unsigned["reached"].remove("plan")   # the task gate's upstream is the plan: not signed
+        self.assertEqual(set(state(unsigned).values()), {"planned"})
+        claimed = copy.deepcopy(f)
+        claimed["tickets"]["INIT-SHOP-012/shop-api/TSK-W2-01"]["assignees"] = ["dev-c"]
+        self.assertEqual(state(claimed)["INIT-SHOP-012/shop-api/TSK-W2-01"], "planned")
+        earlier = copy.deepcopy(f)            # TSK-W1-02 of the earlier wave not merged
+        earlier["tickets"]["INIT-SHOP-012/shop-api/TSK-W1-02"]["reached"] = ["task-pr-action"]
+        self.assertEqual(state(earlier)["INIT-SHOP-012/shop-api/TSK-W2-01"], "planned")
+        blocked = copy.deepcopy(f)            # web W1 needs CTR-01, whose contract gate has not signed
+        blocked["tickets"]["INIT-SHOP-012/contract/CTR-01"]["reached"] = []
+        self.assertEqual(state(blocked)["INIT-SHOP-012/shop-web/TSK-W1-01"], "planned")
+        after = copy.deepcopy(f)              # web W1 comes after api W1 in the plan's order
+        after["tickets"]["INIT-SHOP-012/shop-api/W1"]["reached"] = []
+        self.assertEqual(state(after)["INIT-SHOP-012/shop-web/TSK-W1-01"], "planned")
+        stop = copy.deepcopy(f) | {"stops": [STOP]}
+        self.assertEqual(set(state(stop).values()), {"blocked"})
+        f["tickets"]["INIT-SHOP-012/shop-api/TSK-W2-01"]["assignees"] = "dev-c"
+        self.assertEqual(shop(f)[1], ["bad-facts: tickets.INIT-SHOP-012/shop-api/TSK-W2-01.assignees is a list of "
+                                      "logins"])
+
+    def test_with_one_service_repo_there_is_no_plan_and_a_task_is_ready_after_its_spec(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        one = tmp / "shop-meta" / ".prayog" / "programme.json"
+        one.parent.mkdir(parents=True)
+        one.write_text(json.dumps({"org": "org", "repos": {"shop-meta": {"role": "meta"},
+                                   "shop-design": {"role": "solution-design"}, "shop-api": {"role": "service"}}}))
+        f = facts("BUG-API-31")
+        f["repos"]["org/shop-api"] = ["spec"]
+        f["tickets"]["BUG-API-31/shop-api/TSK-W1-01"] = {}
+        task = lambda **kw: by_key(bug(f, **kw)[0])["BUG-API-31/shop-api/TSK-W1-01"]["state"]  # noqa: E731
+        self.assertEqual(task(programme=one), "ready")
+        self.assertEqual(task(), "planned")   # three service repos: the plan comes first
+
     def test_a_wave_that_needs_a_contract_is_blocked_by_its_ticket_which_lists_its_providers(self) -> None:
         web, ctr = self.t["INIT-SHOP-012/shop-web/W1"], self.t["INIT-SHOP-012/contract/CTR-01"]
         self.assertIn("INIT-SHOP-012/contract/CTR-01", web["blocked_by"])

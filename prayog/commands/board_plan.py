@@ -50,6 +50,15 @@ none. A type's declaration says everything:
   order       `plan`: the signed plan's `order` (`--plan`) gives each such
               ticket its `Order` (its place, from 1) and `blocked_by` (the
               keys of the waves its `after` names).
+  ready       {from, to, gate}: a ticket in state `from` a builder may claim
+              takes state `to` when the item reached its gate's upstream
+              (gates.<gate>.upstream as the item runs it: a gate whose `when`
+              does not hold hands over its own upstream — the plan's,
+              programme.services_gt_1, is read from `--programme`; without it
+              the plan is taken to apply), its parent is blocked by no ticket
+              that is not done, every ticket of its type under its parent's
+              earlier siblings is done (the repo's earlier waves), and it has
+              no assignee (facts `assignees`).
 
   ref / refs  a type's `ref` is how an entry names its ticket (`{contract}@v{version}`); a type's `refs` maps
               an entry field to the type it names: `needs` makes that ticket a blocker (`blocked_by`, and a
@@ -81,6 +90,7 @@ FACTS.json is what has happened on the forge (sync-board gathers it):
    "repos": {"owner/name": [step…]}, steps signed in that repo (spec, task-pr-action, integrate)
    "tickets": {KEY: {"reached": [step…],                 steps of that ticket
                      "link": {number, url, state},       when its type declares `link`
+                     "assignees": [login…],              the ticket's assignees (a claimed task)
                      "<attribute>": {actor, actor-type, at}}},
    "merged": {"prd": DATE, "closure": DATE},  the days the PRD gate's and the closure's pull
                                      requests merged (YYYY-MM-DD; either absent until it has)
@@ -111,7 +121,8 @@ stdout (parents before children) — a supported, versioned interface
                names a wave its order does not hold; no programme org for the
                impact map's repos; an unknown kind
   bad-facts    a fact names an unknown step or ticket key, an attribute lacks actor/at,
-               a stop record lacks a field, or a `merged` day is not a date
+               a stop record lacks a field, `assignees` is not a list of logins, or a
+               `merged` day is not a date
   no-ticket    a repo reached a step that creates manifest tickets but no work-manifest was given;
                the item reached a step that creates impact or solution tickets but that
                paper was not given
@@ -258,6 +269,7 @@ class _Planner:
             raise SystemExit(f"board_plan: board.fields fill {sorted(unknown)} is not one this script computes")
         self.item_f = set(facts.get("reached") or []) & self.path
         self.order: dict[str, tuple[int, list[str]]] = {}   # ticket key → (Order, blocked_by keys)
+        self.reached: dict[str, set[str]] = {}               # ticket key → the steps it reached
         self.wave_estimate: dict[str, str] = {}             # ticket key → its row's estimate in the plan's order
         self.done_at = (c["kind_flows"].get(kind) or {}).get("done_at")
         self.repos_f = {r: set(s or []) & self.path for r, s in (facts.get("repos") or {}).items()}
@@ -392,6 +404,7 @@ class _Planner:
         lsteps = (reached & set(self.derive.get(t) or {})) | (set(mine.get("reached") or []) & self.path)
         lsteps |= {s for k in kids for s in k["lsteps"]}
         state = DONE if root and self.done_at in reached else _derive(self.derive.get(t) or {}, reached)
+        self.reached[key] = reached
         attrs = {a: (dict(mine[a], label=lab) if mine.get(a) else None) for a, lab in self.attr_labels(t).items()}
         link = {"type": spec["link"], **mine["link"]} if spec.get("link") and mine.get("link") else None
         progress = None
@@ -444,6 +457,28 @@ class _Planner:
         return {"type": t, "key": key, "state": state, "reached": reached, "lsteps": lsteps, "attrs": attrs,
                 "row": row}
 
+    def ready(self, holds) -> None:
+        """A ticket of a type that declares `ready` moves from its `from` state to its `to` state when a builder may
+        claim it (board_plan § ready). Read after every ticket's state is known: a blocker may be in another repo."""
+        by = {t["key"]: t for t in self.out}
+        for t in self.out:
+            r = self.types[t["kind"]].get("ready")
+            if not r or t["state"] != r["from"] or (self.tickets_f.get(t["key"]) or {}).get("assignees"):
+                continue
+            up = pm.gate_upstream(r["gate"], self.kind, holds)
+            if up and up not in self.reached[t["key"]]:
+                continue
+            parent = by.get(t["parent"])
+            if parent is not None:
+                if any((by.get(b) or {}).get("state") != DONE for b in parent["blocked_by"]):
+                    continue
+                sibs = [s["key"] for s in self.out if s["kind"] == parent["kind"] and s["parent"] == parent["parent"]
+                        and s["repo"] == parent["repo"]]
+                earlier = set(sibs[:sibs.index(parent["key"])])
+                if any(c["state"] != DONE for c in self.out if c["parent"] in earlier and c["kind"] == t["kind"]):
+                    continue
+            t["state"] = r["to"]
+
     def walk(self) -> list[tuple[str, str]]:
         """(type, key) of every ticket the artifacts define, whatever its state."""
         found: list[tuple[str, str]] = []
@@ -476,6 +511,9 @@ def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> li
         if key not in keys:
             errs.append(f"bad-facts: ticket {key!r} is not a planned key")
         bad_steps(f"tickets.{key}", (tf or {}).get("reached"))
+        who = (tf or {}).get("assignees")
+        if who is not None and not (isinstance(who, list) and all(isinstance(x, str) and x for x in who)):
+            errs.append(f"bad-facts: tickets.{key}.assignees is a list of logins")
         for a in attrs:
             v = (tf or {}).get(a)
             if v is not None and not (isinstance(v, dict) and v.get("actor") and v.get("at")):
@@ -581,6 +619,13 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     for t in p.children_of(None):
         for inst in p.instances(t, None):
             p.build(t, inst, None)
+    services = len(pm.service_repos(programme.parent.parent)) if programme is not None else None
+
+    def holds(cond: str) -> bool:
+        if cond == "programme.services_gt_1":
+            return services is None or services > 1
+        raise KeyError(f"board_plan: condition {cond} is not one the board reads")
+    p.ready(holds)
     tickets = p.out
     iid_open_stop = any((r or {}).get("item") == iid and (r or {}).get("status") == "open"
                         for r in facts.get("stops") or [])

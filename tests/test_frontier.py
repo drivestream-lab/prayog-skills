@@ -813,7 +813,8 @@ class GateSignedWithoutAnAdr(unittest.TestCase):
 
 
 class BuildFollowsThePlan(unittest.TestCase):
-    """A wave that needs a library waits for the provider's wave; without a plan nothing waits."""
+    """A wave that needs a library waits for the provider's wave; without a signed plan (merged on the
+    solution-design repo's integration branch) nothing waits."""
     def test_a_library_need_waits_for_its_provider_wave(self):
         import json as _j
         with tempfile.TemporaryDirectory() as d:
@@ -833,7 +834,10 @@ class BuildFollowsThePlan(unittest.TestCase):
             self.assertEqual(len(f.plan_waits(api, 1)), 1)
             self.assertIn("tst-common W1", f.plan_waits(api, 1)[0])
             self.assertNotIn(design, f.p.services)                   # never a service instance
-            (design / "docs" / "plan" / f"{ID}.md").unlink()
+            git(design, "branch", f"initiative/{ID}-plan")   # the plan only on its lane branch: not signed
+            git(design, "rm", "-q", f"docs/plan/{ID}.md")
+            git(design, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "unsigned")
+            git(design, "checkout", "-q", f"initiative/{ID}-plan")   # the working tree holds it; develop does not
             self.assertEqual(f.plan_waits(api, 1), [])
 
 

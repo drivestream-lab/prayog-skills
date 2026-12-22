@@ -591,7 +591,8 @@ def prove_sync_board(errors: list[str]) -> None:
 def prove_build_task(text: str, errors: list[str]) -> None:
     """The build lane's core skill."""
     require_all("build-task", text, [
-        "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "prayog receipt spec",
+        "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "prayog receipt <gate> {id}",
+        "the task's wave still waiting in the", "a task of an earlier wave", "not published on its provider's integration",
         "docs/spec/{id}/tasks/{task}.md", "wherever the repo keeps its tests", "assignee", "`hold`",
         "feature/{id}", "task/verified", "not an author of the task pull request", "removes it on every push",
         "/sync-board", "Cut a task branch linked to its task ticket", "who (human or agent) and when", "never refuses because of who",

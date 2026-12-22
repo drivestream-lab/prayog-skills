@@ -45,7 +45,7 @@ contract's rules can stop an act: `independence` (whoever built a task never
 verifies or approves it). A task is **claimed by its assignee** on the task ticket
 (`{id}/{repo}/{task}`): assign yourself when it has no assignee; when another
 identity holds it, say so in one line and end the run (the assignee owns the
-task branch).
+task branch). The task to pick is one whose ticket the board shows `ready`.
 
 ## Inputs
 
@@ -53,6 +53,7 @@ task branch).
 |---|---|
 | `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
 | `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
+| `contract` (each contract the task's wave `needs`, as signed on its provider's integration branch: `git show <commit>:<path>` in the provider's clone, at the commit `prayog lint task plan` prints) | yes, for each its wave needs |
 
 Record each upstream you read in the manifest's `sources`, pinned to the commit
 you read it at, and whatever was not as it should be (not signed yet, changed
@@ -71,18 +72,27 @@ Follow these steps in order. They are not advice.
    `prayog lint task plan` and `prayog check` exit 3 with `HELD …` on a held item:
    that is this case, never a pass.
 3. **Claim.** Check the task ticket's assignee (§ Roles are hats).
-4. **Receipt.** When the task gate's upstream gate (`gates.task.upstream`,
-   the spec gate) is on the item's kind path, run
-   `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal is a stop
-   (§ Stop) whose NEXT is the fix the refusal names (merge the spec pull
-   request, or drop the papers through a pull request). A kind with no spec
-   on its path (a chore) has no receipt to check.
-5. **Plan.** Run `python3 prayog-skills/bin/prayog lint task plan . {id} {task}`.
-   It prints the task branch, its base, the flow, the cases, the declared
-   files and the team handle a stop mentions. Use them verbatim.
+4. **Plan.** Run `python3 prayog-skills/bin/prayog lint task plan . {id} {task}`.
+   It refuses a task that may not start yet, naming what it waits for: the
+   plan gate not signed (when the task gate's upstream, `gates.task.upstream`
+   as the item runs it, is the plan), the task's wave still waiting in the
+   signed plan, a task of an earlier wave of this repo not merged, or a
+   contract the wave needs not published on its provider's integration
+   branch. A refusal is a stop (§ Stop) whose NEXT is what the task waits
+   for. It prints the task branch, its base, the flow, the cases, the
+   declared files, each contract the wave needs (`needs:` its file, provider
+   and commit), the upstream receipt and the team handle a stop mentions.
+   Use them verbatim.
    - **Flow.** The task pull request goes into `feature/{id}`; the first task
      of the item cuts `feature/{id}` from the integration branch when it does
      not exist.
+5. **Receipt.** Run the receipt the plan's `Next` line names
+   (`python3 prayog-skills/bin/prayog receipt <gate> {id} --repo <repo>`: the
+   plan in the solution-design repo, or — with no plan on the item's path —
+   the spec in this repo). A refusal is a stop (§ Stop) whose NEXT is the fix
+   the refusal names (merge the gate's pull request, or drop the papers
+   through a pull request). A kind with no such gate on its path prints no
+   receipt.
 6. **Branch.** Create the task branch from its base, linked to the task
    ticket: "Cut a task branch linked to its task ticket" in
    `prayog-skills/references/forge-reads.md`, after `feature/{id}` exists on
@@ -169,7 +179,8 @@ marks the stop record `resolved` and continues where it stopped.
 Read only: this task's entry in `docs/spec/{id}/manifest.yaml`, the spec
 sections and ADRs its `context` names (`docs/spec/{id}/spec.md`), the cases
 that cover it in `docs/spec/{id}/test-cases.md`, its declared files and
-`code-paths`, the files the item's earlier tasks create (every task of an
+`code-paths`, each contract its wave needs (read as signed, at the commit the
+plan's `needs:` line names), the files the item's earlier tasks create (every task of an
 earlier wave and every task it `depends_on`, transitively: they are merged
 on `feature/{id}`, and the conventions they set are yours to follow), `tests/`, `.harness/profile.yaml`, `.github/prayog/policy.json`,
 `AGENTS.md` and `README.md`. A kind with no spec (a chore) also reads the
@@ -219,8 +230,8 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
    (`untested-case`, `unnamed-case-test`).
 2. Only the task's declared files, plus tests and answered `task-scope`
    deviations (`out-of-scope-file`).
-3. Check the upstream receipt and `hold` before starting, and `hold` before
-   each forge action.
+3. Check the plan's refusals, the upstream receipt and `hold` before
+   starting, and `hold` before each forge action.
 4. Never verify, approve or sign your own task. Never set or remove
    `task/verified` on a task you built.
 5. Do not edit the work-manifest or the test cases: changing them reopens the

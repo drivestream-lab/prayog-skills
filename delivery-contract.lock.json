@@ -2393,6 +2393,10 @@
         {
           "artifact": "test-cases",
           "mandatory": true
+        },
+        {
+          "artifact": "contract",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -3188,7 +3192,7 @@
       "signs": [
         "task-record"
       ],
-      "upstream": "spec",
+      "upstream": "plan",
       "script": "gates.task",
       "profiles": [
         "app"
@@ -6996,11 +7000,17 @@
         "link": "task-pr",
         "attributes": [
           "verified"
-        ]
+        ],
+        "ready": {
+          "from": "planned",
+          "to": "ready",
+          "gate": "task"
+        }
       }
     },
     "states": [
       "planned",
+      "ready",
       "in-progress",
       "blocked",
       "done",

@@ -47,10 +47,24 @@ Findings:
   borrowed-answer     a declared read outside the task's read scope (the scope
                       includes the files earlier tasks create: an earlier wave,
                       or a transitive depends_on)
+  missing-source      a contract the task's wave needs is not in the record's
+                      sources (read as signed on its provider's integration
+                      branch, at its commit)
 
 `plan` prints what a task builds before it starts: the task branch, its base,
-the flow, the cases and files, and the team handle a stop mentions (from the
-bound teams in .github/prayog/policy.json).
+the flow, the cases and files, each contract its wave needs (the file and the
+commit to read it at), the upstream receipt to check, and the team handle a
+stop mentions (from the bound teams in .github/prayog/policy.json). It refuses,
+naming what the task waits for:
+  unsigned-plan          the task gate's upstream is the plan (gates.task.upstream
+                         as the item runs it) and the plan has not merged on the
+                         solution-design repo's integration branch
+  wave-waiting           the signed plan orders the task's wave after a provider
+                         wave not closed yet (the frontier's plan_waits)
+  earlier-wave-open      a task of an earlier wave of this repo has not merged into
+                         feature/{id}
+  unpublished-contract   a contract the wave needs is not on its provider's
+                         integration branch
 When the item ticket carries the hold label (read through gh), it prints only
 `HELD  …` and exits 3.
 
@@ -127,6 +141,37 @@ def earlier_creates(repo: Path, iid: str, task: str) -> list[str]:
     before.discard(task)
     return sorted({str(f.get("path")) for tid in before for f in tasks[tid].get("files") or []
                    if isinstance(f, dict) and f.get("action") == "create" and f.get("path")})
+
+
+def wave_needs(repo: Path, iid: str, task: str) -> list[str]:
+    """The contracts the task's wave needs (the work-manifest wave's `needs`, CTR-n@vN)."""
+    wave = (task_spec(repo, iid, task) or {}).get("wave")
+    wm = pm.json_doc(repo / "docs" / "spec" / iid / "manifest.yaml")[0] or {}
+    return [str(r) for w in wm.get("work") or [] if isinstance(w, dict) and w.get("wave") == wave
+            for r in w.get("needs") or []]
+
+
+def contract_path(iid: str, ref: str) -> str:
+    """A contract version's file (contract artifacts.contract.path) from its ref CTR-n@vN."""
+    cid, _, version = ref.partition("@v")
+    return pm.contract()["artifacts"]["contract"]["path"].format(id=iid, contract=cid, version=version)
+
+
+def needed_contracts(repo: Path, iid: str, task: str) -> list[dict]:
+    """Each contract the task's wave needs, as signed: {ref, path, provider, commit}. provider is the one the signed
+    solution names (None when it names none); commit is the provider's integration branch tip the file is read at
+    (None when the provider is not cloned beside this repo or the file has not merged there)."""
+    sol = pm.manifest(pm.design_solution(repo, iid) or "")[0] or {}
+    providers = {f"{c.get('id')}@v{c.get('version')}": str(c.get("provider")).split("/")[-1]
+                 for c in sol.get("contracts") or [] if isinstance(c, dict) and c.get("provider")}
+    out = []
+    for ref in wave_needs(repo, iid, task):
+        path, name = contract_path(iid, ref), providers.get(ref)
+        prov = repo.parent / name if name else None
+        signed = pm.signed_text(prov if prov and (prov / ".git").exists() else None, path) is not None
+        commit = pm._git_out(prov, "rev-parse", pm.integration_ref(prov)) if signed else None
+        out.append({"ref": ref, "path": path, "provider": name, "commit": commit})
+    return out
 
 
 def flow(repo: Path, kind: str) -> str:
@@ -272,6 +317,11 @@ def lint(path: Path) -> list[str]:
             errs.append(f"unrecorded-file: {tfile} (the test for {case}) is not in files")
 
     commits = m.get("commits") if isinstance(m.get("commits"), list) else []
+    read = {str(s.get("path")) for s in m.get("sources") or [] if isinstance(s, dict) and s.get("artifact") == "contract"
+            and s.get("status") != "missing"}
+    errs += [f"missing-source: {ref} is a contract {task}'s wave needs — record {contract_path(iid, ref)} in sources, "
+             f"read as signed on its provider's integration branch at its commit" for ref in wave_needs(repo, iid, task)
+             if contract_path(iid, ref) not in read]
     if not commits:
         errs.append("bad-manifest: commits lists the task's commits")
     errs += [f"bad-commit: {c!r} is not a commit sha" for c in commits if not SHA.match(str(c))]
@@ -336,6 +386,18 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
     fl = flow(repo, kind)
     if fl == "none":
         return [], [f"wrong-flow: a {kind} item builds no tasks (kind_flows.{kind}.flow none)"]
+    from prayog.commands.frontier import Frontier
+    f = Frontier(repo, iid, kind)
+    up = pm.gate_upstream("task", kind, f.cond)
+    refuse = waits(f, repo, iid, spec, up)
+    needs = needed_contracts(repo, iid, task)
+    for n in needs:
+        if n["commit"] is None:
+            cloned = bool(n["provider"]) and (repo.parent / n["provider"] / ".git").exists()
+            where = ("the signed solution names no provider for it" if not n["provider"] else
+                     f"{n['provider']} is not cloned beside {repo.name}" if not cloned else
+                     f"it is not on {n['provider']}'s integration branch — its contract gate signs it first")
+            refuse.append(f"unpublished-contract: {n['ref']} ({n['path']}), which wave {spec.get('wave')} needs: {where}")
     who = mention(repo)
     lines = [f"branch:  {branch(kind, iid, task)}",
              f"base:    {base(iid)}",
@@ -343,15 +405,41 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
              f"cases:   {', '.join(task_cases(repo, iid, task)) or 'none'}",
              "files:   " + ", ".join(str((f or {}).get("path")) for f in spec.get("files") or []),
              f"depends: {', '.join(spec.get('depends_on') or []) or 'none'}",
+             *(f"needs:   {n['ref']} {n['path']} in {n['provider']} at {n['commit']} (a source to record)"
+               for n in needs if n["commit"]),
              f"record:  docs/spec/{iid}/tasks/{task}.md",
              f"mention: {who}" if who else
              "mention: the design-decider team — no bound team in .github/prayog/policy.json; read the binding "
              "from the programme's governance file"]
-    up = pm.gates()["task"].get("upstream")
-    first = [f"prayog receipt {up} {iid} --repo {repo}"] if up and up in pm.kind_path(kind) else []
+    home = (f.p.home(pm.gates()[up]["repo_role"]) or repo) if up else repo
+    first = [f"prayog receipt {up} {iid} --repo {home}"] if up else []
     lines += ["", "Next: " + " → ".join(first + ["check hold", f"build {task} on {branch(kind, iid, task)}",
                                                f"prayog check build-task {iid}"])]
-    return lines, []
+    return lines, refuse
+
+
+def waits(f, repo: Path, iid: str, spec: dict, up: str | None) -> list[str]:
+    """What the task waits for before it starts (the frontier's reads): the signed plan when the task gate's upstream
+    is the plan, its wave's place in that plan, and every task of the repo's earlier waves merged."""
+    wave = spec.get("wave")
+    out = []
+    if up == "plan":
+        design = f.p.design
+        if design is None:
+            out.append(f"unsigned-plan: a task of {iid} starts from the signed plan, and no solution-design repo is "
+                       f"cloned beside {repo.name} to read it from")
+        elif not f.signed_on("plan", design, {}):
+            out.append(f"unsigned-plan: the plan gate for {iid} has not merged on {design.name}'s integration branch "
+                       f"(docs/plan/{iid}.md) — a task starts from the signed plan")
+        got = f.plan_waits(repo, wave) if isinstance(wave, int) else []
+        if got:
+            out.append(f"wave-waiting: the signed plan orders {repo.name} W{wave} after {', '.join(got)} — not closed yet")
+    open_ = [t for w in sorted(pm.item_waves(repo, iid)) if isinstance(wave, int) and w < wave
+             for t in f.open_tasks(repo, w)]
+    if open_:
+        out.append(f"earlier-wave-open: {', '.join(open_)} of an earlier wave of {repo.name} has not merged into "
+                   f"{base(iid)} — a wave starts once every task before it is merged")
+    return out
 
 
 def main(argv: list[str]) -> int:

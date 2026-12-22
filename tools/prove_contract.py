@@ -826,6 +826,11 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         fail("board.derive.repo: a repo ticket is done when its repo's integrate pull request merges", errors)
     if "blocked" not in states or "blocked" in (board.get("closed") or []):
         fail("board.states carries blocked, an open state", errors)
+    ready = (tickets.get("task") or {}).get("ready") or {}
+    if ready.get("from") not in states or ready.get("to") not in set(states) - set(board.get("closed") or []) \
+            or ready.get("gate") not in (contract.get("gates") or {}):
+        fail("board.tickets.task.ready: {from, to, gate} — a planned task a builder may claim takes an open state "
+             "once its gate's upstream is signed", errors)
     for kind, t in (board.get("tickets") or {}).items():
         if t.get("parent") and t["parent"] not in (board.get("tickets") or {}):
             fail(f"board.tickets.{kind}: parent {t['parent']!r} is not a ticket type", errors)

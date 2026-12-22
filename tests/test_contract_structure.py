@@ -81,6 +81,7 @@ class ContractStructureTest(unittest.TestCase):
                 options=["given", "missing"]),
             "a GitHub close reason": lambda c: c["board"]["close_reasons"].update(stopped="wontfix"),
             "blocked by the contracts it needs": lambda c: c["board"]["tickets"]["wave"].pop("refs"),
+            "a planned task a builder may claim": lambda c: c["board"]["tickets"]["task"]["ready"].update(to="done"),
             "only the release role names required_reviewers": lambda c: c["bindings"]["github"]["rulesets"]["roles"][
                 "integration"].update(required_reviewers=[{"decider": "design-decider", "files": ["*"], "approvals": 1}]),
             "the release decider's team approves every file": lambda c: c["bindings"]["github"]["rulesets"]["roles"][

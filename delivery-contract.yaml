@@ -321,7 +321,12 @@ board:
       link: task-pr
       # projected from the task pull request's `task/verified` label: who, when
       attributes: [verified]
-  states: [planned, in-progress, blocked, done, stopped]
+      # a planned task a builder may claim shows `ready`: the item reached its
+      # gate's upstream (gates.task.upstream as the item runs it), its wave is
+      # blocked by no open ticket (the plan's order, the contracts it needs),
+      # every task of the repo's earlier waves is done, and it has no assignee
+      ready: { from: planned, to: ready, gate: task }
+  states: [planned, ready, in-progress, blocked, done, stopped]
   closed: [done, stopped]
   # the reason /sync-board closes a ticket with (gh issue close --reason): the only closer of a ticket
   close_reasons: { done: completed, stopped: not planned }
@@ -682,7 +687,10 @@ attributes:
 #                decider approves (kept after the gate); for spec, `adr`
 #                means the ADRs the spec manifest names
 #   upstream     the gate whose merged pull request comes before this one
-#                (every delivery kind passes it: spec grounds on the signed PRD)
+#                (every delivery kind passes it: spec grounds on the signed PRD);
+#                one off the item's path, or whose `when` does not hold, hands
+#                over its own upstream (a task waits for the plan; with one
+#                service repo there is no plan, and it waits for the spec)
 #   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check
 #                runs it. The walk it checks is derived from the item's kind
 #                path: the steps since the previous gate
@@ -726,7 +734,9 @@ gates:
     review: papers.spec_gaps
     escalation: spec-escalation   # a refusal past gate_rounds is this kind's question to its owner
   # The task gate: one task pull request into the feature branch. Its rule
-  # is the repo's task gate level (task_gates); no decider signs it.
+  # is the repo's task gate level (task_gates); no decider signs it. A task
+  # starts from the signed plan: its wave not waiting in the plan, every task
+  # of the repo's earlier waves merged (prayog lint task plan refuses).
   task:
     class: verification
     decider: none
@@ -734,7 +744,7 @@ gates:
     repo_role: service
     merge: { from: task, into: feature }
     signs: [task-record]
-    upstream: spec
+    upstream: plan
     script: gates.task
     profiles: [app]
   # The wave gate is optional: it exists for a repo whose wave_signoff is
@@ -1886,7 +1896,7 @@ steps:
     type: skill
     validator: papers.task   # check: bin/prayog check build-task <id>
     handoff_from: task-record   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md); each contract the task's wave needs, as signed on its provider's integration branch, is mandatory: papers.task
     lane: build
     profile: app
     dispatch: orchestrated

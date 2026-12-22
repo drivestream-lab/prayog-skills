@@ -114,7 +114,8 @@ applies the same plan with its own client; it never re-derives the rules.
      `link` (`number`, `url`, `state`), and `verified` (`actor`,
      `actor-type`, `at`) from the latest `labeled` event of `task/verified`
      while the label is still on the pull request
-     (`gh api repos/{owner}/{repo}/issues/{n}/events`).
+     (`gh api repos/{owner}/{repo}/issues/{n}/events`), and `assignees` (the
+     task ticket's assignees' logins: a claimed task is never `ready`).
    - `merged`: the day (`YYYY-MM-DD`) the PRD gate's pull request merged on
      meta (`prd`) and the closure's (`closure`), each once it has — the
      Actual field counts from them; never typed.
@@ -161,7 +162,7 @@ applies the same plan with its own client; it never re-derives the rules.
    - **Task link:** the task body names its pull request (`task-pr: URL`),
      so GitHub cross-links them; the `verified` line shows who and when.
    - Add every issue to the Project and set its status column to the
-     ticket's state (`planned`, `in-progress`, `blocked`, `done`,
+     ticket's state (`planned`, `ready`, `in-progress`, `blocked`, `done`,
      `stopped`), and each of the plan's `fields` that is not null (`Lane`,
      `Contract`, `Order`, `Appetite`, `Estimate`, `Actual`, `Context`): `gh project
      item-edit --id <item> --project-id <project> --field-id <field>

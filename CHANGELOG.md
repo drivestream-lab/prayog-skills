@@ -7,6 +7,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — rc.9.2: the build lane starts from the signed plan (X1)
+
+A person or an agent builds ticket by ticket: pick a `ready` task ticket, claim it, `/build-task`, the task
+pull request, verify, merge into `feature/{id}`.
+
+- **The task gate's upstream is the plan** (`gates.task.upstream: plan`). A gate off the item's path, or whose
+  `when` does not hold, hands over its own upstream (`pm.gate_upstream`): with one service repo there is no
+  plan, and a task waits for the spec. The wave and integrate gates keep the spec (their receipt reads the
+  spec's drops in the service repo).
+- **`prayog lint task plan` refuses** a task that may not start, naming what it waits for: `unsigned-plan`,
+  `wave-waiting` (the frontier's `plan_waits`, one implementation), `earlier-wave-open` (the frontier's
+  `open_tasks`) and `unpublished-contract`. It prints the receipt to check (`prayog receipt plan {id} --repo
+  <solution-design>`) and each needed contract's file, provider and commit. The frontier reads the plan as
+  signed on the solution-design repo's integration branch, never the working tree.
+- **A consumer's contract is a build input.** `steps.build-task.consumes` adds `contract`: each contract the
+  task's wave `needs`, read as signed on its provider's integration branch and recorded in the task record's
+  `sources` (`missing-source` otherwise).
+- **Ready on the board.** A new board state `ready` (`board.tickets.task.ready: {from: planned, to: ready,
+  gate: task}`): the item reached the task gate's upstream, the wave is blocked by no open ticket, every task of
+  the repo's earlier waves is done, and nobody is assigned (facts `tickets.{key}.assignees`). The setup adds the
+  Status option; the guide's "The board" gives the builder's path.
+
 ### Changed — rc.9.2: objective, appetite and kickoff context (P1)
 
 The PM states what an item is worth and what it is for; every lane publishes a best-effort estimate; the

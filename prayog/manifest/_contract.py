@@ -9,7 +9,7 @@ from pathlib import Path
 __all__ = [
     'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'outcome_stage', 'decision_kind', 'source_stages',
     'handoff_outcome', 'loop_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
-    'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'walk_steps',
+    'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'gate_upstream', 'walk_steps',
     'gate_decider', '_layout_keys', 'item_scoped', 'pr_step', 'rule', 'rule_exists', 'gate_script',
     'registry_roles',
 ]
@@ -119,6 +119,16 @@ def kind_path(kind: str) -> list[str]:
     """The item's path: its kind graph's steps and gates in order, nested blocks included."""
     return [b.get("skill") or b.get("id") for b in _flat(contract()["kind_graphs"].get(kind))
             if b.get("block") in ("step", "review", "gate")]
+
+
+def gate_upstream(gate: str, kind: str, holds) -> str | None:
+    """The gate's upstream as the item runs: `gates.<gate>.upstream`, or, when that gate is not on the kind's path or
+    its `when` does not hold (`holds(condition)`), that gate's own upstream, and so on. None when none is."""
+    on = {b.get("id"): b for b in _flat(contract()["kind_graphs"].get(kind)) if b.get("block") == "gate"}
+    up = gates()[gate].get("upstream")
+    while up and not (up in on and (not on[up].get("when") or holds(on[up]["when"]))):
+        up = gates()[up].get("upstream")
+    return up
 
 
 def walk_steps(kind: str, gate: str) -> list[str]:

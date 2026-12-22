@@ -193,6 +193,16 @@ class TaskLintTest(Base):
         fn(doc)
         wm.write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
+    def test_a_contract_the_wave_needs_is_a_recorded_source(self) -> None:
+        rel = f"contracts/{ID}-CTR-01/v1/contract.md"
+        self.edit_work_manifest(lambda d: d["work"][0].update(needs=["CTR-01@v1"]))
+        got = task_lint.lint(self.record())
+        self.assertIn("missing-source", codes(got))
+        self.assertIn(rel, " ".join(got))
+        self.edit_manifest(lambda m: m["sources"].append({"artifact": "contract", "repo": "shop-common", "path": rel,
+                                                          "commit": "HEAD", "status": "signed"}))
+        self.assertEqual(task_lint.lint(self.record()), [])
+
     def test_read_scope_includes_files_earlier_tasks_create(self) -> None:
         self.edit_work_manifest(lambda d: d["work"].append({"wave": 2, "tasks": [{
             "id": "TSK-W2-01", "title": "ranking", "kind": "feature", "implements": ["REQ-03"],
@@ -280,6 +290,113 @@ class PlanTest(Base):
 
     def test_unknown_task(self) -> None:
         self.assertIn("unknown-task", codes(task_lint.plan(self.repo, ID, "TSK-W2-01", None)[1]))
+
+
+class BuildEntryTest(unittest.TestCase):
+    """A task starts from the signed plan (gates.task.upstream as the item runs it), once its wave is not waiting
+    in that plan and every task of the repo's earlier waves is merged; a contract its wave needs is read as signed
+    on its provider's integration branch. Real git repos side by side: what is merged is what counts."""
+
+    def setUp(self) -> None:
+        from support import git
+        self.git = git
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        facts = {"repos": {"shop-meta": {"role": "meta"}, "shop-design": {"role": "solution-design"},
+                           "shop-api": {"role": "service"}, "shop-common": {"role": "service"}}}
+        self.meta = self.repo("shop-meta", {".prayog/programme.json": json.dumps(facts)})
+        sol = {"item": ID, "contracts": [{"id": "CTR-01", "version": 1, "type": "library", "provider": "shop-common"}]}
+        self.design = self.repo("shop-design", {f"docs/solution/{ID}.md": self.paper(sol)})
+        self.common = self.repo("shop-common", self.work([{"wave": 1, "provides": ["CTR-01@v1"],
+                                                            "tasks": [{"id": "TSK-W1-01"}]}]))
+        self.api = self.repo("shop-api", self.work([{"wave": 1, "tasks": [{"id": "TSK-W1-01"}]},
+                                                    {"wave": 2, "needs": ["CTR-01@v1"],
+                                                     "tasks": [{"id": "TSK-W2-01"}]}]))
+
+    @staticmethod
+    def paper(m: dict) -> str:
+        return f"# p\n\n## manifest\n\n```json\n{json.dumps(m)}\n```\n"
+
+    @staticmethod
+    def work(waves: list[dict]) -> dict[str, str]:
+        return {f"docs/spec/{ID}/manifest.yaml": json.dumps({"initiative": ID, "work": waves})}
+
+    def repo(self, name: str, files: dict[str, str]) -> Path:
+        r = self.tmp / name
+        r.mkdir()
+        self.git(r, "init", "-q", "-b", "develop")
+        self.commit(r, files, "seed")
+        return r
+
+    def commit(self, r: Path, files: dict[str, str], msg: str) -> None:
+        for rel, text in files.items():
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
+            (r / rel).write_text(text, encoding="utf-8")
+        (r / ".keep").write_text(msg, encoding="utf-8")
+        self.git(r, "add", "-A")
+        self.git(r, "commit", "-qm", msg)
+
+    def sign_plan(self) -> None:
+        plan = {"item": ID, "covers": ["shop-common", "shop-api"],
+                "order": [{"repo": "shop-common", "wave": 1}, {"repo": "shop-api", "wave": 1},
+                          {"repo": "shop-api", "wave": 2}]}
+        self.commit(self.design, {f"docs/plan/{ID}.md": self.paper(plan)}, "plan gate")
+
+    def refusals(self, task: str) -> list[str]:
+        return task_lint.plan(self.api, ID, task, "initiative")[1]
+
+    def test_a_task_waits_for_the_signed_plan(self) -> None:
+        self.git(self.design, "checkout", "-qb", f"initiative/{ID}-plan")
+        self.sign_plan()   # on the plan's lane branch only: not signed
+        self.git(self.design, "checkout", "-q", "develop")
+        self.assertEqual(codes(self.refusals("TSK-W1-01")), {"unsigned-plan"})
+        self.git(self.design, "merge", "-q", f"initiative/{ID}-plan")
+        lines, refuse = task_lint.plan(self.api, ID, "TSK-W1-01", "initiative")
+        self.assertEqual(refuse, [])
+        self.assertIn(f"prayog receipt plan {ID} --repo {self.design}", "\n".join(lines))
+
+    def test_one_service_repo_has_no_plan_and_waits_for_the_spec(self) -> None:
+        shutil.rmtree(self.common)
+        facts = {"repos": {"shop-meta": {"role": "meta"}, "shop-design": {"role": "solution-design"},
+                           "shop-api": {"role": "service"}}}
+        self.commit(self.meta, {".prayog/programme.json": json.dumps(facts)}, "one service")
+        lines, refuse = task_lint.plan(self.api, ID, "TSK-W1-01", "initiative")
+        self.assertEqual(refuse, [])
+        self.assertIn(f"prayog receipt spec {ID} --repo {self.api}", "\n".join(lines))
+
+    def test_a_wave_waits_for_its_provider_wave_in_the_signed_plan(self) -> None:
+        self.sign_plan()
+        got = self.refusals("TSK-W2-01")
+        self.assertIn("wave-waiting", codes(got))
+        self.assertIn("shop-common W1 (CTR-01@v1, released)", next(r for r in got if r.startswith("wave-waiting")))
+        # the provider's wave merged: its only task's record on feature/{id}
+        self.git(self.common, "checkout", "-qb", f"feature/{ID}")
+        self.commit(self.common, {f"docs/spec/{ID}/tasks/TSK-W1-01.md": "x"}, "TSK-W1-01")
+        self.assertNotIn("wave-waiting", codes(self.refusals("TSK-W2-01")))
+
+    def test_a_wave_waits_for_every_earlier_task_of_its_repo(self) -> None:
+        self.sign_plan()
+        got = self.refusals("TSK-W2-01")
+        self.assertIn("earlier-wave-open", codes(got))
+        self.assertIn("TSK-W1-01", next(r for r in got if r.startswith("earlier-wave-open")))
+        self.git(self.api, "checkout", "-qb", f"feature/{ID}")
+        self.commit(self.api, {f"docs/spec/{ID}/tasks/TSK-W1-01.md": "x"}, "TSK-W1-01 merged")
+        self.assertNotIn("earlier-wave-open", codes(self.refusals("TSK-W2-01")))
+
+    def test_a_needed_contract_is_read_as_published_on_its_provider(self) -> None:
+        self.sign_plan()
+        rel = f"contracts/{ID}-CTR-01/v1/contract.md"
+        self.git(self.common, "checkout", "-qb", f"initiative/{ID}-contract-CTR-01")
+        self.commit(self.common, {rel: "# CTR-01\n"}, "contract")   # its lane branch: not published
+        got = self.refusals("TSK-W2-01")
+        self.assertIn("unpublished-contract", codes(got))
+        self.assertIn("not on shop-common's integration branch", " ".join(got))
+        self.git(self.common, "checkout", "-q", "develop")
+        self.git(self.common, "merge", "-q", f"initiative/{ID}-contract-CTR-01")
+        lines, refuse = task_lint.plan(self.api, ID, "TSK-W2-01", "initiative")
+        self.assertNotIn("unpublished-contract", codes(refuse))
+        tip = self.git(self.common, "rev-parse", "develop")
+        self.assertIn(f"needs:   CTR-01@v1 {rel} in shop-common at {tip}", "\n".join(lines))
 
 
 class TaskGateTest(Base):

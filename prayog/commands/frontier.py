@@ -683,8 +683,7 @@ class Frontier:
                 res.append(s)
                 # a wave's tasks may start once every task of the earlier waves is merged (build-task), even
                 # while the earlier wave is still being closed; stop at a wave with an unmerged task
-                if s != "done" and not all(self.signed_on("task", repo, {"task": t.get("id")})
-                                           for t in waves[w] if t.get("id")):
+                if s != "done" and self.open_tasks(repo, w):
                     break
             return "done" if len(res) == len(waves) and all(r == "done" for r in res) else "open"
         elif of == "task":
@@ -707,15 +706,21 @@ class Frontier:
         tasks = pm.item_waves(repo, self.iid).get(wave, [])
         return bool(tasks) and all(self.signed_on("task", repo, {"task": t.get("id")}) for t in tasks if t.get("id"))
 
+    def open_tasks(self, repo: Path, wave: int) -> list[str]:
+        """The wave's tasks not merged into feature/{id} yet (no task record there)."""
+        return [t["id"] for t in pm.item_waves(repo, self.iid).get(wave, [])
+                if t.get("id") and not self.signed_on("task", repo, {"task": t["id"]})]
+
     def plan_waits(self, repo: Path, wave: int) -> list[str]:
-        """What a wave waits for under the signed plan: the provider wave of each library it needs, and — for a
-        wave that switches something on for users — of each api or event it needs. [] without a plan."""
-        design = self.p.design
-        plan = design / "docs" / "plan" / f"{self.iid}.md" if design else None
-        if not plan or not plan.is_file():
+        """What a wave waits for under the signed plan (as merged on the solution-design repo's integration branch):
+        the provider wave of each library it needs, and — for a wave that switches something on for users — of each
+        api or event it needs. [] without a signed plan."""
+        text = pm.signed_text(self.p.design, f"docs/plan/{self.iid}.md")
+        if text is None:
             return []
         from prayog.rules.papers import plan as plan_lint
-        m = pm.manifest(plan.read_text(encoding="utf-8"))[0] or {}
+        design = self.p.design
+        m = pm.manifest(text)[0] or {}
         enables = {(str(o.get("repo")).split("/")[-1], o.get("wave")) for o in m.get("order") or []
                    if isinstance(o, dict) and o.get("enables")}
         types = plan_lint.contract_types(design, self.iid)

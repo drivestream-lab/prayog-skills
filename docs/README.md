@@ -109,8 +109,10 @@ org that owns the impacted repos. Each ticket has `key` (also in a
 created body as the contract's `board.marker`, `<!-- prayog-board: KEY -->`), `kind` (a `board.tickets` type:
 `item`, `repo`, `contract`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
 intake issue, never created, body untouched), `title` (null: keep the issue's),
-`body`, `labels`, `parent` (the key it is a sub-issue of), `state` (`planned`,
-`in-progress`, `blocked`, `done`, `stopped`), `closed`, `close_reason` (`completed` for done, `not planned`
+`body`, `labels`, `parent` (the key it is a sub-issue of), `state` (`planned`, `ready`,
+`in-progress`, `blocked`, `done`, `stopped`; `ready`: a planned task a builder may claim — the item reached the
+task gate's upstream, its wave is blocked by no open ticket, every task of the repo's earlier waves is done, and it
+has no assignee), `closed`, `close_reason` (`completed` for done, `not planned`
 for stopped; null while open), `held`, `link` (a task's
 or a contract's pull request), `attributes` (a task's `verified`: actor, actor-type, at, label),
 `progress` (children total, done, per attribute), `fields` (`Lane`, `Contract`,
@@ -120,7 +122,7 @@ waves the signed plan's `after` puts first, and of the contracts the wave `needs
 ticket has (`unknown-ref`) and a contract no wave of its provider's given work-manifest provides
 (`unprovided`), reported, never invented. A wave's body carries each `needs: CTR-n@vN (key)`; a contract's
 body lists `provided by:` its waves. The facts file is what
-happened on the forge (reached steps per item, repo and ticket key; the days the
+happened on the forge (reached steps per item, repo and ticket key; a ticket's assignees; the days the
 PRD gate and the closure merged; hold; stop records); the script's help documents it. Every ticket type is read from
 the lock, so a new type in `board.tickets` needs no code. `/sync-board` applies
 the plan with `gh`; a walker that writes tickets itself applies the same plan.

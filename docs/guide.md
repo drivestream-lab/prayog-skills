@@ -243,6 +243,22 @@ never invented. The item's gate, closeout, integrate, release and
 closure pull requests are Project items too, with their Lane and their merge state as Status. A closed ticket's
 reason is `completed` when done, `not planned` when stopped. A task branch is cut linked to its task ticket.
 
+A task ticket is **ready** when a builder may claim it: the plan is signed (with one service repo there is no
+plan, and the spec is), its wave is blocked by no open ticket (the plan's order, the contracts it needs), every
+task of the repo's earlier waves has merged, and nobody is assigned. The build grows one task at a time, by a
+person or an agent alike:
+
+1. **Ready view** — pick a `ready` task ticket on the board.
+2. **Claim** — assign yourself to it; an assigned ticket is no longer ready.
+3. **Build** — `/build-task {id} {task}`. `prayog lint task plan` refuses a task that is not ready, naming
+   what it waits for: the unsigned plan, the wave the plan puts first, the earlier wave's open task, or a contract
+   its wave needs that is not published on its provider's integration branch (that contract is read there, as
+   signed, and recorded in the task's sources).
+4. **Pull request** — the task pull request into `feature/{id}`.
+5. **Verify** — someone who is not an author sets `task/verified` (where the repo's task gate level asks).
+6. **Merge** — the task gate merges it into `feature/{id}`; the ticket is done, and the next wave's tasks
+   become ready once every task before them has merged.
+
 ## Sign
 
 The decider approves the gate's pull request on its current head. A
