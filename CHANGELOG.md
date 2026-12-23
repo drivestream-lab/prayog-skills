@@ -9,6 +9,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.0-rc.9.2] — 2026-12-22
 
+### Fixed — labels fit GitHub
+
+- The `hold` label's description was 109 characters; GitHub refuses a label description over 100, so a setup
+  stopped at the labels. It is shortened, and the contract proof refuses a label name over 50 characters or a
+  description over 100.
+
 ### Changed — rc.9.2: every handover starts from the integration branch (X2)
 
 A lane reads its upstream only from the producing repo's integration branch, as programme.json names it, at the
