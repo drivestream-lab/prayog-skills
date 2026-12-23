@@ -1,6 +1,7 @@
 """The frontier: state from files and branch tips, done-by-a-later-gate, inference, the next steps."""
 import subprocess
 import sys
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -661,6 +662,34 @@ class ReviewLoop(unittest.TestCase):
                                                     {"repo": "r", "instance": "i"})["state"], "runnable")
             finally:
                 check.handoff_path = real
+
+
+class ReviewLoopStage(unittest.TestCase):
+    def test_the_next_round_is_counted_within_the_stage(self):
+        """A staged judge sent back: NEXT names the round within its stage against the cap, not the log's round."""
+        import os
+        import time
+        node, stage = "review-solution", "candidate-2"
+        author = frontier.pm.outcome_target(node, "findings", stage)
+        f = frontier.Frontier.__new__(frontier.Frontier)
+        f.iid, f.entries = ID, [{"step": author, "repo": "r", "instance": "i", "state": "done"}]
+        f.c = frontier.pm.contract()
+        hist = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in range(1, 6)]
+        with tempfile.TemporaryDirectory() as d:
+            work, review = Path(d) / "solution.md", Path(d) / "review.md"
+            review.write_text('## manifest\n\n```json\n' + json.dumps(
+                {"round": 6, "stage": stage, "history": hist, "handoff": {"outcome": "findings"}}) + '\n```\n')
+            os.utime(review, (time.time() - 60, time.time() - 60))
+            work.write_text("revised")
+            from prayog.commands import check
+            real = check.handoff_path
+            check.handoff_path = lambda n, *a, **k: (review if n == node else work, [], None)
+            try:
+                got = f.review_sent_back(node, Path(d), {}, {"repo": "r", "instance": "i", "stage": stage})
+            finally:
+                check.handoff_path = real
+        self.assertEqual(got["state"], "runnable")
+        self.assertIn(f"round 2 of {frontier.pm.loop_cap(node)}", got["reason"])
 
 
 class Stages(unittest.TestCase):

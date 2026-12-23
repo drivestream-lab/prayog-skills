@@ -954,7 +954,9 @@ class Frontier:
             return None
         h["next"] = pm.outcome_target(node, str(h.get("outcome")), e.get("stage"))  # derived from the contract
         doc = pm.artifact_doc(path)
-        rnd = doc.get("round") or 1
+        validator = (self.c["nodes"].get(node) or {}).get("validator")
+        mod = pm.rule(validator) if validator else None
+        rnd = mod.stage_round(doc) if hasattr(mod, "stage_round") else doc.get("round") or 1  # the cap's count
         cap = pm.loop_cap(node) if (self.c["nodes"].get(node) or {}).get("loop") else None
         found = judge_reasons(doc)
         author = next((x for x in reversed(self.entries) if x.get("step") == h.get("next")

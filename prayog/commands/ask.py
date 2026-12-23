@@ -399,7 +399,8 @@ def main(argv: list[str]) -> int:
         lane = str(q.get("lane") or pm.producer_lane(log) or "pm")
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",
                                        capped_loop=questions_lint.capped({"round": str(q.get("round", ""))},
-                                                                         pm.loop_node(lane)))
+                                                                         pm.loop_node(lane), pm.loop_report(
+                                                                             log, pm.loop_node(lane) or "")))
     if not errs:  # the escalation rule names its own finding first; then: no unrecorded answer policy
         errs += pm.policy_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}")
     skill = producer(log)
