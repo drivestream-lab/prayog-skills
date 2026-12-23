@@ -193,7 +193,7 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 |---|---|
 | contract-version | 3 |
 | skill | write-spec |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

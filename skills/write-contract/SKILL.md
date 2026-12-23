@@ -132,7 +132,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 |---|---|
 | contract-version | 3 |
 | skill | write-contract |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this (the provider) repo |
 | role | the lane's role from the contract (`lanes.contract.personas`) |

@@ -121,7 +121,7 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-tests |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this repo |
 | role | quality-engineer |

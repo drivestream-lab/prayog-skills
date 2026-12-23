@@ -204,7 +204,7 @@ issue).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the recorded kind |
 | repo | the repo that holds the intake issue, as owner/name (`wrong-repo`) |
 | intake-digest | from `prayog stamp --intake`: the sha256 of the stored intake (`intake-changed`) |

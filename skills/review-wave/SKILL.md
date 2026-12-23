@@ -99,7 +99,7 @@ closeout pull request as a comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-wave |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the lane's role from the contract (`lanes.integrate.personas`) |

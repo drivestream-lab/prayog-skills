@@ -55,7 +55,7 @@ Every question this skill puts to the person is asked as
 |---|---|
 | contract-version | 3 |
 | skill | correct-course |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the role you act in |

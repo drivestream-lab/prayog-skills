@@ -166,7 +166,7 @@ Write these fields on both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | ground-solution |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | a contract kind (the triaged kind) |
 | repo | `owner/name` of **this** service repo |
 | role | tech-lead |

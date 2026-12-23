@@ -115,7 +115,7 @@ paths; the review is its first comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-contract |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this (the provider) repo |
 | role | the lane's role from the contract (`lanes.contract.personas`) |

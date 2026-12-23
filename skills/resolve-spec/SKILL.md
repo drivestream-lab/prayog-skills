@@ -105,7 +105,7 @@ answers carry `answered-by: owner`. For reference:
 |---|---|
 | contract-version | 3 |
 | skill | resolve-spec |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |

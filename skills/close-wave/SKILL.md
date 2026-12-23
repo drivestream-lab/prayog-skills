@@ -182,7 +182,7 @@ Write these fields on the closeout. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind (initiative, bug, …) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

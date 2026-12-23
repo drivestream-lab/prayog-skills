@@ -459,7 +459,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |

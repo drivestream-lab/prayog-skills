@@ -133,7 +133,7 @@ run `prayog check review-solution {id}` (the id may be left out), and end the ru
 |---|---|
 | contract-version | 3 |
 | skill | review-solution |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |

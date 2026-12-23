@@ -93,7 +93,7 @@ Validate with `python3 prayog-skills/bin/prayog check evaluate-solution {id}`, t
 |---|---|
 | contract-version | 3 |
 | skill | evaluate-solution |
-| skill-version | 3.0.0-rc.9.3 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |
