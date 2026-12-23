@@ -160,6 +160,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
     blocks = pm.question_blocks(text)
     lane = _lane(text, path)
     loop = pm.loop_node(lane)
+    report = pm.loop_report(path, loop) if loop else {}
     arts = pm.contract()["artifacts"]   # a lane that writes candidates ({n}) asks per candidate (applies-to)
     candidates = any(arts.get(a, {}).get("n-max") for v in pm.contract()["nodes"].values() if v.get("lane") == lane
                      for a in v.get("produces") or [])
@@ -267,7 +268,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
         elif not dep and "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
         errs += pm.answered_by_problems(q)
-        errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
+        errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop, report))
         errs += pm.policy_problems(fields, qid)
     for b in blocks:  # the owner answered on a role's behalf (a declaration): a role the registry lacks warns
         pm.role_warning(str(b["fields"].get("declared-by") or ""), f"{b['id']} declared-by")
@@ -320,7 +321,16 @@ def resolved_before_promote(path: Path, text: str, blocks: list[dict], g: dict) 
             f"after promote, with the review of the promoted paper; until then each entry stays open"]
 
 
-def capped(fields: dict, loop: str | None) -> str | None:
-    """The loop node when the question was raised on that loop at its cap (round >= max-rounds)."""
+def capped(fields: dict, loop: str | None, report: dict | None = None) -> str | None:
+    """The loop node when the question was raised on that loop at its cap: its round, counted as the loop's judge
+    counts it against max-rounds. A staged judge (its rule's round_at) counts within the stage, from its report;
+    a round the report does not record yet is not capped (the judge's own check holds the cap when it does)."""
     rnd = re.match(r"\d+", fields.get("round", ""))
-    return loop if loop and rnd and int(rnd.group(0)) >= pm.loop_cap(loop) else None
+    if not (loop and rnd):
+        return None
+    r: int | None = int(rnd.group(0))
+    validator = (pm.contract()["nodes"].get(loop) or {}).get("validator")
+    mod = pm.rule(validator) if validator else None
+    if hasattr(mod, "round_at"):
+        r = mod.round_at(report or {}, r)
+    return loop if r is not None and r >= pm.loop_cap(loop) else None

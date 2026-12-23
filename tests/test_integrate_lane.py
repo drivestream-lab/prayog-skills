@@ -290,6 +290,8 @@ class EscalationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
             log.parent.mkdir(parents=True)
+            (log.parent / "report.md").write_text((src.parent / "report.md").read_text(encoding="utf-8"),
+                                                  encoding="utf-8")  # the judge's report counts the round
             text = src.read_text(encoding="utf-8")
             self.assertEqual(questions_lint.lint(src), [])
             log.write_text(text.replace("- answered-by: owner", "- answered-by: policy"), encoding="utf-8")
@@ -297,6 +299,60 @@ class EscalationTest(unittest.TestCase):
             # labelled with a routine kind on the capped loop: still an escalation, and the label is refused
             log.write_text(text.replace("- kind: prd-escalation", "- kind: scope"), encoding="utf-8")
             self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
+
+    def test_the_cap_counts_rounds_within_the_stage(self) -> None:
+        """A staged judge's cap counts rounds within the stage, as the judge does: overall round 5 is not capped
+        in its stage's round 1 (candidate 2, promoted), and still is in round 5 of one stage."""
+        on1 = [{"round": r, "candidate": 1, "action": "revise", "failed": []} for r in (1, 2, 3, 4)]
+        q5 = {"round": "5"}
+        # pm lane (run-readiness): rounds count per candidate
+        rival = {"round": 5, "stage": "candidate-2", "candidates": [{"n": 1}, {"n": 2}], "history": on1}
+        self.assertIsNone(questions_lint.capped(q5, "run-readiness", rival))
+        same = {"round": 5, "stage": "candidate-1", "candidates": [{"n": 1}], "history": on1}
+        self.assertEqual(questions_lint.capped(q5, "run-readiness", same), "run-readiness")
+        later = dict(rival, round=6, history=on1 + [{"round": 5, "candidate": 2, "action": "revise", "failed": []}])
+        self.assertIsNone(questions_lint.capped(q5, "run-readiness", later))     # a round the ledger recorded
+        self.assertEqual(questions_lint.capped(q5, "run-readiness", dict(same, round=6, history=on1 + [
+            {"round": 5, "candidate": 1, "action": "revise", "failed": []}])), "run-readiness")
+        tidy = dict(same, history=on1[:3] + [dict(on1[3], consistency=True)])   # a consistency round is not spent
+        self.assertIsNone(questions_lint.capped(q5, "run-readiness", tidy))
+        # solution lane (review-solution): rounds count per stage
+        c1 = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in (1, 2, 3, 4)]
+        self.assertIsNone(questions_lint.capped(q5, "review-solution", {"round": 5, "stage": "promoted",
+                                                                         "history": c1}))
+        self.assertEqual(questions_lint.capped(q5, "review-solution", {"round": 5, "stage": "candidate-1",
+                                                                         "history": c1}), "review-solution")
+        # a round no report records yet is not capped; the judge's own check holds the cap when it does
+        self.assertIsNone(questions_lint.capped(q5, "run-readiness", {}))
+        # an unstaged loop counts the log's round
+        self.assertEqual(questions_lint.capped(q5, "review-spec", {}), "review-spec")
+        self.assertEqual(questions_lint.capped(q5, "review-contract"), "review-contract")
+
+    def test_a_question_logs_report_is_found_beside_it(self) -> None:
+        log = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
+        self.assertEqual(pm.loop_report(log, "run-readiness").get("round"), 5)
+        with tempfile.TemporaryDirectory() as d:
+            sol = Path(d) / "docs" / "solution"
+            sol.mkdir(parents=True)
+            (sol / "INIT-FX-030-review.md").write_text('## manifest\n\n```json\n{"round": 3}\n```\n')
+            self.assertEqual(pm.loop_report(sol / "INIT-FX-030-questions.md", "review-solution"), {"round": 3})
+            self.assertEqual(pm.loop_report(sol / "INIT-FX-031-questions.md", "review-solution"), {})
+
+    def test_the_lint_counts_the_rivals_rounds_on_their_own(self) -> None:
+        """The fixture's round 5 question, labelled routine: capped on candidate 1's fifth round, not on the
+        rival's first."""
+        src = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030"
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
+            log.parent.mkdir(parents=True)
+            log.write_text((src / "questions.md").read_text(encoding="utf-8").replace(
+                "- kind: prd-escalation", "- kind: scope"), encoding="utf-8")
+            report = (src / "report.md").read_text(encoding="utf-8")
+            (log.parent / "report.md").write_text(report, encoding="utf-8")
+            self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
+            (log.parent / "report.md").write_text(report.replace('"stage": "candidate-1"', '"stage": "candidate-2"')
+                                                  .replace('"n": 1,', '"n": 2,', 1), encoding="utf-8")
+            self.assertNotIn("bad-escalation-kind", codes(questions_lint.lint(log)))
 
     def test_check_escalation_reads_the_question(self) -> None:
         m = {"escalation": {"q": "Q2", "choice": "stop", "why": "the owner stops it"}}

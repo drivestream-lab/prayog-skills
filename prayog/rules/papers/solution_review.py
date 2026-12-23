@@ -77,6 +77,16 @@ def stage_round(m: dict) -> int:
     return 1 + len(pm.stage_rounds(hist, str(m.get("stage") or "")))
 
 
+def round_at(m: dict, r: int) -> int | None:
+    """Overall round r (a question's `round`) counted the way the cap counts it: within its stage, since the last
+    return. None for a round the report does not record yet."""
+    hist = [h for h in m.get("history") or [] if isinstance(h, dict)]
+    if r == m.get("round"):
+        return stage_round(m)
+    i = next((i for i, h in enumerate(hist) if h.get("round") == r), None)
+    return None if i is None else 1 + len(pm.stage_rounds(hist[:i], str(hist[i].get("stage") or "")))
+
+
 def passed(m: dict) -> set[int]:
     """The candidates this pass's judge handed on (the latest round at candidate-n passed)."""
     hist = [h for h in m.get("history") or [] if isinstance(h, dict)]

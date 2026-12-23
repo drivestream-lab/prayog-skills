@@ -10,7 +10,7 @@ from prayog import manifest as pm
 __all__ = [
     'next_step', 'run_main', '_WARNINGS', 'warnings', 'missing_fields', 'check_stamp',
     'agent_stamp_problems', 'stamp_people', 'git_contributors', 'check_handoff', 'PIN_OWNED', 'check_forge',
-    'FORGE_DERIVED_TARGETS', 'role_branch', 'forge_refs', 'kind_problems', 'artifact_at', 'producer_lane',
+    'FORGE_DERIVED_TARGETS', 'role_branch', 'forge_refs', 'kind_problems', 'artifact_at', 'producer_lane', 'loop_report',
     'handoff_artifact', 'handoff_line', 'ending', 'owner_decided', 'gate_main', 'role_warning',
     'version_key', 'pin_version',
 ]
@@ -344,6 +344,24 @@ def artifact_at(path: Path) -> str | None:
         if any(pat.fullmatch("/".join(parts[i:])) for i in range(len(parts))):
             hits.append((len(pm.PLACEHOLDER.sub("", tpl)), name))
     return max(hits)[1] if hits else None
+
+
+def loop_report(log: Path, node: str) -> dict:
+    """The manifest of the report a loop's judge writes (the node's handoff_from) for the item whose question log
+    this is: same repo, same item id. {} when there is none yet."""
+    art, rep = artifact_at(log), handoff_artifact(node, "pass")
+    arts = pm.contract()["artifacts"]
+    if not art or not isinstance(rep, str) or rep not in arts:
+        return {}
+    tpl, rtpl = str(arts[art]["path"]), str(arts[rep]["path"])
+    if not set(pm.PLACEHOLDER.findall(rtpl)) <= set(pm.PLACEHOLDER.findall(tpl)):
+        return {}
+    pat = pm.PLACEHOLDER.sub(lambda x: f"(?P<{x.group(1)}>[^/]+)", re.escape(tpl).replace(r"\{", "{").replace(r"\}", "}"))
+    hit = re.search(r"(?:^|/)" + pat + "$", log.resolve().as_posix())
+    if not hit:
+        return {}
+    root = log.resolve().as_posix()[:hit.start() + (1 if hit.group(0).startswith("/") else 0)]
+    return pm.artifact_doc(Path(root) / pm.PLACEHOLDER.sub(lambda x: hit.group(x.group(1)), rtpl))
 
 
 def producer_lane(path: Path) -> str | None:

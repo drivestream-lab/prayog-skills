@@ -212,6 +212,16 @@ def stage_round(m: dict) -> int:
     return rounds_on([h for h in m.get("history") or [] if isinstance(h, dict)], n)
 
 
+def round_at(m: dict, r: int) -> int | None:
+    """Overall round r (a question's `round`) counted the way the cap counts it: within its candidate, a
+    consistency round not spent (rounds_on). None for a round the report does not record yet."""
+    hist = [h for h in m.get("history") or [] if isinstance(h, dict)]
+    if r == m.get("round"):
+        return stage_round(m) - (m.get("consistency") is True)
+    i = next((i for i, h in enumerate(hist) if h.get("round") == r), None)
+    return None if i is None else rounds_on(hist[:i], judged(hist[i])) - (hist[i].get("consistency") is True)
+
+
 def listed(m: dict, key: str) -> list:
     """The candidate manifest list at a dotted key ("ids.states")."""
     for part in key.split("."):
