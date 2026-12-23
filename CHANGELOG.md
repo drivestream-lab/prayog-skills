@@ -9,6 +9,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.0-rc.9.2] — 2026-12-22
 
+### Fixed — a staged loop's cap counts the round within its stage
+
+- A question's round is the log's overall round; the staged judges (`/run-readiness`, `/review-solution`) count
+  their cap per stage. From overall round 5, a question in candidate 2 or the promoted stage was taken as raised on
+  a capped loop and refused unless it was an escalation answered by the owner (`prayog lint questions`, `prayog
+  ask`, closeout). The rule now asks the judge's own count (`round_at`, read from its report beside the log); an
+  unstaged loop keeps the log's round. NEXT names the round within the stage ("round 2 of 5", not "round 7 of 5").
+
 ### Fixed — labels fit GitHub
 
 - The `hold` label's description was 109 characters; GitHub refuses a label description over 100, so a setup
