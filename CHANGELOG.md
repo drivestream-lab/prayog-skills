@@ -9,6 +9,35 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.0-rc.9.2] — 2026-12-22
 
+### Fixed — walk 1 (peela) scripts: the PM lane's checks and routing
+
+- **A closed id no longer blocks the check.** An answered question of an earlier round is history: its
+  `targets` may name an open question a later revise closed (`bad-target` checks the current round only).
+- **A reshape routes upstream.** After `/run-readiness` reshapes, NEXT names `/write-outline`, then `/write-prd`
+  (the revise), then `/run-readiness`. Before, the decision packet made the step after look reached, and NEXT
+  skipped the reshape.
+- **A stale candidate is refused after a reshape.** A candidate is checked against the outline as it stands, and
+  each outline question needs a decision (`outline-answer-lost`). A reshape sends its readiness answers to the
+  revise (`answer-unfolded`).
+- **An uncarried reshape answer is refused.** A readiness answer with `supersedes: outline Q<n>` that no outline
+  question carries (`carried_from`) is refused by `prayog lint outline` (`uncarried-reshape`).
+- **The person an agent worked for is credited.** The `uncredited` warning compares a commit's identities (its
+  name, its noreply login, its email's local part) with the stamp's people.
+- **`prayog ask record` makes the log's folder** on the first record, and removes it again if the record is
+  refused.
+- **`prayog ask amend Q<n> --open`** corrects an open entry and keeps it open.
+- **A quoted source holding `;` stays one fact** in `rests-on`.
+- **The ask help text matches what record does** when the log already has a finding elsewhere.
+- **An intake cite of a sentence the intake wraps over two lines matches it** (`bad-intake-cite`).
+- **A bare id is refused when its name is not right before it** (`unnamed-id`). Before, a name anywhere in the 40
+  characters before the id counted. A list that shares one name passes ("requirements REQ-07, REQ-09 and REQ-10").
+- **The readiness report that sends a candidate back is not refused for it.** The judge lints the candidate it
+  sends to a revise or a reshape; that candidate owes the report's answers (`answer-unfolded`), and the revise's
+  check holds it, so the judge no longer reports it as `lint-overruled`.
+- **`--help` prints help.** `prayog lint <paper> --help` prints the paper's rules (it gave a traceback), and
+  `prayog stamp --help` prints its usage (it was refused).
+- **A lint prints no `Next:` line.** Only `prayog check` (the frontier) names the next step.
+
 ### Fixed — at the cap only the escalation question is the owner's; granted rounds run on
 
 - The question rule took every question of the cap round, and of every round the owner granted (`extend`), as an

@@ -622,6 +622,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if pscope is not None and lost:
                 errs.append(f"scope-lost: the outline's scope {', '.join(lost)} is not carried (scope.in by SCP id, "
                             f"scope.later by what, word for word)")
+            listed = set(m.get("outline_questions") or []) if isinstance(m.get("outline_questions"), list) else set()
+            for q in (om or {}).get("questions") or []:   # the outline as it stands: amended after a reshape too
+                if isinstance(q, dict) and q.get("id") and q["id"] not in carried | listed:
+                    errs.append(f"outline-answer-lost: outline {q['id']} has no decision")
             outline_scp = {i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)}
             for it in (pscope or {}).get("in") or []:
                 if isinstance(it, dict) and it.get("id") not in outline_scp \
@@ -1059,7 +1063,10 @@ def revise_unfolded(path: Path, m: dict) -> list[str]:
         return []
     rm = pm.manifest(report.read_text(encoding="utf-8"))[0] or {}
     rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
-    if rec.get("action") != "revise" or rec.get("n") != n:
+    # sent back to revise, or reshaped upstream first (the outline amended, then this candidate revised)
+    reshaped = rec.get("action") == "reshape" and (rm.get("stage") == f"candidate-{n}" or any(
+        isinstance(r, dict) and r.get("candidate") == n for r in rec.get("reasons") or []))
+    if not reshaped and (rec.get("action") != "revise" or rec.get("n") != n):
         return []
     return [f"answer-unfolded: readiness {q} ({kind}) is answered for candidate {n} and the revise has no decision "
             f"for it (source_stage: readiness, q: {q}) — a revise folds every answer it was sent back with"
@@ -1223,7 +1230,7 @@ def main(argv: list[str]) -> int:
         for w in warns:
             print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
-    if not bad and gate is None and len(args) == 1:
+    if not bad and gate is None and len(args) == 1:   # the next step is prayog check's (the frontier)
         print()
-        print("\n".join(after_pass(Path(args[0]))))
+        print("\n".join(ln for ln in after_pass(Path(args[0])) if not ln.startswith("Next:")))
     return 1 if bad else 0

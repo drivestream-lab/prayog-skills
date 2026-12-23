@@ -48,12 +48,13 @@ class Base(unittest.TestCase):
 
 
 class Outline(Base):
-    def lint(self, change=lambda m: None, front: str = "") -> list[str]:
+    def lint(self, change=lambda m: None, front: str = "", intake=lambda t: t) -> list[str]:
         (self.d / "docs" / "outline").mkdir(parents=True, exist_ok=True)
         (self.d / "docs" / "intake").mkdir(exist_ok=True)
         p = self.d / "docs" / "outline" / "INIT-FX-010.md"
         shutil.copy(OUTLINE, p)
-        shutil.copy(INTAKE, self.d / "docs" / "intake" / "INIT-FX-010.md")
+        (self.d / "docs" / "intake" / "INIT-FX-010.md").write_text(intake(INTAKE.read_text(encoding="utf-8")),
+                                                                    encoding="utf-8")
         edit(p, change, front)
         return outline_lint.lint(p)
 
@@ -91,6 +92,28 @@ class Outline(Base):
             rests_on=f"repeats are common [observed: intake § Context, {line}]")
         self.assertEqual(self.lint(cite(f'"{GIVEN}"')), [])
         self.assertTrue(codes(self.lint(cite("Most checks repeat")), "bad-intake-cite: Q1 cites"))
+
+    def test_a_sentence_the_intake_wraps_over_two_lines_is_cited_whole(self) -> None:
+        """walk 1 (F38, F88): a cite of the PM's sentence was refused because the intake wraps it over two lines."""
+        cite = lambda m: m["questions"][0].update(  # noqa: E731
+            rests_on=f"repeats are common [observed: intake § Context, {GIVEN}]")
+        wrap = lambda t: t.replace("checked in the last 30 days", "checked\nin the last 30 days", 1)  # noqa: E731
+        self.assertEqual(self.lint(cite, intake=wrap), [])
+        across = lambda m: m["questions"][0].update(  # noqa: E731
+            rests_on="repeats are common [observed: intake § Context, last quarter). About a third]")
+        self.assertTrue(codes(self.lint(across, intake=wrap), "bad-intake-cite: Q1 cites"))
+
+    def test_a_readiness_answer_that_supersedes_an_outline_question_is_carried(self) -> None:
+        """walk 1 (F90): a readiness answer superseding outline Q12 passed the amended outline though no question
+        carried it."""
+        log = self.d / "docs" / "readiness" / "INIT-FX-010" / "questions.md"
+        log.parent.mkdir(parents=True)
+        src = ROOT / "tests/fixtures/walk/post-promote/docs/readiness/INIT-FX-030/questions.md"
+        block = src.read_text(encoding="utf-8").split("\n## Q2")[0]
+        log.write_text(block.replace("- applies-to: 1\n", "- applies-to: 1\n- supersedes: outline Q1\n", 1), encoding="utf-8")
+        self.assertTrue(codes(self.lint(), "uncarried-reshape: readiness Q1 supersedes outline Q1"))
+        carry = lambda m: m["questions"][0].update(carried_from="readiness Q1")  # noqa: E731
+        self.assertFalse([e for e in self.lint(carry) if e.startswith("uncarried-reshape")])
 
     def test_a_kind_that_brings_no_context_carries_no_tag(self) -> None:
         errs = self.lint(self.tag(counts={"1": 1}), front="kind: bug\n")

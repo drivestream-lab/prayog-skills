@@ -9,7 +9,7 @@ from prayog import manifest as pm
 
 __all__ = [
     'next_step', 'run_main', '_WARNINGS', 'warnings', 'missing_fields', 'check_stamp',
-    'agent_stamp_problems', 'stamp_people', 'git_contributors', 'check_handoff', 'PIN_OWNED', 'check_forge',
+    'agent_stamp_problems', 'stamp_people', 'uncredited_contributors', 'check_handoff', 'PIN_OWNED', 'check_forge',
     'FORGE_DERIVED_TARGETS', 'role_branch', 'forge_refs', 'kind_problems', 'artifact_at', 'producer_lane', 'loop_report',
     'handoff_artifact', 'handoff_line', 'ending', 'owner_decided', 'gate_main', 'role_warning',
     'version_key', 'pin_version',
@@ -72,7 +72,7 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
 def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
     """Shared validator CLI: PASS / FAIL per file; on PASS of one file, the NEXT block."""
     import sys
-    if len(argv) < 2:
+    if len(argv) < 2 or any(a in ("-h", "--help") for a in argv[1:]):
         print(doc)
         return 2
     bad = 0
@@ -84,9 +84,9 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
         for w in warnings():
             print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
-    if not bad and after_pass and len(argv) == 2:
+    if not bad and after_pass and len(argv) == 2:   # the next step is prayog check's (the frontier), never a lint's
         print()
-        print("\n".join(after_pass(Path(argv[1]))))
+        print("\n".join(ln for ln in after_pass(Path(argv[1])) if not ln.startswith("Next:")))
     sys.stdout.flush()
     return 1 if bad else 0
 
@@ -186,17 +186,27 @@ def stamp_people(fm: dict) -> set[str]:
     return out | {str(n).strip().strip("'\"").lower() for n in names if str(n).strip().strip("'\"")}
 
 
-def git_contributors(repo: Path, path: Path) -> set[str]:
-    """The people git shows committed to a paper: each author's GitHub login where the email is GitHub's
-    noreply form (<id>+<login>@users.noreply.github.com), else the author name."""
+def _commit_identities(repo: Path, path: Path) -> list[tuple[str, set[str]]]:
+    """Each identity git shows committed to a paper: (the name shown, every name it may go by — its author name,
+    its GitHub login from a noreply email, and its email's local part)."""
     r = subprocess.run(["git", "-C", str(repo), "log", "--format=%an%x00%ae", "--", str(path)],
                        capture_output=True, text=True)
-    out = set()
+    out: dict[str, set[str]] = {}
     for line in r.stdout.splitlines() if r.returncode == 0 else []:
         name, _, email = line.partition("\x00")
-        login = email.split("@", 1)[0].split("+", 1)[-1] if email.endswith("@users.noreply.github.com") else ""
-        out.add((login or name).strip().lower())
-    return {x for x in out if x}
+        local = email.split("@", 1)[0]
+        login = local.split("+", 1)[-1] if email.endswith("@users.noreply.github.com") else ""
+        shown = (login or name).strip().lower()
+        if shown:
+            out.setdefault(shown, set()).update(x.strip().lower() for x in (name, login, local) if x.strip())
+    return list(out.items())
+
+
+def uncredited_contributors(repo: Path, path: Path, fm: dict) -> set[str]:
+    """Who committed to the paper and is not in its stamp: a commit identity that goes by any name the stamp
+    holds (stamp_people) is credited — the person an agent worked for commits under their own git name."""
+    people = stamp_people(fm)
+    return {shown for shown, names in _commit_identities(repo, path) if not names & people}
 
 
 def check_handoff(m: dict, skill: str, outcome: str | None = None, stage: str | None = None) -> list[str]:

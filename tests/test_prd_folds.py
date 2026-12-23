@@ -167,5 +167,62 @@ class Folds(unittest.TestCase):
         self.assertEqual(codes("unescalated-exhaustion"), [])
 
 
+class StaleAfterReshape(unittest.TestCase):
+    """walk 1 (F96): after a reshape amended the outline, the unrevised candidate still passed — the amended
+    outline's new question and the readiness answers it was sent back with went unchecked."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(WALK, self.tmp / "w")
+        self.docs = self.tmp / "w" / "docs"
+        self.cand = self.docs / "prd" / "INIT-FX-030" / "1.md"
+        self.base = prd_lint.lint(self.cand)
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp)
+
+    @staticmethod
+    def edit(path: Path, change) -> None:
+        text = path.read_text(encoding="utf-8")
+        m = re.search(r"```json\n(.*?)\n```", text, re.S)
+        doc = json.loads(m.group(1))
+        change(doc)
+        path.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
+
+    def new(self) -> list[str]:
+        return [e for e in prd_lint.lint(self.cand) if e not in self.base]
+
+    def test_a_question_the_amended_outline_added_needs_a_decision(self) -> None:
+        def ask(m):
+            q = dict(m["questions"][-1])
+            q.update(id="Q10", answer="A — keep the hold")
+            m["questions"].append(q)
+        self.edit(self.docs / "outline" / "INIT-FX-030.md", ask)
+        self.assertIn("outline-answer-lost: outline Q10 has no decision", self.new())
+
+    def test_a_reshape_sends_its_answers_to_the_revise(self) -> None:
+        log = self.docs / "readiness" / "INIT-FX-030" / "questions.md"
+        log.write_text(log.read_text(encoding="utf-8") + REPLACES.format(answer="A — keep on the device")
+                       .replace("- replaces: ASM-01\n", "").replace("- kind: shape", "- kind: domain-state")
+                       .replace("## Q9", "## Q90"), encoding="utf-8")
+        self.base = prd_lint.lint(self.cand)
+        self.edit(self.docs / "readiness" / "INIT-FX-030" / "report.md",
+                  lambda m: m.update(recommend={"action": "reshape", "reasons": [
+                      {"id": "1", "text": "the hold changes the states", "candidate": 1}]}))
+        self.assertTrue([e for e in self.new() if e.startswith("answer-unfolded: readiness Q90")], self.new())
+
+
+    def test_the_report_that_sends_the_answers_back_is_not_refused_for_them(self) -> None:
+        """walk 1: the readiness report that reshaped was refused lint-overruled — its own candidate, not yet
+        revised, owed the answers the report sends it."""
+        shutil.copytree(ROOT / "tests" / "fixtures" / "readiness" / "good-escalation-reshape", self.tmp / "r")
+        rdir = self.tmp / "r" / "docs" / "readiness" / "INIT-FX-030"
+        log = rdir / "questions.md"
+        log.write_text(log.read_text(encoding="utf-8") + REPLACES.format(answer="A — keep on the device")
+                       .replace("- replaces: ASM-01\n", "").replace("- kind: shape", "- kind: domain-state")
+                       .replace("## Q9", "## Q90").replace("round 2, 1 of 1", "round 5, 2 of 2")
+                       .replace("- round: 2", "- round: 5"), encoding="utf-8")
+        self.assertFalse([e for e in readiness_lint.lint(rdir / "report.md") if "answer-unfolded" in e])
+
 if __name__ == "__main__":
     unittest.main()

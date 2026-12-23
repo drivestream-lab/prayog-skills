@@ -31,10 +31,27 @@ class Contributors(unittest.TestCase):
             paper.write_text("v2")
             git(r, "-c", "user.name=Ravi Kumar", "-c", "user.email=42+ravi@users.noreply.github.com",
                 "commit", "-qam", "ravi edits")
-            self.assertEqual(pm.git_contributors(r, paper), {"claude", "ravi"})
+            self.assertEqual({s for s, _ in pm._checks._commit_identities(r, paper)}, {"claude", "ravi"})
             # the stamp names lena (on-behalf-of) and the agent's commit identity, not ravi: prayog check warns
             fm = {"actor": "claude", "on-behalf-of": "lena"}
-            self.assertEqual(pm.git_contributors(r, paper) - pm.stamp_people(fm), {"ravi"})
+            self.assertEqual(pm.uncredited_contributors(r, paper, fm), {"ravi"})
+
+    def test_the_person_an_agent_worked_for_is_credited_under_their_git_name(self):
+        """walk 1 (F45): every agent commit warned "kd committed … but its stamp does not name them" — kd is the
+        git name of nikd10x, the person the agent worked for (email nikd10x@kd.dev)."""
+        with tempfile.TemporaryDirectory() as d:
+            r = Path(d)
+            git(r, "init", "-q")
+            paper = r / "outline.md"
+            paper.write_text("v1")
+            git(r, "add", "-A")
+            git(r, "-c", "user.name=KD", "-c", "user.email=nikd10x@kd.dev", "commit", "-qm", "agent writes")
+            paper.write_text("v2")
+            git(r, "-c", "user.name=Ravi Kumar", "-c", "user.email=42+ravi@users.noreply.github.com",
+                "commit", "-qam", "ravi edits")
+            fm = {"actor": "claude-code", "on-behalf-of": "nikd10x"}
+            self.assertEqual(pm.uncredited_contributors(r, paper, fm), {"ravi"})
+            self.assertEqual(pm.uncredited_contributors(r, paper, fm | {"contributors": "[ravi]"}), set())
 
 
 if __name__ == "__main__":

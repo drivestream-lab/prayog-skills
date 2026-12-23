@@ -1,4 +1,4 @@
-"""PM-lane validators print the run ending; the forge baton is checked in the manifest."""
+"""PM-lane validators end with the handoff; the forge baton is checked in the manifest."""
 
 from __future__ import annotations
 
@@ -17,16 +17,20 @@ def run(command: str, *args: str) -> str:
 
 
 class RunEndingTest(unittest.TestCase):
-    def test_live_prd_ends_with_the_pull_request_chain(self) -> None:
+    """A lint names its handoff; the next step is prayog check's (the frontier), never the lint's (walk 1, F40)."""
+
+    def test_a_live_prd_ends_with_its_handoff(self) -> None:
         out = run("lint", "prd", str(FIX / "promote" / "good-follow" / "docs" / "prd" / "INIT-FX-010.md"))
         self.assertIn("PASS", out)
-        self.assertIn("Next: /commit-workspace → /open-pr → intent-decider approves the prd pull request", out)
+        self.assertRegex(out, r"\nHandoff: .*INIT-FX-010\.md \(manifest; prd\)")
+        self.assertNotIn("Next:", out)
 
-    def test_readiness_ends_with_the_next_skill(self) -> None:
+    def test_a_readiness_report_ends_with_its_handoff(self) -> None:
         report = next((FIX / "readiness").glob("good-*/docs/readiness/INIT-FX-030/report.md"))
         out = run("lint", "readiness", str(report))
         self.assertIn("PASS", out)
-        self.assertRegex(out, r"\nNext: ")
+        self.assertRegex(out, r"\nHandoff: .*\(manifest; readiness-report\)")
+        self.assertNotIn("Next:", out)
 
     def test_no_ending_on_failure(self) -> None:
         out = run("lint", "readiness", str(FIX / "readiness" / "bad-borrowed" / "docs" / "readiness" / "INIT-FX-030" / "report.md"))

@@ -98,11 +98,24 @@ class Targets(Fixture):
         self.assertTrue(any(e.startswith("untargeted: Q1") for e in questions_lint.lint(self.log)))
         self.log.write_text(text.replace("- targets: R18\n", "- targets: REQ-01\n", 1), encoding="utf-8")
         self.assertTrue(any(e.startswith("bad-target: Q1 targets REQ-01, which is not") for e in questions_lint.lint(self.log)))
-        self.log.write_text(text.replace("- targets: R18\n", "- targets: ASM-77\n", 1), encoding="utf-8")
-        self.assertTrue(any(e.startswith("bad-target: Q1 targets ASM-77, which the item's papers do not define")
+        self.log.write_text(text.replace("- targets: E1\n", "- targets: ASM-77\n", 1), encoding="utf-8")
+        self.assertTrue(any(e.startswith("bad-target: Q2 targets ASM-77, which the item's papers do not define")
                             for e in questions_lint.lint(self.log)))
         self.log.write_text(text.replace("- targets: R18\n", "- targets: ASM-01, R4\n", 1), encoding="utf-8")
         self.assertEqual(self.codes(questions_lint.lint(self.log), "untargeted", "bad-target"), [])
+
+    def test_an_earlier_rounds_answer_keeps_a_target_a_revise_closed(self) -> None:
+        """A revise closes a settled OPQ and replaces it everywhere it was cited; the answered question that
+        settled it is history, so its target is not checked against today's papers. The current round's
+        questions still are."""
+        text = self.log.read_text(encoding="utf-8")
+        q1 = text.replace("- targets: R18\n", "- targets: OPQ-77\n", 1)
+        self.log.write_text(q1, encoding="utf-8")
+        self.assertEqual(self.codes(questions_lint.lint(self.log), "bad-target"), [])
+        q2 = q1.replace("- targets: E1\n", "- targets: OPQ-78\n", 1)
+        self.log.write_text(q2, encoding="utf-8")
+        self.assertTrue(any(e.startswith("bad-target: Q2 targets OPQ-78, which the item's papers do not define")
+                            for e in questions_lint.lint(self.log)))
 
     def test_an_assumed_fact_is_an_entry_of_the_register(self) -> None:
         text = self.log.read_text(encoding="utf-8")

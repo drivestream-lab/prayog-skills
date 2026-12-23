@@ -79,6 +79,19 @@ def bad_ids(prefix: str, values) -> list[str]:
             for v in values if not id_ok(prefix, v)]
 
 
+def _named(before: str, name: str) -> bool:
+    """Its name stands right before the id ("scope item SCP-01", "item SCP-01"), or before a list the id ends
+    ("requirements REQ-07, REQ-09 and REQ-10"; an earlier id may carry its `(…)`) — not anywhere in the words."""
+    if not name:
+        return False
+    head = before[-400:]
+    lst = re.compile(r"(?:" + CONTEXT_ID.pattern + r")\s*(?:\([^()]*\))?\s*(?:,|\band\b|\bor\b|&)\s*$")
+    while (m := lst.search(head)) is not None:
+        head = head[:m.start()]
+    last = name.split()[-1]
+    return bool(re.search(rf"\b(?:{re.escape(name)}|{re.escape(last)})s?[\s:]*$", head, re.I))
+
+
 def unnamed_ids(text: str) -> list[str]:
     """Artifact ids whose first mention carries neither their name before them nor `(…)` after."""
     out, seen = [], set()
@@ -87,9 +100,7 @@ def unnamed_ids(text: str) -> list[str]:
         if tok in seen:
             continue
         seen.add(tok)
-        name = (id_name(tok) or "").lower()
-        before = text[max(0, m.start() - 40):m.start()].lower()
-        if not (text[m.end():].lstrip().startswith("(") or name in before or name.split()[-1] in before):
+        if not (text[m.end():].lstrip().startswith("(") or _named(text[:m.start()], id_name(tok) or "")):
             out.append(tok)
     return out
 

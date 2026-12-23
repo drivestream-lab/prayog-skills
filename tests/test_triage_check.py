@@ -145,13 +145,14 @@ answered-by: owner
 """
 
 
-def record_question(repo: Path, env: dict) -> subprocess.CompletedProcess:
+def record_question(repo: Path, env: dict, make_folder: bool = True) -> subprocess.CompletedProcess:
     """The triage question recorded as the skill records it (prayog ask record into triage-questions)."""
     (repo / ".github" / "prayog").mkdir(parents=True, exist_ok=True)
     (repo / ".github" / "prayog" / "policy.json").write_text(json.dumps(
         {"item_ids": {"initiative": "INIT-{prog}-{nnn}"}, "programme_code": "XXX"}), encoding="utf-8")
     log = repo / "docs" / "intake" / ID / "questions.md"
-    log.parent.mkdir(parents=True, exist_ok=True)
+    if make_folder:
+        log.parent.mkdir(parents=True, exist_ok=True)
     person = {k: v for k, v in os.environ.items() if k not in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT")}
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)], cwd=repo,
                           input=QUESTION, capture_output=True, text=True, env={**person, **env})
@@ -192,6 +193,19 @@ class TriageCheck(unittest.TestCase):
                     r = self.run_check(repo, fake_gh(Path(d), script))
                     self.assertEqual(r.returncode, code, r.stdout)
                     self.assertIn(want, r.stdout)
+
+    def test_the_first_record_makes_the_logs_folder(self) -> None:
+        """walk 1 (F6, F60): a first record into a folder not yet made failed "nothing in ? names the item's kind"
+        (the stamp ran git inside the missing folder); a refused first record leaves no folder behind."""
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "acme-meta"
+            repo.mkdir()
+            git(repo, "init", "-q")
+            git(repo, "config", "user.name", "pm-a")
+            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
+            rec = record_question(repo, fake_gh(Path(d), "sys.exit(1)"), make_folder=False)
+            self.assertEqual(rec.returncode, 0, rec.stdout + rec.stderr)
+            self.assertTrue((repo / "docs" / "intake" / ID / "questions.md").is_file())
 
     def test_the_frontier_takes_the_kind_from_the_forge_triage_record(self) -> None:
         """T12: before any paper is stamped, the frontier found no kind although the intake issue had the stamp."""

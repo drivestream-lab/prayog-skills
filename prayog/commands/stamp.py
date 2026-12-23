@@ -54,6 +54,9 @@ def identity(repo: Path, model: str | None = None, env: Mapping[str, str] | None
 
 def main(argv: list[str]) -> int:
     argv = argv[1:]  # argv[0] is the program name
+    if any(a in ("-h", "--help") for a in argv):
+        print(__doc__)
+        return 2
     repo = Path(argv[argv.index("--repo") + 1]).resolve() if "--repo" in argv else Path(".").resolve()
     model = argv[argv.index("--model") + 1] if "--model" in argv else None
     stamp, problem = identity(repo, model)

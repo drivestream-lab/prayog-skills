@@ -88,6 +88,29 @@ class AskTest(unittest.TestCase):
             self.assertIn("- rests-on: the middleware signs every path [observed: contract CTR-01]; "
                           "one deploy is cheaper to run [assumed: ASM-01]", log.read_text(encoding="utf-8"))
 
+    def test_a_quoted_source_with_a_semicolon_stays_one_fact(self) -> None:
+        """walk 1 (F79): a quoted source phrase holding `;` was split into fragments and refused bad-rests-on."""
+        sys.path.insert(0, str(ROOT))
+        from prayog import manifest as pm
+        items, errs = pm.rests_on('CTR-03 carries "the state; who moved it; when" [observed: the PRD, CTR-03]; '
+                                  "one deploy is cheaper [assumed: ASM-01]")
+        self.assertEqual(errs, [])
+        self.assertEqual([i["fact"] for i in items], ['CTR-03 carries "the state; who moved it; when"',
+                                                      "one deploy is cheaper"])
+        items, errs = pm.rests_on("a fact [observed: notes; page 2]; another [assumed]")
+        self.assertEqual((len(items), errs), (2, []))
+
+    def test_an_ids_name_stands_right_before_it(self) -> None:
+        """walk 1 (F26): bare SCP-02..04 were refused but a bare SCP-01 passed, because "item" stood somewhere in
+        the 40 characters before it."""
+        sys.path.insert(0, str(ROOT))
+        from prayog import manifest as pm
+        self.assertEqual(pm.unnamed_ids("The first release must carry this item and SCP-01; scope item SCP-02 "
+                                        "may flex, and item SCP-03 too; SCP-04 (offline and cancel) waits."), ["SCP-01"])
+        self.assertEqual(pm.unnamed_ids("Requirements REQ-07, REQ-09 and REQ-10 rest on it; requirement REQ-01 "
+                                        "(offered), REQ-05 (no penalty) and REQ-11 too"), [])
+        self.assertEqual(pm.unnamed_ids("see REQ-12 and REQ-13"), ["REQ-12", "REQ-13"])
+
     def test_a_pause_records_open_and_the_next_run_fills_it(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
@@ -243,6 +266,22 @@ class RoundNumbering(unittest.TestCase):
             self.assertIn("not recorded", r.stdout)
             self.assertEqual(log.read_text(encoding="utf-8"), before)
 
+    def test_a_finding_elsewhere_in_the_log_does_not_stop_the_record(self) -> None:
+        """walk 1 (F103): the help said "on any finding nothing is written", but a finding the log already had
+        elsewhere never stopped a record; the help now says so, and the exit stays 1 until the log is clean."""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
+            log.write_text(log.read_text(encoding="utf-8").replace("- targets: R18\n", ""), encoding="utf-8")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2",
+                                  "## Q2 — Second · round 1, 2 of 2")
+            r = run("record", str(log), text=second + META.format(answer="B"))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("the log still has findings", r.stdout)
+            self.assertIn("## Q2 — Second", log.read_text(encoding="utf-8"))
+            self.assertIn("already had elsewhere does not stop the record", run("record", "--help", text="").stdout)
+
     def test_a_when_over_several_lines_is_kept_whole(self) -> None:
         """walk 216 (L5): a When with bullets was cut to its first line while record printed PASS."""
         body = BODY.replace("**When:** contract CTR-01 is a public save; the middleware signs every path.",
@@ -277,6 +316,23 @@ class RoundNumbering(unittest.TestCase):
             self.assertEqual(text.count("## Q1 "), 1)
             self.assertNotIn("## Q2", text)
             self.assertIn("has no Q9", run("amend", str(log), "Q9", text=fixed + META.format(answer="A")).stdout)
+
+    def test_amend_open_corrects_an_open_entry_and_keeps_it_open(self) -> None:
+        """walk 1 (F87): an open packet entry could not be corrected — `amend --open` said "has no Q1 to amend"
+        and `amend` without it wanted an answer."""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            meta = META.replace("answer: {answer}\n", "")
+            self.assertEqual(run("record", str(log), "--open", text=BODY + meta).returncode, 0)
+            fixed = BODY.replace("one app keeps a single deploy", "one app keeps one deploy to run")
+            r = run("amend", str(log), "Q1", "--open", text=fixed + meta)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("one deploy to run", text)
+            self.assertEqual(text.count("## Q1 "), 1)
+            self.assertNotIn("## Q2", text)
+            self.assertRegex(text, r"- answer: *\n")
 
     def test_a_decision_never_rests_on_an_unchecked_fact(self) -> None:
         """walk 216 (L1): five decisions rested on code facts nobody checked; three were false."""

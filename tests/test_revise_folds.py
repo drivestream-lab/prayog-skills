@@ -48,7 +48,8 @@ class ReviseFolds(unittest.TestCase):
         self.assertEqual(self.unfolded(), [])
 
     def test_no_revise_asked_owes_nothing(self) -> None:
-        edit_manifest(self.report, lambda m: m.__setitem__("recommend", {**m["recommend"], "action": "reshape"}))
+        """a handover sends nothing back (a reshape does: tests/test_prd_folds.py StaleAfterReshape)."""
+        edit_manifest(self.report, lambda m: m.__setitem__("recommend", {**m["recommend"], "action": "handover"}))
         self.assertEqual(self.unfolded(), [])
 
     def test_a_carried_fact_keeps_its_words(self) -> None:
