@@ -331,6 +331,9 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
             fail(f"label missing name or color: {item!r}", errors)
         if not item.get("set_by"):
             fail(f"label {item.get('name')}: names who sets it (set_by)", errors)
+        if len(item.get("name") or "") > 50 or len(item.get("description") or "") > 100:
+            fail(f"label {item.get('name')}: GitHub takes a name of at most 50 characters and a description of "
+                 f"at most 100", errors)
         if item.get("cleared_by") and item["cleared_by"] != (github.get("check") or {}).get("name"):
             fail(f"label {item.get('name')}: cleared_by {item['cleared_by']!r} is not the generated check", errors)
     for name in ("task/verified", "wave/accepted"):

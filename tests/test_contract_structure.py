@@ -69,6 +69,9 @@ class ContractStructureTest(unittest.TestCase):
                 product="write-prd"),
             "superseded_drop_at: 'grounding' is not a gate id": lambda c: c["item_id"].update(
                 superseded_drop_at=["prd", "grounding"]),
+            "a description of at most 100": lambda c: c["bindings"]["github"]["labels"][0].update(
+                description="x" * 101),
+            "a name of at most 50": lambda c: c["bindings"]["github"]["labels"][0].update(name="x" * 51),
             "is not the generated check": lambda c: c["bindings"]["github"]["labels"][0].update(cleared_by="policy"),
             "set_by: non-author": lambda c: next(x for x in c["bindings"]["github"]["labels"]
                                                  if x["name"] == "task/verified").update(set_by="anyone"),
