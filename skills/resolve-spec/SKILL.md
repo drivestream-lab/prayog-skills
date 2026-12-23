@@ -6,7 +6,7 @@ description: >-
   on — every open assumption of a register, every open spike, every
   unanswered question (defaults too) and every `[assumed]` fact — and reviews
   the spec. The skill records each answer and the review; it decides nothing
-  for the owner. Use when the next steps names it.
+  for the owner. Use when a step's Next line names it.
 disable-model-invocation: true
 ---
 
@@ -105,7 +105,7 @@ answers carry `answered-by: owner`. For reference:
 |---|---|
 | contract-version | 3 |
 | skill | resolve-spec |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |

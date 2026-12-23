@@ -333,7 +333,7 @@ def prove_asks_cite_asking(name: str, text: str, errors: list[str]) -> None:
 END = re.compile(r"next-step\.md`?\s*§\s*End\b")
 # next-step.md § End's own wording: a skill cites the section, never paraphrases it (the paraphrases dropped
 # the NOT CHECKED HERE lines and the no-forge-block rule)
-END_COPY = ("Never improvise the next step", "(the lines from `Next for", "one line saying what this run")
+END_COPY = ("Never improvise the next step", "The step's ending, verbatim", "one line saying what this run")
 
 
 def prove_end_cites_next_step(name: str, text: str, errors: list[str]) -> None:
@@ -349,8 +349,8 @@ def prove_end_cites_next_step(name: str, text: str, errors: list[str]) -> None:
 
 START = re.compile(r"next-step\.md`?\s*§\s*Start\b")
 # next-step.md § Start's own commands: a skill cites the section, never restates them (walk 216: no skill said to
-# pass --model or to claim, so every run found the start steps by accident)
-START_COPY = ("prayog session --model", "prayog claim <step>", "Claim the step")
+# pass --model or to check its upstream, so every run found the start steps by accident)
+START_COPY = ("prayog session --model", "prayog upstream <step>", "Check the step's start")
 
 
 def prove_thin_brief_discovery(text: str, errors: list[str]) -> None:
@@ -1085,7 +1085,7 @@ def prove_prd_rejection(errors: list[str]) -> None:
 
 def prove_separation(errors: list[str]) -> None:
     """A skill owns its craft, not the workflow: no role names (they are the contract's — the stamp table and
-    examples excepted) and no instruction to run another skill next (the next steps is the frontier's)."""
+    examples excepted) and no instruction to run another skill next (the step's check names it)."""
     for p in sorted((ROOT / "skills").rglob("SKILL.md")):
         in_stamp = in_code = False
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
@@ -1100,7 +1100,8 @@ def prove_separation(errors: list[str]) -> None:
                 fail(f"{p.parent.name}: line {n} names a role ({LEAK_ROLE.search(line).group(0)}) — roles are the "
                      f"contract's; say the owner (decision_kinds) or the lane's role", errors)
             if LEAK_NEXT.search(line):
-                fail(f"{p.parent.name}: line {n} tells what to run next — the next steps (the frontier) does", errors)
+                fail(f"{p.parent.name}: line {n} tells what to run next — the step's check (prayog check) "
+                     f"names it", errors)
 
 
 def main() -> int:

@@ -45,7 +45,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `grounding-report` (`docs/grounding/{id}/report.md`), with the solution snapshot | no | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
@@ -178,7 +178,7 @@ Write these fields on `review.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

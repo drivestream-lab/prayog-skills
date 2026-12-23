@@ -163,7 +163,7 @@ def lint(path: Path) -> list[str]:
 
 
 def stale(path: Path) -> str:
-    """For the walk (prayog check reached_nodes, the frontier's why): a judgement of the promoted solution once
+    """For the walk record (prayog check <gate> --record, through reached_nodes): a judgement of the promoted solution once
     it returned as candidate 1 (no promoted solution) counts for nothing — '' when it stands."""
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {} if path.is_file() else {}
     gone = m.get("stage") == "promoted" and not (path.resolve().parent / f"{m.get('item')}.md").is_file()

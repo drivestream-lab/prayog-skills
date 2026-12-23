@@ -1,11 +1,10 @@
 """Every handover starts from the integration branch (references/sources.md § Upstream): a step's upstream gates are
-derived from its consumes; `prayog upstream` (run by `prayog claim` and every gate) reads each upstream paper on its
+derived from its consumes; `prayog upstream` (run at every step's start and by every gate) reads each upstream paper on its
 repo's integration branch as programme.json names it, and refuses one not there (unsigned-upstream) or changed there
 since the step read it (stale-upstream). Real git repos with develop and lane branches."""
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -97,8 +96,8 @@ class Programme(unittest.TestCase):
                                          f"docs/impact/{ID}.md": paper({"item": ID, "repos": []})}, "solution gate")
 
     def check(self, step: str, here: Path, contract: str | None = None) -> tuple[list[str], list[str]]:
-        from prayog.commands.frontier import Frontier
-        return pm.upstream_refusals(step, ID, here, KIND, Frontier(here, ID, KIND).cond, contract)
+        from prayog.item_facts import ItemFacts
+        return pm.upstream_refusals(step, ID, here, KIND, ItemFacts(here, ID).holds, contract)
 
     def codes(self, refuse: list[str]) -> list[str]:
         return sorted({r.split(":")[0] for r in refuse})
@@ -148,8 +147,8 @@ class Programme(unittest.TestCase):
                                  "commit": v1, "status": "signed"}]}
         git(self.api, "switch", "-q", "-c", f"{KIND}/{ID}")
         self.commit(self.api, {f"docs/spec/{ID}/spec.md": paper(manifest)}, "spec")
-        from prayog.commands.frontier import Frontier
-        gate = lambda: pm.gate_upstream_refusals("spec", ID, self.api, KIND, Frontier(self.api, ID, KIND).cond)  # noqa: E731
+        from prayog.item_facts import ItemFacts
+        gate = lambda: pm.gate_upstream_refusals("spec", ID, self.api, KIND, ItemFacts(self.api, ID).holds)  # noqa: E731
         self.assertEqual(gate(), [])
         self.sign_solution("v2")
         self.assertEqual(self.codes(gate()), ["stale-upstream"])
@@ -213,28 +212,22 @@ class Programme(unittest.TestCase):
         self.commit(self.api, {f"docs/grounding/{ID}/report.md": paper({"item": ID})}, "grounding, lane only")
         self.assertFalse(pm._git_out(self.api, "rev-parse", "-q", "--verify", f"develop:docs/grounding/{ID}/report.md"))
         self.assertEqual(self.check("write-spec", self.api)[0], [])
-        from prayog.commands.frontier import Frontier
-        self.assertEqual(pm.gate_upstream_refusals("spec", ID, self.api, KIND, Frontier(self.api, ID, KIND).cond), [])
+        from prayog.item_facts import ItemFacts
+        self.assertEqual(pm.gate_upstream_refusals("spec", ID, self.api, KIND, ItemFacts(self.api, ID).holds), [])
 
-    # ------------------------------------------------------------------ claim
-    def test_claim_refuses_a_step_whose_upstream_is_not_signed(self):
+    # ------------------------------------------------------------------ the step's start
+    def test_the_start_refuses_a_step_whose_upstream_is_not_signed(self):
         git(self.api, "switch", "-q", "-c", f"{KIND}/{ID}")
-        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_COMMITTER_NAME": "t"}
-        git(self.api, "config", "user.name", "t")
-        git(self.api, "config", "user.email", "t@example.com")
-        run = lambda: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "claim", "ground-solution", ID,  # noqa: E731
-                                      "--repo", str(self.api)], capture_output=True, text=True, env=env)
+        run = lambda: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "upstream", "ground-solution",  # noqa: E731
+                                      ID, "--repo", str(self.api)], capture_output=True, text=True)
         out = run()
         self.assertEqual(out.returncode, 1, out.stdout)
-        self.assertIn("REFUSED  unsigned-upstream:", out.stdout)
-        self.assertIn("nothing claimed", out.stdout)
+        self.assertIn("REFUSE  unsigned-upstream:", out.stdout)
         self.sign_solution()
         out = run()
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        cli = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "upstream", "ground-solution", ID,
-                              "--repo", str(self.api)], capture_output=True, text=True)
-        self.assertIn(f"PASS  upstream of /ground-solution for {ID}", cli.stdout)
-        self.assertIn(f"source: impact tst-design docs/impact/{ID}.md", cli.stdout)
+        self.assertIn(f"PASS  upstream of /ground-solution for {ID}", out.stdout)
+        self.assertIn(f"source: impact tst-design docs/impact/{ID}.md", out.stdout)
 
 
 if __name__ == "__main__":

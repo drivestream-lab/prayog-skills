@@ -16,23 +16,23 @@ __all__ = [
 ]
 
 
-def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = None,
-              notes: list[str] | None = None, questions: str = "", at: str | None = None) -> list[str]:
-    """The crisp run ending (references/next-step.md), derived from the workflow.
-
-    `Next:` is one line — a chain with arrows when the next authoring step is
-    behind a pull request and a gate — then `Also:` for other programme repos
-    and `Notes:` for should-fix items, each only when there is something to say.
-    `at`: the workflow stage the step ran in (workflow.yaml `stage`), for a step whose outcome leads elsewhere at
-    each stage (steps.<step>.stages).
+def next_step(stage: str, outcome: str, iid: str, *, path: Path, here: Path | None = None,
+              others: list[str] | None = None, notes: list[str] | None = None, questions: str = "",
+              at: str | None = None) -> list[str]:
+    """The run's one `Next:` line (references/next-step.md § End), from the step's handoff outcome through the
+    contract: `Next: <command> in <repo> — <why>`. A chain with arrows when the outcome leads through a pull
+    request and a gate. The why is the outcome, then the paper's own reason (the judge's failing rows and its
+    recommend reasons), the should-fix notes and the other repos the step names. `path`: the step's paper; `here`:
+    the repo the line starts in (default: the paper's); `at`: the workflow stage the step ran in
+    (steps.<step>.stages).
     """
     c = pm.contract()
-    nodes, roles = c["nodes"], c["skill_roles"]
+    nodes = c["nodes"]
+    here = here or pm.docs_root(path)
     target = pm.outcome_target(stage, outcome, at) if stage in c["skills"] else \
         (nodes.get(stage, {}).get("outcomes") or {}).get(outcome)
     chain: list[str] = []
-    commit_first = ((nodes.get(stage, {}).get("forge") or {}).get("commit_workspace") == "required"
-                    and nodes.get(target or "", {}).get("type") != "external-action" and target != stage)
+    runs_in, judged = here.name, False
     while target and len(chain) < 6:
         node = nodes.get(target, {})
         kind = node.get("type")
@@ -40,14 +40,11 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
             chain = [f"answer the blocking questions in {questions or 'questions.md'}, then /{stage} {iid}"]
             break
         if kind == "skill":
-            role = roles.get(target, "")
-            judge = any(l.get("judge") == target for l in c["lanes"].values())
-            if chain:
-                chain.append(f"/{target} {iid} ({role})")
-            elif judge:
-                chain.append(f"/{target} {iid} — {role}, in a new chat or a sub-agent given only the files")
-            else:
-                chain.append(f"/{target} {iid} — {role}, this repo")
+            word = _target_stage(stage, at, outcome, target)
+            if not chain:
+                runs_in = _runs_in(target, here)
+                judged = any(lane.get("judge") == target for lane in c["lanes"].values())
+            chain.append(f"/{target} {iid}" + (f" {word}" if word else ""))
             break
         if kind == "external-action":
             chain += ["/commit-workspace", "/open-pr"]
@@ -56,17 +53,68 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
         if (node.get("forge") or {}).get("sync_board"):
             chain.append("/sync-board")
         elif kind == "stop":
-            chain = [f"nothing for {iid} in this repo"]
+            chain = [f"nothing for {iid}"]
             break
         target = (node.get("outcomes") or {}).get("pass")
-    if commit_first:
-        chain.insert(0, "/commit-workspace")
-    out = ["Next: " + " → ".join(chain)]
-    if others:
-        out.append("Also: " + "; ".join(f"/ground-solution {iid} — in {o}" for o in others))
-    if notes:
-        out.append("Notes: " + "; ".join(notes))
-    return out
+    chain = chain or [f"nothing for {iid}"]
+    line = chain[0] + f" in {runs_in}" + (", in a new chat or a sub-agent given only the files" if judged else "")
+    line += "".join(f" → {x}" for x in chain[1:])
+    reason = paper_reason(path, outcome)
+    why = [f"/{stage}" + (f" {at}" if at else "") + f" {outcome}" + (f": {reason}" if reason else "")]
+    why += list(notes or [])
+    why += [f"also /ground-solution {iid} in {', '.join(others)}"] if others else []
+    return ["Next: " + line + " — " + "; ".join(why)]
+
+
+def _target_stage(stage: str, at: str | None, outcome: str, target: str) -> str | None:
+    """The stage word a handed-forward command carries (/write-prd {id} promote): the kind graph's next node after
+    the step's own, when it is a later stage of the target skill. A send-back (findings) runs the target at its own
+    first stage, as the skill picks it."""
+    if outcome == pm.handoff_outcome("review_outcome", "findings"):
+        return None
+    from prayog import graph
+    me = f"{stage}@{at}" if at else stage
+    for blocks in pm.contract()["kind_graphs"].values():
+        flat = graph.flat(blocks)
+        b = next((x for x in flat if graph.node_name(x) == me), None)
+        skill, _, st = str((b or {}).get("next") or "").partition("@")
+        if skill == target and st:
+            first = next(x.get("stage") for x in flat if x.get("skill") == target)
+            return st if st != first else None
+    return None
+
+
+def _runs_in(node: str, here: Path) -> str:
+    """The repo a step runs in: the meta or the solution-design repo for a step of that role's profile
+    (role_profiles), when it is cloned beside this one; else this repo."""
+    prof = (pm.contract()["nodes"].get(node) or {}).get("profile")
+    role = next((r for r, q in pm.contract()["role_profiles"].items() if q == prof), None)
+    home = None
+    if role == "meta":
+        home = pm.programme_meta(here)
+    elif role == pm.DESIGN_ROLE:
+        try:
+            home = pm.design_repo(here)
+        except pm.DesignRepoError:
+            home = None
+    return (home or here).name
+
+
+def paper_reason(path: Path, outcome: str, n: int = 200) -> str:
+    """The paper's own one-line reason for its outcome: a judge's failing rows when it sends the work back, then
+    its recommend reasons; '' when the paper gives none."""
+    doc = pm.artifact_doc(path) if path.is_file() else {}
+    failing = []
+    if outcome != "pass":
+        failing = [f"candidate {c.get('n')} {rid}" for c in doc.get("candidates") or [] if isinstance(c, dict)
+                   for rid, row in (c.get("rows") or {}).items()
+                   if isinstance(row, dict) and row.get("verdict") == "FAIL"]
+        rows = doc.get("rows") if isinstance(doc.get("rows"), dict) else {}
+        failing += [rid for rid, row in rows.items() if isinstance(row, dict) and row.get("verdict") == "FAIL"]
+    reasons = [" ".join(str(r["text"]).split()) for r in ((doc.get("recommend") or {}).get("reasons") or [])
+               if isinstance(r, dict) and r.get("text")]
+    text = "; ".join(([f"failing {', '.join(failing)}"] if failing else []) + reasons)
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + " …"
 
 
 def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
@@ -84,7 +132,7 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
         for w in warnings():
             print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
-    if not bad and after_pass and len(argv) == 2:   # the next step is prayog check's (the frontier), never a lint's
+    if not bad and after_pass and len(argv) == 2:   # the next step is prayog check's, never a lint's
         print()
         print("\n".join(ln for ln in after_pass(Path(argv[1])) if not ln.startswith("Next:")))
     sys.stdout.flush()
@@ -405,7 +453,7 @@ def ending(path: Path, skill: str, iid: str, stage: str | None = None) -> list[s
     stage the step ran in, for a staged step)."""
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     outcome = str((m.get("handoff") or {}).get("outcome") or "pass")
-    return next_step(skill, outcome, iid, at=stage) + handoff_line(skill, outcome, path)
+    return next_step(skill, outcome, iid, path=path, at=stage) + handoff_line(skill, outcome, path)
 
 
 def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = None) -> bool:
@@ -465,8 +513,8 @@ def gate_main(argv: list[str], module: str, doc: str) -> int:
             per = instance and "instance" in inspect.signature(mod.gate).parameters
             refuse += mod.gate(iid, kind, repo, gate, instance=instance) if per else mod.gate(iid, kind, repo, gate)
             source_risks = pm.gate_callouts(gate, iid, repo, instance)  # references/sources.md
-            from prayog.commands.frontier import Frontier
-            refuse += pm.gate_upstream_refusals(gate, iid, repo, kind, Frontier(repo, iid, kind).cond, instance)
+            from prayog.item_facts import ItemFacts
+            refuse += pm.gate_upstream_refusals(gate, iid, repo, kind, ItemFacts(repo, iid).holds, instance)
             drops, unconfined = pm.gate_drops(gate, iid, kind, repo, instance)
             refuse += unconfined
         for r in refuse:

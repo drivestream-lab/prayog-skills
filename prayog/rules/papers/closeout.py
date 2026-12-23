@@ -225,8 +225,8 @@ def after_pass(path: Path) -> list[str]:
     then = (f"cut {integ} from the tip of {branch('feature', id=iid)} → /open-pr (integrate PR {integ} → "
             f"{branch('integration')}) → {pm.gate_decider('integrate', kind)} approves it → merge") \
         if last else f"/build-task {iid} (software-engineer, wave {wave + 1})"
-    line = (f"Next: /commit-workspace → /open-pr (closeout PR {f.get('head_ref')} → {f.get('base_ref')}) → {close} "
-            f"→ /sync-board {iid} → {then}")
+    line = (f"Next: /commit-workspace in {repo.name} → /open-pr (closeout PR {f.get('head_ref')} → "
+            f"{f.get('base_ref')}) → {close} → /sync-board {iid} → {then} — /{SKILL} W{wave} pass")
     return [line] + pm.handoff_line(SKILL, "pass", path)
 
 

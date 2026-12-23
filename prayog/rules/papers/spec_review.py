@@ -172,6 +172,6 @@ def after_pass(path: Path) -> list[str]:
              if isinstance(r, dict) and r.get("severity") == "should-fix"] if action == "pass" else None
     g = root / "docs" / "grounding" / own / "report.md"
     programme = (pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("programme_repos") if g.is_file() else None
-    return pm.next_step(SKILL, outcome, own, notes=notes,
+    return pm.next_step(SKILL, outcome, own, path=path, notes=notes,
                         others=pm.other_repos(pm.impacted(root, own), repo, programme, root=root,
                                                           iid=own) if action == "pass" else None) + pm.handoff_line(SKILL, outcome, path)

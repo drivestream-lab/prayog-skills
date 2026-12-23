@@ -12,9 +12,8 @@ disable-model-invocation: true
 > **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
 
 Commits the workspace papers a step produced (the step's forge policy
-`commit_workspace`). It is not a graph node and takes no claim: it carries
-out the policy of the step that just passed, whose check released that
-step's claim.
+`commit_workspace`). It is not a graph node: it carries out the policy of
+the step that just passed.
 
 ## NON-NEGOTIABLE
 
@@ -58,7 +57,7 @@ step's claim.
    re-check the step (NON-NEGOTIABLE 2).
 2. Determine includable paths (NON-NEGOTIABLE 7). Never the rest of the
    dirty tree.
-3. Bind the head: the branch `prayog claim` names for the step (contract
+3. Bind the head: the step's lane branch, the one `prayog upstream` names for the step (contract
    `branches`); a step with none of its own (triage) commits on the item's
    work branch `{kind}/{id}`. Never the integration branch (papers reach it
    only through a gate; `on-integration`). Create the branch from the
@@ -83,6 +82,6 @@ step's claim.
 2. Not a graph node: it carries out the policy of the step that names it
    (`forge.action` or `forge.commit_workspace`); the programme continues on
    that step's outcome.
-3. End with the item's next steps, now that the papers are committed: run
-   `python3 prayog-skills/bin/prayog frontier {id}` and copy its lines verbatim
-   (`prayog-skills/references/next-step.md`). Never summarise them in prose.
+3. End with the step's `Next:` line, now that its papers are committed: run
+   `python3 prayog-skills/bin/prayog check {step} {id}` again and copy its `Next:` line verbatim
+   (`prayog-skills/references/next-step.md` § End). Never summarise it in prose.

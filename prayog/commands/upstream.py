@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Check a step's upstream before it starts: every paper it consumes that another gate signs, read on its repo's
-integration branch.
+"""Check a step before it starts: it runs on its lane's branch, and every paper it consumes that another gate signs
+is read on its repo's integration branch.
 
-Usage: prayog upstream <step> <id> [--contract CTR] [--repo PATH]
+Usage: prayog upstream <step> [<id>] [--contract CTR] [--repo PATH]
+
+The item id is optional: inferred from the checked-out branch, else the only item in the repo (as prayog check);
+several → the choices are listed (exit 2).
 
 Every handover starts from the integration branch (references/sources.md § Upstream). The step's upstream is
 derived from the contract: each artifact it consumes (steps.<step>.consumes) that a gate other than its own signs,
@@ -17,6 +20,10 @@ Each paper is read with `git show <integration>:<path>`, the integration branch 
 branch, origin/HEAD, the release branch or HEAD. A directory that is no git checkout is read as it is.
 
 Refusals:
+  wrong-branch                a lane step on any branch but its lane's (the integration branch, or a branch of the
+                              agent's own making): its papers go to their pull request, never straight to the
+                              integration branch — it names the lane's branch to switch to (solution/plan/ux:
+                              {kind}/{id}-{lane}; contract: {kind}/{id}-contract-{contract}; pm and spec: {kind}/{id})
   unsigned-upstream           the paper is not on its repo's integration branch, or the repo is not cloned beside
   stale-upstream              a paper of the step records (sources) a commit whose content differs from the
                               integration branch's now
@@ -25,11 +32,13 @@ Refusals:
                               does not have it
 
 On PASS it prints a `source:` line per paper read — artifact, repo, path and the integration branch's commit: the
-rows the step records in its manifest `sources`. prayog claim runs this check; so does every gate (prayog check
-<gate>). Exit 0 on PASS, 1 when refused, 2 on a usage error. Stdlib only.
+rows the step records in its manifest `sources`. Every step's Start runs it (references/next-step.md § Start); every
+gate runs the upstream check again (prayog check <gate>). Exit 0 on PASS, 1 when refused, 2 on a usage error.
+Stdlib only.
 """
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from prayog import manifest as pm
@@ -46,12 +55,22 @@ def main(argv: list[str]) -> int:
             return 2
         else:
             args.append(a)
+    repo = Path(opts.get("--repo") or ".").resolve()
+    if len(args) == 1 and args[0] in pm.contract()["nodes"]:  # the item is optional: inferred like prayog check
+        from prayog.item_facts import item_here
+        found, choices = item_here(repo)
+        if not found:
+            print(f"Which item? {', '.join(choices) if choices else 'none found here'} — "
+                  f"prayog upstream {args[0]} <id>")
+            return 2
+        args.append(found)
     if len(args) != 2 or args[0] not in pm.contract()["nodes"] or not pm.item_id_ok(args[1]):
         print(__doc__)
         return 2
     step, iid = args
-    repo = Path(opts.get("--repo") or ".").resolve()
-    refuse, reads = check(step, iid, repo, opts.get("--contract"))
+    refuse, reads = wrong_branch(step, iid, repo, opts.get("--contract")), []
+    if not refuse:
+        refuse, reads = check(step, iid, repo, opts.get("--contract"))
     for r in refuse:
         print(f"REFUSE  {r}")
     for r in reads if not refuse else []:
@@ -62,6 +81,47 @@ def main(argv: list[str]) -> int:
 
 def check(step: str, iid: str, repo: Path, contract: str | None = None) -> tuple[list[str], list[str]]:
     """(refusals, source lines) for the step's upstream, as the item runs (its kind's path and conditions)."""
-    from prayog.commands.frontier import Frontier
+    from prayog.item_facts import ItemFacts
     kind, _ = pm.resolve_kind(repo, iid)
-    return pm.upstream_refusals(step, iid, repo, kind, Frontier(repo, iid, kind).cond, contract)
+    return pm.upstream_refusals(step, iid, repo, kind, ItemFacts(repo, iid).holds, contract)
+
+
+def wrong_branch(step: str, iid: str, repo: Path, contract: str | None = None) -> list[str]:
+    """A lane step runs on its lane's branch: anywhere else (the integration branch, a branch of its own making)
+    is refused, naming the branch to switch to. [] for a step with no paper branch, or an item of no known kind."""
+    kind, _ = pm.resolve_kind(repo, iid)
+    want = lane_branch(step, iid, kind, contract) if kind else None
+    here = _git(repo, "branch", "--show-current")
+    if not want or here == want:
+        return []
+    exists = bool(_git(repo, "rev-parse", "--verify", "-q", want))
+    roles = pm.contract()["branches"]["roles"]
+    fixed = {str(r.get("default")) for r in roles.values() if "{" not in str(r.get("default"))} \
+        | {pm.integration_name(repo) or ""}
+    where = f"never straight to {here}" if here in fixed else f"not {here}"
+    return [f"wrong-branch: on {here or 'no branch'}: /{step} papers go on {want} (their pull request), {where} — "
+            f"git switch {'' if exists else '-c '}{want}, then run prayog upstream {step} {iid} again"]
+
+
+def lane_branch(step: str, iid: str, kind: str, contract: str | None = None) -> str | None:
+    """The branch a step's papers go on (contract branches + the step's lane), or None when the step has no
+    paper branch of this kind (build and integrate steps pick task/closeout/integrate branches themselves)."""
+    c = pm.contract()
+    lane = ((c.get("nodes") or {}).get(step) or {}).get("lane")
+    b = c["branches"]
+    if lane in (b.get("lanes") or []):
+        pat = b["lane"].replace("{lane}", lane)
+    elif lane == "contract":
+        if not contract:
+            return None
+        pat = b["contract_lane"].replace("{contract}", contract)
+    elif lane in ("pm", "spec"):
+        pat = b["work"]
+    else:
+        return None
+    return pat.replace("{kind}", kind).replace("{id}", iid)
+
+
+def _git(repo: Path, *a: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""

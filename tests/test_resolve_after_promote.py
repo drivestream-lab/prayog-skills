@@ -1,6 +1,5 @@
 """The pm lane's owner resolves after promote (/resolve-decisions between write-prd promote and the judgement of the
-promoted PRD); a changed answer on the promoted PRD is minor and the fold folds it. And the frontier after a major
-judgement and after the return."""
+promoted PRD); a changed answer on the promoted PRD is minor and the fold folds it."""
 import sys
 import tempfile
 import unittest
@@ -9,7 +8,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_prd_return import ID, Walk, manifest, write_manifest  # noqa: E402
 
-from prayog.commands import frontier  # noqa: E402
 from prayog.rules.papers import prd, questions, readiness  # noqa: E402
 
 CHANGED = """
@@ -201,35 +199,6 @@ class InSessionOnThePromotedPrd(unittest.TestCase):
             m["decisions"].append({"id": "PDC-08", "kind": "success", "source_stage": "owner", "q": "Q1"})
             write_manifest(w.live, m)
             self.assertFalse([e for e in prd.lint(w.live) if e.startswith("review-unfolded")])
-
-
-class FrontierAfterMajor(unittest.TestCase):
-    def test_after_a_major_judgement_pending_names_write_prd_not_promote(self):
-        with tempfile.TemporaryDirectory() as d:
-            w = Walk(Path(d))
-            w.major()
-            w.commit("major")
-            pending = next(ln for ln in w.box().splitlines() if ln.startswith("- Pending"))
-            self.assertIn("lane: /write-prd,", pending)
-            self.assertNotIn("/write-prd promote", pending)
-
-    def test_after_the_return_the_loop_is_candidate_ones_and_the_why_says_returned(self):
-        with tempfile.TemporaryDirectory() as d:
-            w = Walk(Path(d))
-            w.major()
-            w.back()
-            w.commit("returned")
-            fr = frontier.Frontier(w.meta, ID, "initiative").run()
-            loop = next(lp for lp in fr["loops"] if lp["node"] == "run-readiness")
-            self.assertEqual((loop["stage"], loop["outcome"], loop["author"]), ("candidate-1", None, "write-prd"))
-            box = frontier.render(fr)
-            self.assertIn("- Loop: /write-prd ↔ /run-readiness candidate-1", box)
-            run = next(ln for ln in box.splitlines() if ln.startswith("- Run /run-readiness"))
-            self.assertIn("Why: returned: the promoted PRD was judged major — candidate 1 again", run)
-            self.assertNotIn("bad-stage", run)
-            done = next(ln for ln in box.splitlines() if ln.startswith("- Done"))
-            self.assertNotIn("round so far", done)   # no round of the new pass has run yet
-            self.assertNotIn("candidate-1 (", done)
 
 
 if __name__ == "__main__":

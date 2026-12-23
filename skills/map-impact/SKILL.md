@@ -37,7 +37,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | the code of every service repo: one code-access source at least | context | `prayog-skills/references/code-access.md` |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §
@@ -141,7 +141,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | map-impact |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind |
 | repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |

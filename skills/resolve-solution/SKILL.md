@@ -7,7 +7,7 @@ description: >-
   solution — every gap the chosen design leaves open and everything the lanes
   after the gate will need, put one at a time with a recommendation, pros and
   cons. The skill records each answer and the review, and folds none. Use when
-  the next steps names it.
+  a step's Next line names it.
 disable-model-invocation: true
 ---
 
@@ -111,7 +111,7 @@ answers carry `answered-by: owner`. For reference:
 |---|---|
 | contract-version | 3 |
 | skill | resolve-solution |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind |
 | repo | `owner/name` of the solution-design repo |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |

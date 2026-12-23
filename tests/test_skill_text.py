@@ -263,7 +263,7 @@ class TextTest(unittest.TestCase):
                 self.assertTrue(errors, needle)
 
     def test_a_skill_starts_by_citing_next_step_start_and_never_restates_it(self) -> None:
-        """walk 216 (L15): no skill said to pass --model or to claim; the start steps are next-step.md's."""
+        """walk 216 (L15): no skill said to pass --model or to check its upstream; the start steps are next-step.md's."""
         sys.path.insert(0, str(ROOT / "tools"))
         import prove_skills
         errors: list[str] = []

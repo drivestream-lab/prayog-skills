@@ -909,7 +909,7 @@ RETURNED = "returned: the promoted PRD was judged major — candidate 1 again"
 
 
 def stale(path: Path) -> str:
-    """For the walk (prayog check reached_nodes, the frontier's why): why a paper of an earlier pass counts for
+    """For the walk record (prayog check <gate> --record, through reached_nodes): why a paper of an earlier pass counts for
     nothing — '' when it is this pass's."""
     return f"{RETURNED}; {path.name} is of the pass before, written again in this one" if superseded(path) else ""
 
@@ -1233,7 +1233,7 @@ def main(argv: list[str]) -> int:
         for w in warns:
             print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
-    if not bad and gate is None and len(args) == 1:   # the next step is prayog check's (the frontier)
+    if not bad and gate is None and len(args) == 1:   # the next step is prayog check's
         print()
         print("\n".join(ln for ln in after_pass(Path(args[0])) if not ln.startswith("Next:")))
     return 1 if bad else 0

@@ -49,7 +49,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): each one this repo provides or consumes | no | its provider's integration branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
@@ -193,7 +193,7 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 |---|---|
 | contract-version | 3 |
 | skill | write-spec |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

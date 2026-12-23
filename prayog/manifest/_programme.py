@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 __all__ = ['PROGRAMME_JSON', 'DESIGN_ROLE', 'DesignRepoError', 'programme', 'beside', 'programme_meta', 'meta_name', 'app_roles',
-           'design_repo', 'design_name', 'service_repos', 'target_problems', 'setup_needed', 'catalog_fingerprints',
+           'design_repo', 'design_name', 'service_repos', 'target_problems', 'catalog_fingerprints',
            'catalog_drift']
 
 PROGRAMME_JSON = ".prayog/programme.json"
@@ -88,7 +88,7 @@ def design_name(here: Path) -> str | None:
 
 def target_problems(meta: Path, repos: list[str], where: str) -> list[str]:
     """A repo work may not land in: archived (retired) or external (a reference only). A repo programme.json does
-    not list yet is allowed — the setup creates it before build (waiting-on-setup)."""
+    not list yet is allowed — the setup creates it before build."""
     known = programme(meta).get("repos") or {}
     errs = []
     for name in dict.fromkeys(str(r).split("/")[-1] for r in repos):
@@ -100,23 +100,6 @@ def target_problems(meta: Path, repos: list[str], where: str) -> list[str]:
             errs.append(f"external-repo: {where} names {name}, an external repo the programme only references — "
                         f"name the programme repo that changes, and keep {name} as a dependency")
     return errs
-
-
-def setup_needed(meta: Path | None, name: str) -> dict | None:
-    """What the setup must do before work lands in a repo, or None when the repo is live: {repo, status, role,
-    stack, team} (the team is the catalogue's owner); status is `missing` when programme.json does not list it."""
-    entry = (programme(meta).get("repos") or {}).get(name)
-    if entry is not None and entry.get("status", "live") == "live":
-        return None
-    team = ""
-    if meta is not None:
-        from prayog import yamlread
-        files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
-        services = ((yamlread.load_file(files[0]) or {}).get("services") or {}) if files else {}
-        team = str((services.get(name) or {}).get("owner") or "")
-    entry = entry or {}
-    return {"repo": name, "status": entry.get("status", "missing"), "role": entry.get("role", ""),
-            "stack": entry.get("stack", ""), "team": team}
 
 
 def service_repos(meta: Path) -> set[str]:

@@ -175,8 +175,8 @@ on meta; the impact map, solution, plan and ux stay until closure on the
 solution-design repo. Closure is one pull request per repo whose role holds a
 paper it drops (policy.json `gates.closure.drops` lists that repo's own);
 a service keeps nothing to closure. A stopped item (its owner chose stop, or
-a step's outcome led to stop) runs nothing more: `prayog frontier` offers a
-closure in each repo that still holds its papers, dropping them.
+a step's outcome led to stop) runs nothing more: the closure gate's pull request
+in each repo that still holds its papers drops them.
 
 | Paper | Path | Keep? | Gone at |
 |---|---|---|---|
@@ -288,8 +288,8 @@ must change, a spec that cannot be built as written, a broken order, a blocker,
 or work that is really another kind? Run `/correct-course {id}` in the repo
 where you found it. It asks what changed in one sentence, raises one question of
 the right kind to its owner (the contract's `decision_kinds`) in the log of the
-lane that reopens, and stops; the frontier then shows the question as blocking
-and who answers it. It never decides the change. Its route table is in
+lane that reopens, and stops; the question stands blocking in that log, naming
+who answers it. It never decides the change. Its route table is in
 [`skills/correct-course/SKILL.md`](../skills/correct-course/SKILL.md); every row
 is walked in `tests/fixtures/correct-course/routes.json`.
 
@@ -300,7 +300,10 @@ validator the workflow names for that node (`validator:`) on the artifact it
 hands off (`handoff_from`). That is the same check the skill's agent ran. Use it
 to verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
 decider and an automated walker all get the same verdict, findings, `Next:` and
-`Handoff:`. For any gate it checks the gate from its contract declaration
+`Handoff:`. A step's PASS ends with `Commit first:` (its papers git has not committed, when
+there are some) and one `Next: <command> in <repo> — <why>` line from the step's own handoff
+outcome through the contract. Nothing else decides what runs next: the person, or the agent
+they run, does. For any gate it checks the gate from its contract declaration
 (`prayog-skills/references/gate-script.md`):
 
 - the item's kind path;
@@ -333,5 +336,7 @@ exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wav
 `prayog upstream <step> <id> [--contract CTR]` checks a step's upstream: every paper it consumes that
 another gate signs, read on its repo's integration branch (programme.json's `branches.integration`, fetched
 first), refused `unsigned-upstream` when not there and `stale-upstream` when it changed since the step read it
-(`references/sources.md` § Upstream). `prayog claim` runs it before a step starts; every gate runs it again.
+(`references/sources.md` § Upstream); it also refuses a lane step on any branch but its lane's (`wrong-branch`,
+naming the branch). Every step's start runs it (`references/next-step.md` § Start); every gate runs the upstream
+check again.
 `prayog receipt <gate> <id>` reads a gate's merged pull request for the item, by hand.

@@ -1,5 +1,5 @@
 """The repo lifecycle in the lanes (#241): no new work lands in an archived repo, an external repo is a reference
-only, a repo the setup has not created yet is allowed until build (waiting-on-setup, tests/test_frontier.py), and a
+only, a repo the setup has not created yet is allowed until build, and a
 paper a newer prayog wrote is refused with the fix. The outline names no repos (walk 216, L8: its budget is appetite in weeks),
 so the target check runs where repos are first named — the impact map (tests/test_impact_lint.py) and the plan."""
 from __future__ import annotations

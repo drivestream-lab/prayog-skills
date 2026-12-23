@@ -57,7 +57,7 @@ task branch). The task to pick is one whose ticket the board shows `ready`.
 | `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): required for each one the task's wave `needs`, at the commit `prayog lint task plan` prints | no | its provider's integration branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
@@ -123,7 +123,7 @@ Follow these steps in order. They are not advice.
     `spec-change`, `blocked` or `reclassify` question in the record with no
     answer) is never fixed by you: stop (§ Stop) mentioning the team the
     finding names; the owner answers in person, then re-run.
-13. **Hold again**, then end the run with what `prayog check` printed: its next steps
+13. **Hold again**, then end the run with what `prayog check` printed: its Next line
     names what comes next, including the forge step for the record's
     `handoff.forge` (§ End of run).
 
@@ -206,7 +206,7 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | build-task |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind |
 | repo | `owner/name` of this service repo |
 | role | software-engineer |

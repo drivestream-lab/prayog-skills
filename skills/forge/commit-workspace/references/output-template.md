@@ -22,5 +22,5 @@ print a handoff block in chat: the step's own manifest carries the handoff.
 |-------|-------|
 | Reason | policy `required` and nothing includable / policy `disabled` / the step's check did not pass |
 
-The programme continues on the step's outcome: the next steps after the
-commit are the frontier's (`prayog frontier {id}`), copied verbatim.
+The programme continues on the step's outcome: after the commit, the step's
+check (`prayog check {step} {id}`) ends with its `Next:` line, copied verbatim.

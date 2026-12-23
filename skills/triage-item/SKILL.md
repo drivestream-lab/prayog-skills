@@ -154,7 +154,7 @@ Attributes (zero or more): `security`, `performance`, `infrastructure`,
 `docs`.
 
 Each kind's path is its graph in `workflow.yaml`; this skill names no step
-after it (the next steps do, `next-step.md` § End).
+after it (its check's Next line does, `next-step.md` § End).
 
 ## Outputs
 
@@ -204,7 +204,7 @@ issue).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the recorded kind |
 | repo | the repo that holds the intake issue, as owner/name (`wrong-repo`) |
 | intake-digest | from `prayog stamp --intake`: the sha256 of the stored intake (`intake-changed`) |

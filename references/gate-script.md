@@ -80,7 +80,7 @@ decider team approves the head after the drop with that in front of them.
 ## Receipts
 
 A step's upstream is checked on the integration branch (`sources.md` §
-Upstream: `prayog upstream`, run by `prayog claim` and every gate). The receipt
+Upstream: `prayog upstream`, run at every step's start and by every gate). The receipt
 is a different read, by hand — a gate's merged pull request:
 
 ```

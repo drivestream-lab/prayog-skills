@@ -81,7 +81,7 @@ lists only the papers of this repo's role.
 
 | Status | The lanes |
 |--------|-----------|
-| `planned` | may be named by a shape, solution or plan; build waits (`waiting-on-setup`, naming repo, role, stack and owner team) until the setup creates it |
+| `planned` | may be named by a shape, solution or plan; nothing builds in it until the setup creates it |
 | `live` | takes work once cloned beside the meta repo |
 | `archived` | takes no new work (`archived-repo`); the repo that replaced it is named instead |
 | `external` | a reference only (`external-repo`): a dependency, never a target |

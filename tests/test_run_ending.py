@@ -17,7 +17,7 @@ def run(command: str, *args: str) -> str:
 
 
 class RunEndingTest(unittest.TestCase):
-    """A lint names its handoff; the next step is prayog check's (the frontier), never the lint's (walk 1, F40)."""
+    """A lint names its handoff; the next step is prayog check's, never the lint's (walk 1, F40)."""
 
     def test_a_live_prd_ends_with_its_handoff(self) -> None:
         out = run("lint", "prd", str(FIX / "promote" / "good-follow" / "docs" / "prd" / "INIT-FX-010.md"))

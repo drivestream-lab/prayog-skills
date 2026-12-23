@@ -119,19 +119,6 @@ class RefutedReplaced(unittest.TestCase):
         errs, wrong = self.next_step()
         self.assertEqual(wrong, [], errs)
 
-    def test_a_reshape_the_outline_has_since_carried_stands(self):
-        """walk 1: once the outline carried the reshaping answer, the committed reshape report failed
-        wrong-next-step (the facts now said revise) and NEXT sent the item back to /run-readiness."""
-        self.answer()
-        self.log.write_text(self.log.read_text().replace("- applies-to: 1\n", "- applies-to: 1\n- supersedes: outline Q6\n", 1))
-        self.recommend("reshape", None)
-        outline = self.report.parents[2] / "outline" / f"{ID}.md"
-        outline.parent.mkdir(parents=True, exist_ok=True)
-        outline.write_text('# Outline\n\n## manifest\n\n```json\n{"questions": [{"id": "Q9", "carried_from": '
-                           '"readiness Q1"}]}\n```\n')
-        errs, wrong = self.next_step()
-        self.assertEqual(wrong, [], errs)
-
     def test_a_budget_answer_never_replaces(self):
         self.answer(kind="budget")
         self.recommend("reshape", None)

@@ -42,7 +42,7 @@ specified and names what is still waiting.
 | Key | Rule |
 |---|---|
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the solution and at least one signed work manifest are mandatory; one row per repo's work manifest |
-| `covers`, `waiting` | every impacted repo is in exactly one: covered (its spec is signed) or waiting; never an archived repo (`archived-repo`) or an external one (`external-repo`). Build in a repo the setup has not created yet waits (`waiting-on-setup`, naming repo, role, stack and team) |
+| `covers`, `waiting` | every impacted repo is in exactly one: covered (its spec is signed) or waiting; never an archived repo (`archived-repo`) or an external one (`external-repo`). Nothing builds in a repo the setup has not created yet |
 | `order[]` | every wave of every covered repo once, earliest first |
 | `order[].enables` | what the wave switches on for users, in the team's words — such a wave comes after every provider it needs is **live**, not only signed |
 | `order[].after` | (optional) waves that must be live before this one switches on, whatever their contracts say: a reader that must accept before this writer sends (`early-enable`) |

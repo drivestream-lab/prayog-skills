@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from prayog.commands import check
-from prayog.commands import frontier
 from prayog import manifest as pm
 from prayog.commands import send_back
 from prayog import session
@@ -69,15 +68,8 @@ class SendBack(unittest.TestCase):
         self.work.write_text(f"v{n}")
         self.review.write_text(f"r{n}")
 
-    def frontier_view(self, gate: str = "solution") -> tuple[dict, dict, dict]:
-        f = frontier.Frontier.__new__(frontier.Frontier)
-        f.iid, f.kind, f.c = ID, "initiative", pm.contract()
-        prod, rev = pm.send_back_route("initiative", gate, "gate")
-        f.entries = [{"step": prod, "repo": "r", "instance": None, "state": "done"},
-                     {"step": rev, "repo": "r", "instance": None, "state": "done"}]
-        e = {"state": "runnable", "type": "gate", "gate": gate, "repo": "r", "instance": None}
-        f.sent_back(gate, self.repo, {}, e)
-        return f.entries[0], f.entries[1], e
+    def pending(self, gate: str = "solution") -> str | None:
+        return pm.send_back_state("initiative", gate, ID, self.repo)["pending"]
 
     def test_every_lane_routes_back_to_its_producer(self):
         for gate, producer in {"prd": "write-prd", "solution": "write-solution", "contract": "write-contract",
@@ -89,16 +81,12 @@ class SendBack(unittest.TestCase):
         rc, out = self.refuse(gate="spec")
         self.assertEqual(rc, 0, out)
         self.assertTrue((self.repo / f"docs/send-back/{ID}/spec.md").is_file())
-        prod, rev, gate = self.frontier_view("spec")
-        self.assertEqual((prod["state"], gate["state"]), ("runnable", "waiting"))
-        self.assertIn("refused at the gate", prod["reason"])
-        self.assertIn("D3", prod["reason"])
+        self.assertEqual(self.pending("spec"), "work")
+        self.assertIn("D3", pm.send_back_state("initiative", "spec", ID, self.repo)["last"]["reason"])
         self.work.write_text("v2")  # the producer revised: the review runs again
-        prod, rev, gate = self.frontier_view("spec")
-        self.assertEqual((prod["state"], rev["state"], gate["state"]), ("done", "runnable", "waiting"))
+        self.assertEqual(self.pending("spec"), "review")
         self.review.write_text("r2")  # re-reviewed: back at the gate
-        prod, rev, gate = self.frontier_view("spec")
-        self.assertEqual((rev["state"], gate["state"]), ("done", "runnable"))
+        self.assertIsNone(self.pending("spec"))
 
     def test_a_solution_refusal_returns_to_the_fold_as_the_prd_gate_does(self):
         """The fold is the solution gate's last step, as the PRD's: no review sits between it and the gate."""
@@ -131,7 +119,8 @@ class SendBack(unittest.TestCase):
         rc, out = self.refuse()
         self.assertEqual(rc, 1)
         self.assertIn("solution-escalation", out)
-        self.assertIn("last round", self.frontier_view()[2]["reason"])
+        st = pm.send_back_state("initiative", "solution", ID, self.repo)
+        self.assertEqual(st["refusals"], st["cap"])
         rc, out = run("solution", ID, "--escalated", "extend", "--question", "Q1", "--kind", "initiative",
                       "--repo", str(self.repo))
         self.assertEqual(rc, 1)  # no such question in the lane's log yet

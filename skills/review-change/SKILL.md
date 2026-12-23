@@ -50,7 +50,7 @@ and end the run. GitHub also refuses self-approval.
 | `task-record` (`docs/spec/{id}/tasks/{task}.md`) | yes | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
@@ -66,7 +66,7 @@ Follow these steps in order. They are not advice.
    only a merge GitHub committed and signed, by its merge or "Update
    branch" button, does not). If you are one of them,
    refuse `not-independent` (§ Roles are hats).
-4. **Upstream.** The task's upstream is checked at the claim
+4. **Upstream.** The task's upstream is checked at the start
    (`prayog-skills/references/next-step.md` § Start); its refusal is a stop
    (§ Stop).
 5. **Load only the task's context:** the task record
@@ -170,7 +170,7 @@ transcripts, or the builder's reasoning (`borrowed-answer`).
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md` § End. The check is `prayog check review-change {id} --task {task}`: on `pass` its next steps say what the task gate level needs; on `findings` it sends the task back.
+Follow `prayog-skills/references/next-step.md` § End. The check is `prayog check review-change {id} --task {task}`: on `pass` its Next line says what the task gate level needs; on `findings` it sends the task back.
 
 ## NON-NEGOTIABLE
 

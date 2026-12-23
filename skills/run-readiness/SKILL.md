@@ -96,7 +96,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `prd` (`docs/prd/{id}.md`): the promoted PRD, at the `promoted` stage | no | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence
@@ -459,7 +459,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |

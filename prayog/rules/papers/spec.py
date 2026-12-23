@@ -393,4 +393,4 @@ def lint(path: Path) -> list[str]:
 
 
 def after_pass(path: Path) -> list[str]:
-    return pm.next_step(SKILL, "pass", path.parent.name) + pm.handoff_line(SKILL, "pass", path)
+    return pm.next_step(SKILL, "pass", path.parent.name, path=path) + pm.handoff_line(SKILL, "pass", path)

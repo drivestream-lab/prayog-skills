@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 from prayog import manifest as pm  # noqa: E402
-from prayog.commands import frontier  # noqa: E402
 from prayog.rules.gates import solution as solution_gate  # noqa: E402
 from prayog.rules.papers import evaluate_solution  # noqa: E402
 from prayog.rules.papers import questions as questions_lint  # noqa: E402
@@ -217,62 +216,6 @@ class Judge(Staged):
         self.assertEqual(solution_review.stage_round(dict(m, stage="candidate-1", history=m["history"][:2])), 3)
         self.assertEqual(solution_review.passed(dict(m, history=m["history"][:2])), {1})
         self.assertEqual(solution_review.passed(m), set())           # the return: nothing passed in this pass
-
-
-class Walk(Staged):
-    def states(self) -> dict:
-        f = frontier.Frontier(self.meta, ID, "initiative")
-        f._reached = {}
-        return {frontier.graph.node_name(b): f.stage_state(b, self.design) for b in f.blocks}
-
-    def test_no_rival_skips_the_rivals_judgement(self):
-        self.write_review(stage="candidate-1")
-        self.write_solution()
-        for p in (self.sol(), self.ev):
-            p.unlink()
-        st = self.states()
-        self.assertEqual(st["review-solution@candidate-2"][0], "skipped")
-        self.assertIn("no-rival to /evaluate-solution", st["review-solution@candidate-2"][1])
-        self.assertEqual(st["write-solution@candidate-1"], ("done", ""))
-        self.assertEqual(st["write-solution@promote"], ("runnable", ""))
-
-    def test_the_lane_plan_runs_both_candidates_through_promote_resolve_fold_and_pull_request(self):
-        f = frontier.Frontier(self.meta, ID, "initiative")
-        f.graph, f.entries = f.c["kind_graphs"]["initiative"], []
-        self.assertEqual(f.lane_plan()["solution"], [
-            "/map-impact", "/write-solution", "/review-solution", "/write-solution-red", "/evaluate-solution",
-            "/write-solution promote", "/resolve-solution", "/write-solution fold", "/open-pr",
-            "solution gate (design-decider approves)"])
-
-    def test_the_loop_says_its_pair_stage_and_round(self):
-        self.rival(data=[{"entity": "purchase", "owner": "tst-web"}])
-        self.write_review(stage="candidate-2", action="findings", fail=("D3",), loop={"round": 2, "history": [
-            {"round": 1, "stage": "candidate-1", "outcome": "pass", "failed": []}]})
-        f = frontier.Frontier(self.meta, ID, "initiative")
-        f.graph = f.c["kind_graphs"]["initiative"]
-        f.entries = [{"type": "step", "step": "review-solution", "repo": "tst-design", "stage": "candidate-2"}]
-        lp = f.loops()[0]
-        self.assertEqual((lp["stage"], lp["round"], lp["author"]), ("candidate-2", 1, "write-solution-red"))
-        fr = {"item": ID, "kind": "initiative", "done": False, "loops": [lp], "entries": [
-            {"state": "runnable", "type": "step", "step": "write-solution-red", "lane": "solution",
-             "command": "/write-solution-red"}]}
-        self.assertIn(f"- Loop: /write-solution-red ↔ /review-solution candidate-2, round 1 of {lp['cap']} → "
-                      f"findings.", frontier.render(fr))
-        self.write_review()
-        lp = frontier.Frontier(self.meta, ID, "initiative")
-        lp.graph = lp.c["kind_graphs"]["initiative"]
-        lp.entries = [{"type": "step", "step": "review-solution", "repo": "tst-design", "stage": "promoted"}]
-        done = lp.loops()[0]
-        fr = {"item": ID, "kind": "initiative", "done": False, "loops": [done], "entries": [
-            {"state": "done", "type": "step", "step": "review-solution", "lane": "solution"},
-            {"state": "runnable", "type": "step", "step": "open-pr", "lane": "solution", "command": "/open-pr"}]}
-        self.assertIn("/write-solution ↔ /review-solution promoted (1 round)", frontier.render(fr))
-
-    def test_the_packet_never_holds_the_loop(self):
-        self.write_review(stage="candidate-1")
-        self.packet.write_text(PACKET.format(status="awaiting-owner", answer=""))
-        f = frontier.Frontier(self.meta, ID, "initiative")
-        self.assertEqual(f.packet_waiting("review-solution", self.design), [])
 
 
 if __name__ == "__main__":

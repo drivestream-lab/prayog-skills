@@ -40,7 +40,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | the wave's task records and change reviews, the contracts this repo provides | context | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Rows
@@ -99,7 +99,7 @@ closeout pull request as a comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-wave |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the lane's role from the contract (`lanes.integrate.personas`) |

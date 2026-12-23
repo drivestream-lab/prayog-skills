@@ -9,7 +9,7 @@ description: >-
   the gate will need, put one at a time with a recommendation, pros and cons.
   The owner accepts, picks another option, answers in their own words (on a
   role's behalf if they consulted it), or sends an entry back; the skill
-  records each answer and folds none. Use when the next steps names it.
+  records each answer and folds none. Use when a step's Next line names it.
 disable-model-invocation: true
 ---
 
@@ -186,7 +186,7 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 |---|---|
 | contract-version | 3 |
 | skill | resolve-decisions |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.9.3 |
 | kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`) |
 | repo | `owner/name` of the repo the packet is in |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |

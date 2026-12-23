@@ -150,7 +150,7 @@ def gate_rules(contract: dict, name: str, node: dict) -> dict:
 
 def gate_lanes(contract: dict) -> dict:
     """Each gate's lane: the lane of the step that produces the papers its pull request carries (the pull
-    request step's revise outcome). The frontier reads it to tell which lane a gate closes."""
+    request step's revise outcome): the owner answers a gate owes, and the board's lane of a gate."""
     steps = contract.get("steps") or {}
     nxt = lambda n: ((steps.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
     out = {}

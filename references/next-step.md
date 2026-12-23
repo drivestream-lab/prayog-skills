@@ -1,9 +1,9 @@
 # Next step (how every skill starts and ends a run)
 
 One shape for how every run starts and ends, as `question-message.md` is one
-shape for every question. The person should know in one glance what to run
-next, who runs it and where — and two people (or a person and an agent) never
-work the same step at once.
+shape for every question. prayog checks the papers and names, in one line, what
+the step's own outcome leads to; the person (or the agent they run) decides what
+to run and when.
 
 ## Start
 
@@ -16,16 +16,14 @@ Every skill's run starts here (its § Start of run cites this section), in this 
    nothing in chat (`question-message.md` § Asking), and read the forge only
    where `forge: gh`. If it prints `MISSING`, stop and name what is missing.
 1. **The item comes from where you are.** Leave the id out when the branch or
-   the repo names it (`prayog check <step>` and `prayog claim <step>` infer it; several
+   the repo names it (`prayog check <step>` and `prayog upstream <step>` infer it; several
    items → they list the choices and you ask the person which one). Never guess.
-2. **Claim the step:** `prayog claim <step>` — `<step>` is the skill's name (a contract step:
-   `--contract CTR-nn`); it takes no other flag (an agent's model is the session's, step 0).
-   If it says `REFUSED taken by …`, stop and tell the person who holds it. If it
-   says `REFUSED on develop`, switch to the branch it names (the lane's papers
-   go to their own pull request) and claim again. If it refuses `unsigned-upstream` or
-   `stale-upstream`, stop: the step starts only from its upstream as signed on its repo's
-   integration branch (`sources.md` § Upstream). The claim is the session's identity,
-   held only while this step is in progress.
+2. **Check the step's start:** `prayog upstream <step>` — `<step>` is the skill's name (a contract
+   step: `--contract CTR-nn`). On any refusal, stop and say it. `wrong-branch`: the step's
+   papers go on its lane's branch (their own pull request), never straight to the integration
+   branch — switch to the branch it names and run it again. `unsigned-upstream` or
+   `stale-upstream`: the step starts only from its upstream as signed on its repo's integration
+   branch (`sources.md` § Upstream).
 
 ## End
 
@@ -34,39 +32,17 @@ Every skill's run starts here (its § Start of run cites this section), in this 
    session could not read. It is never a pass. Attended, tell the person what to check;
    governed, the governor checks it. A command that exits 4 (`UNCHECKED`) could check nothing
    here: the run waits on that check, as it would on a refusal.
-4. **The next steps, verbatim, in chat.** Run `prayog check <step>`; after `PASS` it releases
-   your claim and ends with the next steps from the item's frontier
-   (`bin/prayog frontier`), as plain lines a person and an agent read alike, told from the
-   lane the next step belongs to:
-   - `Next for <id> (<kind>) — <lane> lane:` — the header names the lane.
-   - `Loop:` — the author and its judge at the judge's stage (`/write-prd ↔ /run-readiness
-     candidate-1`), the round in that stage of cap and the decision packet, only while the stage's
-     loop runs (until the judge passes the stage).
-   - `Commit first:` — the step that changed the papers and every uncommitted paper of the item
-     (the owner's answers in a packet are `/resolve-decisions`'), whichever step wrote them.
-   - `Run` / `Then run` — the exact command, where, who runs it (a judge: a new chat or a sub-agent
-     given only the files; a human skill: its owner, in person) and why — a revise names the
-     judge's critical rows and reasons with the author's own findings. Before a gate, `/open-pr`
-     opens its pull request.
-   - `Approval:` / `Merge:` — a gate's act on its open pull request, said by the engine:
-     `<decider team> approves PR #N`, or, approved on its head, the merge once the `prayog` check
-     passes. A Request-changes review on the head sends the version back to its producer.
-   - `Blocked:` / `Taken:` / `Elsewhere:` / `Optional:` — what someone must act on; an advisory gate
-     only right after its paper is written.
-   - `Pending in the <lane> lane:` — the lane's steps left, in order, through its gate.
-   - `Done in the <lane> lane:` — a loop as one pair with its stage and its rounds in it, kept
-     after the commit; a staged step is done once its stage passed; when a lane has just opened,
-     one line closes the lane before it (`Done in the pm lane: prd gate signed.`).
-   Nothing beyond the lane, and no count of steps that wait (`prayog frontier --all` lists them).
-   Copy the lines as they are, outside any code block; never write your own next step. A gate's
+4. **The step's ending, verbatim, in chat.** Run `prayog check <step>`; after `PASS` it ends with:
+   - `Commit first: <the step's papers git has not committed>` — only when there are some;
+   - one `Next: <command with the id> in <repo> — <why>` line, from the step's own handoff
+     outcome through the contract. The why is the outcome and the paper's own reason (a judge's
+     failing rows and its reasons, when it sends the work back). A judge's command adds that it
+     runs in a new chat or a sub-agent given only the files. When the outcome leads through a pull
+     request and a gate, the line is the chain (`/commit-workspace → /open-pr → <decider> approves
+     the <gate> pull request → …`).
+   Copy both lines as they are, outside any code block; never write your own next step. A gate's
    check states its facts (PASS, the refusals, the `drop:` paths); `/open-pr` commits the drop,
-   and the decider team signs by approving the pull request's head. Where no programme is around the repo (a bare checkout), the
-   validator's own line stays:
-   ```
-   Next: <command> — <role>, <where>
-   ```
-   - A judge runs `in a new chat or a sub-agent given only the files`.
-   - A loop names the file to answer in and the skill to re-run.
+   and the decider team signs by approving the pull request's head.
 5. **No handoff or forge block in chat.** At a pull-request step the forge
    baton lives in the validated manifest's `handoff.forge` (title,
    `body-from`, `includable`, every placeholder filled; the contract pins
@@ -76,13 +52,14 @@ Every skill's run starts here (its § Start of run cites this section), in this 
 
 ## Scripts
 
-Every command a skill runs — `prayog check`, `prayog ask`, `prayog claim`, the validators —
+Every command a skill runs — `prayog check`, `prayog ask`, `prayog upstream`, the validators —
 runs from the repo root as `python3 prayog-skills/bin/prayog <command> …`, the
 same command for a person, an agent and every runtime. When `prayog-skills/bin/prayog`
 is not on disk (the skills were copied without the harness), nothing can be
 checked or recorded: stop with the line `prayog check` prints for a step whose
 validator is missing, and do not write a log or a paper by hand.
 
-There is no `/next` skill: the next steps at the end of every skill is where a
-person sees the item's progress, and the board shows it for everyone. Agents
-read the same frontier as JSON: `prayog frontier --json`.
+There is no `/next` skill and no engine that decides what runs: the `Next:` line at
+the end of every step's check names what its outcome leads to, and the board shows
+the item's progress for everyone. Agents read the same lines in `prayog check <step> --json`
+(`next`).

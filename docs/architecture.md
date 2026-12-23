@@ -55,17 +55,15 @@ tests/
 
 | Command | Does | Run by |
 |---|---|---|
-| `check <step-or-gate> <id>` | checks one step's paper, or one gate's walk and refusals (`--record`: the walk record) | every session |
-| `frontier <id>` | what can run now, what waits and on what | every session |
+| `check <step-or-gate> <id>` | checks one step's paper, or one gate's walk and refusals (`--record`: the walk record); a step's PASS ends with its papers to commit and one `Next:` line from its own outcome | every session |
 | `ids` | proposes or checks a work item id | triage |
 | `session` | the session's mode, person, stamp and forge | every run's start |
 | `delivery [META_DIR]` | checks the delivery file and service catalogue ([delivery-file.md](delivery-file.md)) | the PM, after editing them |
 | `render-setup --facts F --meta M --repo R` | renders one repo's setup manifest ([setup-interface.md](setup-interface.md)) | the setup, with the repo's pin |
 | `stamp` | the identity part of a stamp, from the session | every paper |
 | `ask` | records questions and answers | every lane that asks |
-| `claim` | claims a step while working on it | every step |
 | `send-back` | sends a version back to its producer | the gate's decider |
-| `upstream` | checks a step's upstream on each repo's integration branch: unsigned or stale is refused | `prayog claim`, every gate |
+| `upstream <step>` | checks a step's start: its lane's branch, and its upstream on each repo's integration branch (unsigned or stale is refused) | every step's start, every gate |
 | `receipt` | reads a gate's merged pull request for the item | a person or a governor, by hand |
 | `board-plan` | the board projection for one item | sync-board |
 | `board-links prs\|deps` | the item's pull requests as Project items; the plan's order as blocked-by dependencies | sync-board |
@@ -113,9 +111,8 @@ rules in `prayog/rules/policy.py`. Approvals are the native rulesets': signing a
 gate is its decider approving the pull request. See
 [policy-checks.md](policy-checks.md).
 
-Locally, `frontier` reads approvals, Request-changes reviews and merges through
-`prayog/facts/`, and `receipt` reads a gate's merged pull request; a read the
-session cannot make is `NOT CHECKED HERE` (or `UNCHECKED`), never guessed.
+Locally, `receipt` reads a gate's merged pull request through `prayog/facts/`; a
+read the session cannot make is `NOT CHECKED HERE` (or `UNCHECKED`), never guessed.
 
 ## Tests
 

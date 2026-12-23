@@ -18,7 +18,7 @@ ends the item. `failed` (stop the item) is never a send-back.
 
 The record is the contract's `send-back` artifact (docs/send-back/{id}/{gate}.md, in the gate's repo):
 walk-time, dropped when the gate passes. Each round keeps the digest of the producer's and the review's papers
-as they were, so the frontier knows when each has moved on (content, not timestamps).
+as they were, so a later send-back knows when each has moved on (content, not timestamps).
 
 Refusals (exit 1): unknown gate / no send-back route; an empty reason; the last round not yet revised (work)
 or re-reviewed (review); the gate's rounds used up (escalate); an escalation answer that is not an answered

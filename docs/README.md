@@ -49,7 +49,7 @@ in anything this repo ships; fixtures use neutral names.
 ## Extending the workflow (a step, a gate, a ticket type, a kind)
 
 Each extension is YAML plus, at most, one validator or gate script. No tool
-changes: `prayog check`, `prayog frontier`, `prayog receipt` and
+changes: `prayog check`, `prayog upstream`, `prayog receipt` and
 `prayog board-plan` name no step, gate or ticket type. After editing the YAML,
 regenerate the lock with `tools/gen_contract_lock.py`. `tests/test_extend_in_yaml.py`
 walks a toy of each through every tool.
