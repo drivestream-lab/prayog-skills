@@ -9,6 +9,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.0-rc.9.2] — 2026-12-22
 
+### Fixed — triage's ending names the commit and the next step
+
+- `prayog check triage-item` ended `Next: nothing for <id> … — /triage-item pass` and asked no commit (walk 2,
+  F12, F13). A step whose own outcome ends its hop now names the item's next step in its kind graph (the
+  workflow's order, never the item's state). A step whose contract asks a board sync starts the chain with
+  `/sync-board`. A step with no handoff file lists its uncommitted papers in `Commit first:`.
+
 ### Changed — NEXT comes from the step that ran; the frontier and claims are removed
 
 prayog gives paper shapes, the checks that guarantee them, and the gates where people sign; the person or agent

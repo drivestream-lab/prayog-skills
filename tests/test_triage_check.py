@@ -194,6 +194,28 @@ class TriageCheck(unittest.TestCase):
                     self.assertEqual(r.returncode, code, r.stdout)
                     self.assertIn(want, r.stdout)
 
+    def test_triage_ends_with_its_commit_and_the_kind_graphs_next_step(self) -> None:
+        """walk 2 (F12, F13): triage ended `Next: nothing for … — /triage-item pass` (its contract outcome is stop)
+        and asked no commit of its uncommitted question log."""
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "acme-meta"
+            repo.mkdir()
+            git(repo, "init", "-q")
+            git(repo, "config", "user.name", "pm-a")
+            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
+            rec = record_question(repo, fake_gh(Path(d), "sys.exit(1)"))
+            self.assertEqual(rec.returncode, 0, rec.stdout + rec.stderr)
+            issue = {"number": 11, "body": f"the ask {MARKER}", "labels": [{"name": "kind/initiative"}],
+                     "repository": {"nameWithOwner": "acme/acme-meta"}}
+            script = (f"if args[:2] == ['search', 'issues']:\n    print(json.dumps([{json.dumps(issue)}]))\n"
+                      f"elif args[:2] == ['issue', 'view']:\n"
+                      f"    print(json.dumps({{'comments': [{{'body': {comment(STAMP)!r}}}]}}))\n"
+                      f"else:\n    sys.exit(1)\n")
+            r = self.run_check(repo, fake_gh(Path(d), script))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn(f"Commit first: docs/intake/{ID}/questions.md (/commit-workspace)", r.stdout)
+            self.assertIn(f"Next: /sync-board in acme-meta → /write-outline {ID} — /triage-item pass", r.stdout)
+
     def test_the_first_record_makes_the_logs_folder(self) -> None:
         """walk 1 (F6, F60): a first record into a folder not yet made failed "nothing in ? names the item's kind"
         (the stamp ran git inside the missing folder); a refused first record leaves no folder behind."""
