@@ -12,11 +12,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import prayog_manifest as pm  # noqa: E402
-import prd_lint  # noqa: E402
-import readiness_lint  # noqa: E402
+from prayog import manifest as pm
+from prayog.rules.papers import prd as prd_lint
+from prayog.rules.papers import readiness as readiness_lint
 
 ID = "INIT-XXX-001"
 QLOG = """# Plan questions
@@ -53,7 +53,7 @@ class AcceptedRow(unittest.TestCase):
     def write(self, by: str = "owner", copied: bool = True, question: str = "Q4") -> list[str]:
         callouts = [{"source": "review-plan", "ref": "P3", "what": "Cancel shows before the provider is live",
                      "effect": "the flag stays off until shop-orders W1 deploys", "accepted_by": "ravi"}]
-        self.plan.write_text("# Plan\n\n## manifest\n```json\n" + json.dumps({"item": ID, "callouts": callouts if copied
+        self.plan.write_text("# Plan\n\n… shop-web W2: TSK-W2-01 turns cancel_enabled on\n\n## manifest\n```json\n" + json.dumps({"item": ID, "callouts": callouts if copied
                                                                              else []}) + "\n```\n", encoding="utf-8")
         q = self.repo / pm.contract()["artifacts"]["plan-questions"]["path"].replace("{id}", ID)
         q.parent.mkdir(parents=True, exist_ok=True)
@@ -104,7 +104,7 @@ class AssumptionStatus(unittest.TestCase):
 class ReadinessRoutesARefutedKillToReshape(unittest.TestCase):
     def test_the_judge_must_say_reshape(self):
         with tempfile.TemporaryDirectory() as d:
-            base = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
+            base = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2"
             shutil.copytree(base, Path(d) / "repo")
             cands = sorted((Path(d) / "repo" / "docs" / "prd" / "INIT-FX-030").glob("*.md"))
             set_manifest(cands[-1], lambda doc: doc["assumptions"][0].update(

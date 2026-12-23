@@ -6,13 +6,21 @@ skills:
   write-outline:
     job: Write an outline against the outline standard
   write-prd:
-    job: Write the PRD by challenging the brief
+    job: Write PRD candidate 1, promote the chosen candidate, fold the owner's answers, and return the PRD to candidate 1 after a major judgement
+  write-prd-red:
+    job: Attack candidate 1's load-bearing claims in their strongest form and write the rival shape, or the no-rival record
+    craft:
+      - id: strategy-red-team
+        version: phuryn/pm-skills v2.3.0
+        url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
   run-readiness:
-    job: "Score PRD candidates, grill, red-team rival \u2014 PM quality on meta"
+    job: Judge one PRD paper at its stage, one question per turn — PM quality on meta
+  evaluate-prd:
+    job: Compare the passed PRD candidates on E1-E5 and ask the PM which to promote
   resolve-decisions:
     job: The owner decides, in person, what agents answered for them in a lane's decision packet
-  ground-prd:
-    job: Map approved PRD onto this repo as-built; product questions back to PM
+  ground-solution:
+    job: Ground this repo's share of the signed solution and contracts on its code; open items to the register
   write-spec:
     job: Spec, decisions (MADR 4.0 ADRs) and work-manifest from the PRD and its grounding
   write-tests:
@@ -25,10 +33,6 @@ skills:
     job: Guide a review of a task PR against its spec, never one's own
   close-wave:
     job: "Close a wave with a REQ \u2192 task PR trace and leftover risk"
-  sign-gate:
-    job: Attested approval at a merge gate
-  check-stale:
-    job: Report stale sign-off
   map-impact:
     job: Which repos a signed PRD changes, and why, from the code
     craft:
@@ -41,7 +45,7 @@ skills:
         url: https://www.qodo.ai/blog/the-anatomy-of-a-breaking-change/
         note: classify each link (call, event, data, library, pipeline); a declared dependency is not a use
   write-solution:
-    job: "How the PRD's contracts span the repos \u2014 interface, compatibility, rollout, decisions, order"
+    job: "How the PRD's contracts span the repos \u2014 interface, compatibility, rollout, decisions, order: candidate 1, the promote, the fold and the return"
     craft:
       - id: madr
         version: '4.0'
@@ -59,8 +63,20 @@ skills:
         version: web
         url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
         note: decouple deploy from release; switch on with flags once providers are live
+  write-solution-red:
+    job: Attack candidate 1's load-bearing design decisions in their strongest form and write the rival design, or the no-rival record
+    craft:
+      - id: strategy-red-team
+        version: phuryn/pm-skills v2.3.0
+        url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
+  evaluate-solution:
+    job: Compare the passed solution candidates on X1-X5 and ask the owner which to promote
+  resolve-solution:
+    job: The owner closes, in person, everything open on the promoted solution and reviews it
+  resolve-spec:
+    job: The owner closes, in person, every assumption, spike and question still open before the spec gate and reviews the spec
   review-solution:
-    job: Judge the impact map and solution on eight rows, risks against requirements
+    job: Judge one solution paper at its stage on eight rows, risks against requirements
     craft:
       - id: atam
         version: SEI
@@ -80,13 +96,13 @@ skills:
       - id: specmatic
         version: web
         url: https://docs.specmatic.io/contract_driven_development/backward_compatibility
-        note: the contract is executable; examples run against the stub; compatibility checked by running
+        note: the spec is the machine-readable promise; how consumers verify against it is the team's
       - id: oasdiff
         version: web
         url: https://github.com/tufin/oasdiff/blob/v1.10.16/BREAKING-CHANGES.md
-        note: breaking computed when installed
+        note: the breaking rules the fields comparison follows (any team tool is evidence beside it)
   review-contract:
-    job: Judge one contract version by running it and reading its consumers' code
+    job: Judge one contract version by reading its consumers' code against it
     craft:
       - id: pact
         version: web

@@ -2,7 +2,7 @@ question: Does payments own the timeout, or the caller?
 scenario: caller retries after 2s
 example: POST /charges times out at 3s
 recommendation: B — payments owns the budget
-rests-on: "callers retry after 2s [observed: the scenario]; one owner keeps the budget consistent [assumed]"
+rests-on: "callers retry after 2s [observed: the scenario]; one owner keeps the budget consistent [assumed: ASM-01]"
 options:
   - id: A
     text: caller owns the timeout

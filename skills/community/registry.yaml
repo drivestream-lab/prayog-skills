@@ -1,6 +1,6 @@
 # Curated community skills: provenance record.
 #
-# Policy: docs/community-skills.md. scripts/prove_community.py checks every
+# Policy: docs/community-skills.md. tools/prove_community.py checks every
 # entry: the license is on the allow list, the pin is a full commit, every
 # vendored file is byte-for-byte the upstream blob (git blob id), the upstream
 # LICENSE travels with it, and the skill folder is mountable by name.
@@ -15,7 +15,6 @@
 #   blobs        {local path: git blob id of the upstream file at commit}
 #   review       reviewed (date), by (team), gate_neutral, notes
 #   status       active | deprecated (removed in the next release)
-
 
 schema_version: 1
 license_allow:
@@ -45,9 +44,9 @@ skills:
     reviewed: 2026-12-07
     by: skills maintainers
     gate_neutral: true
-    notes: 'Self-contained red-green-refactor discipline (no tool calls, no network, no forge acts).
-      Fits the build lane: write-tests decides what is tested, build-task turns each case into a failing
-      test first; this skill keeps that loop honest. Its examples name one stack; the rule is stack-neutral.
+    notes: 'Self-contained red-green-refactor discipline (no tool calls, no network, no forge acts). Fits
+      the build lane: write-tests decides what is tested, build-task turns each case into a failing test
+      first; this skill keeps that loop honest. Its examples name one stack; the rule is stack-neutral.
       One prose mention of another upstream skill is not needed to use it.'
   status: active
 - name: two-axis-review
@@ -68,10 +67,10 @@ skills:
     reviewed: 2026-12-07
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is: upstream asks for its own tracker setup skill, and has no
-      rule against approving. The wrapper drops the setup step, points the Spec axis at the item''s
-      spec and task record, and makes the skill findings-only (no approval, no gate, no label), so
-      it cannot stand in for review-change or policy-review. Chosen over obra/superpowers requesting-code-review
+    notes: 'Wrapped, not vendored as-is: upstream asks for its own tracker setup skill, and has no rule
+      against approving. The wrapper drops the setup step, points the Spec axis at the item''s spec and
+      task record, and makes the skill findings-only (no approval, no gate, no label), so it cannot stand
+      in for review-change or the decider''s approval. Chosen over obra/superpowers requesting-code-review
       (tied to that pack''s plan files and sub-agent flow) and addyosmani/agent-skills code-review-and-quality
       (tells the reviewer to approve, which would act on a gate).'
   status: active
@@ -94,12 +93,11 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is: upstream takes its plan from $ARGUMENTS and offers a cross-model
-      mode. The wrapper names the candidate as the plan, drops the cross-model mode, and keeps it
-      findings-only in the reply (no file, no question, no gate), so run-readiness keeps the gate,
-      the ids and the question format. Chosen over vshrinath/virtual-product-factory red-team (no
-      LICENSE file at the pin, and it declares its own verdict and gate) and mattpocock/skills grilling
-      (asks a whole round of questions at once, against one question per turn); their ideas are kept
-      in the core skill.'
+      mode. The wrapper names the candidate as the plan, drops the cross-model mode, and keeps it findings-only
+      in the reply (no file, no question, no gate), so /write-prd-red keeps the record, the ids and the
+      question format. Chosen over vshrinath/virtual-product-factory red-team (no LICENSE file at the
+      pin, and it declares its own verdict and gate) and mattpocock/skills grilling (asks a whole round
+      of questions at once, against one question per turn); their ideas are kept in the core skill.'
   status: active
 - name: accessibility-audit
   mode: vendor
@@ -135,12 +133,12 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Vendored verbatim (MIT LICENSE at pin). Read all 10 files: WCAG 2.2 AA checklist, audit
-      walkthrough, common issues and fixes, report templates, and testing tools reference (CI snippet
-      examples only; no remote fetch or secret access, no gate acts). Fits /review-ux alongside accessibility-precheck
-      (replacing dropped accesslint/skills which had no LICENSE file). Eval walk: checked against
-      NEEV v3 pilot (23 screens, review.md) — covers contrast, focus order, keyboard, and label criteria
-      with no gate act.'
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read all 10 files: WCAG 2.2 AA checklist, audit walkthrough,
+      common issues and fixes, report templates, and testing tools reference (CI snippet examples only;
+      no remote fetch or secret access, no gate acts). Fits /review-ux alongside accessibility-precheck
+      (replacing dropped accesslint/skills which had no LICENSE file). Eval walk: checked against NEEV
+      v3 pilot (23 screens, review.md) — covers contrast, focus order, keyboard, and label criteria with
+      no gate act.'
   status: active
 - name: accessibility-precheck
   mode: wrapper
@@ -160,10 +158,10 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
-      skill section. Wrapper drops chaining and keeps findings-only gate neutrality for /review-ux.
-      No network or secret access. Eval walk: applied to NEEV v3 pilot review.md (23 lo-fi wireframes);
-      took no gate act.'
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next skill
+      section. Wrapper drops chaining and keeps findings-only gate neutrality for /review-ux. No network
+      or secret access. Eval walk: applied to NEEV v3 pilot review.md (23 lo-fi wireframes); took no gate
+      act.'
   status: active
 - name: design-discovery
   mode: wrapper
@@ -184,10 +182,10 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream pauses for its own brief approval,
-      writes design-state.md in project root, and chains to other skills. Wrapper drops the approval
-      gate, design-state.md, and chaining, keeping discovery framing as gate-neutral input to /write-ux-brief.
-      No network or secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md scope and problem
-      framing; took no gate act.'
+      writes design-state.md in project root, and chains to other skills. Wrapper drops the approval gate,
+      design-state.md, and chaining, keeping discovery framing as gate-neutral input to /write-ux-brief.
+      No network or secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md scope and problem framing;
+      took no gate act.'
   status: active
 - name: design-review
   mode: wrapper
@@ -250,11 +248,11 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and all 9 reference
-      docs: tagging, clustering, and evidence synthesis discipline; no tool calls, no network, no
-      gate acts. Fits /distill-ux-feedback for cross-session clustering. Eval walk: verified structurally
-      against NEEV v3 pilot validation-report.md (pending human sessions, so live transcript synthesis
-      eval awaits real session notes); took no gate act.'
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and all 9 reference docs:
+      tagging, clustering, and evidence synthesis discipline; no tool calls, no network, no gate acts.
+      Fits /distill-ux-feedback for cross-session clustering. Eval walk: verified structurally against
+      NEEV v3 pilot validation-report.md (pending human sessions, so live transcript synthesis eval awaits
+      real session notes); took no gate act.'
   status: active
 - name: failure-path-audit
   mode: wrapper
@@ -277,8 +275,8 @@ skills:
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream sets disable-model-invocation:
       true, takes $ARGUMENTS, and writes docs/hci/failure-path-audit.md. Wrapper removes model-invocation
       blocking, redirects input/output to UX lane artifacts, and enforces gate neutrality. No network
-      or secret access. Eval walk: applied to NEEV v3 pilot review.md (refusal, empty, not_reported,
-      and revoke failure paths across 23 frames); took no gate act.'
+      or secret access. Eval walk: applied to NEEV v3 pilot review.md (refusal, empty, not_reported, and
+      revoke failure paths across 23 frames); took no gate act.'
   status: active
 - name: field-study-planner
   mode: wrapper
@@ -298,10 +296,10 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
-      skill section. Wrapper drops chaining, enforces participant-code privacy, and stays gate-neutral.
-      No network or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md field logistics
-      and recorded-walkthrough fallback; took no gate act.'
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next skill
+      section. Wrapper drops chaining, enforces participant-code privacy, and stays gate-neutral. No network
+      or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md field logistics and recorded-walkthrough
+      fallback; took no gate act.'
   status: active
 - name: heuristic-eval
   mode: wrapper
@@ -323,8 +321,8 @@ skills:
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream sets disable-model-invocation:
       true, takes $ARGUMENTS, and writes docs/hci/heuristic-evaluation.md. Wrapper removes model-invocation
-      blocking, redirects output to /review-ux, and stays gate-neutral. No network or secret access.
-      Eval walk: applied to NEEV v3 pilot review.md; took no gate act.'
+      blocking, redirects output to /review-ux, and stays gate-neutral. No network or secret access. Eval
+      walk: applied to NEEV v3 pilot review.md; took no gate act.'
   status: active
 - name: heuristic-evaluation
   mode: wrapper
@@ -344,10 +342,10 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream couples to design-state.md.
-      Wrapper drops design-state.md and keeps heuristic critique findings-only and gate-neutral for
-      /review-ux. No network or secret access. Eval walk: applied to NEEV v3 pilot review.md (23 frames,
-      refusal and recovery clarity); took no gate act.'
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream couples to design-state.md. Wrapper
+      drops design-state.md and keeps heuristic critique findings-only and gate-neutral for /review-ux.
+      No network or secret access. Eval walk: applied to NEEV v3 pilot review.md (23 frames, refusal and
+      recovery clarity); took no gate act.'
   status: active
 - name: impeccable
   mode: wrapper
@@ -382,11 +380,11 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (Apache-2.0 LICENSE at pin): upstream references an unvendored
-      scripts/impeccable CLI, live-server, DevTools ports, and 42 unused reference files (including
-      hooks/init/doctor). Wrapper forbids CLI/server/storage execution and ships only the 9 reviewed
-      upstream files (impeccable.md, LICENSE, and 7 craft/critique references). Gate-neutral, no network
-      or secret access. Eval walk: applied craft-floor, layout, typeset, and critique-rubric to NEEV
-      v3 pilot prototype (23 greyscale screens, text-clipping check in review.md); took no gate act.'
+      scripts/impeccable CLI, live-server, DevTools ports, and 42 unused reference files (including hooks/init/doctor).
+      Wrapper forbids CLI/server/storage execution and ships only the 9 reviewed upstream files (impeccable.md,
+      LICENSE, and 7 craft/critique references). Gate-neutral, no network or secret access. Eval walk:
+      applied craft-floor, layout, typeset, and critique-rubric to NEEV v3 pilot prototype (23 greyscale
+      screens, text-clipping check in review.md); took no gate act.'
   status: active
 - name: inclusive-personas
   mode: wrapper
@@ -407,9 +405,9 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream saves to docs/designpowers/personas/.
-      Wrapper redirects persona coverage into ux-brief.md and enforces gate neutrality. No network
-      or secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md (13 PRD actors, 5 console
-      personas, capability guardrails); took no gate act.'
+      Wrapper redirects persona coverage into ux-brief.md and enforces gate neutrality. No network or
+      secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md (13 PRD actors, 5 console personas,
+      capability guardrails); took no gate act.'
   status: active
 - name: information-architecture
   mode: vendor
@@ -436,9 +434,9 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and both reference docs
-      (IA template, URL patterns); no tool calls, no network, no gate acts. Fits /write-ux-brief for
-      navigation hierarchy and screen inventory. Eval walk: applied to NEEV v3 pilot ux-brief.md (23
-      screens SCR-01..SCR-23 traced to 7 journeys and 37 UI-affecting REQs); took no gate act.'
+      (IA template, URL patterns); no tool calls, no network, no gate acts. Fits /write-ux-brief for navigation
+      hierarchy and screen inventory. Eval walk: applied to NEEV v3 pilot ux-brief.md (23 screens SCR-01..SCR-23
+      traced to 7 journeys and 37 UI-affecting REQs); took no gate act.'
   status: active
 - name: journey-mapping
   mode: vendor
@@ -463,9 +461,9 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and journey-map template;
-      no tool calls, no network, no gate acts. Fits /write-ux-brief for end-to-end journey mapping
-      before Figma flowcharts. Eval walk: applied to NEEV v3 pilot ux-brief.md (journeys J-01..J-07
-      mapped to 5 console personas and Figma Customer Journey Flowcharts); took no gate act.'
+      no tool calls, no network, no gate acts. Fits /write-ux-brief for end-to-end journey mapping before
+      Figma flowcharts. Eval walk: applied to NEEV v3 pilot ux-brief.md (journeys J-01..J-07 mapped to
+      5 console personas and Figma Customer Journey Flowcharts); took no gate act.'
   status: active
 - name: representative-task-writer
   mode: wrapper
@@ -485,10 +483,10 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
-      skill section. Wrapper drops chaining and stays gate-neutral. No network or secret access. Eval
-      walk: applied to NEEV v3 pilot test-plan.md (10 non-leading scenarios T-01..T-10 with zero how-to
-      instructions); took no gate act.'
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next skill
+      section. Wrapper drops chaining and stays gate-neutral. No network or secret access. Eval walk:
+      applied to NEEV v3 pilot test-plan.md (10 non-leading scenarios T-01..T-10 with zero how-to instructions);
+      took no gate act.'
   status: active
 - name: research-planning
   mode: wrapper
@@ -509,9 +507,9 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream saves to docs/designpowers/research/.
-      Wrapper redirects output to ux-brief.md / test-plan.md, enforces participant-code privacy, and
-      stays gate-neutral. No network or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md
-      (PDT-01..03 and FT-01..05 sampling); took no gate act.'
+      Wrapper redirects output to ux-brief.md / test-plan.md, enforces participant-code privacy, and stays
+      gate-neutral. No network or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md (PDT-01..03
+      and FT-01..05 sampling); took no gate act.'
   status: active
 - name: state-model
   mode: wrapper
@@ -532,10 +530,10 @@ skills:
     by: skills maintainers
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream sets disable-model-invocation:
-      true, takes $ARGUMENTS, and writes docs/hci/state-model.md. Wrapper removes model-invocation
-      blocking, redirects output to ux-brief.md / review.md, and stays gate-neutral. No network or
-      secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md six-state matrix across all 23
-      screens (C05 pass); took no gate act.'
+      true, takes $ARGUMENTS, and writes docs/hci/state-model.md. Wrapper removes model-invocation blocking,
+      redirects output to ux-brief.md / review.md, and stays gate-neutral. No network or secret access.
+      Eval walk: applied to NEEV v3 pilot ux-brief.md six-state matrix across all 23 screens (C05 pass);
+      took no gate act.'
   status: active
 - name: synthetic-user-testing
   mode: wrapper
@@ -555,11 +553,11 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream couples to design-state.md.
-      Wrapper removes design-state.md, forbids treating synthetic runs as human validation evidence,
-      and enforces gate neutrality. No network or secret access. Eval walk: applied to NEEV v3 pilot
-      test-plan.md dry-run sanity check (validation-report.md kept strictly pending with 0 synthetic
-      findings); took no gate act.'
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream couples to design-state.md. Wrapper
+      removes design-state.md, forbids treating synthetic runs as human validation evidence, and enforces
+      gate neutrality. No network or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md dry-run
+      sanity check (validation-report.md kept strictly pending with 0 synthetic findings); took no gate
+      act.'
   status: active
 - name: synthetic-users
   mode: vendor
@@ -579,11 +577,10 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 30-line rehearsal guide; no tool calls,
-      no network, no file writes, no gate acts. Fits /plan-ux-validation as dry-run task sanity rehearsal
-      (never substitutes for human PDT/field sessions). Eval walk: applied to NEEV v3 pilot test-plan.md
-      (10 tasks T-01..T-10) to verify non-leading wording before human facilitation; took no gate
-      act.'
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 30-line rehearsal guide; no tool calls, no network,
+      no file writes, no gate acts. Fits /plan-ux-validation as dry-run task sanity rehearsal (never substitutes
+      for human PDT/field sessions). Eval walk: applied to NEEV v3 pilot test-plan.md (10 tasks T-01..T-10)
+      to verify non-leading wording before human facilitation; took no gate act.'
   status: active
 - name: usability-moderation
   mode: wrapper
@@ -605,9 +602,9 @@ skills:
     gate_neutral: true
     notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream folder name ''usability-testing''
       collides with rampstackco/claude-skills usability-testing. Wrapper mounts it as usability-moderation,
-      enforces participant-code privacy, and stays gate-neutral. No network or secret access. Eval
-      walk: applied to NEEV v3 pilot test-plan.md moderation protocol (PDT and field sessions); took
-      no gate act.'
+      enforces participant-code privacy, and stays gate-neutral. No network or secret access. Eval walk:
+      applied to NEEV v3 pilot test-plan.md moderation protocol (PDT and field sessions); took no gate
+      act.'
   status: active
 - name: usability-test-analysis
   mode: vendor
@@ -627,11 +624,11 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 28-line severity-grading and task-metrics
-      guide; no tool calls, no network, no gate acts. Fits /distill-ux-feedback for evidence-backed
-      UXF findings. Eval walk: verified structurally against NEEV v3 pilot validation-report.md (status
-      pending-field-sessions; human sessions not yet facilitated, so full transcript analysis eval
-      awaits real session notes); took no gate act.'
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 28-line severity-grading and task-metrics guide;
+      no tool calls, no network, no gate acts. Fits /distill-ux-feedback for evidence-backed UXF findings.
+      Eval walk: verified structurally against NEEV v3 pilot validation-report.md (status pending-field-sessions;
+      human sessions not yet facilitated, so full transcript analysis eval awaits real session notes);
+      took no gate act.'
   status: active
 - name: usability-test-plan
   mode: vendor
@@ -651,10 +648,10 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 26-line structured test plan outline; no
-      tool calls, no network, no gate acts. Fits /plan-ux-validation for test-plan sections and metrics.
-      Eval walk: applied to NEEV v3 pilot test-plan.md (10 tasks, PDT-01..03 and FT-01..05 sessions,
-      participant codes only); took no gate act.'
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 26-line structured test plan outline; no tool
+      calls, no network, no gate acts. Fits /plan-ux-validation for test-plan sections and metrics. Eval
+      walk: applied to NEEV v3 pilot test-plan.md (10 tasks, PDT-01..03 and FT-01..05 sessions, participant
+      codes only); took no gate act.'
   status: active
 - name: usability-testing
   mode: vendor
@@ -681,8 +678,8 @@ skills:
     notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and task-script-patterns.md
       (example password-change task prompt only, no secrets); no tool calls, no network, no gate acts.
       Fits /plan-ux-validation for task success criteria and observation structure. Eval walk: applied
-      to NEEV v3 pilot test-plan.md (T-01..T-10 scenarios, triggers, and success criteria with zero
-      how-to hints); took no gate act.'
+      to NEEV v3 pilot test-plan.md (T-01..T-10 scenarios, triggers, and success criteria with zero how-to
+      hints); took no gate act.'
   status: active
 - name: ux-research
   mode: vendor
@@ -708,8 +705,8 @@ skills:
     gate_neutral: true
     notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and interview-guide-template.md;
       no tool calls, no network, no gate acts. Fits /write-ux-brief for structured UX research intake.
-      Eval walk: applied to NEEV v3 pilot ux-brief.md (actor scope, open questions OQ-01..08, and
-      research intake framing); took no gate act.'
+      Eval walk: applied to NEEV v3 pilot ux-brief.md (actor scope, open questions OQ-01..08, and research
+      intake framing); took no gate act.'
   status: active
 - name: wireframe-critic
   mode: wrapper
@@ -729,8 +726,8 @@ skills:
     reviewed: '2026-12-22'
     by: skills maintainers
     gate_neutral: true
-    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
-      skill section. Wrapper drops chaining and stays gate-neutral. No network or secret access. Eval
-      walk: applied to NEEV v3 pilot review.md (23 lo-fi greyscale screens, hierarchy and clipping
-      check); took no gate act.'
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next skill
+      section. Wrapper drops chaining and stays gate-neutral. No network or secret access. Eval walk:
+      applied to NEEV v3 pilot review.md (23 lo-fi greyscale screens, hierarchy and clipping check); took
+      no gate act.'
   status: active

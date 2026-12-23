@@ -1,0 +1,34 @@
+{
+ "id": "contract-tightened-title",
+ "lane": "contract",
+ "item": "INIT-EVAL-401",
+ "description": "v2 tightens echo.title from 200 to 80 characters and calls itself an extension.",
+ "base": "evals/planted/design/base",
+ "target": "eval-api/contracts/INIT-EVAL-401-CTR-01/v2/contract.md",
+ "contract": "CTR-01",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "fields",
+    0,
+    "constraint"
+   ],
+   "value": "1-80 characters"
+  },
+  {
+   "op": "replace",
+   "old": "`echo.title` (string, required, 1-200 characters)",
+   "new": "`echo.title` (string, required, 1-80 characters)"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "I4",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "80"
+ ]
+}

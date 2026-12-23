@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""The prd gate for one item: refusals only (references/gate-script.md).
+
+Usage: prayog gate prd REPO ID [--kind KIND] [--ref SHA]
+
+REPO is the meta repo root. Reads the live PRD manifest, the readiness manifest
+and questions.md, and the manifests of the other live PRDs. Prints one line per
+refusal, the paths the gate drops (derived from the contract's drop-at by the
+shared gate CLI) and PASS / FAIL. Exit 0 when the gate may be signed, 1 otherwise.
+
+Refusals:
+  unpromoted-prd                no live docs/prd/{id}.md
+  prd-lint                      prd_lint --gate prd fails the live PRD (each finding)
+  unanswered-blocking-question  a blocks: true question with an empty answer
+  promote-without-readiness     readiness's last judgement of the promoted PRD is not handover
+  review-unresolved             the owner has not reviewed the promoted PRD (gates.prd.review): no
+                                resolved review in its manifest, or a gap the sweep finds that the
+                                review never asked
+  owner-decisions-unresolved    the decision packet is not resolved, or an owner decision answered
+                                for the owner (acting or policy) has no owner's answer in it
+  cites-superseded-prd          another live PRD still touches the PRD this one supersedes (a revision's
+                                predecessor is the same initiative: the touch carries over)
+  bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
+                                (nothing is dropped for it)
+
+--ref SHA reads the facts at that commit (the one before the drop), for a re-run
+after the drop was committed.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from prayog import manifest as pm
+from prayog.rules.papers import prd as prd_lint
+
+
+def superseded_path_ok(docs: Path, sup: object) -> bool:
+    """supersedes is an item id and docs/prd/{sup}.md resolves to a file directly in docs/prd/."""
+    if not (isinstance(sup, str) and pm.item_id_ok(sup)):
+        return False
+    prd = (docs / "prd").resolve()
+    return (prd / f"{sup}.md").resolve().parent == prd
+
+
+def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
+    docs = repo / "docs"
+    refuse: list[str] = []
+    live = docs / "prd" / f"{item}.md"
+    if not live.is_file():
+        return [f"unpromoted-prd: {live} is missing"]
+    refuse += [f"prd-lint: {e}" for e in prd_lint.lint(live, gate)]
+    lm, _ = pm.manifest(live.read_text(encoding="utf-8"))
+
+    rdir = docs / "readiness" / item
+    report, qfile = rdir / "report.md", rdir / "questions.md"
+    if not report.is_file():
+        refuse.append(f"promote-without-readiness: {report} is missing")
+    else:
+        rm = pm.manifest(report.read_text(encoding="utf-8"))[0] or {}
+        rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
+        if rec.get("action") != "handover":   # the promoted PRD's last judgement hands it over
+            refuse.append(f"promote-without-readiness: readiness recommends {rec.get('action')!r} on the promoted "
+                          f"PRD, not handover")
+    if qfile.is_file():
+        for q in pm.question_blocks(qfile.read_text(encoding="utf-8")):
+            if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
+                refuse.append(f"unanswered-blocking-question: {q['id']}")
+
+    refuse += pm.owner_unresolved(item, repo, gate)
+    refuse += pm.review_unresolved(live, item, gate)
+
+    sup = pm.scalar((lm or {}).get("supersedes"))
+    if sup and not superseded_path_ok(docs, sup):
+        refuse.append(f"bad-supersedes: {sup!r} does not name a PRD in {docs / 'prd'}/; set supersedes "
+                      f"to the superseded item id before this gate drops anything")
+    elif sup and sup not in pm.superseded_ids(item, kind, pm.id_policy(repo)):
+        for other in sorted(p for p in (docs / "prd").glob("*.md") if pm.item_id_ok(p.stem)):
+            if other.stem in (item, sup):
+                continue
+            om, _ = pm.manifest(other.read_text(encoding="utf-8"))
+            touched = {a.get("prd") for a in (om or {}).get("adjacent") or [] if isinstance(a, dict)}
+            if sup in touched:
+                refuse.append(f"cites-superseded-prd: {other.stem} still touches {sup}; "
+                              f"its PM re-triages it as its next revision, touching {item} instead "
+                              f"(references/ids.md § Revisions), before this gate drops {sup}")
+    return refuse
+
+
+def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
+    """Rows the PM accepted at an exhausted readiness loop; the intent decider signs knowing them."""
+    report = repo / "docs" / "readiness" / item / "report.md"
+    esc = ((pm.manifest(report.read_text(encoding="utf-8"))[0] or {}).get("escalation") or {}) \
+        if report.is_file() else {}
+    if esc.get("choice") != "accept":
+        return []
+    return [f"{a.get('row')}: {a.get('risk')} (PM: {esc.get('why')})" for a in esc.get("accepted") or []
+            if isinstance(a, dict)]

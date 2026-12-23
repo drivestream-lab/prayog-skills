@@ -1,8 +1,7 @@
 """The integrate lane: the wave closeout, the wave and integrate gates, and
 escalation questions.
 
-Fixtures: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow) and
-tests/fixtures/close-side/shortcut (BUG-API-31, one task, shortcut flow). Each case copies a fixture,
+Fixture: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow). Each case copies it,
 edits it, and reads the refusals.
 """
 from __future__ import annotations
@@ -17,25 +16,18 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import check  # noqa: E402
-import closeout_lint  # noqa: E402
-import integrate_gate  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
-import questions_lint  # noqa: E402
-import receipt  # noqa: E402
-import walk_check  # noqa: E402
-import wave_gate  # noqa: E402
-from support import fake_gh_run  # noqa: E402
+from prayog.commands import check
+from prayog.rules.papers import closeout as closeout_lint
+from prayog.rules.gates import integrate as integrate_gate
+from prayog import manifest as pm
+from prayog.rules.papers import questions as questions_lint
+from support import git  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID, BUG = "INIT-SHOP-012", "BUG-API-31"
-
-
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def codes(errs: list[str]) -> set[str]:
@@ -69,6 +61,7 @@ QUESTION = """
 - raiser: software-engineer
 - blocks: true
 - kind: spec-change
+- targets: W1
 - answer: {answer}
 - round: 1
 - applies-to: 1
@@ -95,6 +88,16 @@ class Fixture:
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
+class IntegrateDeciderTest(unittest.TestCase):
+    def test_the_design_decider_approves_the_integrate_gate_for_every_delivery_kind(self) -> None:
+        """The release team approves only into the release branch; the integrate gate is the code owners' (R1b)."""
+        from prayog import manifest as pm
+        building = [k for k, f in pm.contract()["kind_flows"].items() if f.get("flow") == "feature"]
+        self.assertTrue(building)
+        self.assertEqual({k: pm.gate_decider("integrate", k) for k in building},
+                         {k: "design-decider" for k in building})
+
+
 class CloseoutLintTest(unittest.TestCase):
     def setUp(self) -> None:
         self.fx = Fixture("feature")
@@ -108,12 +111,11 @@ class CloseoutLintTest(unittest.TestCase):
         self.assertEqual(closeout_lint.lint(self.fx.path(ID, "closeout/W2.md")), [])
         r = check.check("close-wave", ID, self.fx.repo)
         self.assertEqual(r["verdict"], "PASS", r["findings"])
-        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the wave ticket "
-                                f"{ID}/shop-api/W1"), ("gate", f"/sign-gate wave {ID} (design-decider)")):
+        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the closeout PR"), ("gate", "design-decider approves the closeout PR")):
             self.fx.policy(wave_signoff=setting)
             self.assertIn(needle, closeout_lint.after_pass(self.w1)[0])
         self.assertIn("/build-task", closeout_lint.after_pass(self.w1)[0])
-        self.assertIn("/sign-gate integrate", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
+        self.assertIn("integrate PR initiative/INIT-SHOP-012-integrate → develop) → design-decider approves it", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
 
     def test_untraced_requirement(self) -> None:
         edit_manifest(self.w1, lambda m: m.update(reqs=[r for r in m["reqs"] if r["req"] != "REQ-02"]))
@@ -128,7 +130,7 @@ class CloseoutLintTest(unittest.TestCase):
     def test_unverified_task_where_the_level_needs_verification(self) -> None:
         edit_manifest(self.w1, lambda m: m["tasks"][1].pop("verified"))
         self.assertIn("unverified-task", codes(closeout_lint.lint(self.w1)))
-        self.fx.policy(task_gate="open")
+        self.fx.policy(task_gate="reviewed")
         self.assertNotIn("unverified-task", codes(closeout_lint.lint(self.w1)))
 
     def test_unmerged_task(self) -> None:
@@ -169,22 +171,6 @@ class CloseoutLintTest(unittest.TestCase):
                         encoding="utf-8")
         self.assertEqual(closeout_lint.lint(self.w1), [])
 
-    def test_shortcut_closeout_on_the_task_branch(self) -> None:
-        fx = Fixture("shortcut")
-        try:
-            w1 = fx.path(BUG, "closeout/W1.md")
-            self.assertEqual(closeout_lint.lint(w1), [])
-            line = closeout_lint.after_pass(w1)[0]
-            self.assertIn("task PR bug/BUG-API-31-TSK-W1-01 → develop", line)
-            self.assertLess(line.index("/commit-workspace"), line.index("/open-pr"))
-            edit_manifest(w1, lambda m: m["handoff"]["forge"].update(base_ref="feature/BUG-API-31"))
-            self.assertIn("bad-forge", codes(closeout_lint.lint(w1)))
-        finally:
-            fx.close()
-        # a feature-flow item never takes the shortcut
-        edit_manifest(self.w1, lambda m: m["handoff"].update(outcome="shortcut", next="task-pr-action"))
-        self.assertIn("wrong-flow", codes(closeout_lint.lint(self.w1)))
-
 
 class GateTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -204,12 +190,12 @@ class GateTest(unittest.TestCase):
     def test_default_wave_signoff_is_none(self) -> None:
         (self.fx.repo / ".github" / "prayog" / "policy.json").unlink()
         self.assertEqual(closeout_lint.policy(self.fx.repo)["wave_signoff"], "none")
-        self.assertEqual(closeout_lint.policy(self.fx.repo)["task_gate"], "reviewed")
+        self.assertEqual(closeout_lint.policy(self.fx.repo)["task_gate"], "verified")
 
     def test_integrate_passes_and_drops_the_papers(self) -> None:
         r = check.check("integrate", ID, self.fx.repo)
         self.assertEqual(r["verdict"], "PASS", r["findings"])
-        self.assertEqual(r["drop"], [f"docs/spec/{ID}/", f"tests/acceptance/{ID}/"])
+        self.assertEqual(r["drop"], [f"docs/spec/{ID}/"])   # #14: the tests stay with the code; no fold
 
     def test_integrate_refuses_an_incomplete_wave(self) -> None:
         self.fx.path(ID, "closeout/W2.md").unlink()
@@ -221,12 +207,12 @@ class GateTest(unittest.TestCase):
         refuse = integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")
         self.assertTrue(any(e.startswith("closeout-lint: W1.md: unverified-task") for e in refuse), refuse)
 
-    def test_upstream_papers_left_name_the_repair(self) -> None:
+    def test_upstream_papers_left_are_refused(self) -> None:
         q = self.fx.repo / "docs" / "spec" / ID / "review.md"
         q.write_text("# leftover\n", encoding="utf-8")
         refuse = integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")
-        self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — repair: "
-                      f"/sign-gate spec {ID} --repair", refuse)
+        self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — drop it "
+                      f"through a pull request", refuse)
 
     def test_integrate_branch_drift_guard_and_feature_containment(self) -> None:
         """the integrate branch {kind}/{id}-integrate carries the gate. It must contain the
@@ -268,80 +254,24 @@ class GateTest(unittest.TestCase):
         git(repo, "branch", "-qD", feat)
         self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
 
-    def test_closeout_carries_the_reviews_learnings(self) -> None:
-        """LEARN rows from review-change review blocks land in the closeout, never on the task branch."""
-        w1 = self.fx.path(ID, "closeout/W1.md")
-        row = {"id": "LEARN-1", "source-event": "review-findings", "artifact": f"docs/spec/{ID}/tasks/TSK-W1-01.md",
-               "skill": "build-task", "skill-version": "3.0.0-rc.8", "category": "skill",
-               "evidence": "REQ-01 blocking: no test for the empty prefix",
-               "human-artifact": "https://github.com/example-org/shop-api/pull/31#pullrequestreview-1"}
-        edit_manifest(w1, lambda m: m.update(learnings=[row]))
-        self.assertEqual(closeout_lint.lint(w1), [])
-        edit_manifest(w1, lambda m: m.update(learnings=[row | {"skill": "review-change"}]))
-        self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
-        edit_manifest(w1, lambda m: m.update(learnings=[{"skill": "build-task"}]))
-        self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
-        edit_manifest(w1, lambda m: m.pop("learnings"))
-        # a closeout without learnings fails, whatever skill-version stamped it
-        self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
+    def test_a_closeout_carries_no_learning_rows(self) -> None:
+        """LEARN rows are gone with /review-learnings: the closeout record is the trace, the actors and the risk."""
+        self.assertNotIn("learnings", pm.contract()["records"]["closeout"])
+        self.assertNotIn("learning", pm.contract()["records"])
+        self.assertEqual(closeout_lint.lint(self.fx.path(ID, "closeout/W1.md")), [])
 
-    def test_walk_check_wave_without_a_wave_gate_is_na(self) -> None:
-        """wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
-        for setting in ("none", "label"):
-            self.fx.policy(wave_signoff=setting)
-            w = walk_check.walk("wave", ID, self.fx.repo)
-            self.assertTrue(w["pass"], w["checks"])
-            self.assertTrue(w["checks"][-1].get("na"))
-            self.assertIn(f"no wave gate (wave_signoff {setting})", walk_check.markdown(w))
-        self.fx.policy(wave_signoff="gate")
-        w = walk_check.walk("wave", ID, self.fx.repo)
-        self.assertTrue(w["pass"], w["checks"])
-        self.assertFalse(w["checks"][-1].get("na"))
-
-    def test_walk_check_integrate_is_a_gate_only_walk(self) -> None:
+    def test_integrate_is_a_gate_only_walk(self) -> None:
         """no validated step lies between the last wave and integrate; the walk is the gate."""
         self.assertEqual([s for s in pm.walk_steps("initiative", "integrate")
                           if pm.contract()["nodes"][s].get("validator")], [])
-        w = walk_check.walk("integrate", ID, self.fx.repo)
-        self.assertTrue(w["pass"], w["checks"])
-        self.assertEqual(w["phase"], "at the integrate gate")
-        self.assertIn("gate only", w["record"]["walk"])
+        r = check.check("integrate", ID, self.fx.repo, record=True)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["record"]["phase"], "at the integrate gate")
+        self.assertIn("gate only", r["record"]["walk"])
         shutil.rmtree(self.fx.path(ID, "closeout"))
-        w = walk_check.walk("integrate", ID, self.fx.repo)
-        self.assertFalse(w["pass"])
-        self.assertIn("the walk is the gate alone", w["checks"][-1]["findings"][0])
-
-    def test_fold_acceptance_cli_reads_the_json_area(self) -> None:
-        """fold_acceptance.py ID folds into the work-manifest's area (a JSON manifest), not core."""
-        import fold_acceptance
-        repo = self.fx.repo
-        (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
-        git(repo, "init", "-q"); git(repo, "add", "-A")
-        git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "papers")
-        # ignored and untracked files are never folded
-        acc = repo / "tests" / "acceptance" / ID
-        (acc / "__pycache__").mkdir()
-        (acc / "__pycache__" / "test_suggest.pyc").write_bytes(b"ignored")
-        (acc / "scratch.txt").write_text("untracked", encoding="utf-8")
-        self.assertEqual(fold_acceptance.area_from_manifest(repo / "docs" / "spec" / ID / "manifest.yaml"), "search")
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
-                             capture_output=True, text=True)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("folded 1 tracked file(s) into tests/acceptance/search/", out.stdout)
-        self.assertIn(f"1 untracked file(s) left behind: tests/acceptance/{ID}/scratch.txt", out.stdout)
-        self.assertIn("commit the drop on the integrate branch", out.stdout)
-        self.assertTrue((repo / "tests" / "acceptance" / "search" / "test_suggest.py").is_file())
-        self.assertFalse((repo / "tests" / "acceptance" / "search" / "__pycache__").exists())
-        self.assertFalse((repo / "tests" / "acceptance" / "search" / "scratch.txt").exists())
-        self.assertEqual(sorted(p.name for p in acc.rglob("*")), ["scratch.txt"])  # the ignored cache went with it
-        (acc / "scratch.txt").unlink(); acc.rmdir()
-        self.assertFalse((repo / "tests" / "acceptance" / ID).exists())
-        self.assertFalse((repo / "docs" / "spec" / ID).exists())
-        # the manifest is gone now: no area, and no silent core
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
-                             capture_output=True, text=True)
-        self.assertEqual(out.returncode, 1)
-        self.assertIn("pass --area", out.stdout)
+        r = check.check("integrate", ID, self.fx.repo, record=True)
+        self.assertEqual(r["verdict"], "FAIL")
+        self.assertEqual(r["record"]["phase"], "not started")
 
     def test_last_wave_next_cuts_the_integrate_branch(self) -> None:
         line = closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0]
@@ -353,48 +283,6 @@ class GateTest(unittest.TestCase):
                                self.fx.repo)
         self.assertIn(f"after the merge: delete feature/{ID} (git push origin --delete feature/{ID})", nxt)
 
-    def test_shortcut_integrate_on_the_task_pull_request(self) -> None:
-        fx = Fixture("shortcut")
-        try:
-            r = check.check("integrate", BUG, fx.repo)
-            self.assertEqual(r["verdict"], "PASS", r["findings"])
-            self.assertEqual(r["drop"], [f"docs/spec/{BUG}/"])
-            self.assertIn("shortcut-closeout", codes(wave_gate.gate(BUG, "bug", fx.repo, "wave")))
-        finally:
-            fx.close()
-
-    def test_mistaken_human_merge_then_the_repair_path(self) -> None:
-        """A person merged feature → develop without the integrate sign (admin bypass): the receipt is
-        missing and names the repair; the repair pull request is signed with attest.py and the receipt holds."""
-        repo = self.fx.repo
-        git(repo, "init", "-q", "-b", "develop")
-        git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
-        git(repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
-        git(repo, "add", "-A"); git(repo, "commit", "-qm", "feature merged by a person, unsigned")
-        merged = git(repo, "rev-parse", "HEAD")
-        kind = "initiative"
-        refuse = receipt.check("integrate", ID, kind, repo, None, {"number": 40, "headRefOid": merged})
-        self.assertEqual(codes(refuse), {"missing-receipt"})
-        self.assertIn(f"/sign-gate integrate {ID} --repair", refuse[0])
-        # the repair: a pull request from the feature role that drops the papers, then a full sign
-        facts = merged
-        for d in check.check("integrate", ID, repo)["drop"]:
-            git(repo, "rm", "-rq", d)
-        git(repo, "commit", "-qm", f"repair: integrate receipt for {ID}")
-        head = git(repo, "rev-parse", "HEAD")
-        pr = {"headRefOid": head, "isDraft": False, "author": {"login": "lead-a"}, "commits": []}
-        out = fake_gh_run(self.fx.tmp, pr, 0, "integrate", ID, "--pr", "41", "--facts-ref", facts, "--signer",
-                          "release-lead", "--actor-type", "human", "--repo", str(repo), "--kind", kind,
-                          "--upstream", f"acme/shop-api#12@{facts}")
-        self.assertEqual(out.returncode, 0, out.stdout)
-        att = receipt.parse_attestation(out.stdout)
-        self.assertIn(f"docs/spec/{ID}/closeout/W1.md", att["digests"])  # signed at facts-head, then dropped
-        self.assertEqual(att["stamp"]["role"], "release-decider")
-        self.assertEqual(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": head}), [])
-        # the same attestation on a head it does not sign is a bypass
-        self.assertEqual(codes(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": "f" * 40})),
-                         {"bypassed-receipt"})
-
 
 class EscalationTest(unittest.TestCase):
     def test_capped_loop_question_answered_by_policy_is_refused(self) -> None:
@@ -402,6 +290,8 @@ class EscalationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
             log.parent.mkdir(parents=True)
+            (log.parent / "report.md").write_text((src.parent / "report.md").read_text(encoding="utf-8"),
+                                                  encoding="utf-8")  # the judge's report counts the round
             text = src.read_text(encoding="utf-8")
             self.assertEqual(questions_lint.lint(src), [])
             log.write_text(text.replace("- answered-by: owner", "- answered-by: policy"), encoding="utf-8")
@@ -409,6 +299,92 @@ class EscalationTest(unittest.TestCase):
             # labelled with a routine kind on the capped loop: still an escalation, and the label is refused
             log.write_text(text.replace("- kind: prd-escalation", "- kind: scope"), encoding="utf-8")
             self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
+
+    def test_the_cap_counts_rounds_within_the_stage(self) -> None:
+        """A staged judge's cap counts rounds within the stage, as the judge does: overall round 6 is not past the
+        cap in its stage's round 2 (candidate 2, promoted), and is past it in round 6 of one stage."""
+        on1 = [{"round": r, "candidate": 1, "action": "revise", "failed": []} for r in (1, 2, 3, 4, 5)]
+        q6 = {"round": "6"}
+        # pm lane (run-readiness): rounds count per candidate
+        rival = {"round": 6, "stage": "candidate-2", "candidates": [{"n": 1}, {"n": 2}], "history": on1}
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", rival))
+        same = {"round": 6, "stage": "candidate-1", "candidates": [{"n": 1}], "history": on1}
+        self.assertEqual(questions_lint.capped(q6, "run-readiness", same), "run-readiness")
+        later = dict(rival, round=7, history=on1 + [{"round": 6, "candidate": 2, "action": "revise", "failed": []}])
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", later))     # a round the ledger recorded
+        tidy = dict(same, history=on1[:4] + [dict(on1[4], consistency=True)])   # a consistency round is not spent
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", tidy))
+        # solution lane (review-solution): rounds count per stage
+        c1 = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in (1, 2, 3, 4, 5)]
+        self.assertIsNone(questions_lint.capped(q6, "review-solution", {"round": 6, "stage": "promoted",
+                                                                         "history": c1}))
+        self.assertEqual(questions_lint.capped(q6, "review-solution", {"round": 6, "stage": "candidate-1",
+                                                                         "history": c1}), "review-solution")
+        # a round no report records yet is not past the cap; the judge's own check holds the cap when it does
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", {}))
+        # an unstaged loop counts the log's round
+        self.assertEqual(questions_lint.capped(q6, "review-spec", {}), "review-spec")
+        self.assertEqual(questions_lint.capped(q6, "review-contract"), "review-contract")
+
+    def test_the_cap_round_and_granted_rounds_stay_routine(self) -> None:
+        """At the cap only the escalation question is the owner's: the cap round's routine questions, and those of
+        the rounds the owner granted (extend), stay routine; past cap + granted, a question is an escalation."""
+        cap = pm.loop_cap("run-readiness")
+        on1 = [{"round": r, "candidate": 1, "action": "revise", "failed": []} for r in range(1, cap)]
+        at_cap = {"round": cap, "stage": "candidate-1", "candidates": [{"n": 1}], "history": on1,
+                  "escalation": {"q": "Q9", "choice": "extend", "extra_rounds": 2, "why": "w"}}
+        self.assertIsNone(questions_lint.capped({"round": str(cap)}, "run-readiness", at_cap, "Q8"))
+        self.assertEqual(questions_lint.capped({"round": str(cap)}, "run-readiness", at_cap, "Q9"), "run-readiness")
+        ext = on1 + [{"round": cap, "candidate": 1, "action": "revise", "failed": [], "choice": "extend",
+                      "extra_rounds": 2}]
+        for r, want in ((cap + 1, None), (cap + 2, None), (cap + 3, "run-readiness")):   # granted rounds run on
+            m = {"round": r, "stage": "candidate-1", "candidates": [{"n": 1}],
+                 "history": ext + [{"round": x, "candidate": 1, "action": "revise", "failed": []}
+                                   for x in range(cap + 1, r)]}
+            self.assertEqual(questions_lint.capped({"round": str(r)}, "run-readiness", m), want, r)
+        # the solution lane counts the grant within its stage
+        s1 = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in range(1, cap)] + [
+            {"round": cap, "stage": "candidate-1", "outcome": "findings", "failed": [], "choice": "extend",
+             "extra_rounds": 1}]
+        node = "review-solution"
+        self.assertIsNone(questions_lint.capped({"round": str(cap + 1)}, node,
+                                                {"round": cap + 1, "stage": "candidate-1", "history": s1}))
+        self.assertEqual(questions_lint.capped({"round": str(cap + 2)}, node, {
+            "round": cap + 2, "stage": "candidate-1",
+            "history": s1 + [{"round": cap + 1, "stage": "candidate-1", "outcome": "findings", "failed": []}]}), node)
+        # an unstaged loop: the same, on the log's round
+        spec = {"round": cap + 1, "history": [{"round": cap, "choice": "extend", "extra_rounds": 1}]}
+        self.assertIsNone(questions_lint.capped({"round": str(cap + 1)}, "review-spec", spec))
+        self.assertIsNone(questions_lint.capped({"round": str(cap)}, "review-spec", {}))
+        self.assertEqual(questions_lint.capped({"round": str(cap + 2)}, "review-spec", spec), "review-spec")
+
+    def test_a_question_logs_report_is_found_beside_it(self) -> None:
+        log = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
+        self.assertEqual(pm.loop_report(log, "run-readiness").get("round"), 5)
+        with tempfile.TemporaryDirectory() as d:
+            sol = Path(d) / "docs" / "solution"
+            sol.mkdir(parents=True)
+            (sol / "INIT-FX-030-review.md").write_text('## manifest\n\n```json\n{"round": 3}\n```\n')
+            self.assertEqual(pm.loop_report(sol / "INIT-FX-030-questions.md", "review-solution"), {"round": 3})
+            self.assertEqual(pm.loop_report(sol / "INIT-FX-031-questions.md", "review-solution"), {})
+
+    def test_the_lint_reads_the_escalation_from_the_report(self) -> None:
+        """The fixture's round-5 escalation question, labelled routine, is refused as the report's escalation; the
+        same question that the report does not name is a routine question of the cap round."""
+        src = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030"
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
+            log.parent.mkdir(parents=True)
+            log.write_text((src / "questions.md").read_text(encoding="utf-8").replace(
+                "- kind: prd-escalation", "- kind: scope"), encoding="utf-8")
+            report = (src / "report.md").read_text(encoding="utf-8")
+            esc = re.search(r'"escalation": \{[^}]*"q": "(Q\d+)"', report)
+            self.assertIsNotNone(esc, "the fixture's report names its escalation question")
+            (log.parent / "report.md").write_text(report, encoding="utf-8")
+            self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
+            (log.parent / "report.md").write_text(report.replace(f'"q": "{esc.group(1)}"', '"q": "Q999"'),
+                                                  encoding="utf-8")
+            self.assertNotIn("bad-escalation-kind", codes(questions_lint.lint(log)))
 
     def test_check_escalation_reads_the_question(self) -> None:
         m = {"escalation": {"q": "Q2", "choice": "stop", "why": "the owner stops it"}}
@@ -472,6 +448,7 @@ raiser: software-engineer
 blocks: true
 round: 1
 applies-to: 1
+targets: W1
 answer: A — reopen the spec lane
 answered-by: {by}
 -->
@@ -481,7 +458,7 @@ answered-by: {by}
             log.parent.mkdir(parents=True)
             log.write_text("---\nlane: build\n---\n\n# Task record\n", encoding="utf-8")
             for by, rc in (("policy", 1), ("acting", 1), ("owner", 0)):
-                r = subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
+                r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)],
                                    input=body.format(by=by), capture_output=True, text=True)
                 self.assertEqual(r.returncode, rc, (by, r.stdout))
                 if rc:
@@ -496,7 +473,7 @@ if __name__ == "__main__":
 class WaveReviewTest(unittest.TestCase):
     """review-wave: every claimed requirement is judged against the test that proves it."""
     def test_an_unevidenced_claim_needs_findings(self) -> None:
-        import wave_review_lint
+        from prayog.rules.papers import wave_review as wave_review_lint
         fx = Fixture("feature")
         try:
             p = fx.path(ID, "closeout/reviews/W1.md")
@@ -504,5 +481,38 @@ class WaveReviewTest(unittest.TestCase):
             p.write_text(p.read_text().replace('"verdict": "evidenced", "evidence": "its acceptance case ran and passed"',
                                                '"verdict": "unevidenced", "evidence": "no test measures it"', 1))
             self.assertTrue(any(e.startswith("wrong-next-step") for e in wave_review_lint.lint(p)))
+        finally:
+            fx.close()
+
+    def test_the_wave_loop_is_enforced_and_escalates_in_the_wave_log(self) -> None:
+        """#247 U7: the loop contract steps.review-wave.loop declares; its questions are the wave log's."""
+        from prayog.rules.papers import wave_review as wave_review_lint
+        fx = Fixture("feature")
+        try:
+            p = fx.path(ID, "closeout/reviews/W1.md")
+            head, body = p.read_text().split("```json\n", 1)
+            m = json.loads(body.split("\n```", 1)[0])
+
+            def lint(**kv) -> list[str]:
+                p.write_text(head + "```json\n" + json.dumps({**m, **kv}) + "\n```\n")
+                return sorted({e.split(":")[0] for e in wave_review_lint.lint(p) if not e.startswith("bad-stamp")})
+
+            rows = [dict(r, verdict="FAIL") if r["id"] == "W3" else r for r in m["rows"]]
+            hist = [{"round": r, "action": "findings", "failed": ["W3"]} for r in range(1, 5)]
+            carried = [{"row": "W3", "status": "still-open"}]
+            act = lambda a: {"recommend": {**m["recommend"], "action": a}, "handoff": {**m["handoff"], "outcome": a}}
+            self.assertIn("lost-history", lint(round=2, rows=rows, **act("findings")))
+            self.assertIn("unescalated-exhaustion", lint(round=5, history=hist, carried=carried, rows=rows,
+                                                         **act("findings")))
+            log = pm.contract()["artifacts"]["wave-questions"]["path"].replace("{id}", ID).replace("{wave}", "1")
+            (fx.repo / log).parent.mkdir(parents=True, exist_ok=True)
+            (fx.repo / log).write_text(
+                "## Q1 — W3 fails five rounds · round 5, 1 of 1\n\n- question: How does this loop end?\n"
+                "- raiser: tech-lead\n- blocks: true\n- kind: wave-escalation\n- answer: D — stop\n"
+                "- answered-by: owner\n- round: 5\n")
+            esc = {"q": "Q1", "choice": "stop", "why": "the cases cannot run on this wave's stubs"}
+            loop = dict(round=5, history=hist, carried=carried, rows=rows, escalation=esc)
+            self.assertIn("wrong-next-step", lint(**loop, **act("findings")))
+            self.assertEqual(lint(**loop, **act("failed")), [])
         finally:
             fx.close()

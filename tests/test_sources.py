@@ -1,27 +1,23 @@
 """Sources and callouts (references/sources.md): refuse only a missing mandatory upstream; statuses are what git
 shows; every non-signed source is called out; the gate accepts callouts and refuses an unsigned mandatory one."""
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
 
 ID = "INIT-TST-001"
 
-def git(repo, *a):
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True,
-                          capture_output=True, text=True).stdout.strip()
-
-
+from support import git, programme  # noqa: E402
 class Sources(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.meta = Path(self.tmp.name) / "tst-meta"
         self.meta.mkdir()
         git(self.meta, "init", "-q", "-b", "develop")
+        programme(self.meta, {})
         (self.meta / "docs" / "prd").mkdir(parents=True)
         (self.meta / "docs" / "prd" / f"{ID}.md").write_text("prd v1\n")
         git(self.meta, "add", "-A")
@@ -65,26 +61,18 @@ class Sources(unittest.TestCase):
         self.assertTrue(pm.same_gate("impact", "write-solution"))
         self.assertFalse(pm.same_gate("prd", "write-solution"))
 
+    def test_an_upstream_the_same_gate_drops_needs_no_callout(self):
+        self.assertTrue(pm.same_gate("prd-candidate", "evaluate-prd"))   # no gate signs it; the prd gate drops it
+        self.assertFalse(pm.same_gate("prd-candidate", "write-solution"))
 
-    def test_the_gate_accepts_callouts_and_refuses_an_unsigned_mandatory_upstream(self):
+
+    def test_the_gate_prints_the_callouts_of_what_it_signs(self):
         import json
-        git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
-        (self.meta / "docs" / "solution").mkdir(parents=True)
-        (self.meta / "docs" / "solution" / f"{ID}.md").write_text("solution\n")
-        git(self.meta, "add", "-A")
-        git(self.meta, "commit", "-qm", "solution, not merged")
-        sol = git(self.meta, "rev-parse", "HEAD")
-        git(self.meta, "switch", "-q", "develop")
-        plan = {"sources": [{"artifact": "solution", "repo": "tst-meta", "path": f"docs/solution/{ID}.md",
-                             "commit": sol, "status": "unsigned"}],
-                "callouts": [{"source": "solution", "what": "the solution is not signed yet", "effect": "order may move"}]}
+        plan = {"callouts": [{"source": "solution", "what": "a repo's spec was read in part", "effect": "order may move"}]}
         (self.meta / "docs" / "plan").mkdir(parents=True)
         (self.meta / "docs" / "plan" / f"{ID}.md").write_text(f"# plan\n\n## manifest\n\n```json\n{json.dumps(plan)}\n```\n")
-        risks, refuse = pm.gate_source_risks("plan", ID, self.meta)
-        self.assertTrue(risks and "not signed yet" in risks[0])
-        self.assertTrue(refuse and refuse[0].startswith("unsigned-upstream"))
-        git(self.meta, "merge", "-q", "--no-ff", f"initiative/{ID}-solution", "-m", "solution gate")
-        self.assertEqual(pm.gate_source_risks("plan", ID, self.meta)[1], [])
+        risks = pm.gate_callouts("plan", ID, self.meta)
+        self.assertEqual(risks, [f"docs/plan/{ID}.md: solution — a repo's spec was read in part (order may move)"])
 
 
 class WalkTimeCitations(unittest.TestCase):

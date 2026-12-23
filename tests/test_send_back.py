@@ -12,13 +12,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import check  # noqa: E402
-import frontier  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
-import send_back  # noqa: E402
-import stamp  # noqa: E402
+from prayog.commands import check
+from prayog.commands import frontier
+from prayog import manifest as pm
+from prayog.commands import send_back
+from prayog import session
 
 for _v in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT"):
     os.environ.pop(_v, None)
@@ -29,7 +29,7 @@ QLOG = f"""# Solution questions
 ## Q1 — the solution gate refused twice · round 3, 1 of 1
 - question: Extend the solution gate once, accept, or stop?
 - kind: solution-escalation
-- raiser: sign-gate
+- raiser: design-decider
 - blocks: true
 - answer: extend
 - answered-by: lena
@@ -39,7 +39,7 @@ QLOG = f"""# Solution questions
 def run(*args: str) -> tuple[int, str]:
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        rc = send_back.main(list(args))
+        rc = send_back.main(["prayog send-back", *args])
     return rc, out.getvalue()
 
 
@@ -51,14 +51,14 @@ class SendBack(unittest.TestCase):
         self.work, self.review = self.repo / "solution.md", self.repo / "review.md"
         self.work.write_text("v1")
         self.review.write_text("r1")
-        self.real, self.person = check.handoff_path, stamp.person
-        stamp.person = lambda repo: "lena"
+        self.real, self.person = check.handoff_path, session.person
+        session.person = lambda repo, env=None: ("lena", "test")
         check.handoff_path = lambda node, *a, **k: (
             self.work if node in ("write-solution", "write-spec") else
             self.review if node in ("review-solution", "review-spec") else None, [], None)
 
     def tearDown(self):
-        check.handoff_path, stamp.person = self.real, self.person
+        check.handoff_path, session.person = self.real, self.person
         self.tmp.cleanup()
 
     def refuse(self, at: str = "gate", gate: str = "solution") -> tuple[int, str]:
@@ -86,19 +86,24 @@ class SendBack(unittest.TestCase):
             self.assertEqual(pm.send_back_route("initiative", gate, "pr")[0], producer, gate)
 
     def test_a_refusal_goes_to_the_producer_then_the_review_then_the_gate(self):
-        rc, out = self.refuse()
+        rc, out = self.refuse(gate="spec")
         self.assertEqual(rc, 0, out)
-        self.assertTrue((self.repo / f"docs/send-back/{ID}/solution.md").is_file())
-        prod, rev, gate = self.frontier_view()
+        self.assertTrue((self.repo / f"docs/send-back/{ID}/spec.md").is_file())
+        prod, rev, gate = self.frontier_view("spec")
         self.assertEqual((prod["state"], gate["state"]), ("runnable", "waiting"))
         self.assertIn("refused at the gate", prod["reason"])
         self.assertIn("D3", prod["reason"])
         self.work.write_text("v2")  # the producer revised: the review runs again
-        prod, rev, gate = self.frontier_view()
+        prod, rev, gate = self.frontier_view("spec")
         self.assertEqual((prod["state"], rev["state"], gate["state"]), ("done", "runnable", "waiting"))
         self.review.write_text("r2")  # re-reviewed: back at the gate
-        prod, rev, gate = self.frontier_view()
+        prod, rev, gate = self.frontier_view("spec")
         self.assertEqual((rev["state"], gate["state"]), ("done", "runnable"))
+
+    def test_a_solution_refusal_returns_to_the_fold_as_the_prd_gate_does(self):
+        """The fold is the solution gate's last step, as the PRD's: no review sits between it and the gate."""
+        self.assertEqual(pm.send_back_route("initiative", "solution", "gate"), ("write-solution", None))
+        self.assertEqual(pm.send_back_route("initiative", "prd", "gate"), ("write-prd", None))
 
     def test_no_second_send_back_before_the_producer_revises(self):
         self.assertEqual(self.refuse()[0], 0)

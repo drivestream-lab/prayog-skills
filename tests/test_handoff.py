@@ -5,19 +5,20 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
 
 ID = "INIT-TST-001"
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 FIX = ROOT / "tests" / "fixtures"
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *args], capture_output=True, text=True,
+                          cwd=cwd)
 from unittest import mock  # noqa: E402
-import ground_lint  # noqa: E402
+from prayog.rules.papers import ground as ground_lint
 PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
@@ -31,8 +32,9 @@ class Handoff(unittest.TestCase):
         self.assertTrue(any(e.startswith("bad-handoff") for e in pm.check_handoff(wrong, "map-impact", "pass")))
 
     def test_pull_request_branches_come_from_the_contract(self):
-        self.assertEqual(pm.forge_refs("review-solution", "pass", ID, "initiative"),
+        self.assertEqual(pm.forge_refs("write-solution", "folded", ID, "initiative"),
                          (f"initiative/{ID}-solution", "develop"))
+        self.assertEqual(pm.forge_refs("review-solution", "pass", ID, "initiative"), (None, None))  # a judge
         self.assertEqual(pm.forge_refs("review-contract", "pass", ID, "initiative", {"contract": "CTR-02"}),
                          (f"initiative/{ID}-contract-CTR-02", "develop"))
         self.assertEqual(pm.forge_refs("review-plan", "pass", ID, "initiative"), (f"initiative/{ID}-plan", "develop"))
@@ -48,7 +50,7 @@ class Handoff(unittest.TestCase):
 
 class HandoffAndIncludableTest(unittest.TestCase):
     def test_validators_print_where_the_handoff_is(self) -> None:
-        out = run(str(ROOT / "scripts" / "prd_lint.py"), str(FIX / "promote/good-follow/docs/prd/INIT-FX-010.md")).stdout
+        out = run("lint", "prd", str(FIX / "promote/good-follow/docs/prd/INIT-FX-010.md")).stdout
         self.assertIn("Handoff: ", out)
         self.assertIn("(manifest; prd)", out)
         self.assertEqual(pm.handoff_artifact("write-prd", "pass"), "prd-candidate")
@@ -64,8 +66,8 @@ class HandoffAndIncludableTest(unittest.TestCase):
 
 
 class StaleAdviceTest(unittest.TestCase):
-    """no `Also: /ground-prd` for a repo already grounded, and no `/open-pr` once it is open."""
-    PRD = {"ids": {"contracts": [{"id": "CTR-01", "provider": "acme/fx-api", "consumer": "acme/fx-web"}]}}
+    """no `Also: /ground-solution` for a repo already grounded, and no `/open-pr` once it is open."""
+    IMPACTED = {"fx-api", "fx-web"}
 
     def test_also_skips_a_counterpart_already_grounded(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -74,7 +76,7 @@ class StaleAdviceTest(unittest.TestCase):
             api = Path(d) / "fx-api"
             api.mkdir()
             prog = ["acme/fx-api", "acme/fx-web"]
-            self.assertEqual(pm.other_repos(self.PRD, "acme/fx-api", prog, root=api, iid=FX_ID), ["fx-web"])
+            self.assertEqual(pm.other_repos(self.IMPACTED, "acme/fx-api", prog, root=api, iid=FX_ID), ["fx-web"])
             subprocess.run(["git", "init", "-q", str(web)], check=True)
             # grounded on a branch, then dropped at the spec gate: the clone's history still shows it
             g = ["git", "-C", str(web), "-c", "user.name=a", "-c", "user.email=a@example.com"]
@@ -84,16 +86,16 @@ class StaleAdviceTest(unittest.TestCase):
             subprocess.run([*g, "commit", "-qm", "grounding"], check=True)
             subprocess.run([*g, "rm", "-rq", "docs/grounding"], check=True)
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)
-            self.assertEqual(pm.other_repos(self.PRD, "acme/fx-api", prog, root=api, iid=FX_ID), [])
+            self.assertEqual(pm.other_repos(self.IMPACTED, "acme/fx-api", prog, root=api, iid=FX_ID), [])
 
     def test_unblock_names_the_open_pull_request(self) -> None:
         sm, rm = {"x": 1}, {"recommend": {"action": "pass"}}
-        with mock.patch.object(pm, "open_pr", return_value=6):
+        with mock.patch.object(pm, "open_pr", return_value=(6, "")):
             state, unblock = ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)
         self.assertEqual(state, "the spec pull request #6 is open")
         self.assertNotIn("/open-pr", unblock)
-        self.assertIn("/sign-gate spec", unblock)
-        with mock.patch.object(pm, "open_pr", return_value=None):
+        self.assertIn("design-decider approves pull request #6", unblock)
+        with mock.patch.object(pm, "open_pr", return_value=(None, "")):
             self.assertIn("/open-pr", ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)[1])
 
 

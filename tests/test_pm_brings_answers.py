@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prd_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.rules.papers import prd as prd_lint
 
 FX = ROOT / "tests" / "fixtures" / "prd" / "bad" / "carried-without-plan" / "INIT-FX-010"
 
@@ -39,17 +39,29 @@ class PmBringsAnswers(unittest.TestCase):
         return [e for e in prd_lint.lint(self.prd) if "ASM-01" in e]
 
     def test_a_fact_a_delivery_role_checks_downstream_may_be_carried(self):
-        self.assertEqual(self.asm(confirm_by={"who": "Platform engineer", "stage": "grounding"}), [])
-        self.assertEqual(self.asm(confirm_by={"who": "the tech lead of sapota-rides", "stage": "spike"}), [])
+        self.assertEqual(self.asm(confirm_by={"who": "Platform engineer", "stage": "spec"}), [])
+        self.assertEqual(self.asm(confirm_by={"who": "the tech lead of fx-api", "stage": "impact"}), [])
 
     def test_an_outside_partys_answer_is_never_carried(self):
         for who in ("operations lead", "legal", "security team", "product-manager"):
-            errs = self.asm(confirm_by={"who": who, "stage": "spike"})
+            errs = self.asm(confirm_by={"who": who, "stage": "spec"})
             self.assertTrue(any(e.startswith(f"carried-to-outside-party: ASM-01 is carried to {who!r}")
                                 for e in errs), (who, errs))
 
+    def test_only_a_code_fact_is_carried(self):
+        """A1: a fact a role can check now closes in readiness; only a code fact goes forward."""
+        self.assertEqual(self.asm(kind="code", confirm_by={"who": "Platform engineer", "stage": "spec"}), [])
+        for kind in ("fact", "bet"):
+            errs = self.asm(kind=kind, confirm_by={"who": "Platform engineer", "stage": "spec"})
+            self.assertTrue(any(e.startswith(f"carried-not-code: ASM-01 is a {kind} carried") for e in errs), errs)
+
+    def test_a_carry_names_a_later_lane_never_spike_or_readiness(self):
+        for stage in ("spike", "readiness", "grounding", "prd-gate"):
+            errs = self.asm(kind="code", confirm_by={"who": "Platform engineer", "stage": stage})
+            self.assertTrue(any(e.startswith("carried-without-plan: ASM-01") for e in errs), (stage, errs))
+
     def test_the_pm_declares_it_on_the_partys_behalf_instead(self):
-        errs = self.asm(confirm_by={"who": "legal", "stage": "spike"}, status="confirmed", evidence="declared",
+        errs = self.asm(confirm_by={"who": "legal", "stage": "readiness"}, status="confirmed", evidence="declared",
                         declared_by="legal", status_note="the PM declared it for legal at /resolve-decisions")
         self.assertEqual(errs, [])
 

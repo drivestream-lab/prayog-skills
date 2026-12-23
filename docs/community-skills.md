@@ -5,9 +5,9 @@ delivery with their own tools. The catalog has three tiers.
 
 | Tier | What it is | Where it lives | Who mounts it |
 |------|-----------|----------------|---------------|
-| **Core** | Lane skills the contract names (`delivery-contract.yaml` `lanes`), plus the ops helpers and forge skills | `skills/{name}/`, `skills/forge/{name}/` | launchpad, from the profile's skill lists |
-| **Enabler** | Helps a programme set up its own delivery tooling against the contract; on no lane, signs nothing | `skills/{name}/` | launchpad, from the profile's `development_skills` |
-| **Curated community** | Open-source skills we reviewed, pinned and recorded | `skills/community/{name}/` + `skills/community/registry.yaml` | the programme opts in (launchpad `community_skills`) |
+| **Core** | Lane skills the contract names (`delivery-contract.yaml` `lanes`), plus the ops helpers and forge skills | `skills/{name}/`, `skills/forge/{name}/` | the setup, from the profile's skill list (the manifest's `skills`) |
+| **Enabler** | Helps a programme set up its own delivery tooling against the contract; on no lane, signs nothing | `skills/{name}/` | the setup, from the profile's skill list |
+| **Curated community** | Open-source skills we reviewed, pinned and recorded | `skills/community/{name}/` + `skills/community/registry.yaml` | the programme opts in per stack (the delivery file's `stacks`) |
 
 A programme may also adopt community skills of its own. It follows the same
 policy and keeps its own record (see [A programme's own adoption](#a-programmes-own-adoption)).
@@ -16,7 +16,7 @@ policy and keeps its own record (see [A programme's own adoption](#a-programmes-
 
 | Skill | Use |
 |-------|-----|
-| `/setup-required-checks` | Wire a repo's CI to the check names its governance requires (`repos.<repo>.required_checks`); writes the workflow in the programme's repo; `scripts/required_checks.py` proves the names match and refuses anything that could pass a required check without running it |
+| `/setup-required-checks` | Wire a repo's CI to the check names its governance requires (`repos.<repo>.required_checks`); writes the workflow in the programme's repo; `bin/prayog required-checks` proves the names match and refuses anything that could pass a required check without running it |
 
 ## Curated community skills
 
@@ -26,7 +26,7 @@ Pins, licenses and review notes are in the registry (§5).
 |-------|------|----------|-----|
 | `test-driven-development` | vendor | [obra/superpowers](https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development) `v7.0.2` | Self-contained red-green-refactor discipline; gate-neutral; fits build-task's test-first loop |
 | `two-axis-review` | wrapper | [mattpocock/skills](https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review) `code-review` `v1.3.2` | Standards and Spec reviewed apart. Wrapped: upstream needs its own tracker setup and has no rule against approving; the wrapper makes it findings-only and reads the item's spec and task record |
-| `strategy-red-team` | wrapper | [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team) `v2.3.0` | Support for `/run-readiness`'s red-team step (`lanes.pm.support`): steelman, then attack each load-bearing claim; rank by impact × likelihood × cheapness to test. Wrapped: the candidate is the plan, single model, findings only in the reply. |
+| `strategy-red-team` | wrapper | [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team) `v2.3.0` | Support for `/write-prd-red`'s attack on candidate 1 (`lanes.pm.support`): steelman, then attack each load-bearing claim; rank by impact × likelihood × cheapness to test. Wrapped: the candidate is the plan, single model, findings only in the reply. |
 
 Considered and not chosen for the PM lane: vshrinath/virtual-product-factory
 `red-team` (no LICENSE file at the pin; declares its own verdict and gate),
@@ -96,7 +96,7 @@ recorded, and removable.
 
 - Pin to a **full commit sha**. Record the tag too, for people, but the
   commit is the pin: tags can move.
-- Vendored files are recorded by **git blob id**. `scripts/prove_community.py`
+- Vendored files are recorded by **git blob id**. `tools/prove_community.py`
   recomputes each id, so a vendored file cannot drift from upstream unnoticed.
   Re-check an id against upstream with
   `git -C <upstream clone> rev-parse <commit>:<path>`.
@@ -141,33 +141,26 @@ records the outcome in `review.notes`:
 One entry per skill in
 [`skills/community/registry.yaml`](../skills/community/registry.yaml); its
 header comment defines every field (upstream repo, tag and commit, license,
-files, blob ids, review, status). `scripts/prove_community.py` (in
-`scripts/prove.sh`) checks every entry and that every folder under
+files, blob ids, review, status). `tools/prove_community.py` (in
+`tools/prove.sh`) checks every entry and that every folder under
 `skills/community/` has one. The product-free prompt scan skips vendored files
 (third-party text, pinned by blob id) and still scans a wrapper's own
 `SKILL.md`.
 
 ### 6. Mount
 
-Community skills are opt-in per programme. In the programme's launchpad
-harness profile:
+Community skills are opt-in per programme and per stack, in the delivery file
+(`docs/delivery-file.md`):
 
 ```yaml
-community_skills:
-  - source: <org>/prayog-skills   # the curated copy, at the release the programme pins
-    ref: v3.0.0-rc.9
-    skill: test-driven-development
-  - source: <org>/prayog-skills
-    ref: v3.0.0-rc.9
-    skill: two-axis-review
-  - source: <org>/prayog-skills
-    ref: v3.0.0-rc.9
-    skill: strategy-red-team
+stacks:
+  python-backend:
+    skills: [test-driven-development, two-axis-review]
 ```
 
-Mount the curated copy at the same release as the core pin, so the review
-that shipped with that release is the one in force. launchpad checks each pin
-before it changes anything (its `docs/SCHEMA.md`, `community_skills`).
+The renderer adds them to the repo's manifest (`skills.extra`) from the repo's
+own pin, so the review that shipped with that release is the one in force; a
+name the pin does not carry (or carries as deprecated) is refused.
 
 ### 7. Update
 
@@ -185,21 +178,15 @@ before it changes anything (its `docs/SCHEMA.md`, `community_skills`).
   notes say so. Remove the folder and the entry in the next release.
 - Remove at once (same release) when the upstream license changes to one not
   on the allow list, a security problem is found, or the skill takes a gate
-  act. Programmes drop the `community_skills` entry when they move their pin.
+  act. Programmes drop the skill from the delivery file's `stacks` when they move their pin.
 
 ## A programme's own adoption
 
 A programme that adopts a community skill we have not curated follows the
 same steps in its own meta repo: license check, review, eval walk, and a
-`community-skills.yaml` record in the registry format above. It mounts the
-skill straight from upstream, pinned by commit:
-
-```yaml
-community_skills:
-  - source: owner/name
-    ref: <40-char commit sha>
-    skill: <skill>
-```
+`community-skills.yaml` record in the registry format above. The delivery
+file names curated skills only: the programme mounts its own adoption with its
+own tooling, pinned by commit, outside the manifest.
 
 The skill stays the programme's: we do not support it, and it must still be
 gate-neutral, because the gates and policy checks apply to every actor

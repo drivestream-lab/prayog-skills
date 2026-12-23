@@ -1,6 +1,8 @@
 {
   "reached": [
-    "triage-item"
+    "triage-item",
+    "prd",
+    "solution"
   ],
   "repos": {
     "org/shop-api": [

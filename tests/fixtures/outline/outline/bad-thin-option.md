@@ -59,13 +59,13 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
 saved — the last name this device submitted; moved by the visitor's submit (Q9). Lifecycle: create and change in, retire out, dependency lost n/a (Q9).
 
 ## budget
-One repo, one wave (Q9).
+Four weeks (Q9).
 
 ## scope
 
 Intent: the job above, for its actor (brief). In scope: SCP-01 the job as the brief
 states it (brief). Out of scope: anything beyond that job — not asked for (brief).
-Later: nothing. Fit: the job fits the budget (Q9).
+Later: nothing (Q9).
 
 ## assumptions
 Visitors return within 30 days (assumed, from Q9's recommendation).
@@ -78,7 +78,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
   "read": [
     "brief",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "shapes": [
     {
@@ -86,9 +86,6 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "verdict": "not-chosen",
       "jobs": [
         "re-check without retyping"
-      ],
-      "repos": [
-        "fx-web"
       ]
     },
     {
@@ -100,16 +97,12 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       ],
       "scope": [
         "SCP-01"
-      ],
-      "repos": [
-        "fx-web"
       ]
     },
     {
       "name": "no-build",
       "verdict": "not-chosen",
-      "jobs": [],
-      "repos": []
+      "jobs": []
     }
   ],
   "adjacent": [
@@ -204,12 +197,12 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
   "questions": [
     {
       "id": "Q1",
-      "checks": [
+      "targets": [
         "C3"
       ],
       "question": "Which shape?",
-      "recommendation": "B \u2014 fits the job with the least exposure",
-      "answer": "B \u2014 browser suggestions",
+      "recommendation": "B — fits the job with the least exposure",
+      "answer": "B — browser suggestions",
       "scenario": "A returning visitor opens the page again.",
       "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
@@ -229,13 +222,13 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     {
       "id": "Q2",
-      "checks": [
+      "targets": [
         "C4",
         "C5"
       ],
       "question": "Accept shared-device exposure and the read-as?",
-      "recommendation": "A \u2014 fits the job with the least exposure",
-      "answer": "A \u2014 accept both",
+      "recommendation": "A — fits the job with the least exposure",
+      "answer": "A — accept both",
       "scenario": "A returning visitor opens the page again.",
       "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
@@ -262,12 +255,12 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     {
       "id": "Q3",
-      "checks": [
+      "targets": [
         "C6",
         "C7"
       ],
       "question": "Thresholds?",
-      "recommendation": "A \u2014 fits the job with the least exposure",
+      "recommendation": "A — fits the job with the least exposure",
       "answer": "use your number",
       "scenario": "A returning visitor opens the page again.",
       "example": "A visitor who searched yesterday sees their last three searches first.",
@@ -289,7 +282,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     {
       "id": "Q9",
-      "checks": [
+      "targets": [
         "C2",
         "C7",
         "C8",
@@ -299,17 +292,17 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       ],
       "question": "How big may this get, what does a saved name mean, and which stages are in?",
       "scenario": "The brief names no trigger, no size and no meaning for a saved name.",
-      "example": "One repo, one wave; a saved name is the last name this device submitted; it is created and replaced, never retired by us.",
+      "example": "Four weeks; a saved name is the last name this device submitted; it is created and replaced, never retired by us.",
       "options": [
         {
           "id": "A",
-          "text": "one repo, one wave; saved = last submit on this device; create and change in, retire out",
+          "text": "four weeks; saved = last submit on this device; create and change in, retire out",
           "pros": "smallest shape that does the job",
           "cons": "no cross-device recall"
         },
         {
           "id": "B",
-          "text": "two repos, two waves; saved on the server per account",
+          "text": "eight weeks; saved on the server per account",
           "pros": "recall across devices",
           "cons": "a new data flow and a second repo"
         },
@@ -320,9 +313,9 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
           "cons": "one more control to build"
         }
       ],
-      "recommendation": "A \u2014 it keeps the item inside one repo and one wave",
+      "recommendation": "A — it keeps the item inside four weeks",
       "rests_on": "the job needs only this device [observed: the brief]; visitors return within 30 days [assumed]",
-      "answer": "A \u2014 one repo, one wave; no trigger, go on anyway"
+      "answer": "A — four weeks; no trigger, go on anyway"
     }
   ],
   "data_flows": [],
@@ -336,6 +329,26 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "actor": "returning user"
     }
   ],
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "15% / 30 days",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "re-check without retyping"
+      ]
+    }
+  },
   "problem": {
     "frequency": "about 30 a day",
     "cost": "one retype each",
@@ -388,8 +401,8 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     }
   },
   "budget": {
-    "repos": 1,
-    "waves": 1,
+    "weeks": 4,
+    "by": "the end of the quarter",
     "q": "Q9"
   },
   "assumptions": [
@@ -415,7 +428,6 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       }
     ],
     "later": [],
-    "fit": "fits",
     "q": "Q9"
   }
 }

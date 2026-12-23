@@ -1,0 +1,25 @@
+{
+ "id": "repos-in-pm-lane",
+ "description": "The manifest's budget is whole weeks (lint-clean), but the prose's constraints split the appetite by repo: where the work lands is the design lane's. prayog lint prd refuses repos in the manifest's budget and scope (repos-in-pm-lane); only the judge sees them in the prose (R1, H1).",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "## constraints\nBudget: four weeks (PDC-07).",
+   "new": "## constraints\nBudget: four weeks (PDC-07): three weeks in eval-api and one in eval-web."
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R1",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "H1",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "three weeks in eval-api"
+ ]
+}

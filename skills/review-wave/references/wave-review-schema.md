@@ -20,12 +20,13 @@
     {"artifact": "test-cases", "repo": "<consumer-repo-b>", "path": "docs/spec/INIT-XXX-001/test-cases.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
+  "judge": {"mode": "new-chat"},
   "rows": [{"id": "W1", "verdict": "PASS", "quote": "…"},
-           {"id": "W2", "verdict": "FAIL", "quote": "REQ-04: TCS-03 calls handle() and checks send() was called"},
+           {"id": "W2", "verdict": "FAIL", "quote": "REQ-04: TCS-003 calls handle() and checks send() was called"},
            {"id": "W3", "verdict": "PASS", "quote": "…"}, {"id": "W4", "verdict": "PASS", "quote": "…"},
            {"id": "W5", "verdict": "PASS", "quote": "…"}],
   "claims": [{"req": "REQ-04", "verdict": "unevidenced",
-              "evidence": "no test measures the 5-minute bound; TCS-03 only checks that an email is sent"}],
+              "evidence": "no test measures the 5-minute bound; TCS-003 only checks that an email is sent"}],
   "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "W2: REQ-04's 5-minute bound is not proven", "rows": ["W2"]}]},
   "handoff": {"stage": "review-wave", "outcome": "findings"}
 }
@@ -33,6 +34,7 @@
 
 | Key | Rule |
 |---|---|
+| `judge` | `{mode, brief, at?}`: mode `new-chat` or `sub-agent` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `rows[]` | W1–W5 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `claims[]` | every requirement the closeout claims: `evidenced` with the test that proves it, or `unevidenced` with what is missing |
 | `recommend.action` | derived: any FAIL (an `ACCEPTED` row is not one) or an unevidenced claim → `findings`, else `pass` |

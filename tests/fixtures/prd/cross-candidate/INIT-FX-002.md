@@ -78,7 +78,7 @@ History lists.
 | PDC-02 | INIT-FX-000 history line | reverse in part | one name only | outline: adjacent line |
 | PDC-03 | Shared device | accept | the browser owns the list | outline: shared device |
 | PDC-90 | The PM settled what a state means and who moves it | — | — | — | outline Q9 |
-| PDC-91 | The PM set the budget: one repo, one wave | — | — | — | outline Q9 |
+| PDC-91 | The PM set the budget: four weeks | — | — | — | outline Q9 |
 | PDC-92 | The PM scoped the lifecycle stages | — | — | — | outline Q9 |
 
 ## seams
@@ -251,9 +251,10 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
         "who": "Platform engineer",
-        "stage": "spike"
+        "stage": "spec"
       },
       "status": "open"
     }
@@ -312,9 +313,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   },
   "promote": {
     "chosen_n": 1,
-    "readiness_recommended": 1,
-    "why": "only shape that keeps nothing on load",
-    "answers": []
+    "why": "only shape that keeps nothing on load"
   },
   "data_flows": [],
   "untrusted_input": [
@@ -327,7 +326,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
+    "outcome": "folded",
     "forge": {
       "title": "prd: INIT-FX-002",
       "body-from": "docs/prd/INIT-FX-002.md",
@@ -344,16 +343,32 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "workaround": "they retype the entry"
   },
   "budget": {
-    "repos": 2,
-    "waves": 1,
+    "weeks": 4,
+    "by": "the end of the quarter",
     "decision": "PDC-91"
+  },
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "the success threshold the PM set",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "the job"
+      ]
+    }
   },
   "scope": {
     "phase": 1,
-    "repos": [
-      "fx-api",
-      "fx-web"
-    ],
     "in": [
       {
         "id": "SCP-01",

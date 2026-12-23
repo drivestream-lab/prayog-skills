@@ -9,7 +9,7 @@ for (options considered, drivers, rationale).
 
 ## Spec decision or ADR
 
-Most decisions belong in the **spec** (`decisions`, usually `tdd-only`):
+Most decisions belong in the **spec** (`decisions`, usually `spec-only`):
 behaviour, interfaces, inputs and outputs, data shapes, anything the PRD or
 a contract already decided, and choices that follow the repo's conventions.
 An **ADR** records an architectural decision a later initiative must know to
@@ -35,7 +35,7 @@ initiative.
 
 | Disposition | When | Recorded |
 |---|---|---|
-| `tdd-only` | **The default.** The ADR test fails, or the choice is local and easily reversed | the decision and its rationale in the spec |
+| `spec-only` | **The default.** The ADR test fails, or the choice is local and easily reversed | the decision and its rationale in the spec |
 | `adr-required` | The ADR test passes | the decision in the spec **and** an ADR file holding the architectural rationale — the spec never shrinks to a pointer |
 | `deferred-with-default` | It can wait without blocking the waves | the spec names the **risk**, the **safe default** built now, and the **observable trigger** that reopens it |
 
@@ -44,7 +44,7 @@ decision that references a contract, shapes stored data, or is an interface
 while the PRD declares untrusted input or personal data
 (`unasked-disposition`); `adr` decisions always (`decision_kinds`, `ask:
 always`). Being asked does not make it an ADR: the question recommends
-`tdd-only` unless the ADR test passes, and says which parts of the test it
+`spec-only` unless the ADR test passes, and says which parts of the test it
 passes. Other decisions may be dispositioned by `/write-spec`; the judge
 scores every one (S4).
 
@@ -125,6 +125,6 @@ Chosen option: "<option 1>", because <rationale tied to the drivers>.
    cons; consequences name at least one good and one bad.
 4. An ADR never decides what a user sees. It cites REQ / CTR ids and does not
    restate or change their behaviour; a decision that needs new user-visible
-   behaviour goes back to the PM (`review_action: back-to-pm`).
-5. `adr_lint.py` checks the structure; whether the trade-off is real is the
+   behaviour is a PRD the spec lane rejects (S10, "PRD rejected: re-triage").
+5. `prayog lint adr` checks the structure; whether the trade-off is real is the
    judge's row (`/review-spec` S4).

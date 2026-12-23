@@ -1,13 +1,29 @@
 {
-  "task_gate": "reviewed",
-  "independent": true,
+  "org": "example-org",
+  "task_gate": "verified",
   "wave_signoff": "none",
-  "verified_label": "task/verified",
-  "guarded_paths": [],
-  "owners": [],
-  "gates": {"integrate": {"decider_team": "shop-release", "deciders": ["release-lead"], "attesters": []}},
-  "item_ids": {"initiative": "INIT-{prog}-{nnn}", "enhancement": "ENH-{prog}-{nnn}", "bug": "BUG-{repo}-{issue}",
-               "chore": "CHR-{repo}-{issue}", "incident-fix": "INC-{repo}-{issue}", "*": "{KIND}-{prog}-{nnn}"},
+  "item_ids": {
+    "initiative": "INIT-{prog}-{nnn}",
+    "enhancement": "ENH-{prog}-{nnn}",
+    "bug": "BUG-{repo}-{issue}",
+    "chore": "CHR-{repo}-{issue}",
+    "incident-fix": "INC-{repo}-{issue}",
+    "*": "{KIND}-{prog}-{nnn}"
+  },
   "programme_code": "SHOP",
-  "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}
+  "repo_codes": {
+    "shop-meta": "META",
+    "shop-api": "API",
+    "shop-web": "WEB"
+  },
+  "merge_commits": "count",
+  "merge_exempt_committers": [
+    "web-flow",
+    "noreply@github.com"
+  ],
+  "merge_exempt_requires": "github-signature",
+  "deciders": {
+    "design-decider": "shop-api-design",
+    "release-decider": "shop-release"
+  }
 }

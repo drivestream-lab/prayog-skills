@@ -78,8 +78,9 @@ History lists.
 | PDC-01 | Shape | browser suggestions | nothing shows on load | outline: which shape |
 | PDC-02 | INIT-FX-000 history line | reverse in part | one name only | outline: adjacent line |
 | PDC-03 | Shared device | accept | the browser owns the list | outline: shared device |
+| PDC-04 | Waiting bound | 10 s then failure | one shared bound | readiness: waiting |
 | PDC-90 | The PM settled what a state means and who moves it | — | — | — | outline Q9 |
-| PDC-91 | The PM set the budget: one repo, one wave | — | — | — | outline Q9 |
+| PDC-91 | The PM set the budget: four weeks | — | — | — | outline Q9 |
 | PDC-92 | The PM scoped the lifecycle stages | — | — | — | outline Q9 |
 
 ## seams
@@ -105,14 +106,30 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
 ## manifest
 ```json
 {
-  "review": {"cycle": 1, "status": "resolved", "entries": [{"q": "Q90", "from": "review guardrail-fit success", "answer": "A \u2014 the recommendation, accepted"}, {"q": "Q91", "from": "review later-lane assumption-open-at-gate", "answer": "A \u2014 the recommendation, accepted"}], "comments": []},
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [
+      {
+        "q": "Q1",
+        "from": "review guardrail-fit success",
+        "answer": "A — the recommendation, accepted"
+      },
+      {
+        "q": "Q2",
+        "from": "review later-lane assumption-open-at-gate",
+        "answer": "A — the recommendation, accepted"
+      }
+    ],
+    "comments": []
+  },
   "id": "INIT-FX-010",
   "candidate": null,
   "supersedes": null,
   "read": [
     "docs/outline/INIT-FX-010.md",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "outline_questions": [
     "Q1",
@@ -245,9 +262,10 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "fact",
       "confirm_by": {
         "who": "Platform engineer",
-        "stage": "prd-gate"
+        "stage": "readiness"
       },
       "status": "open"
     }
@@ -270,6 +288,12 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "source_stage": "outline",
       "q": "Q3",
       "kind": "exposure"
+    },
+    {
+      "id": "PDC-04",
+      "kind": "scope",
+      "source_stage": "readiness",
+      "q": "Q1"
     },
     {
       "id": "PDC-90",
@@ -306,9 +330,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   },
   "promote": {
     "chosen_n": 1,
-    "readiness_recommended": 1,
     "why": "only shape that keeps nothing on load",
-    "answers": [],
     "q": "Q2"
   },
   "data_flows": [],
@@ -322,7 +344,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
+    "outcome": "folded",
     "forge": {
       "title": "prd: INIT-FX-010",
       "body-from": "docs/prd/INIT-FX-010.md",
@@ -339,16 +361,32 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "workaround": "they retype the entry"
   },
   "budget": {
-    "repos": 2,
-    "waves": 1,
+    "weeks": 4,
+    "by": "the end of the quarter",
     "decision": "PDC-91"
+  },
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "the success threshold the PM set",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "the job"
+      ]
+    }
   },
   "scope": {
     "phase": 1,
-    "repos": [
-      "fx-api",
-      "fx-web"
-    ],
     "in": [
       {
         "id": "SCP-01",
@@ -385,6 +423,13 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
         "why": "no service is involved"
       }
     }
-  }
+  },
+  "callouts": [
+    {
+      "source": "promote",
+      "ref": "Q2 A",
+      "text": "none beyond its accepted rows"
+    }
+  ]
 }
 ```

@@ -11,16 +11,16 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "scripts" / "eval"))
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools" / "eval"))
 sys.path.insert(0, str(ROOT / "tests"))
-import frontier  # noqa: E402
+from prayog.commands import frontier
 import planted  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
-import prd_gate  # noqa: E402
-import prd_lint  # noqa: E402
-import prd_review  # noqa: E402
-import questions_lint  # noqa: E402
+from prayog import manifest as pm
+from prayog.rules.gates import prd as prd_gate
+from prayog.rules.papers import prd as prd_lint
+from prayog.rules.papers import prd_review
+from prayog.rules.papers import questions as questions_lint
 
 ID = "INIT-FX-030"
 WALK = ROOT / "evals" / "planted" / "review" / "base"   # a promoted walk, not yet reviewed
@@ -34,10 +34,7 @@ def manifest_edit(path: Path, change) -> None:
     path.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
 
 
-def git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
-
-
+from support import git  # noqa: E402
 class Base(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
@@ -78,24 +75,32 @@ class Sweep(Base):
     def test_a_guardrail_is_always_judged_against_the_shape(self):
         self.assertIn("guardrail-fit success", self.checks())
 
-    def test_an_assumption_about_an_item_the_shape_dropped_is_moot(self):
-        """A rival candidate had a flow the chosen shape dropped; a closed assumption speaks of it."""
+    def rival(self, flow: dict | None = None, kill: bool = False) -> None:
+        """Candidate 2, not chosen: the PRD plus a flow the chosen shape dropped, ASM-01 its kill assumption or not."""
         cdir = self.prd.parent / ID
-        cdir.mkdir()
-        manifest_edit(self.prd, lambda m: m["assumptions"][0].__setitem__(
-            "from_outline", "storing the visitor fingerprint is acceptable"))
+        cdir.mkdir(exist_ok=True)
         (cdir / "2.md").write_text(self.prd.read_text())
-        manifest_edit(cdir / "2.md", lambda m: m.__setitem__("data_flows", [
-            {"data": "the visitor fingerprint", "from": "client", "to": "server-store", "who_can_see": "nobody",
-             "retention": "a day", "basis": "consent", "decision": "PDC-01"}]))
+        manifest_edit(cdir / "2.md", lambda m: (m.__setitem__("data_flows", [flow] if flow else []),
+                                                m["assumptions"][0].__setitem__("kills_shape", kill)))
+        manifest_edit(self.prd, lambda m: m["assumptions"][0].__setitem__("kills_shape", False))
+
+    FLOW = {"data": "the visitor fingerprint", "from": "client", "to": "server-store", "who_can_see": "nobody",
+            "retention": "a day", "basis": "consent", "decision": "PDC-01"}
+
+    def test_an_assumption_a_dropped_item_names_by_id_is_moot(self):
+        self.rival({**self.FLOW, "basis": "consent (ASM-01)"})
         self.assertIn("moot-assumption ASM-01", self.checks())
 
-    def test_a_rival_whose_bet_is_not_an_assumption(self):
-        manifest_edit(self.prd, lambda m: m["promote"].__setitem__("chosen_n", 2))
-        manifest_edit(self.ws / "docs" / "readiness" / ID / "report.md", lambda m: m.__setitem__("red_team", {
-            "verdict": "RIVAL", "rival_shape": "x", "same_job": True, "removes_cost": "y",
-            "assumption": "visitors accept a slower lookup"}))
-        self.assertIn("rival-bet-missing red-team", self.checks())
+    def test_another_candidates_kill_assumption_is_moot(self):
+        self.rival(kill=True)
+        self.assertIn("moot-assumption ASM-01", self.checks())
+
+    def test_shared_words_alone_are_not_moot(self):
+        """Walk 5b D3: four live assumptions flagged for sharing one word with the dropped rival."""
+        manifest_edit(self.prd, lambda m: m["assumptions"][0].__setitem__(
+            "from_outline", "storing the visitor fingerprint is acceptable"))
+        self.rival(self.FLOW)
+        self.assertNotIn("moot-assumption ASM-01", self.checks())
 
 
 class Gate(Base):
@@ -130,7 +135,7 @@ class NextSteps(Base):
     def test_after_promote_the_next_step_is_the_owners_review(self):
         from test_frontier import git as fgit, repo
         (self.d / "w").mkdir()
-        meta = repo(self.d / "w", "fx-meta", {"config/harness-fx.yaml": "x: 1\n"})
+        meta = repo(self.d / "w", "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
         fgit(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
         fgit(meta, "add", "-A")
@@ -144,9 +149,9 @@ class NextSteps(Base):
         """The commit line names the step that changed the papers, not the step that owns the PRD; once the
         PRD records the review, /resolve-decisions is done in the lane."""
         meta = self.test_after_promote_the_next_step_is_the_owners_review()
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
-                               + ENTRY.replace("ROLE", "legal"))
+                               + GAP_ENTRY)
         self.record()
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
         box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
@@ -154,15 +159,17 @@ class NextSteps(Base):
                       f"docs/readiness/{ID}/decisions.md", box)
         self.assertNotIn("Run /resolve-decisions", box)
         self.assertIn("/resolve-decisions.", box.split("- Done in the pm lane: ")[1])
-        self.assertIn("- Then run /open-pr INIT-FX-030 in fx-meta", box)
+        # the judge reads the reviewed PRD at its own stage before the fold; the gate is not next
+        self.assertIn("- Then run /run-readiness INIT-FX-030 in fx-meta", box)
+        self.assertNotIn("/open-pr INIT-FX-030", box)
 
     def test_a_packet_left_untracked_after_the_prd_is_committed_is_still_a_commit(self):
         """No step's check owns the packet: whatever paper of the item is uncommitted is a commit first, named
         by the step that wrote it."""
         meta = self.test_after_promote_the_next_step_is_the_owners_review()
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
-                               + ENTRY.replace("ROLE", "legal"))
+                               + GAP_ENTRY)
         self.record()
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
         from test_frontier import git as fgit
@@ -174,7 +181,7 @@ class NextSteps(Base):
 
 
 ENTRY = """
-## Q1 — The reason for the choice · review 1, 1 of 1
+## Q1 — The reason for the choice · round 1, 1 of 1
 
 - question: Why did you promote candidate 1?
 - scenario: The PRD records the option letter as the reason.
@@ -198,6 +205,8 @@ ENTRY = """
 - round: 1
 - applies-to: 1
 """
+# the review base's one gap (the sweep finds guardrail-fit success), asked and answered by its owner
+GAP_ENTRY = ENTRY.replace("ROLE", "legal").replace("from: review reason-not-given Q2", "from: review guardrail-fit success")
 
 
 CHAT_ENTRY = """## Q1 — The reason for the choice · round 1, 1 of 1
@@ -245,11 +254,11 @@ class Packet(Base):
         self.assertTrue(any(e.startswith("bad-review-entry: Q1 options need an edit") for e in errs), errs)
 
     def test_a_review_question_recorded_through_ask_keeps_its_edit_column(self):
-        """walk 5: ask.py, the packet's only writer, folded the edit into cons, so no review could pass."""
+        """walk 5: prayog ask, the packet's only writer, folded the edit into cons, so no review could pass."""
         body = (CHAT_ENTRY + "\n<!-- meta\nraiser: resolve-decisions\nblocks: true\nround: 1\napplies-to: 1\n"
                 "from: review reason-not-given Q2\n-->\n")
-        self.write("")  # the packet's header; the entry goes in through ask.py, as /resolve-decisions writes it
-        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(self.packet), "--open"],
+        self.write("")  # the packet's header; the entry goes in through prayog ask, as /resolve-decisions writes it
+        r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(self.packet), "--open"],
                            input=body, capture_output=True, text=True)
         q = pm.question_blocks(self.packet.read_text(encoding="utf-8"))[0]
         self.assertEqual(q["option_parts"]["A"]["edit"], "change: promote.why to the owner's words; targets: promote")
@@ -277,7 +286,7 @@ class SharedPacket(Base):
     """The review lives in the readiness packet; readiness never routes its entries as its own owner decisions."""
 
     def test_a_review_entry_of_kind_promote_is_not_the_promote_answer(self):
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
                                + ENTRY.replace("ROLE", "legal"))
         self.record()
@@ -318,3 +327,4 @@ class PlantedReview(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -1,7 +1,0 @@
-services:
-  fx-web:
-    type: service
-    stack: web
-  fx-api:
-    type: service
-    stack: web

@@ -21,18 +21,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import check  # noqa: E402
-import task_gate  # noqa: E402
-import task_lint  # noqa: E402
+from prayog.commands import check
+from prayog.rules.gates import task as task_gate
+from prayog.rules.papers import task as task_lint
 
 FIX = ROOT / "tests" / "fixtures" / "build-lane"
 ID = "INIT-SHOP-012"
 REC = f"docs/spec/{ID}/tasks/TSK-W1-01.md"
 J = re.compile(r"```json\n(.*?)\n```", re.S)
 HAPPY = json.loads((FIX / "pr" / "happy.json").read_text(encoding="utf-8"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 ESCALATION = """
 ## Q1 — The public read returns the note · round 1, 1 of 1
 
@@ -55,18 +54,10 @@ ESCALATION = """
 - round: 1
 - applies-to: 1
 {by}"""
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
-                          check=True, capture_output=True, text=True).stdout.strip()
-LANE = ROOT / "tests" / "fixtures" / "build-lane"
-SHOP = "INIT-SHOP-012"
-import spec_lint  # noqa: E402
+from support import codes  # noqa: E402
+from prayog.rules.papers import spec as spec_lint
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
-
-
-def codes(findings: list[str]) -> set[str]:
-    return {f.split(":", 1)[0] for f in findings}
 
 
 class Base(unittest.TestCase):
@@ -143,15 +134,15 @@ class TaskLintTest(Base):
         self.edit_manifest(lambda m: m.update(cases=m["cases"][:1]))
         found = task_lint.lint(self.record())
         self.assertIn("untested-case", codes(found))
-        self.assertTrue(any("TCS-02" in f for f in found))
+        self.assertTrue(any("TCS-002" in f for f in found))
 
     def test_test_that_does_not_name_its_case(self) -> None:
         t = self.repo / "tests" / "acceptance" / ID / "test_suggest.py"
-        t.write_text(t.read_text(encoding="utf-8").replace("tcs_02", "empty"), encoding="utf-8")
+        t.write_text(t.read_text(encoding="utf-8").replace("tcs_002", "empty"), encoding="utf-8")
         self.assertIn("unnamed-case-test", codes(task_lint.lint(self.record())))
 
     def test_case_the_task_does_not_cover(self) -> None:
-        self.edit_manifest(lambda m: m["cases"].append({"case": "TCS-03", "test": m["cases"][0]["test"]}))
+        self.edit_manifest(lambda m: m["cases"].append({"case": "TCS-003", "test": m["cases"][0]["test"]}))
         self.assertIn("bad-case", codes(task_lint.lint(self.record())))
 
     def test_escalation_is_not_a_deviation(self) -> None:
@@ -161,7 +152,7 @@ class TaskLintTest(Base):
 
     def test_owner_decision_needs_the_owner(self) -> None:
         self.edit_manifest(lambda m: m.update(deviations=[{"q": "Q1", "kind": "acceptance-change",
-                                                           "decision": "TCS-02 asserts an empty list"}]))
+                                                           "decision": "TCS-002 asserts an empty list"}]))
         self.assertIn("unasked-owner-decision", codes(task_lint.lint(self.record())))
 
     def test_stamp_act_and_actor(self) -> None:
@@ -175,23 +166,9 @@ class TaskLintTest(Base):
         self.edit_manifest(lambda m: m.update(base="develop"))
         self.assertTrue({"bad-base", "bad-forge"} <= codes(task_lint.lint(self.record())))
 
-    def test_shortcut_record(self) -> None:
-        self.single_task()
-        self.set_kind("bug")
-        self.edit_manifest(self.to_shortcut)
-        self.assertEqual(task_lint.lint(self.record()), [])
-        self.assertIn("/close-wave", task_lint.after_pass(self.record())[0])
-
     def test_shortcut_on_a_feature_flow_is_wrong(self) -> None:
         self.edit_manifest(self.to_shortcut)
         self.assertIn("wrong-flow", codes(task_lint.lint(self.record())))
-
-    def test_grown_shortcut_gives_the_commands(self) -> None:
-        self.set_kind("bug")
-        self.edit_manifest(self.to_shortcut)  # TSK-W1-01 took the shortcut; the spec now has two tasks
-        lines, refuse = task_lint.plan(self.repo, ID, "TSK-W1-02", None)
-        self.assertIn("grown-shortcut", codes(refuse))
-        self.assertIn("git switch -c feature/INIT-SHOP-012 origin/develop", refuse[0])
 
     def test_recorded_commits_are_checked_in_a_checkout(self) -> None:
         run = lambda *a: subprocess.run(["git", "-C", str(self.repo), *a], capture_output=True, text=True, check=True)
@@ -215,6 +192,16 @@ class TaskLintTest(Base):
         doc = json.loads(wm.read_text(encoding="utf-8"))
         fn(doc)
         wm.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+
+    def test_a_contract_the_wave_needs_is_a_recorded_source(self) -> None:
+        rel = f"contracts/{ID}-CTR-01/v1/contract.md"
+        self.edit_work_manifest(lambda d: d["work"][0].update(needs=["CTR-01@v1"]))
+        got = task_lint.lint(self.record())
+        self.assertIn("missing-source", codes(got))
+        self.assertIn(rel, " ".join(got))
+        self.edit_manifest(lambda m: m["sources"].append({"artifact": "contract", "repo": "shop-common", "path": rel,
+                                                          "commit": "HEAD", "status": "signed"}))
+        self.assertEqual(task_lint.lint(self.record()), [])
 
     def test_read_scope_includes_files_earlier_tasks_create(self) -> None:
         self.edit_work_manifest(lambda d: d["work"].append({"wave": 2, "tasks": [{
@@ -241,7 +228,7 @@ class TaskLintTest(Base):
     def test_a_later_task_modifies_a_file_an_earlier_task_creates(self) -> None:
         """A page an earlier task creates may be modified by a later one: spec_lint accepts the manifest
         and task_lint the record, with no task-scope deviation."""
-        import spec_lint
+        from prayog.rules.papers import spec as spec_lint
         self.edit_work_manifest(lambda d: d["work"][0]["tasks"][1]["files"].append(
             {"path": "src/api/suggest.py", "action": "modify"}))
         (self.repo / "src" / "api" / "suggest.py").unlink()  # spec time: TSK-W1-01 has not built it yet
@@ -266,34 +253,22 @@ class TaskLintTest(Base):
         self.edit_manifest(lambda m: m["cases"][1].update({"failed-first": "no"}))
         self.assertIn("bad-manifest", codes(task_lint.lint(self.record())))
 
-    def test_named_case_test_function_must_exist(self) -> None:
-        self.edit_manifest(lambda m: m["cases"][0].update(
-            test=f"tests/acceptance/{ID}/test_suggest.py::test_nope"))
-        found = task_lint.lint(self.record())
-        self.assertIn("unknown-case-test", codes(found))
-        self.assertTrue(any("'test_nope'" in f for f in found), found)
-
-    def test_vitest_titles_and_parametrize_ids_count_as_defined(self) -> None:
-        js = 'describe("ordering page", () => {\n  it("TCS-01 shows the menu", () => {});\n});\n'
-        self.assertTrue(task_lint.defines_test(js, "TCS-01 shows the menu"))
-        self.assertTrue(task_lint.defines_test(js, "ordering page"))
-        self.assertTrue(task_lint.defines_test("def test_tcs_01(x):\n", "test_tcs_01[a-b]"))
-        self.assertFalse(task_lint.defines_test(js, "TCS-02 hides it"))
-
-    def test_proof_filter_must_select_each_case_test(self) -> None:
-        test = f"tests/acceptance/{ID}/test_suggest.py::test_tcs_01_prefix_returns_matches"
-        self.assertIsNone(task_lint.proof_misses("pytest -k suggest", test, self.repo))  # the file name matches
-        self.assertIsNone(task_lint.proof_misses("pytest -k 'tcs_01 or tcs_02'", test, self.repo))
-        self.assertIn("does not select", task_lint.proof_misses("pytest -k order", test, self.repo))
-        self.assertIn("does not select", task_lint.proof_misses("pytest -k 'suggest and not prefix'", test, self.repo))
-        self.assertIsNone(task_lint.proof_misses(f"pytest tests/acceptance/{ID}/", test, self.repo))
-        (self.repo / "tests" / "unit").mkdir()
-        self.assertIn("do not include", task_lint.proof_misses("pytest tests/unit", test, self.repo))
-        self.assertIn("does not match", task_lint.proof_misses("npx vitest run -t 'pantry'", test, self.repo))
-        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][0]["exit"]["proof"].update(command="pytest -k order"))
-        found = task_lint.lint(self.record())
-        self.assertIn("proof-misses-case", codes(found))
-        self.assertTrue(any("name the test or its file so the proof selects it" in f for f in found), found)
+    def test_a_case_test_lives_where_the_team_keeps_it(self) -> None:
+        """#14, #15: the record names each case's test wherever the team keeps it, in any language; the file must
+        be there and name its case id. prayog parses no test names and no runner's flags."""
+        c = self.repo / "test" / "unit" / "test_suggest_tcs.c"
+        c.parent.mkdir(parents=True)
+        c.write_text("/* TCS-001 */\nvoid test_tcs_001_prefix_returns_matches(void) { TEST_ASSERT(1); }\n")
+        rel = "test/unit/test_suggest_tcs.c"
+        self.edit_manifest(lambda m: (m["cases"][0].update(test=f"{rel}::test_tcs_001_prefix_returns_matches"),
+                                      m["files"].append(rel)))
+        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][0]["exit"]["proof"].update(command="ceedling test:all"))
+        self.assertEqual(task_lint.lint(self.record()), [])
+        self.edit_manifest(lambda m: m["cases"][0].update(test="test/unit/test_gone.c::test_tcs_001"))
+        self.assertIn("missing-case-test", codes(task_lint.lint(self.record())))
+        c.write_text("void test_prefix_returns_matches(void) {}\n")
+        self.edit_manifest(lambda m: m["cases"][0].update(test=f"{rel}::test_prefix_returns_matches"))
+        self.assertIn("unnamed-case-test", codes(task_lint.lint(self.record())))
 
 
 class PlanTest(Base):
@@ -304,17 +279,131 @@ class PlanTest(Base):
         self.assertIn("branch:  initiative/INIT-SHOP-012-TSK-W1-01", text)
         self.assertIn("base:    feature/INIT-SHOP-012", text)
         self.assertIn("mention: @example-org/shop-api-design", text)
-        self.assertIn("receipt.py spec INIT-SHOP-012", text)
+        self.assertIn("Next: check hold → build TSK-W1-01", text)
 
-    def test_single_task_bug_takes_the_shortcut(self) -> None:
+    def test_a_single_task_bug_follows_the_feature_flow(self) -> None:
         self.single_task()
         self.set_kind("bug")
         text = "\n".join(task_lint.plan(self.repo, ID, "TSK-W1-01", None)[0])
-        self.assertIn("base:    develop", text)
-        self.assertIn("flow:    shortcut", text)
+        self.assertIn(f"base:    feature/{ID}", text)
+        self.assertIn("flow:    feature (bug, 1 task(s))", text)
 
     def test_unknown_task(self) -> None:
         self.assertIn("unknown-task", codes(task_lint.plan(self.repo, ID, "TSK-W2-01", None)[1]))
+
+
+class BuildEntryTest(unittest.TestCase):
+    """A task starts from its upstream as signed (pm.gate_upstream as the item runs it: the plan, the repo's spec, each
+    contract it consumes — the shared check, prayog upstream), once its wave is not waiting in the plan and every
+    task of the repo's earlier waves is merged. Real git repos side by side: what is merged is what counts."""
+
+    def setUp(self) -> None:
+        from support import git
+        self.git = git
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        facts = {"branches": {"integration": "develop"}, "repos": {"shop-meta": {"role": "meta"}, "shop-design": {"role": "solution-design"},
+                           "shop-api": {"role": "service"}, "shop-common": {"role": "service"}}}
+        self.meta = self.repo("shop-meta", {".prayog/programme.json": json.dumps(facts)})
+        sol = {"item": ID, "contracts": [{"id": "CTR-01", "version": 1, "type": "library", "provider": "shop-common",
+                                          "consumers": ["shop-api"]}]}
+        self.design = self.repo("shop-design", {f"docs/solution/{ID}.md": self.paper(sol)})
+        self.common = self.repo("shop-common", self.work([{"wave": 1, "provides": ["CTR-01@v1"],
+                                                            "tasks": [{"id": "TSK-W1-01"}]}]))
+        self.api = self.repo("shop-api", self.work([{"wave": 1, "tasks": [{"id": "TSK-W1-01"}]},
+                                                    {"wave": 2, "needs": ["CTR-01@v1"],
+                                                     "tasks": [{"id": "TSK-W2-01"}]}]))
+
+    @staticmethod
+    def paper(m: dict) -> str:
+        return f"# p\n\n## manifest\n\n```json\n{json.dumps(m)}\n```\n"
+
+    @staticmethod
+    def work(waves: list[dict]) -> dict[str, str]:
+        return {f"docs/spec/{ID}/manifest.yaml": json.dumps({"initiative": ID, "work": waves}),
+                f"docs/spec/{ID}/test-cases.md": "# cases\n"}
+
+    def repo(self, name: str, files: dict[str, str]) -> Path:
+        r = self.tmp / name
+        r.mkdir()
+        self.git(r, "init", "-q", "-b", "develop")
+        self.commit(r, files, "seed")
+        return r
+
+    def commit(self, r: Path, files: dict[str, str], msg: str) -> None:
+        for rel, text in files.items():
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
+            (r / rel).write_text(text, encoding="utf-8")
+        (r / ".keep").write_text(msg, encoding="utf-8")
+        self.git(r, "add", "-A")
+        self.git(r, "commit", "-qm", msg)
+
+    def sign_plan(self) -> None:
+        plan = {"item": ID, "covers": ["shop-common", "shop-api"],
+                "order": [{"repo": "shop-common", "wave": 1}, {"repo": "shop-api", "wave": 1},
+                          {"repo": "shop-api", "wave": 2}]}
+        self.commit(self.design, {f"docs/plan/{ID}.md": self.paper(plan)}, "plan gate")
+
+    def refusals(self, task: str) -> list[str]:
+        return task_lint.plan(self.api, ID, task, "initiative")[1]
+
+    def test_a_task_waits_for_the_signed_plan(self) -> None:
+        self.commit(self.common, {f"contracts/{ID}-CTR-01/v1/contract.md": "# CTR-01\n"}, "contract gate")
+        self.git(self.design, "checkout", "-qb", f"initiative/{ID}-plan")
+        self.sign_plan()   # on the plan's lane branch only: not signed
+        self.git(self.design, "checkout", "-q", "develop")
+        got = self.refusals("TSK-W1-01")
+        self.assertEqual(codes(got), {"unsigned-upstream"})
+        self.assertIn(f"docs/plan/{ID}.md (plan, the plan gate's) is not on shop-design's develop", got[0])
+        self.git(self.design, "merge", "-q", f"initiative/{ID}-plan")
+        self.assertEqual(task_lint.plan(self.api, ID, "TSK-W1-01", "initiative")[1], [])
+
+    def test_one_service_repo_has_no_plan_and_waits_for_the_spec(self) -> None:
+        shutil.rmtree(self.common)
+        facts = {"branches": {"integration": "develop"}, "repos": {"shop-meta": {"role": "meta"}, "shop-design": {"role": "solution-design"},
+                           "shop-api": {"role": "service"}}}
+        self.commit(self.meta, {".prayog/programme.json": json.dumps(facts)}, "one service")
+        self.commit(self.design, {f"docs/solution/{ID}.md": self.paper({"item": ID, "contracts": []})}, "no contract")
+        self.assertEqual(task_lint.plan(self.api, ID, "TSK-W1-01", "initiative")[1], [])
+        self.git(self.api, "checkout", "-qb", f"initiative/{ID}")   # the spec on its work branch only: not signed
+        self.commit(self.api, {f"docs/spec/{ID}/test-cases.md": "# cases, revised\n"}, "spec revised")
+        self.git(self.api, "branch", "-qD", "develop")
+        self.git(self.api, "branch", "-q", "develop", f"initiative/{ID}~1")
+        self.assertEqual(task_lint.plan(self.api, ID, "TSK-W1-01", "initiative")[1], [])
+
+    def test_a_wave_waits_for_its_provider_wave_in_the_signed_plan(self) -> None:
+        self.sign_plan()
+        got = self.refusals("TSK-W2-01")
+        self.assertIn("wave-waiting", codes(got))
+        self.assertIn("shop-common W1 (CTR-01@v1, released)", next(r for r in got if r.startswith("wave-waiting")))
+        # the provider's wave merged: its only task's record on feature/{id}
+        self.git(self.common, "checkout", "-qb", f"feature/{ID}")
+        self.commit(self.common, {f"docs/spec/{ID}/tasks/TSK-W1-01.md": "x"}, "TSK-W1-01")
+        self.assertNotIn("wave-waiting", codes(self.refusals("TSK-W2-01")))
+
+    def test_a_wave_waits_for_every_earlier_task_of_its_repo(self) -> None:
+        self.sign_plan()
+        got = self.refusals("TSK-W2-01")
+        self.assertIn("earlier-wave-open", codes(got))
+        self.assertIn("TSK-W1-01", next(r for r in got if r.startswith("earlier-wave-open")))
+        self.git(self.api, "checkout", "-qb", f"feature/{ID}")
+        self.commit(self.api, {f"docs/spec/{ID}/tasks/TSK-W1-01.md": "x"}, "TSK-W1-01 merged")
+        self.assertNotIn("earlier-wave-open", codes(self.refusals("TSK-W2-01")))
+
+    def test_a_needed_contract_is_read_as_published_on_its_provider(self) -> None:
+        self.sign_plan()
+        rel = f"contracts/{ID}-CTR-01/v1/contract.md"
+        self.git(self.common, "checkout", "-qb", f"initiative/{ID}-contract-CTR-01")
+        self.commit(self.common, {rel: "# CTR-01\n"}, "contract")   # its lane branch: not published
+        got = self.refusals("TSK-W2-01")
+        self.assertIn("unsigned-upstream", codes(got))
+        self.assertIn(f"{rel} (contract, the contract gate's) is not on shop-common's develop", " ".join(got))
+        self.git(self.common, "checkout", "-q", "develop")
+        self.git(self.common, "merge", "-q", f"initiative/{ID}-contract-CTR-01")
+        lines, refuse = task_lint.plan(self.api, ID, "TSK-W2-01", "initiative")
+        self.assertNotIn("unsigned-upstream", codes(refuse))
+        tip = self.git(self.common, "rev-parse", "develop")
+        self.assertIn(f"needs:   CTR-01@v1 {rel} in shop-common at {tip}", "\n".join(lines))
 
 
 class TaskGateTest(Base):
@@ -336,10 +425,7 @@ class TaskGateTest(Base):
         facts["labels"] = []
         facts["labelEvents"].append({"event": "unlabeled", "label": "task/verified",
                                      "actor": "github-actions[bot]", "created_at": "2026-12-07T11:00:05Z"})
-        found = self.gate(facts)
-        self.assertIn("unverified", codes(found))
-        self.assertIn("needs-approval", codes(found))  # rev-d's approval is on the old head
-        self.assertTrue(any("stale after a push" in f for f in found))
+        self.assertEqual(codes(self.gate(facts)), {"missing-label"})  # the prayog check removed it on the push
 
     def test_reverified_after_push_passes(self) -> None:
         facts = copy.deepcopy(HAPPY)
@@ -377,25 +463,18 @@ class TaskGateTest(Base):
         found = self.gate(facts)
         self.assertIn("missing-task-record", codes(found))
 
-    def test_label_older_than_the_last_push(self) -> None:
-        facts = copy.deepcopy(HAPPY)
-        facts["labelEvents"][0]["created_at"] = "2026-12-07T09:10:00Z"
-        self.assertIn("stale-verified", codes(self.gate(facts)))
-
     def test_author_who_verifies_is_refused(self) -> None:
         facts = copy.deepcopy(HAPPY)
         facts["labelEvents"][0]["actor"] = "dev-c"
-        found = self.gate(facts)
-        self.assertEqual(codes(found), {"not-independent"})
-        self.assertIn("independence.verifier", found[0])
+        self.assertEqual(codes(self.gate(facts)), {"label-by-author"})
 
-    def test_commit_author_who_approves_is_refused(self) -> None:
+    def test_a_commit_author_or_committer_who_labels_is_refused(self) -> None:
         facts = copy.deepcopy(HAPPY)
-        facts["commits"][0]["authors"].insert(0, {"login": "rev-d"})  # the git author (GitHub lists it first)
-        self.assertIn("not-independent", codes(self.gate(facts)))
+        facts["commits"][0]["authors"].insert(0, {"login": "qa-b"})  # the git author (GitHub lists it first)
+        self.assertEqual(codes(self.gate(facts)), {"label-by-author"})
         facts = copy.deepcopy(HAPPY)
-        facts["commits"][0]["committer"] = {"login": "rev-d"}
-        self.assertIn("not-independent", codes(self.gate(facts)))
+        facts["commits"][0]["committer"] = {"login": "qa-b"}
+        self.assertEqual(codes(self.gate(facts)), {"label-by-author"})
 
     def test_co_author_trailer_is_not_an_author(self) -> None:
         """a Co-Authored-By co-author (GitHub lists it after the git author) never counts."""
@@ -404,48 +483,23 @@ class TaskGateTest(Base):
         facts["commits"][-1]["authors"].append({"login": "qa-b"})
         self.assertEqual(self.gate(facts), [])
 
-    def test_verify_independent_off(self) -> None:
-        self.policy(independent=False)
-        facts = copy.deepcopy(HAPPY)
-        facts["labelEvents"][0]["actor"] = "dev-c"
-        self.assertEqual(self.gate(facts), [])
-
-    def test_agent_verifier_needs_autonomy(self) -> None:
-        self.policy(agents=[{"login": "shop-agent[bot]", "type": "app", "model": "m"}])
+    def test_a_bot_that_is_not_an_author_may_verify(self) -> None:
         facts = copy.deepcopy(HAPPY)
         facts["labelEvents"][0]["actor"] = "shop-agent[bot]"
-        self.assertIn("verifier-not-allowed", codes(self.gate(facts)))
-        self.policy(autonomy={"verify": {"*": "agent"}})
         self.assertEqual(self.gate(facts), [])
 
-    def test_verifiers_team(self) -> None:
-        self.policy(verifiers=["qa-e"])
-        self.assertIn("verifier-not-allowed", codes(self.gate(HAPPY)))
-
-    def test_levels_are_cumulative(self) -> None:
+    def test_the_reviewed_level_needs_no_label(self) -> None:
         facts = copy.deepcopy(HAPPY)
-        facts["reviews"] = []
-        self.policy(task_gate="verified")
-        self.assertEqual(self.gate(facts), [])
+        facts["labels"], facts["labelEvents"] = [], []
+        self.assertEqual(codes(self.gate(facts)), {"missing-label"})
         self.policy(task_gate="reviewed")
-        self.assertEqual(codes(self.gate(facts)), {"needs-approval"})
-        self.policy(task_gate="open")
-        facts["labels"] = []
         self.assertEqual(self.gate(facts), [])
 
-    def test_code_owner_level(self) -> None:
+    def test_code_owners_route_reviews_and_gate_nothing(self) -> None:
+        """CODEOWNERS is review routing only: no task gate level reads it, so a policy.json still on the
+        retired code-owner level is refused, never read as reviewed."""
         self.policy(task_gate="code-owner")
-        self.assertIn("needs-code-owner-approval", codes(self.gate(HAPPY)))
-        facts = copy.deepcopy(HAPPY)
-        facts["reviews"].append({"author": {"login": "api-owner"}, "state": "APPROVED",
-                                 "commit": {"oid": HAPPY["headRefOid"]}})
-        self.assertEqual(self.gate(facts), [])
-
-    def test_guarded_path_at_every_level(self) -> None:
-        self.policy(task_gate="open")
-        facts = copy.deepcopy(HAPPY)
-        facts["files"].append({"path": ".github/workflows/ci.yml"})
-        self.assertIn("needs-guarded-approval", codes(self.gate(facts)))
+        self.assertEqual(codes(self.gate(HAPPY)), {"bad-level"})
 
     def test_wrong_base_draft_and_stale_record(self) -> None:
         facts = copy.deepcopy(HAPPY)
@@ -457,16 +511,8 @@ class TaskGateTest(Base):
         facts = dict(HAPPY, headRefName="initiative/INIT-SHOP-012")
         self.assertIn("not-a-task-pr", codes(self.gate(facts)))
 
-    def test_shortcut_pr_goes_to_the_integration_branch(self) -> None:
-        self.single_task()
-        self.set_kind("bug")
-        self.edit_manifest(self.to_shortcut)
-        facts = dict(HAPPY, headRefName="bug/INIT-SHOP-012-TSK-W1-01", baseRefName="develop")
-        self.assertEqual(self.gate(facts, "bug"), [])
-        self.assertIn("wrong-base", codes(self.gate(dict(facts, baseRefName="feature/INIT-SHOP-012"), "bug")))
-
     def test_cli_reads_pr_json(self) -> None:
-        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "task_gate.py"), str(self.repo), ID,
+        r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "gate", "task", str(self.repo), ID,
                             "--pr-json", str(FIX / "pr" / "happy.json")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("PASS  task gate", r.stdout)
@@ -474,7 +520,7 @@ class TaskGateTest(Base):
 
 class OpenEscalationTest(unittest.TestCase):
     def test_build_task_refuses_an_open_escalation(self) -> None:
-        import task_lint
+        from prayog.rules.papers import task as task_lint
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         shutil.copytree(ROOT / "tests" / "fixtures" / "build-lane" / "base" / "shop-api", tmp / "shop-api")
@@ -490,89 +536,6 @@ class OpenEscalationTest(unittest.TestCase):
         self.assertIn("policy-answered-escalation", codes(task_lint.lint(rec)))
         rec.write_text(clean + ESCALATION.format(answer="A", by="- answered-by: owner"), encoding="utf-8")
         self.assertEqual(task_lint.lint(rec), [])
-
-
-class ShortcutTaskGateTest(unittest.TestCase):
-    def setUp(self) -> None:
-        import os
-        self.tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        self.addCleanup(os.environ.pop, "PRAYOG_PR_JSON", None)
-        self.repo = self.tmp / "shop-api"
-        shutil.copytree(LANE / "base" / "shop-api", self.repo)
-        self.happy = json.loads((LANE / "pr" / "happy.json").read_text(encoding="utf-8"))
-
-    def facts(self, facts: dict) -> None:
-        import os
-        f = self.tmp / "pr.json"
-        f.write_text(json.dumps(facts), encoding="utf-8")
-        os.environ["PRAYOG_PR_JSON"] = str(f)
-
-    def shortcut_bug(self) -> None:
-        """One task, kind bug, the record on the shortcut (base develop)."""
-        wm = self.repo / "docs" / "spec" / SHOP / "manifest.yaml"
-        doc = json.loads(wm.read_text(encoding="utf-8"))
-        doc["work"][0]["tasks"] = doc["work"][0]["tasks"][:1]
-        wm.write_text(json.dumps(doc, indent=2), encoding="utf-8")
-        for f in (self.repo / "docs" / "spec" / SHOP).rglob("*.md"):
-            f.write_text(f.read_text(encoding="utf-8").replace("kind: initiative", "kind: bug"), encoding="utf-8")
-        rec = self.repo / "docs" / "spec" / SHOP / "tasks" / "TSK-W1-01.md"
-        text = rec.read_text(encoding="utf-8")
-        m = json.loads(J.search(text).group(1))
-        m.update(flow="shortcut", base="develop", branch=f"bug/{SHOP}-TSK-W1-01")
-        m["handoff"] = {"stage": "build-task", "outcome": "shortcut"}
-        rec.write_text(J.sub(lambda _: "```json\n" + json.dumps(m, indent=2) + "\n```", text, count=1), encoding="utf-8")
-
-    def test_the_shortcut_task_gate_reads_the_record_at_the_facts_head(self) -> None:
-        import task_gate
-        self.shortcut_bug()
-        git(self.repo, "init", "-q"); git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "task")
-        facts_head = git(self.repo, "rev-parse", "HEAD")
-        git(self.repo, "rm", "-rq", f"docs/spec/{SHOP}"); git(self.repo, "commit", "-qm", "integrate drop")
-        head = git(self.repo, "rev-parse", "HEAD")
-        facts = json.loads(json.dumps(self.happy))
-        facts.update(headRefName=f"bug/{SHOP}-TSK-W1-01", baseRefName="develop", headRefOid=head)
-        facts["commits"] += [{"oid": facts_head, "committedDate": "2026-12-07T09:40:00Z", "authors": [{"login": "dev-c"}]},
-                             {"oid": head, "committedDate": "2026-12-07T09:50:00Z", "authors": [{"login": "dev-c"}]}]
-        facts["reviews"][0]["commit"]["oid"] = head
-        facts["labelEvents"][0]["created_at"] = "2026-12-07T10:00:00Z"
-        self.facts(facts)
-        found = task_gate.gate(SHOP, "bug", self.repo, "task")
-        self.assertNotIn("missing-task-record", codes(found), found)
-        self.assertEqual(found, [])
-        # task_gate.py --ref <facts-head> --pr-json works too (the forge is read from the live clone)
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "task_gate.py"), str(self.repo), SHOP, "--kind",
-                              "bug", "--ref", facts_head, "--pr-json", str(self.tmp / "pr.json")],
-                             capture_output=True, text=True)
-        self.assertIn("PASS  task gate", out.stdout, out.stdout)
-
-    def test_a_stop_when_nobody_may_verify_or_review(self) -> None:
-        import task_gate
-        pol = self.repo / ".github" / "prayog" / "policy.json"
-        doc = json.loads(pol.read_text(encoding="utf-8"))
-        doc.update(owners=[], guarded_paths=[], agents=["build-bot"],
-                   gates={g: {"decider_team": "shop-api-design", "deciders": ["lead-h"], "attesters": []}
-                          for g in ("spec", "wave", "integrate")})
-        pol.write_text(json.dumps(doc), encoding="utf-8")
-        facts = json.loads(json.dumps(self.happy))
-        facts["author"] = {"login": "build-bot"}  # the agent opened and coded it
-        facts["commits"].append({"oid": "3333333333333333333333333333333333333333",
-                                 "committedDate": "2026-12-07T09:40:00Z", "authors": [{"login": "lead-h"}]})
-        facts["headRefOid"] = "3333333333333333333333333333333333333333"
-        facts["reviews"] = [{"author": {"login": "lead-h"}, "state": "APPROVED",
-                             "commit": {"oid": "3333333333333333333333333333333333333333"}}]
-        facts["labelEvents"] = [{"event": "labeled", "label": "task/verified", "actor": "lead-h",
-                                 "created_at": "2026-12-07T10:00:00Z"}]
-        self.facts(facts)
-        found = task_gate.gate(SHOP, "initiative", self.repo, "task")
-        self.assertTrue({"no-eligible-verifier", "no-eligible-reviewer"} <= codes(found), found)
-        stop = next(f for f in found if f.startswith("no-eligible-verifier"))
-        self.assertIn("@example-org/shop-api-design", stop)
-        self.assertIn("who may act", stop)
-        # a second person in the team: someone may act, so no stop (only the independence refusals)
-        doc["gates"]["spec"]["deciders"].append("lead-k")
-        pol.write_text(json.dumps(doc), encoding="utf-8")
-        self.assertFalse({"no-eligible-verifier", "no-eligible-reviewer"} & codes(task_gate.gate(SHOP, "initiative", self.repo, "task")))
 
 
 class LaterTaskUsesAnEarlierCreateTest(unittest.TestCase):

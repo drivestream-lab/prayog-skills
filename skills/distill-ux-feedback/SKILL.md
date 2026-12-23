@@ -24,11 +24,11 @@ often, for whom (by code), on which screen, which journey or requirement it
 affects, and **exactly one proposed outcome** with its reasons. The PM decides
 on GitHub; this skill proposes.
 
-**Lane and role.** ux lane; role `ux-researcher` (author). Last of the four
-named steps that replace the stub `design-ux`:
-`write-ux-brief` → `build-lofi-wireframe` → `plan-ux-validation` → `distill-ux-feedback`.
-After it, the `ux-reviewer` applies the Phase 1 checklist, and the PM records
-the validation decision. Wired into `workflow.yaml` and `delivery-contract.yaml` under `lanes.ux`.
+**Lane and role.** ux lane; role `ux-researcher` (author).
+
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
 
 **Contracts (read, do not fork):** `prayog-skills/references/manifest-core.md`,
 `sources.md`, `next-step.md`; the lane PRD's ids `J-{nn}`, `OQ-{nn}`,
@@ -50,18 +50,22 @@ Load the curated community research-synthesis and usability-analysis skills (pin
 
 ## Inputs
 
-| Upstream | Mandatory | Read from |
+| Input (contract `steps.distill-ux-feedback.consumes`) | Mandatory | Read from |
 |---|---|---|
-| `docs/ux/{id}/test-plan.md` | yes | the ux lane branch |
-| PDT and field session notes (files the PM or facilitator points to) | yes | as given |
-| Figma comments on the lo-fi prototype (`get_comments`), when any | no | Figma |
-| `docs/ux/{id}/prototype-manifest.md` | yes | the ux lane branch |
-| earlier `docs/ux/{id}/validation-report.md` rounds (to count iterates) | no | the ux lane branch, git history |
-| the index `docs/ux/{id}.md` | yes | the ux lane branch |
-| the signed PRD `docs/prd/{id}.md`, companion PRDs and impact maps it cites | yes | the meta repo's integration branch |
-| an earlier UX final report `docs/reports/{id}-UX-{report_name}-{version}.md` | no | the ux lane branch |
+| `prd` (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |
+| `ux-brief` (`docs/ux/{id}/ux-brief.md`) | yes | the ux lane branch |
+| `ux-prototype` (`docs/ux/{id}/prototype-manifest.md`) | yes | the ux lane branch |
+| `ux-test-plan` (`docs/ux/{id}/test-plan.md`) | yes | the ux lane branch |
+| PDT and field session notes (files the owner or facilitator points to) | context | as given |
+| Figma comments on the lo-fi prototype (`get_comments`), when any | context | Figma |
+| earlier `docs/ux/{id}/validation-report.md` rounds (to count iterates) | context | the ux lane branch, git history |
+| the index `docs/ux/{id}.md` | context | the ux lane branch |
+| companion PRDs the signed PRD cites | context | the meta repo's integration branch |
+| the impact map the signed PRD cites | context | the solution-design repo's integration branch |
+| an earlier UX final report `docs/reports/{id}-UX-{report_name}-{version}.md` | context | the ux lane branch |
 
-Record each in `sources` and anything not as it should be in `callouts`.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream. Record each in `sources` and anything not as it should be in `callouts`.
 
 ## Sequence
 
@@ -146,9 +150,11 @@ Record each in `sources` and anything not as it should be in `callouts`.
 
 | Facts | `handoff.outcome` |
 |---|---|
-| no session notes | `blocked` (nothing written) |
+| no session notes | `failed` (nothing written) |
 | notes missing for a planned session type | `needs-input` |
 | otherwise | `pass` |
+
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 The proposed **go / iterate / no-go** is a product decision, not a handoff
 outcome; it is never written into `handoff.outcome`.
@@ -174,15 +180,15 @@ outcome; it is never written into `handoff.outcome`.
 | skill | distill-ux-feedback |
 | skill-version | 3.0.0-rc.10 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | ux-researcher |
 | lane | ux |
 | act | author |
-| actor | from `python3 prayog-skills/scripts/stamp.py` (never typed) |
-| actor-type | from `stamp.py`: human or agent |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| actor | from `prayog stamp` (never typed) |
+| actor-type | from `prayog stamp`: human or agent |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
 | contributors | everyone else who wrote part of this paper, as logins |
-| model | from `stamp.py --model <id>`; n/a for a person |
+| model | from `prayog stamp --model <id>`; n/a for a person |
 
 ## NON-NEGOTIABLE
 

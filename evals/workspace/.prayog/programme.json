@@ -1,0 +1,13 @@
+{
+  "manifest_schema": 1,
+  "org": "eval",
+  "code_host": "github",
+  "meta_repo": "eval-meta",
+  "branches": {"integration": "develop", "feature": "feature/{id}", "release": "main"},
+  "board": {},
+  "repos": {
+    "eval-meta": {"role": "meta", "stack": "meta-pm", "status": "live"},
+    "eval-web": {"role": "service", "stack": "nextjs-frontend", "status": "live"},
+    "eval-api": {"role": "service", "stack": "python-backend", "status": "live"}
+  }
+}

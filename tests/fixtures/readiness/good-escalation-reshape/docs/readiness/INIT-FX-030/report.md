@@ -18,9 +18,6 @@ See questions.md.
 ## eval
 Tables per candidate.
 
-## red-team
-RIVAL.
-
 ## manifest
 ```json
 {
@@ -30,7 +27,7 @@ RIVAL.
       "repo": "fx-meta",
       "path": "docs/prd/INIT-FX-030/1.md",
       "commit": "HEAD",
-      "status": "signed"
+      "status": "unsigned"
     }
   ],
   "id": "INIT-FX-030",
@@ -38,7 +35,7 @@ RIVAL.
   "read": [
     "docs/prd/INIT-FX-030/1.md",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "candidates": [
     {
@@ -138,11 +135,6 @@ RIVAL.
           "severity": "none",
           "quote": "V5: quoted evidence"
         },
-        "V6": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "V6: quoted evidence"
-        },
         "H1": {
           "verdict": "PASS",
           "severity": "none",
@@ -198,26 +190,13 @@ RIVAL.
       ]
     }
   ],
-  "red_team": {
-    "verdict": "RIVAL",
-    "rival_shape": "site-owned opt-in recent list",
-    "same_job": true,
-    "assumption": "visitors notice the browser list",
-    "removes_cost": "device storage: the site keeps nothing on the device",
-    "budget": {
-      "repos": 1,
-      "waves": 1
-    }
-  },
   "recommend": {
     "action": "reshape",
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 V6: every rival keeps the same cost",
-        "rows": [
-          "V6"
-        ]
+        "text": "candidate 1: every revise keeps the same cost",
+        "candidate": 1
       }
     ]
   },
@@ -228,22 +207,22 @@ RIVAL.
   "history": [
     {
       "round": 1,
-      "action": "draft-rival",
+      "action": "answer-questions",
       "failed": []
     },
     {
       "round": 2,
-      "action": "draft-rival",
+      "action": "answer-questions",
       "failed": []
     },
     {
       "round": 3,
-      "action": "draft-rival",
+      "action": "answer-questions",
       "failed": []
     },
     {
       "round": 4,
-      "action": "draft-rival",
+      "action": "answer-questions",
       "failed": []
     }
   ],
@@ -251,6 +230,7 @@ RIVAL.
     "q": "Q2",
     "choice": "upstream",
     "why": "the outline's shape is the problem"
-  }
+  },
+  "stage": "candidate-1"
 }
 ```

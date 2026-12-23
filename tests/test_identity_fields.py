@@ -9,13 +9,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prayog_manifest as pm  # noqa: E402
-import prd_gate  # noqa: E402
-import questions_lint  # noqa: E402
-import readiness_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog import manifest as pm
+from prayog.rules.papers import questions as questions_lint
+from prayog.rules.papers import readiness as readiness_lint
 
-FX = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
+FX = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2"
 ID = "INIT-FX-030"
 
 
@@ -46,6 +45,7 @@ def assumption_q(asked_to: str, closes: str, answer: str, by: str = "owner", ext
 - answered-by: {by}
 {extra}- round: 2
 - applies-to: 1, 2
+- targets: ASM-01
 """
 
 
@@ -68,7 +68,7 @@ class IdentityFields(unittest.TestCase):
         self.add("Platform engineer", "A=confirmed, B=refuted, C=open", "C — the PM brings it at /resolve-decisions")
         owed = [a["ref"] for a in pm.owner_answers_owed(self.repo, ID, "pm")]
         self.assertIn("question-log Q3", owed)
-        self.assertTrue(any("question-log Q3" in r for r in prd_gate.owner_unresolved(ID, self.repo, "prd")))
+        self.assertTrue(any("question-log Q3" in r for r in pm.owner_unresolved(ID, self.repo, "prd")))
 
     def test_the_owners_closing_answer_owes_nothing(self):
         self.add("Platform engineer", "A=confirmed, B=refuted, C=open", "A — confirmed",

@@ -7,9 +7,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm  # noqa: E402
 
 
 class UxLaneTest(unittest.TestCase):

@@ -8,7 +8,7 @@ description: >-
   inventory and the state matrix, and every unsettled product fact as an
   OQ-nn for the PM. Includes the UX architecture work of the Phase 1 UX
   pilot. Writes docs/ux/{id}/ux-brief.md and creates or updates the UX index
-  docs/ux/{id}.md in the meta repo. Refuses a PRD that is not signed or not
+  docs/ux/{id}.md in the solution-design repo. Refuses a PRD that is not signed or not
   ready. Never settles a product fact and never approves its own brief. One
   skill for a person and an agent.
 disable-model-invocation: true
@@ -27,7 +27,11 @@ The brief **describes** the experience the PRD specifies. It does not add screen
 no journey needs, and it does not choose layouts, controls or visual style
 (those belong to lo-fi and hi-fi).
 
-**Lane and role.** ux lane; role `ux-researcher` (author). Wired into `workflow.yaml` and `delivery-contract.yaml` as the first of the four Phase 1 UX lane steps: `write-ux-brief` → `build-lofi-wireframe` → `plan-ux-validation` → `distill-ux-feedback` → `review-ux`.
+**Lane and role.** ux lane; role `ux-researcher` (author).
+
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
 
 **Contracts (read, do not fork):**
 
@@ -67,15 +71,15 @@ Load the curated community skills below for research, IA, journey mapping, and s
 
 ## Inputs
 
-| Upstream | Mandatory | Read from |
+| Input (contract `steps.write-ux-brief.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the signed PRD `docs/prd/{id}.md` | yes | the meta repo's integration branch |
-| the PRD review verdict (`prd-review` report), when the programme runs it | yes when it exists | the meta repo |
-| existing product screens or design files the PM names | no | as given |
-| an earlier `docs/ux/{id}/ux-brief.md` and the index `docs/ux/{id}.md` (rerun) | no | the ux lane branch |
+| `prd` (`docs/prd/{id}.md`): signed and ready | yes | the meta repo's integration branch |
+| the PRD review verdict (`prd-review` report), when the programme runs it | context | the meta repo |
+| existing product screens or design files the owner names | context | as given |
+| an earlier `docs/ux/{id}/ux-brief.md` and the index `docs/ux/{id}.md` (rerun) | context | the ux lane branch |
 
-Record each in `sources` with its commit and status, and anything not as it
-should be in `callouts` (`sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream. Record each in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 **Read scope:** the files above, this skill's package, `prayog-skills/references/*`
 and the contract. Other initiatives' papers and transcripts are out of scope.
@@ -177,12 +181,11 @@ lo-fi or hi-fi design starts.
 
 | Facts | `handoff.outcome` |
 |---|---|
-| PRD missing, unsigned or not ready | `blocked` (nothing written) |
+| PRD missing, unsigned or not ready | `failed` (nothing written) |
 | a blocking `OQ` is open | `needs-input` |
 | otherwise | `pass` |
 
-Where each outcome leads is the contract's to decide once the workflow is
-wired; never write `next` by hand.
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 
@@ -209,15 +212,15 @@ Write these fields in the frontmatter of the brief and the index.
 | skill | write-ux-brief |
 | skill-version | 3.0.0-rc.10 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | ux-researcher |
 | lane | ux |
 | act | author |
-| actor | from `python3 prayog-skills/scripts/stamp.py` (the session's identity, never typed) |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| actor | from `prayog stamp` (the session's identity, never typed) |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
 | contributors | everyone else who wrote part of this paper, as logins; none of them signs it |
-| model | from `stamp.py --model <id>`; n/a for a person |
+| model | from `prayog stamp --model <id>`; n/a for a person |
 
 ## NON-NEGOTIABLE
 

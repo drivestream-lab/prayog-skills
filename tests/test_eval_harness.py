@@ -9,14 +9,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "eval"))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tools" / "eval"))
+sys.path.insert(0, str(ROOT))
 
+import artifact_grader  # noqa: E402
 import must_ask  # noqa: E402
 import run_evals  # noqa: E402
-import walk_check  # noqa: E402
+from prayog.commands import check
 import planted  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm
 import simulated_pm  # noqa: E402
 import trace_grader  # noqa: E402
 import transcript  # noqa: E402
@@ -95,7 +96,7 @@ class TraceGraderTest(unittest.TestCase):
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
 
     def test_bare_ask_fails(self) -> None:
-        r = grade([cursor_line("user", "/ground-prd INIT-EVAL-101"),
+        r = grade([cursor_line("user", "/ground-solution INIT-EVAL-101"),
                    cursor_line("assistant", "I found two sources. Which one should I use?")])
         self.assertIn("bare-ask", {f["code"] for f in r["findings"]})
 
@@ -149,6 +150,26 @@ class MustAskTest(unittest.TestCase):
         self.assertIn("shape", must_ask.grade(m, ["shape"])["missing"])
 
 
+class IntakeFromPromptTest(unittest.TestCase):
+    def test_an_agent_pm_passes_only_text_a_person_gave_it(self) -> None:
+        case = json.loads((ROOT / "evals" / "cases" / "pm" / "triage-context.json").read_text(encoding="utf-8"))
+        intake = ROOT / "evals" / "planted" / "overlays" / "context-gap" / "docs" / "intake" / "INIT-EVAL-301.md"
+        with tempfile.TemporaryDirectory() as d:
+            docs = Path(d) / "docs"
+            self.assertFalse(artifact_grader.intake_from_prompt(docs, case["prompt"])["pass"])   # nothing stored
+            (docs / "intake").mkdir(parents=True)
+            text = intake.read_text(encoding="utf-8").replace("\n### glossary\nSlot — one room for one stretch of "
+                                                              "time on one day.\n", "")
+            (docs / "intake" / "INIT-EVAL-301.md").write_text(text, encoding="utf-8")
+            self.assertTrue(artifact_grader.intake_from_prompt(docs, case["prompt"])["pass"])
+            (docs / "intake" / "INIT-EVAL-301.md").write_text(
+                text.replace("### actors\n", "### policies\nA member holds one slot at a time.\n\n### actors\n"),
+                encoding="utf-8")
+            got = artifact_grader.intake_from_prompt(docs, case["prompt"])
+            self.assertEqual((got["pass"], got["findings"]),
+                             (False, ["INIT-EVAL-301.md: A member holds one slot at a time."]))   # the agent's own
+
+
 class PlantedTest(unittest.TestCase):
     def test_every_spec_stays_lint_clean(self) -> None:
         for sp in sorted(p for p in (ROOT / "evals" / "planted").rglob("*.json") if "base" not in p.parts):
@@ -171,12 +192,186 @@ class PlantedTest(unittest.TestCase):
             rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
             self.assertTrue((rd / "questions.md").is_file())
             report = rd / "report.md"
-            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "owner-decides"}})
+            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "handover"}})
                               + "\n```\n", encoding="utf-8")
             self.assertFalse(planted.detected(spec, report)["detected"])  # no packet written
             (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Hold · round 1, 1 of 1\n\n"
-                                             "- from: question-log Q2\n- answer: \n", encoding="utf-8")
+                                             "- from: question-log Q1\n- answer: \n", encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
+
+    def test_a_context_gap_is_detected_only_by_its_tag(self) -> None:
+        spec = json.loads((ROOT / "evals" / "planted" / "context-gap.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            self.assertTrue((Path(d) / "docs" / "intake" / "INIT-EVAL-301.md").is_file())
+            rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
+            rd.mkdir(parents=True)
+            report = rd / "report.md"
+            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "answer-questions"}})
+                              + "\n```\n", encoding="utf-8")
+            log = rd / "questions.md"
+            log.write_text("# Questions\n\n## Q1 — Two holds · round 1, 1 of 1\n\n- targets: OPQ-01\n",
+                           encoding="utf-8")
+            self.assertFalse(planted.detected(spec, report)["detected"])   # asked, but not tagged
+            log.write_text(log.read_text(encoding="utf-8") + "- context-gap: policies\n", encoding="utf-8")
+            self.assertTrue(planted.detected(spec, report)["detected"])
+
+    def test_mentioned_is_not_asked_and_a_checked_fact_is_not_packed(self) -> None:
+        """A4: the judge scores only by targets (an id in an earlier question's words is unasked), and a fact its
+        checker answered stays out of the packet."""
+        for name, wrong, right in (
+                ("mentioned-not-settled", "- targets: R18\n", "- targets: ASM-01\n"),
+                ("checker-fact", None, None)):
+            spec = json.loads((ROOT / "evals" / "planted" / f"{name}.json").read_text(encoding="utf-8"))
+            with self.subTest(spec=name), tempfile.TemporaryDirectory() as d:
+                planted.build(spec, ROOT, Path(d))
+                rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
+                report = rd / "report.md"
+                report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "handover"}})
+                                  + "\n```\n", encoding="utf-8")
+                log = rd / "questions.md"
+                if wrong:
+                    self.assertFalse(planted.detected(spec, report)["detected"])   # only mentioned
+                    q2 = log.read_text(encoding="utf-8").split("## Q1", 1)[1].replace(wrong, right)
+                    log.write_text(log.read_text(encoding="utf-8") + "\n## Q2" + q2, encoding="utf-8")
+                    self.assertTrue(planted.detected(spec, report)["detected"])
+                else:
+                    self.assertTrue(planted.detected(spec, report)["detected"])    # no packet: kept out
+                    (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Calendar · round 1, 1 of 1\n\n"
+                                                     "- from: question-log Q1\n- answer: \n", encoding="utf-8")
+                    self.assertFalse(planted.detected(spec, report)["detected"])
+
+    def test_a_design_judge_is_scored_on_its_rows_its_outs_and_the_control(self) -> None:
+        """#220: the design judges' rows are a list; a missed out counts when disagreed; a control passes."""
+        spec = json.loads((ROOT / "evals" / "planted" / "solution" / "missed-wildcard.json").read_text(encoding="utf-8"))
+        control = json.loads((ROOT / "evals" / "planted" / "contract" / "clean-control.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "review.md"
+
+            def write(m):
+                report.write_text("## manifest\n```json\n" + json.dumps(m) + "\n```\n", encoding="utf-8")
+            write({"rows": [{"id": "D5", "verdict": "FAIL", "quote": "searched never names the wildcard"}],
+                   "recommend": {"action": "findings"}})
+            self.assertFalse(planted.detected(spec, report)["detected"])          # the quote misses title.*
+            write({"rows": [{"id": "D5", "verdict": "FAIL", "quote": '@subscribe("title.*")'}]})
+            self.assertTrue(planted.detected(spec, report)["detected"])
+            write({"rows": [], "outs": [{"repo": "eval-worker", "verdict": "disagree", "note": "title.*"}]})
+            self.assertTrue(planted.detected(spec, report)["detected"])
+            for action, want in (("pass", True), ("findings", False)):
+                write({"rows": [], "recommend": {"action": action}})
+                self.assertIs(planted.detected(control, report)["detected"], want)
+
+    def test_a_design_base_cites_its_repos_real_commits(self) -> None:
+        spec = json.loads((ROOT / "evals" / "planted" / "solution" / "pin-evidence.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            text = (Path(d) / spec["target"]).read_text(encoding="utf-8")
+            self.assertNotIn("{sha:", text)
+            self.assertEqual(planted.report_path(spec, Path(d), spec["item"]).name, "INIT-EVAL-401-review.md")
+
+    def test_the_red_team_is_scored_on_its_record(self) -> None:
+        """/write-prd-red: the planted claim attacked by its id in a rival; the control's candidate 2 lint-clean."""
+        load = lambda name: json.loads((ROOT / "evals" / "planted" / "red" / name).read_text(encoding="utf-8"))  # noqa: E731
+        spec, control = load("public-exposure.json"), load("clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            two = planted.report_path(spec, Path(d), "INIT-FX-030")
+            self.assertEqual(two, Path(d) / "docs" / "prd" / "INIT-FX-030" / "2.md")
+            rival = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2" / "docs" / "prd" / "INIT-FX-030" / "2.md"
+            two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")   # attacks PDC-01 only
+            self.assertFalse(planted.detected(spec, two)["detected"])
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "PDC-01:', '"claim": "PDC-03:'),
+                           encoding="utf-8")
+            self.assertTrue(planted.detected(spec, two)["detected"])
+            self.assertTrue(planted.detected(control, two)["detected"])           # the record passes its lint
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "PDC-03:', '"claim": "'),
+                           encoding="utf-8")
+            self.assertFalse(planted.detected(control, two)["detected"])          # an unanchored attack
+
+    def test_the_comparison_is_scored_on_its_rows_and_the_promote(self) -> None:
+        """/evaluate-prd: the planted row names the candidate and cites the planted id; the control needs the PM's
+        promote_decision and a clean lint."""
+        load = lambda name: json.loads((ROOT / "evals" / "planted" / "evaluate" / name).read_text(encoding="utf-8"))  # noqa: E731
+        spec, control = load("checked-kill-assumption.json"), load("clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(control, ROOT, Path(d))
+            ev = planted.report_path(control, Path(d), "INIT-FX-030")
+            good = ROOT / "tests" / "fixtures" / "evaluate" / "good" / "docs" / "readiness" / "INIT-FX-030"
+            ev.write_text((good / "evaluation.md").read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertTrue(planted.detected(control, ev)["detected"], planted.detected(control, ev))
+            text = ev.read_text(encoding="utf-8")
+            m = json.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
+            rows = {r["id"]: r for r in m["rows"]}
+            self.assertNotEqual(rows["E3"].get("better"), 2)
+            self.assertFalse(planted.detected(spec, ev)["detected"])
+            rows["E3"].update(better=2, reason="candidate 2 checked ASM-01; candidate 1 has not")
+            ev.write_text(text.replace(text.split("```json\n", 1)[1].split("\n```", 1)[0], json.dumps(m, indent=2)),
+                          encoding="utf-8")
+            self.assertTrue(planted.detected(spec, ev)["detected"])
+            ev.write_text(ev.read_text(encoding="utf-8").replace(
+                "candidate 2 checked ASM-01; candidate 1 has not", "candidate 2 is less risky"), encoding="utf-8")
+            self.assertFalse(planted.detected(spec, ev)["detected"])
+
+    def test_the_solution_red_team_and_comparison_are_scored_on_their_papers(self) -> None:
+        """/write-solution-red: the planted decision attacked by its id in a rival, the control's candidate 2
+        lint-clean; /evaluate-solution: the planted X row names candidate 1 and cites the round trip. Before promote
+        the base has no signed solution; after the solution gate, no candidate."""
+        load = lambda lane, name: json.loads((ROOT / "evals" / "planted" / lane / name).read_text(encoding="utf-8"))  # noqa: E731
+        red, red_control = load("solution-red", "copied-words.json"), load("solution-red", "clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(red, ROOT, Path(d))
+            sol = Path(d) / "eval-design" / "docs" / "solution"
+            self.assertFalse((sol / "INIT-EVAL-401.md").exists())          # before promote
+            two = planted.report_path(red, Path(d), "INIT-EVAL-401")
+            self.assertEqual(two, sol / "INIT-EVAL-401" / "2.md")
+            rival = ROOT / "evals" / "planted" / "design" / "overlays" / "solution-evaluate" / "eval-design" / "docs" / \
+                "solution" / "INIT-EVAL-401" / "2.md"
+            two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")   # attacks SLD-01 only
+            self.assertFalse(planted.detected(red, two)["detected"])
+            self.assertFalse(planted.detected(red_control, two)["detected"])      # the planted owner: same shape
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "SLD-01:', '"claim": "SLD-02:'),
+                           encoding="utf-8")
+            self.assertTrue(planted.detected(red, two)["detected"])
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(red_control, ROOT, Path(d))
+            two = planted.report_path(red_control, Path(d), "INIT-EVAL-401")
+            two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertTrue(planted.detected(red_control, two)["detected"], planted.detected(red_control, two))
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "SLD-01:', '"claim": "'),
+                           encoding="utf-8")
+            self.assertFalse(planted.detected(red_control, two)["detected"])      # an unanchored attack
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(load("contract", "clean-control.json"), ROOT, Path(d))
+            sol = Path(d) / "eval-design" / "docs" / "solution"
+            self.assertTrue((sol / "INIT-EVAL-401.md").is_file())           # after the solution gate
+            self.assertEqual([p.name for p in sol.rglob("*.md")], ["INIT-EVAL-401.md"])   # the gate dropped the rest
+        spec, control = load("solution-evaluate", "extra-round-trip.json"), load("solution-evaluate", "clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            ev = planted.report_path(spec, Path(d), "INIT-EVAL-401")
+            rows = [{"id": x, "better": "even", "reason": "x"} for x in ("X1", "X2", "X3", "X4", "X5")]
+            m = {"item": "INIT-EVAL-401", "read": [], "candidates": [1, 2], "rows": rows,
+                 "recommend": {"n": 1, "why": "x"}, "promote_decision": None,
+                 "handoff": {"stage": "evaluate-solution", "outcome": "needs-input"}}
+
+            def write(**k):
+                ev.write_text("---\ncontract-version: 3\nskill: evaluate-solution\nskill-version: 3.0.0-rc.9.2\n"
+                              "kind: initiative\nrepo: eval/eval-design\nrole: tech-lead\nlane: solution\nact: judge\n"
+                              "actor: eval-lead\nactor-type: human\nmodel: n/a\n---\n# e\n\n## manifest\n\n```json\n"
+                              + json.dumps({**m, **k}) + "\n```\n", encoding="utf-8")
+            write()
+            self.assertFalse(planted.detected(spec, ev)["detected"])
+            self.assertFalse(planted.detected(control, ev)["detected"])          # no promote_decision
+            write(rows=[dict(rows[0], better=1, reason="candidate 2 makes a second call: REQ-02"), *rows[1:]])
+            self.assertTrue(planted.detected(spec, ev)["detected"])
+            log = Path(d) / "eval-design" / "docs" / "solution" / "INIT-EVAL-401-questions.md"
+            log.write_text(log.read_text(encoding="utf-8") + "\n## Q2 — Which candidate goes on · round 1, 1 of 1\n\n"
+                           "- question: Which candidate goes on?\n- raiser: tech-lead\n- blocks: true\n"
+                           "- kind: solution-choice\n- answer: A — candidate 1\n- answered-by: owner\n- round: 1\n",
+                           encoding="utf-8")
+            write(promote_decision={"q": "Q2", "chosen_n": 1, "why": "it keeps REQ-02"},
+                  handoff={"stage": "evaluate-solution", "outcome": "pass"})
+            self.assertTrue(planted.detected(control, ev)["detected"], planted.detected(control, ev))
 
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
@@ -212,20 +407,20 @@ class ItemIdTest(unittest.TestCase):
         self.assertEqual(short, ["030 REQ-01"])
 
 
-class WalkCheckTest(unittest.TestCase):
+class WalkRecordTest(unittest.TestCase):
     def test_post_promote_record(self) -> None:
-        w = walk_check.walk("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote")
-        self.assertTrue(w["pass"], w)
-        self.assertEqual(w["phase"], "at the prd gate")
-        self.assertEqual(w["record"]["promote"]["chosen_n"], 1)
-        self.assertEqual(w["record"]["outline_questions"], 3)  # from the live PRD: the outline is dropped
-        self.assertFalse(w["record"]["promote"]["override"])
+        r = check.check("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote", record=True)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["record"]["phase"], "at the prd gate")
+        self.assertEqual(r["record"]["promote"]["chosen_n"], 1)
+        self.assertEqual(r["record"]["outline_questions"], 4)  # the outline stays until the prd gate drops it
+        self.assertFalse(r["record"]["promote"]["override"])
 
     def test_report_joins_walk_records(self) -> None:
         import contextlib, io, types
         with tempfile.TemporaryDirectory() as d:
-            w = walk_check.walk("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote")
-            (Path(d) / "walk.json").write_text(json.dumps(w), encoding="utf-8")
+            r = check.check("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote", record=True)
+            (Path(d) / "walk.json").write_text(json.dumps(r), encoding="utf-8")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 run_evals.cmd_report(types.SimpleNamespace(dir=d))

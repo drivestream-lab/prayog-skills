@@ -1,4 +1,4 @@
-"""ask.py record checks an answered question's body and writes the log."""
+"""prayog ask record checks an answered question's body and writes the log."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASK = ROOT / "scripts" / "ask.py"
+PRAYOG = ROOT / "bin" / "prayog"
 BODY = """## Q1 — How the save skips sign-in · round 1, 1 of 2
 
 How should the service accept a save with no account?
@@ -25,7 +25,7 @@ How should the service accept a save with no account?
 
 **Recommendation:** A
 **Why:** one app keeps a single deploy and the rest stays signed
-**Rests on:** the middleware signs every path [observed: contract CTR-01]; one deploy is cheaper to run [assumed]
+**Rests on:** the middleware signs every path [observed: contract CTR-01]; one deploy is cheaper to run [assumed: ASM-01]
 **Decision:** scope — the product manager's
 
 Reply **A**, **B**, or your own words. I'll wait.
@@ -36,13 +36,14 @@ raiser: tech-lead
 blocks: true
 round: 1
 applies-to: 1
+targets: R18
 answer: {answer}
 -->
 """
 
 
 def run(*args: str, text: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(ASK), *args], input=text, capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(PRAYOG), "ask", *args], input=text, capture_output=True, text=True)
 
 
 class AskTest(unittest.TestCase):
@@ -68,15 +69,15 @@ class AskTest(unittest.TestCase):
 
     def test_a_recommendation_names_what_it_rests_on(self) -> None:
         line = ("**Rests on:** the middleware signs every path [observed: contract CTR-01]; "
-                "one deploy is cheaper to run [assumed]")
+                "one deploy is cheaper to run [assumed: ASM-01]")
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
             log.parent.mkdir()
             gone = run("record", str(log), text=BODY.replace(line + "\n", "") + META.format(answer="A"))
             self.assertEqual(gone.returncode, 1)
             self.assertIn("missing: rests-on", gone.stdout)
-            for bad, code in ((line.replace(" [assumed]", ""), "bad-rests-on"),
-                              (line.replace("[assumed]", "[guessed]"), "bad-rests-on"),
+            for bad, code in ((line.replace(" [assumed: ASM-01]", ""), "bad-rests-on"),
+                              (line.replace("[assumed: ASM-01]", "[guessed]"), "bad-rests-on"),
                               (line.replace("[observed: contract CTR-01]", "[observed]"), "say where")):
                 r = run("record", str(log), text=BODY.replace(line, bad) + META.format(answer="A"))
                 self.assertEqual(r.returncode, 1, bad)
@@ -85,7 +86,7 @@ class AskTest(unittest.TestCase):
             ok = run("record", str(log), text=BODY + META.format(answer="A"))
             self.assertEqual(ok.returncode, 0, ok.stdout)
             self.assertIn("- rests-on: the middleware signs every path [observed: contract CTR-01]; "
-                          "one deploy is cheaper to run [assumed]", log.read_text(encoding="utf-8"))
+                          "one deploy is cheaper to run [assumed: ASM-01]", log.read_text(encoding="utf-8"))
 
     def test_a_pause_records_open_and_the_next_run_fills_it(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -120,7 +121,7 @@ class AskTest(unittest.TestCase):
     def test_help_prints_usage(self) -> None:
         r = run("record", "--help", text="")
         self.assertEqual(r.returncode, 2)
-        self.assertIn("ask.py record LOG", r.stdout)
+        self.assertIn("prayog ask record LOG", r.stdout)
 
     def test_record_writes_a_lint_clean_log_and_numbers_on(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -168,6 +169,19 @@ class AskTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("| the prefix is public | confirmed |", log.read_text(encoding="utf-8"))
 
+    def test_the_headings_targets_are_the_questions_unless_the_meta_names_them(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            body = BODY.replace("round 1, 1 of 2", "round 1, 1 of 2   (targets: R18)", 1)
+            self.assertIn("(targets: R18)", body)
+            r = run("record", str(log), text=body + META.replace("targets: R18\n", "").format(answer="A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("- targets: R18", log.read_text(encoding="utf-8"))
+            log.unlink()
+            r = run("record", str(log), text=BODY + META.replace("targets: R18\n", "").format(answer="A"))
+            self.assertIn("untargeted", r.stdout)   # no heading targets and no meta targets
+
     def test_kind_must_be_one_the_lane_asks(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
@@ -181,8 +195,8 @@ class AskTest(unittest.TestCase):
             self.assertIn("- kind: scope", log.read_text(encoding="utf-8"))
 
     def test_bare_heading_fails_the_lint(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
             log.parent.mkdir()
@@ -197,16 +211,16 @@ class RoundNumbering(unittest.TestCase):
     """a log that recorded Q6–Q8 as round 4 after Q5's round 5 is refused."""
 
     def test_rounds_only_go_up(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "5", "4"], 1)]
         errs = questions_lint.rounds_go_up(blocks)
         self.assertEqual(len(errs), 1)
         self.assertIn("Q4 is round 4 after round 5", errs[0])
 
     def test_i_of_k_counts_within_the_round(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         text = ("## Q1 — a · round 1, 1 of 1\n\n## Q2 — b · round 2, 1 of 2\n\n## Q3 — c · round 2, 2 of 2\n\n"
                 "## Q4 — d · round 2, 1 of 1\n")
         blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "2", "2"], 1)]
@@ -215,12 +229,97 @@ class RoundNumbering(unittest.TestCase):
         self.assertTrue(any("never below i or shrinking" in e for e in errs), errs)
 
 
+    def test_a_refused_record_leaves_the_log_unchanged(self) -> None:
+        """walk 216 (L5): record wrote, then failed, and the runner hand-edited the log five times."""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
+            before = log.read_text(encoding="utf-8")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2",
+                                  "## Q2 — Second · round 1, 2 of 2")
+            r = run("record", str(log), text=second + META.format(answer="A").replace("applies-to: 1", "applies-to: x"))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("not recorded", r.stdout)
+            self.assertEqual(log.read_text(encoding="utf-8"), before)
+
+    def test_a_when_over_several_lines_is_kept_whole(self) -> None:
+        """walk 216 (L5): a When with bullets was cut to its first line while record printed PASS."""
+        body = BODY.replace("**When:** contract CTR-01 is a public save; the middleware signs every path.",
+                            "**When:** contract CTR-01 is a public save:\n- the middleware signs every path\n"
+                            "- the wording rule: say save, never upload")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=body + META.format(answer="A")).returncode, 0)
+            self.assertIn("the wording rule: say save, never upload", log.read_text(encoding="utf-8"))
+
+    def test_check_runs_the_body_checks_before_asking_and_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("check", str(log), text=BODY).returncode, 0)
+            bad = run("check", str(log), text=BODY.replace("contract CTR-01", "CTR-01"))
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("unnamed-id", bad.stdout)
+            self.assertFalse(log.exists())
+
+    def test_amend_replaces_a_recorded_question_in_place(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
+            fixed = BODY.replace("one app keeps a single deploy", "one app keeps one deploy to run")
+            r = run("amend", str(log), "Q1", text=fixed + META.format(answer="A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("one deploy to run", text)
+            self.assertEqual(text.count("## Q1 "), 1)
+            self.assertNotIn("## Q2", text)
+            self.assertIn("has no Q9", run("amend", str(log), "Q9", text=fixed + META.format(answer="A")).stdout)
+
+    def test_a_decision_never_rests_on_an_unchecked_fact(self) -> None:
+        """walk 216 (L1): five decisions rested on code facts nobody checked; three were false."""
+        line = "one deploy is cheaper to run [assumed: ASM-01]"
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("check", str(log), text=BODY.replace(line, "events carry a timestamp [none]"))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("unchecked-rests-on", r.stdout)
+            asm = BODY.replace(line, "events carry a timestamp [none]").replace("**Decision:** scope",
+                                                                                 "**Decision:** assumption")
+            self.assertNotIn("unchecked-rests-on", run("check", str(log), text=asm).stdout)
+
+    def test_a_grouped_assumption_question_closes_each_item(self) -> None:
+        """walk 216 (L9): "1 confirmed + 3 open" was logged as all confirmed; three open items nearly vanished."""
+        grouped = BODY.replace("**Decision:** scope", "**Decision:** assumption").replace(
+            "How should the service accept a save with no account?",
+            "Are assumption ASM-01 and assumption ASM-02 true?")
+        meta = META.format(answer="A").replace("targets: R18", "targets: ASM-01, ASM-02").replace(
+            "answer: A", "evidence: ASM-01=observed, ASM-02=declared\ncloses: A=confirmed, B=overridden\n"
+            "checked-by: tech-lead, src/app/form.py\nanswer: A")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("record", str(log), text=grouped + meta)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("grouped-close: Q1", r.stdout)
+            self.assertFalse(log.exists())
+            r = run("record", str(log), text=grouped + meta.replace("answer: A",
+                                                                     "item-closes: ASM-01=confirmed, ASM-02=open\nanswer: A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            sys.path.insert(0, str(ROOT))
+            from prayog import manifest as pm
+            block = pm.question_blocks(log.read_text(encoding="utf-8"))[0]
+            self.assertEqual(pm.item_closes(block), {"ASM-01": "confirmed", "ASM-02": "open"})
+
     def test_the_documented_chat_body_records(self) -> None:
-        """#185: the one example of a question (question-message.md § Body), filled, is what ask.py records — the
+        """#185: the one example of a question (question-message.md § Body), filled, is what prayog ask records — the
         same chat body on every runtime (the trace tests run it as Cursor and as Claude Code)."""
         sys.path.insert(0, str(ROOT / "tests"))
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         from support import documented_body
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"

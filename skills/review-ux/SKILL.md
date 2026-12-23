@@ -4,7 +4,7 @@ description: >-
   Judge the Phase 1 UX lane papers (brief, lo-fi prototype manifest, validation
   plan, and feedback synthesis report) in a fresh context against the 36-check
   UX review checklist (C01-C36), HCI heuristics, failure-path coverage, and
-  WCAG accessibility baselines. Writes docs/ux/{id}/review.md in the meta repo.
+  WCAG accessibility baselines. Writes docs/ux/{id}/review.md in the solution-design repo.
   One skill for a person and an agent.
 disable-model-invocation: true
 ---
@@ -23,6 +23,10 @@ Run **in a new chat or a sub-agent given only the files**: the author's
 reasoning must not reach the judge.
 
 **Lane and role.** ux lane; role `ux-reviewer` (judge).
+
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
 
 **Contracts (read, do not fork):**
 
@@ -57,17 +61,18 @@ Load the curated community review, HCI critique, and accessibility audit skills 
 
 ## Inputs
 
-| Upstream (contract `steps.review-ux.consumes`) | Mandatory | Read from |
+| Input (contract `steps.review-ux.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the signed PRD (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |
-| the UX index (`docs/ux/{id}.md`) | yes | the ux lane branch |
-| the UX brief (`docs/ux/{id}/ux-brief.md`) | yes | the ux lane branch |
-| the prototype manifest (`docs/ux/{id}/prototype-manifest.md`) | yes for `lofi`+ | the ux lane branch |
-| the validation plan (`docs/ux/{id}/test-plan.md`) | yes for `plan-ux-validation`+ | the ux lane branch |
-| the validation report (`docs/ux/{id}/validation-report.md`) | yes for `synthesis`/`gate` | the ux lane branch |
-| the UX final report (`docs/reports/{id}-UX-{report_name}-{version}.md`) | yes for `synthesis`/`gate` | the ux lane branch |
+| `prd` (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |
+| `ux` (`docs/ux/{id}.md`) | yes | the ux lane branch |
+| `ux-brief` (`docs/ux/{id}/ux-brief.md`) | yes | the ux lane branch |
+| `ux-final-report` (`docs/reports/{id}-UX-{report_name}-{version}.md`) | no | the ux lane branch |
+| the prototype manifest (`docs/ux/{id}/prototype-manifest.md`) | context | the ux lane branch |
+| the validation plan (`docs/ux/{id}/test-plan.md`) | context | the ux lane branch |
+| the validation report (`docs/ux/{id}/validation-report.md`) | context | the ux lane branch |
 
-Record each in `sources` with its commit and status, and anything not as it should be in `callouts` (`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream. Record each in `sources` with its commit and status, and anything not as it should be in `callouts`.
 
 ### Read scope
 
@@ -103,7 +108,14 @@ Read only the files in the table above, `references/ux-review-checklist.md`, the
 At the loop's cap (contract `steps.review-ux.loop`), raise an escalation question (kind `ux-escalation`, `prayog-skills/references/escalation.md`).
 
 6. **Write `docs/ux/{id}/review.md`** with frontmatter stamp, stage summary, `C01`–`C36` table with located evidence, findings list (naming the owning step to fix each finding), and the trailing `## manifest` json block. On `pass`, populate `handoff.forge` with the UX PR's title, body, and branch (`ux-pr-action`); the review is its first comment.
-7. **Stamp** via `python3 prayog-skills/scripts/stamp.py` and end with one line stating what was produced and the next step (`prayog-skills/references/next-step.md` § End).
+7. **Stamp** via `prayog stamp`. End the run as `prayog-skills/references/next-step.md` § End defines.
+
+## Outcome
+
+| Facts | `handoff.outcome` |
+|---|---|
+| any applicable row is `Fail` or `Partial` | `findings` |
+| all applicable rows `Pass` (or `ACCEPTED` with owner sign-off in callouts) | `pass` |
 
 ## Checks
 
@@ -124,15 +136,15 @@ Write these fields in the frontmatter of `docs/ux/{id}/review.md`. `contract-ver
 | skill | review-ux |
 | skill-version | 3.0.0-rc.10 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | ux-reviewer |
 | lane | ux |
 | act | judge |
-| actor | from `python3 prayog-skills/scripts/stamp.py` (the session's identity, never typed) |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| actor | from `prayog stamp` (the session's identity, never typed) |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
 | contributors | everyone else who wrote part of this paper, as logins; none of them signs it |
-| model | from `stamp.py --model <id>`; n/a for a person |
+| model | from `prayog stamp --model <id>`; n/a for a person |
 
 ## NON-NEGOTIABLE
 

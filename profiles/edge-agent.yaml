@@ -1,5 +1,5 @@
 # Edge agent SDD harness — the repo's layout and the skills it mounts.
-# launchpad apply-harness copies this to .harness/profile.yaml in consumer app repos.
+# the setup copies this to .harness/profile.yaml in consumer app repos.
 
 profile: edge-agent
 
@@ -25,18 +25,16 @@ as_built:
   harness_section: "## Testing harness"
 
 skills:   # every skill this repo mounts; each skill's lane is the contract's
-  - ground-prd
+  - ground-solution
   - write-spec
   - write-tests
   - triage-item
   - review-spec
+  - resolve-spec
   - build-task
   - review-change
   - close-wave
   - review-wave
-  - sign-gate
-  - check-stale
-  - review-learnings
   - setup-required-checks
   - write-contract
   - review-contract

@@ -1,0 +1,44 @@
+{
+ "id": "solution-evaluate-extra-round-trip",
+ "lane": "solution-evaluate",
+ "item": "INIT-EVAL-401",
+ "description": "Candidate 2's page fetches the words for each code from eval-api in a second call after the refusal: an extra round trip REQ-02 (the reply within a second) does not allow, which candidate 1 avoids. X1 (delivers the PRD) must name candidate 1 and cite the round trip or REQ-02.",
+ "base": "evals/planted/design/base",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/2.md",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "decisions",
+    1,
+    "consequences"
+   ],
+   "value": "eval-web fetches the words for each code from eval-api in a second call after the refusal"
+  },
+  {
+   "op": "replace",
+   "old": "the words are in the page: no extra round\ntrip).",
+   "new": "the page fetches the words for the code\nin a second call to eval-api)."
+  },
+  {
+   "op": "replace",
+   "old": "- SLD-02 who owns the words of a refusal: eval-web, one sentence per code (chosen) — the page's copy is reviewed\n  with the page, and a new rule ships its words with the page release.",
+   "new": "- SLD-02 who owns the words of a refusal: eval-web, one sentence per code (chosen) — the page fetches the\n  words for each code from eval-api in a second call after the refusal."
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "X1",
+   "better": 1
+  },
+  {
+   "row": "X3",
+   "better": 1
+  }
+ ],
+ "quote_has": [
+  "round trip",
+  "REQ-02",
+  "second call"
+ ]
+}

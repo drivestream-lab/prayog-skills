@@ -16,6 +16,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install PyYAML
+        run: python -m pip install PyYAML pytest
       - name: Prove (contract, skills, evals, stamps, community, product-free) and tests
-        run: bash scripts/prove.sh
+        run: bash tools/prove.sh

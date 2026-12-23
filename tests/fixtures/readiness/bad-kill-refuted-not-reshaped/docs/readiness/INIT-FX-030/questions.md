@@ -20,6 +20,7 @@
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1
+- targets: R18
 
 ## Q2 — Do browsers offer past entries? · round 1, 2 of 2
 
@@ -27,7 +28,7 @@
 - scenario: The shape rests on assumption ASM-01: the browser offers past entries when the visitor focuses the field. If it does not, the shape has nothing to offer.
 - example: The visitor focuses the field and sees no past entries: the shape fails its job.
 - recommendation: A — the platform engineer checks it in a browser before the shape goes further.
-- rests-on: ASM-01 is not yet checked [assumed]
+- rests-on: ASM-01 is not yet checked [assumed: ASM-01]
 - options:
 
 | option | text | pros | cons | closes |
@@ -46,3 +47,4 @@
 - answered-by: owner
 - round: 1
 - applies-to: 1
+- targets: ASM-01

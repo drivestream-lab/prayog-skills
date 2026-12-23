@@ -26,8 +26,8 @@ walkthrough fallback (REQ-51).
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "prototype-manifest", "repo": "<meta-repo>", "path": "docs/ux/{id}/prototype-manifest.md", "commit": "<full sha>", "status": "unsigned"},
-    {"artifact": "ux-brief", "repo": "<meta-repo>", "path": "docs/ux/{id}/ux-brief.md", "commit": "<full sha>", "status": "unsigned"},
+    {"artifact": "prototype-manifest", "repo": "<design-repo>", "path": "docs/ux/{id}/prototype-manifest.md", "commit": "<full sha>", "status": "unsigned"},
+    {"artifact": "ux-brief", "repo": "<design-repo>", "path": "docs/ux/{id}/ux-brief.md", "commit": "<full sha>", "status": "unsigned"},
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<full sha>", "status": "signed"}
   ],
   "callouts": [],

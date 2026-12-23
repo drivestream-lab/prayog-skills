@@ -1,4 +1,4 @@
-"""scripts/release.py guards a release: rc only from contract-v3, pre-release only, Latest and main untouched.
+"""tools/release.py guards a release: rc only from contract-v3, pre-release only, Latest and main untouched.
 
 git and gh are mocked; nothing here touches the network or a real repo."""
 
@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("release", ROOT / "scripts" / "release.py")
+spec = importlib.util.spec_from_file_location("release", ROOT / "tools" / "release.py")
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 
@@ -100,6 +100,18 @@ class VersionGuards(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("e.g. 3.0.0-rc.8", out)
 
+    def test_a_lane_release_is_rc_n_m_and_no_deeper(self) -> None:
+        self.assertTrue(release.VERSION_RE.match("3.0.0-rc.9.1"))
+        rc, out, _ = run(["3.0.0-rc.9.1.1", "prepare"])
+        self.assertEqual(rc, 1)
+        self.assertIn("N.N.N-rc.N.M", out)
+        stamps = importlib.util.spec_from_file_location("prove_stamps", ROOT / "tools" / "prove_stamps.py")
+        ps = importlib.util.module_from_spec(stamps)
+        stamps.loader.exec_module(ps)
+        order = sorted(["3.0.0-rc.10", "3.0.0-rc.9.1", "3.0.0-rc.9", "3.0.0-rc.9.2"], key=ps.version_key)
+        self.assertEqual(order, ["3.0.0-rc.9", "3.0.0-rc.9.1", "3.0.0-rc.9.2", "3.0.0-rc.10"])
+        self.assertTrue(ps.TAG.match("v3.0.0-rc.9.1") and not ps.TAG.match("v3.0.0-rc.9.1.1"))
+
     def test_stable_runs_from_main(self) -> None:
         rc, out, fake = run(["3.0.0", "prepare", "--stable"], {r"^git ls-remote": (0, "")})
         self.assertEqual(rc, 0, out)
@@ -108,7 +120,7 @@ class VersionGuards(unittest.TestCase):
 
 class Prepare(unittest.TestCase):
     def test_dry_run_prints_every_action_and_changes_nothing(self) -> None:
-        rc, out, fake = run([V, "prepare"])
+        rc, out, fake = run([V, "prepare"], {r"^git show origin/\S+:VERSION": (0, "3.0.0-rc.7")})
         self.assertEqual(rc, 0, out)
         self.assertIn(f"would run  git switch -c release/{TAG} origin/contract-v3", out)
         self.assertIn(f"would write VERSION = {V}", out)
@@ -119,10 +131,22 @@ class Prepare(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "tests").mkdir()
-            rc, out, fake = run([V, "prepare", "--apply"], {r"^git (switch|commit)": (0, "")}, root=root)
+            rc, out, fake = run([V, "prepare", "--apply"], {r"^git (switch|commit)": (0, ""),
+                                                            r"^git show origin/\S+:VERSION": (0, "3.0.0-rc.7")}, root=root)
             self.assertEqual(rc, 0, out)
             self.assertEqual((root / "VERSION").read_text(), V + "\n")
             self.assertEqual(acts(fake)[0], f"git switch -c release/{TAG} origin/contract-v3")
+
+    def test_a_version_already_set_on_the_base_is_kept_without_a_commit(self) -> None:
+        for version in ("3.0.0-rc.9.1", V):
+            with tempfile.TemporaryDirectory() as tmp:
+                rc, out, fake = run([version, "prepare", "--apply"], {
+                    r"^git (switch|commit)": (0, ""), r"^git show origin/\S+:VERSION": (0, version),
+                    r"^git rev-parse --abbrev-ref HEAD": (0, f"release/v{version}")}, root=Path(tmp))
+                self.assertEqual(rc, 0, out)
+                self.assertIn(f"kept       VERSION = {version}", out)
+                self.assertFalse(any(a.startswith("git commit") for a in acts(fake)), acts(fake))
+                self.assertFalse((Path(tmp) / "VERSION").exists())
 
     def test_dirty_tree_is_refused(self) -> None:
         rc, out, _ = run([V, "prepare"], {r"^git status": (0, " M VERSION")})
@@ -190,7 +214,7 @@ class Tag(unittest.TestCase):
     def test_no_merged_pr_is_refused(self) -> None:
         rc, out, _ = run([V, "tag"], {r"^gh pr list": (0, "[]")})
         self.assertEqual(rc, 1)
-        self.assertIn(f"scripts/release.py {V} pr --apply", out)
+        self.assertIn(f"tools/release.py {V} pr --apply", out)
 
     def test_version_at_the_merge_commit_must_match(self) -> None:
         rc, out, _ = run([V, "tag"], {r"^git show \S+:VERSION": (0, "3.0.0-rc.7")})
@@ -231,8 +255,17 @@ class Notes(unittest.TestCase):
         path = Path(tempfile.mkdtemp()) / "rn.md"
         rc, out, _ = run([V, "notes", "--notes", str(path), "--apply"])
         self.assertEqual(rc, 0, out)
-        self.assertIn(TAG, path.read_text())
-        self.assertIn("TODO", path.read_text())
+        text = path.read_text()
+        self.assertIn(TAG, text)
+        self.assertIn("TODO", text)
+        self.assertIn(f"lock schema {release.schemas(ROOT)['lock_schema']}", text)
+        self.assertIsNone(release.PAIRING.search(text))
+
+    def test_notes_pairing_a_setup_release_are_refused(self) -> None:
+        for line in ("Pairs with launchpad v0.5.40-rc.9.", "Install launchpad v0.6.0 first."):
+            rc, out, _ = run([V, "notes", "--notes", str(self.notes(f"Pre-release {TAG}. {line}"))])
+            self.assertEqual(rc, 1, line)
+            self.assertIn("lock and manifest schemas", out)
 
     def test_clean_notes_pass(self) -> None:
         path = self.notes(f"Pre-release {TAG}. Example: INIT-SHOP-012 search suggestions.")

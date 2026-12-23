@@ -1,21 +1,17 @@
 """/map-impact's check: citations read back with git, outs are searched again, harness never counts."""
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import impact_lint  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog.rules.papers import impact as impact_lint
 
 ID = "INIT-TST-001"
 
 
-def git(repo, *a):
-    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
-
-
+from support import git  # noqa: E402
 def repo(root: Path, name: str, files: dict[str, str]) -> tuple[Path, str]:
     r = root / name
     r.mkdir()
@@ -35,11 +31,22 @@ QUESTIONS = ("# Questions\n\n## Q1 — Is tst-analytics in? · round 1, 1 of 1\n
              "- kind: impact\n- options:\n  - A: in\n  - B: out\n- answer:\n")
 
 
+def with_estimate(path: Path, change) -> None:
+    """Edit the paper's json manifest in place (an estimate added to it)."""
+    import re as _re
+    text = path.read_text(encoding="utf-8")
+    m = _re.search(r"```json\n(.*?)\n```", text, _re.S)
+    doc = json.loads(m.group(1))
+    change(doc)
+    path.write_text(text[:m.start(1)] + json.dumps(doc) + text[m.end(1):], encoding="utf-8")
+
+
 class ImpactLint(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.meta, _ = repo(root, "tst-meta", {"README.md": "meta"})
+        self.meta, _ = repo(root, "tst-meta", {"README.md": "meta",
+                                               ".prayog/programme.json": '{"branches": {"integration": "develop"}}'})
         _, self.api = repo(root, "tst-api", {"src/items.py": "def bought(i):\n    bus.emit(\"item.bought\", i)\n",
                                              ".claude/skills/x/SKILL.md": "item.bought everywhere\n"})
         _, self.an = repo(root, "tst-analytics", {"src/counters.py": "@subscribe(\"item.*\")\ndef count(e): pass\n"})
@@ -50,7 +57,7 @@ class ImpactLint(unittest.TestCase):
     def write(self, rows, questions=True, sources=("workspace",)):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
-        m = {"item": ID, "code_access": list(sources), "repos": rows,
+        m = {"item": ID, "code_access": list(sources), "read": [], "repos": rows,
              "handoff": {"stage": "map-impact", "outcome": "pass"}}
         (d / f"{ID}.md").write_text(STAMP + "# Impact\n\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n")
         if questions:
@@ -71,6 +78,13 @@ class ImpactLint(unittest.TestCase):
                                                       "path": "src/counters.py", "line": 1,
                                                       "quote": '@subscribe("item.*")'}]}])
         self.assertEqual(self.codes(p), [])
+
+    def test_an_estimate_is_best_effort_and_well_formed(self):
+        p = self.write([self.api_in()])
+        with_estimate(p, lambda m: m.update(estimate={"weeks": 6, "calendar": "2027-W05–2027-W10"}))
+        self.assertNotIn("malformed-weeks", self.codes(p))
+        with_estimate(p, lambda m: m.update(estimate={"weeks": 1.5, "calendar": "2027-W10–2027-W05"}))
+        self.assertEqual(self.codes(p).count("malformed-weeks"), 2)
 
     def test_a_made_up_citation_is_refused(self):
         p = self.write([self.api_in(quote='bus.emit("item.renamed"')])
@@ -103,12 +117,20 @@ class ImpactLint(unittest.TestCase):
 
 
     def test_every_catalog_repo_has_a_row_and_a_link(self):
-        (self.meta / "config").mkdir()
-        (self.meta / "config" / "service-catalog-tst.yaml").write_text(
-            "services:\n  tst-meta: {type: meta}\n  tst-api: {type: service}\n  tst-billing: {type: service}\n")
+        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {
+            "tst-meta": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"},
+            "tst-billing": {"role": "service", "status": "live"}, "tst-old": {"role": "service", "status": "archived"}}}))
         row = self.api_in()
         del row["link"]
+        errs = impact_lint.lint(self.write([row]))
         self.assertEqual(sorted(set(self.codes(self.write([row])))), ["missing-link", "unmapped-repo"])
+        self.assertEqual([e.split(":")[1].split()[0] for e in errs if e.startswith("unmapped-repo")], ["tst-billing"])
+
+    def test_an_archived_repo_is_no_target(self):
+        self.test_every_catalog_repo_has_a_row_and_a_link()  # writes programme.json with tst-old archived
+        old = {**self.api_in(), "repo": "tst-old"}
+        self.assertIn("archived-repo", self.codes(self.write([self.api_in(), old])))
+        self.assertNotIn("archived-repo", self.codes(self.write([self.api_in(), {**old, "verdict": "out", "searched": ["x"]}])))
 
     def test_an_unreadable_repo_is_a_called_out_maybe(self):
         legacy = {"repo": "tst-legacy", "verdict": "out", "why": "catalog", "access": "catalog-only"}
@@ -116,7 +138,6 @@ class ImpactLint(unittest.TestCase):
         legacy.update(verdict="maybe", q="Q1", link="call")
         d = self.meta / "docs" / "impact"
         p = self.write([self.api_in(), legacy])
-        import json as _j
         text = p.read_text().replace('"repos"', '"callouts": [{"source": "code", "what": "tst-legacy is not readable"}], "repos"')
         p.write_text(text)
         self.assertNotIn("bad-access", self.codes(p))

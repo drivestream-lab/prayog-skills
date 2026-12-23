@@ -80,7 +80,7 @@ History lists.
 | PDC-04 | Waiting bound | 10 s | spec would guess | readiness: waiting bound |
 | PDC-05 | Promote candidate 1 | candidate 1 is the live PRD | the PM's answer to the promote question | promote: Q2 |
 | PDC-90 | The PM settled what a state means and who moves it | — | — | — | outline Q9 |
-| PDC-91 | The PM set the budget: one repo, one wave | — | — | — | outline Q9 |
+| PDC-91 | The PM set the budget: four weeks | — | — | — | outline Q9 |
 | PDC-92 | The PM scoped the lifecycle stages | — | — | — | outline Q9 |
 
 ## seams
@@ -112,7 +112,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   "read": [
     "docs/outline/INIT-FX-030.md",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "outline_questions": [
     "Q1",
@@ -245,9 +245,10 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "id": "ASM-01",
       "evidence": "observed",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
         "who": "Platform engineer",
-        "stage": "spike"
+        "stage": "readiness"
       },
       "status": "confirmed",
       "status_note": "spike: checked before the prd gate"
@@ -328,7 +329,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
+    "outcome": "folded",
     "forge": {
       "title": "prd: INIT-FX-030",
       "body-from": "docs/prd/INIT-FX-030.md",
@@ -340,9 +341,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   "promote": {
     "q": "Q2",
     "chosen_n": 1,
-    "readiness_recommended": 1,
-    "why": "candidate 1, because the shared screen must stay clean",
-    "answers": []
+    "why": "candidate 1, because the shared screen must stay clean"
   },
   "problem": {
     "frequency": "about 30 a day",
@@ -352,16 +351,32 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "workaround": "they retype the entry"
   },
   "budget": {
-    "repos": 2,
-    "waves": 1,
+    "weeks": 4,
+    "by": "the end of the quarter",
     "decision": "PDC-91"
+  },
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "the success threshold the PM set",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "the job"
+      ]
+    }
   },
   "scope": {
     "phase": 1,
-    "repos": [
-      "fx-api",
-      "fx-web"
-    ],
     "in": [
       {
         "id": "SCP-01",

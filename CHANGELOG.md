@@ -7,6 +7,859 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.9.2] — 2026-12-22
+
+### Fixed — at the cap only the escalation question is the owner's; granted rounds run on
+
+- The question rule took every question of the cap round, and of every round the owner granted (`extend`), as an
+  escalation: each was forced to the loop's escalation kind and answered by the owner in person. It now matches
+  the judge: the escalation question is the one the report names (`escalation.q`), plus any question past the
+  effective cap (`max-rounds` plus the rounds granted, `pm.granted`, shared with `check_escalation`). A routine
+  question of the cap round or of a granted round stays routine.
+
+### Fixed — a staged loop's cap counts the round within its stage
+
+- A question's round is the log's overall round; the staged judges (`/run-readiness`, `/review-solution`) count
+  their cap per stage. From overall round 5, a question in candidate 2 or the promoted stage was taken as raised on
+  a capped loop and refused unless it was an escalation answered by the owner (`prayog lint questions`, `prayog
+  ask`, closeout). The rule now asks the judge's own count (`round_at`, read from its report beside the log); an
+  unstaged loop keeps the log's round. NEXT names the round within the stage ("round 2 of 5", not "round 7 of 5").
+
+### Fixed — labels fit GitHub
+
+- The `hold` label's description was 109 characters; GitHub refuses a label description over 100, so a setup
+  stopped at the labels. It is shortened, and the contract proof refuses a label name over 50 characters or a
+  description over 100.
+
+### Changed — rc.9.2: every handover starts from the integration branch (X2)
+
+A lane reads its upstream only from the producing repo's integration branch, as programme.json names it, at the
+commit its gate merged; papers inside one lane (candidates, question logs, reports) stay on the lane's branch.
+
+- **Upstream gates are derived from `consumes`**, never declared: a step's upstream is each consumed artifact
+  that a gate other than its own signs (`pm.step_upstream`); a gate's is its steps' (`pm.gate_upstream`, which
+  keeps X1's hand-over past a gate whose `when` does not hold). `gates.<gate>.upstream` is removed
+  (`lock_schema` 14; prove_contract refuses it). Consumes now cover what each skill reads: `write-spec` and
+  `plan-build` add `contract`, `build-task` adds `plan`, `run-readiness` adds `prd` (the promoted stage),
+  `evaluate-prd` adds `outline`, `evaluate-solution` adds `prd` and `impact`, `write-tests` and `review-spec` add
+  `work-manifest` and `grounding-report` — all optional, required where present.
+- **One shared check, `prayog upstream <step> <id> [--contract CTR] [--repo PATH]`.** It reads each upstream
+  paper, instance by instance (the PRD on meta; impact, solution and plan on solution-design; each contract the
+  repo provides or consumes on its provider; the spec lane's papers of this repo, or of each covered repo), with
+  `git show <integration>:<path>` after a fetch when the repo has a remote. It refuses `unsigned-upstream`,
+  `stale-upstream` (the commit a paper recorded no longer matches the branch), `unfetched-upstream`,
+  `no-integration-branch` and `missing-integration-branch`, and prints the `source:` rows to record. `prayog
+  claim` runs it, so a step never starts without its upstream; every gate runs it for the steps it signs,
+  replacing `gate_source_risks` (its callouts stay: `pm.gate_callouts`). `prayog lint task plan` uses it in place
+  of `unsigned-plan` and `unpublished-contract`. An input of the lane's own gate (the grounding report for
+  `/write-spec`) is never checked as upstream.
+- **`pm.integration_ref` is programme.json's integration branch only**: `origin/<name>` with a remote, else
+  `<name>`; never `origin/HEAD`, the release branch or `HEAD`. A missing one refuses (`pm.IntegrationError`,
+  caught once by the CLI). Every reader of a signed upstream goes through it: the spec lint's contract waves, the
+  assumption ledger (`pm.item_registers(item, <gate>)`: a paper of the reader's own gate is read where it is,
+  every other as signed), the spec and plan gates' open-assumption check, the contract gate and lints, the plan
+  lint and gate, the solution lint's PRD. A directory that is no git checkout is still read as it is.
+- **Skills.** Every step's Inputs table is its `consumes`, both ways, with where each is read from (`prove_skills`
+  `inputs-mismatch`), citing `references/sources.md` § Upstream, the one sentence on where an upstream is read.
+  `/build-task`, `/close-wave`, `/review-change` and `/open-pr` no longer run `prayog receipt`: the claim and the
+  gate check the upstream (`references/next-step.md` § Start). `prayog receipt` stays a read by hand.
+
+### Changed — rc.9.2: the build lane starts from the signed plan (X1)
+
+A person or an agent builds ticket by ticket: pick a `ready` task ticket, claim it, `/build-task`, the task
+pull request, verify, merge into `feature/{id}`.
+
+- **The task gate's upstream is the plan** (`gates.task.upstream: plan`). A gate off the item's path, or whose
+  `when` does not hold, hands over its own upstream (`pm.gate_upstream`): with one service repo there is no
+  plan, and a task waits for the spec. The wave and integrate gates keep the spec (their receipt reads the
+  spec's drops in the service repo).
+- **`prayog lint task plan` refuses** a task that may not start, naming what it waits for: `unsigned-plan`,
+  `wave-waiting` (the frontier's `plan_waits`, one implementation), `earlier-wave-open` (the frontier's
+  `open_tasks`) and `unpublished-contract`. It prints the receipt to check (`prayog receipt plan {id} --repo
+  <solution-design>`) and each needed contract's file, provider and commit. The frontier reads the plan as
+  signed on the solution-design repo's integration branch, never the working tree.
+- **A consumer's contract is a build input.** `steps.build-task.consumes` adds `contract`: each contract the
+  task's wave `needs`, read as signed on its provider's integration branch and recorded in the task record's
+  `sources` (`missing-source` otherwise).
+- **Ready on the board.** A new board state `ready` (`board.tickets.task.ready: {from: planned, to: ready,
+  gate: task}`): the item reached the task gate's upstream, the wave is blocked by no open ticket, every task of
+  the repo's earlier waves is done, and nobody is assigned (facts `tickets.{key}.assignees`). The setup adds the
+  Status option; the guide's "The board" gives the builder's path.
+
+### Changed — rc.9.2: objective, appetite and kickoff context (P1)
+
+The PM states what an item is worth and what it is for; every lane publishes a best-effort estimate; the
+three are shown side by side and never compared. No backward compatibility. `lock_schema` 13, setup
+`manifest_schema` 2.
+
+- **Weeks (P1.1).** `prayog/manifest/_weeks.py`: whole weeks and ISO week ranges (`2027-W05–2027-W12`); a
+  malformed value is refused (`malformed-weeks`), a missing estimate reads "not estimated".
+- **No fit checks (P1.2).** The appetite is whole weeks (`budget.weeks`, optional `by`, information only);
+  removed: outline `shapes[].waves` and `budget.waves`, the wave-pricing round, `shape-over-budget`,
+  `budget-grown-unasked`, `scope.fit`, the impact map's `over-appetite` and `cost`, the PRD's discovered cost,
+  evaluate-prd E2's budget fit and readiness R1's budget-fit text.
+- **One intake (P1.3).** `docs/intake/{id}.md` replaces `intake-local`: the triage stamp (with
+  `intake-digest` and `context-check`), `## intake` and, for an initiative, `## context` (objective, actors,
+  facts, policies, glossary — the PM's text, never a file) and `## context-check`. On a forge it is the triage
+  comment's verbatim copy, committed first by `/write-outline`; it never changes (`intake-changed`). The brief
+  is only the intake; a context line is cited `[observed: intake § Context, <line>]`. `has-remote` is gone.
+- **The objective (P1.4).** `references/objective.md`: the outline sets `objective {outcome, measure,
+  must_hold[OBJ-nn], first_release_must, may_flex, serves}`; every PRD candidate carries it word for word
+  (`objective-changed`), a rival meets it with another shape, readiness R1 fails a narrower PRD. Outline
+  questions name `targets` (C1–C12, OBJ ids); the PM lane never names repos (`repos-in-pm-lane`).
+- **Estimates and actuals (P1.5).** The impact map, the solution, each work-manifest and the plan (per wave,
+  and the critical path) carry an optional `estimate {weeks, calendar}`. The gate summary's `comparison` line
+  shows the appetite, every estimate and the actual weeks from merge dates (the PRD gate's merge to the
+  closure's; each wave's closeout week); NOT CHECKED HERE without a forge.
+- **The board (P1.6).** New fields Appetite (number), Estimate and Actual (text) and Context (single select:
+  supplied, partial, missing); `prayog board-plan --intake-text` and the facts' `merged` days fill them. The
+  setup renders a single select's literal `options`; launchpad creates them and reports a field of the wrong
+  type without changing it.
+- **Context gaps (P1.7).** A question the context would have answered carries `context-gap: <part>`, counted
+  per round in the outline and the readiness report (`context_gaps`); `serves.programme: "not stated"` is the
+  gap `objective`. Warnings only: the prd gate calls out the facts to supply next time with their sources;
+  every gate summary of an initiative carries the `context` line. Refused only for bad shape
+  (`bad-context-gap`, `bad-intake-cite`).
+- **Finish (P1.8).** A question's heading names `(targets: …)` (was `(checks: …)`); the meta's `targets:`
+  wins. map-impact, write-solution, write-spec and plan-build ask for the best-effort estimate. Evals:
+  planted `objective-changed`, `repos-in-pm-lane` and `context-gap` (the `context_gap` expectation), and the
+  `triage-context` case's `intake_from_prompt` check (an agent PM passes only text a person gave it).
+
+### Changed — rc.9.2: minimal governance (one check, native approvals)
+
+Signing a gate is its decider approving the gate's pull request on the current head. GitHub's rulesets
+enforce it (one approval by someone who is not the author or last pusher, stale approvals dismissed, merge
+commits only, no bypass); one required check, `prayog`, judges the rest. No backward compatibility: the old
+model's text, codes, fields and files are gone. `lock_schema` 11, setup `manifest_schema` 2, `policy.json`
+`schema_version` 3 (`org`, `deciders`).
+
+- **One check.** `prayog` is a commit status from `.github/workflows/prayog.yml` (on `pull_request_target`,
+  never running pull-request code), with five rules: routing, labels, papers, harness, hold
+  (`bindings.github.check`; [docs/policy-checks.md](docs/policy-checks.md)). A push removes `task/verified`.
+  `.github/` and `.prayog/` change only from a `harness/{id}` branch. A repo job named `prayog` is refused
+  (`reserved-name`).
+- **The frontier reads the forge.** Approvals, Request-changes reviews and merges come through `gh`: a gate is
+  done when its pull request has merged; its next step is "<decider team> approves PR #N"; a Request-changes
+  review sends the work back and counts as a gate round; a stale revision is derived from the upstream's
+  integration tip; the item hold is read from the ticket; closure fans out per repo.
+- **`/open-pr` readies a gate's pull request**: it refuses unless `prayog check` passes at the commit before
+  the drop and the upstream gate has merged (`prayog receipt`, after a fetch), commits the drop, writes
+  `upstream: owner/name#N@head` and the decider summary (`prayog check --json` `summary`: what the gate signs,
+  callouts, accepted risks, open items) into the description, and requests the decider team's review.
+- **`prayog receipt`** is the gate's merged pull request for the item (an open one is no receipt; an unread
+  list is `UNCHECKED`, exit 4).
+- **The outline** is checked at `/write-outline` and dropped and signed with the prd pull request.
+
+#### Removed
+
+- `/sign-gate`, `/check-stale`, `/review-learnings`; `prayog attest`, attestations and `records.attestation`;
+  `--repair`
+- the `policy-branch-name`, `policy-merge-source`, `policy-review`, `policy-gate` and `policy-audit` checks,
+  their workflows and team reads (`token_secret`)
+- gate labels (`{gate}/approved`, `{gate}/revised`, the pins' `revise_labels`); `hold`, `task/verified` and
+  `wave/accepted` are the labels left
+- the shortcut flows (`shortcut`, `shortcut-if-single-task`); `kind_flows` are `feature` and `none`
+- `autonomy.verify`, `autonomy.sign`, `autonomy.accept`, `verifiers`, `verify_independent`,
+  `task_gates.guarded_paths` and the `open` task level (levels: `reviewed`, `verified`)
+- the `spike` kind, its `finding` paper (`docs/spike/{id}.md`), the `spike-record` gate and `kind/spike`
+- the outline gate; gate `blocking` and the advisory, optional-gate frontier lines
+- LEARN rows: `learnings.yaml`, `records.learning`, the closeout's `learnings`, the `learning-log` artifact,
+  `close.step_drops`
+- the `decision` artifact
+
+### Changed — rc.9.2: the PM lane by stage (red team, evaluation, resolve after promote, return)
+
+The PM lane walks `/write-prd` (candidate 1) → `/run-readiness` (candidate-1) → `/write-prd-red` →
+`/run-readiness` (candidate-2) → `/evaluate-prd` → `/write-prd` promote → `/resolve-decisions` →
+`/run-readiness` (promoted) → `/write-prd` fold → the prd pull request. A major judgement of the promoted PRD
+returns it to candidate 1. No backward compatibility: the old flow's text, codes and fields are gone.
+
+- **Graph by stage.** Staged nodes (`skill@stage`, `workflow.yaml` `stage`); each stage's outcomes in
+  `steps.<step>.stages`; the frontier tracks each skill@stage from the walk's papers, counts rounds per stage
+  and names the stage in its Loop and Done lines. `lock_schema` 9.
+- **`/write-prd-red`** (new) attacks candidate 1's load-bearing claims, by id and in their strongest form, with
+  `strategy-red-team`, and writes candidate 2: a rival that differs in shape, or the no-rival record that shows
+  the attacks that failed (`red_team` in candidate 2's manifest; `unanchored-attack`, `same-shape`,
+  `thin-no-rival`, N from `steps.write-prd-red.red-team.no-rival-min-attacks`).
+- **`/evaluate-prd`** (new) compares the passed candidates blind on E1–E5, recommends one and asks the PM the
+  promote question; `docs/readiness/{id}/evaluation.md` records `promote_decision`. It never edits a candidate.
+- **`/run-readiness`** judges one paper at its stage (`candidate-1`, `candidate-2`, `promoted`; `bad-stage`);
+  the decision packet never holds a candidate loop. On the promoted PRD: minor (handover yes) is folded, major
+  (handover no, a changed root or kill assumption) returns it; a new owner decision is asked of the PM in
+  session (`promoted-packet-cycle`); it is judged only once the owner resolved (`judged-before-resolved`).
+- **`/write-prd`** writes candidate 1, promotes from `promote_decision` (`promote-unasked`, outcome `promoted`,
+  no forge), folds every answer into the promoted PRD (outcome `folded`, the forge baton; `answer-unfolded`,
+  `owner-unfolded`, `review-unfolded`, `fold-after-major`) and returns it after a major judgement
+  (`docs/prd/{id}/1.md` with `returned`; `returned-live-left`). The earlier pass's papers stay until the prd
+  pull request and count for nothing (`superseded-candidate`, `superseded-evaluation`). Walk gaps: `kill-drift`,
+  `bad-raised-by`, `refines` (`bad-refines`), `knock_on`; a revise reads the outline and the brief.
+- **`/resolve-decisions`** runs after promote, in one sitting with the review of the promoted PRD, and records
+  the answers without folding (`resolve-before-promote`); `references/decision-packet.md` § When the owner
+  resolves.
+- **Evals**: planted `red` and `evaluate` lanes, a control and a planted defect each.
+
+Removed:
+
+- From readiness: the red-team step, the rival it named, the promote question and the comparison; V6 (rival
+  integrity) — the V rows are V1–V5; `recommend_action` `draft-rival`, `promote` and `owner-decides`.
+- The red-team skip (`red_team_skip`, `red-team: skip`), `unred-teamed-prd`, `large_item`, `rival-max-rounds`
+  and candidates beyond 2 (`n-max: 2`; no `n+1` rival drafted by `/write-prd`).
+- From the promote block: `readiness_recommended` and `answers`; the `red-team` source stage (now
+  `write-prd-red`).
+- The frontier's `forward_papers`, `handed_on`, `pass_hands_back` and the resolve-before-gate case.
+- `/resolve-decisions` applying a review answer's edit to the PRD (the fold applies it).
+
+### Changed — rc.9.2: solution-design (the design lanes' own repo, the solution lane by stage)
+
+A programme has exactly one `solution-design` repo, at the same pin as meta, where the design lanes run: the
+impact map, the solution, the plan and ux live there; meta keeps the PRD lane. No backward compatibility: the
+old flow's text, codes and fields are gone.
+
+- **The role.** `solution-design` is a repo role with its own profile (`role_profiles`), layout and code owners
+  (`/docs/impact/`, `/docs/solution/` and `/docs/ux/` → the design decider, `/docs/plan/` → the release decider);
+  `.prayog/programme.json` lists it and the lanes find it there (`pm.design_repo`: `no-design-repo`,
+  `design-not-cloned`). The solution, plan and ux gates run there on lane branches `{kind}/{id}-{lane}`; each
+  repo's policy.json `branches.accepts` lists only the head kinds its role's gates merge. The intent decider's
+  team reads solution-design and the design decider's team reads meta with `triage`.
+- **The solution lane by stage**, as the PM lane: `/map-impact` (one map, the superset of both candidates) →
+  `/write-solution` (candidate 1) ⇄ `/review-solution` (candidate-1) → `/write-solution-red` ⇄
+  `/review-solution` (candidate-2; skipped on no-rival) → `/evaluate-solution` → `/write-solution` promote →
+  `/resolve-solution` → `/review-solution` (promoted) → `/write-solution` fold → the solution pull request. A
+  major judgement of the promoted solution returns it to candidate 1. It runs for every initiative, one
+  service or many.
+- **New skills.** `/write-solution-red` (a rival that differs in shape by repos, contracts or data owners, or a
+  no-rival record; `same-shape`, `unanchored-attack`, `thin-no-rival`); `/evaluate-solution` (blind X1–X5, the
+  promote question, `promote_decision`); `/resolve-solution` (after promote, by the owner in person; the sweep
+  `prayog lint solution-gaps`).
+- **Papers.** Candidates `docs/solution/{id}/{n}.md` and `docs/solution/{id}/evaluation.md` drop at the solution
+  gate with the logs, the review and the decision packet; the live solution, the impact map, the plan and ux
+  drop at closure in solution-design.
+- **Closure per repo.** A gate's drops in policy.json are the papers of the repo's own role; closure runs in
+  each repo that holds a paper it drops (meta: the PRD; solution-design: impact, solution, plan, ux). A stopped
+  item closes where its papers are: the frontier offers the closure pull request, naming what it drops.
+- **Contracts without a ledger.** A contract's version is the next after `latest_version` (the standing
+  solutions and the contracts merged on the provider's integration branch); the solution gate refuses
+  `contract-conflict` (another standing solution names the same interface version).
+- **Ids.** Test case ids take three digits (`TCS-{nnn}`).
+- **Evals.** The design base is split into `eval-meta` (PRD, catalogue, programme.json) and `eval-design` (impact
+  map, solution, candidates), where the solution lanes run; planted `solution-red` and `solution-evaluate` lanes.
+
+Removed:
+
+- The contract ledger and its claims, `published`, `ledger-conflict` and `superseded-claim`.
+- The design papers in meta: `docs/impact/`, `docs/solution/` and `docs/plan/` there, and the design skills on
+  the meta profile.
+- `services_gt_1` on the solution lane (the plan keeps it).
+- `/write-solution --rival`, the `solution-rival` artifact (`docs/solution/{id}-rival.md`), `missing-rival`,
+  rival scoring and `solution-choice` in `/review-solution` (the promote question is `/evaluate-solution`'s), and
+  `/review-solution`'s forge baton (the fold hands the pull request).
+- `judge_context` `key: author`.
+- A closure in a repo with nothing of its role to drop.
+
+### Changed — rc.9.2: one delivery path for every kind
+
+Every delivery kind — initiative, enhancement, bug, chore, incident-fix, data-migration, deprecation — starts at
+`/triage-item` and walks the initiative's graph: outline and PRD → solution → spec → build → closure. The kinds
+share one definition (`workflow.yaml` `graph: &delivery` / `*delivery`) and are done at closure
+(`kind_flows.<kind>.done_at`). Rollout and harness keep their own paths and never reach the PM lane.
+`/triage-item` takes an issue link or intake text; both converge on the same intake. Lane jump — a kind naming
+lanes it skips — is declared provisioned (contract `lane_jump`); nothing reads it. Item ids and the board plan
+are unchanged.
+
+Removed:
+- intake grounding: the `grounding-intake` artifact, `gates.spec.upstream_else`, `/ground-prd`'s intake mode
+  and its findings (`ungrounded-intake`, `unmarked-intake`, `untriaged-intake`, `unquoted-req`); the spec gate
+  refuses an item with no approved PRD snapshot (`ungrounded-prd`) for every kind.
+- the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
+  task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
+
+### Changed — rc.9.2: zero open assumptions by build (A4: every question names what it clears)
+
+- **`targets:`** Every question (every lane's logs and packets) names the ids it clears in its meta: an assumption
+  register entry (`ASM-*`), an open question, a decision (`PDC`/`SLD`/`SDC`) or a rubric row. `prayog lint
+  questions` refuses `untargeted` and `bad-target` (not one of those, or not defined in the item's papers). A
+  review entry is targeted by its `from`; an intake question has none. Readiness's `unasked-open-question`,
+  `unasked-kill-assumption`, `unasked-unknown`, `re-asked`, `asked-to-mismatch`, the refuted-kill reshape and
+  `grouped-close` read targets, never an id mentioned in the text: mentioned is not settled.
+- **`[assumed: ASM-nn]`.** A fact a recommendation rests on as assumed names its entry in the lane paper's
+  register (`unregistered-assumed`); the solution and spec sweeps match by that id.
+- **The PRD's status is the answered close** (`close-mismatch`, prayog lint prd): on the live PRD, and on a
+  candidate for each answer it folded; an owner's packet answer replaces the provisional one, a later answer an
+  earlier one.
+- **The packet holds choices.** A fact closed confirmed or refuted by the role that checks it
+  (`answered-by: <the asked-to role>`, `checked-by`) is that role's answer, never owed to the packet
+  (`fact-in-packet`; `role-answered-choice` for any other role's answer). A fact the PM brings (`brought-by`)
+  waits there as a fact, outside `packet-over-cap`.
+- **One order in readiness**: the open questions and assumptions first (roots leading), then the failing rows
+  no assumption or question stands behind.
+- **A consistency round is not spent**: a readiness round whose only failures are lint-fixable consistency
+  (`manifest-drift`, `dangling-id`, `unqualified-external-id`, `carried-words-changed`) is marked
+  `consistency: true` in the ledger and not counted against the cap (`bad-consistency-round`).
+- Fixtures and evals migrated by script; planted `mentioned-not-settled` and `checker-fact` cases
+  (`asked_target`, `packet_lacks`).
+
+### Added — rc.9.2: zero open assumptions by build (A3: /resolve-spec)
+
+- `/resolve-spec`, the spec lane's last clearing point, after `/review-spec` and before the spec gate: the
+  owner closes every open assumption, spike, unanswered question and `[assumed]` fact still open across the
+  item, in the lane's decision packet (`spec-decisions`, `docs/spec/{id}/decisions.md`, kind
+  `spec-assumption`), and reviews the spec (`gates.spec.review: papers.spec_gaps` — `open-assumption`,
+  `open-spike`, `open-question`, `assumed-rests-on`; recorded in the spec's manifest `review`). The spec gate
+  refuses `owner-decisions-unresolved` and `review-unresolved`.
+- The work-manifest registers what is handed to spec (`assumption-unregistered`, replacing
+  `assumption-unclosed` there); the gate refuses one still open.
+- The forge baton on `/review-spec`'s review serves the spec pull request across `/resolve-spec`
+  (a resolve step whose packet keeps no manifest).
+
+### Changed — rc.9.2: the spec lane grounds the signed solution (A3: `/ground-solution`)
+
+- `/ground-prd` is `/ground-solution`; `/ground-prd` is gone. The spec lane starts after the solution and
+  contract lanes: the prd gate leads to `/map-impact`, the solution gate (skipped) and each contract gate to
+  `/ground-solution`, and the spec gate to `/plan-build`. Per impacted repo it grounds the repo's share of the
+  signed solution and impact map, and every contract the repo provides or consumes, against the repo's code;
+  what the code leaves unsettled is an open entry of the grounding report's `assumptions` register, which the
+  work-manifest's register must hold (`assumption-unregistered`) and `/resolve-spec` clears before the gate.
+- The snapshot is the solution's: `grounding-solution` (`docs/grounding/{id}/solution.md`), `solution_source`
+  (vocab `solution_via`). The signed solution, impact map, contracts and PRD are read as merged on their repos'
+  integration branches (`pm.signed_text`), never a clone's working tree. `prayog lint ground` refuses
+  `ungrounded-solution`, `stale-solution`, `ungrounded-contract` (a role, version or file the signed solution
+  does not give the repo, or no `sha256`), `stale-contract` and `bad-register`; contract coverage comes from the
+  solution, CAP and REQ coverage from the PRD on meta. An answer that changes the signed solution fails the
+  step (`ground_outcome` `solution-findings`, item field `changes_solution`).
+- The spec gate refuses `ungrounded-solution`, `stale-solution` and `stale-contract`, replacing
+  `ungrounded-prd`, `stale-prd` and `prd-source-unchecked`; `write-spec` consumes the grounding report and the
+  solution. `pm.approved_prd` and `pm.meta_clone_prd` are gone (`pm.grounded_solution`,
+  `pm.design_solution`, `pm.item_prd`); `pm.other_repos` takes the impact map's repos. `lock_schema` 11.
+
+### Changed — rc.9.2: zero open assumptions by build (A3: every gate refuses what is open)
+
+- The solution, contract, spec and plan gates refuse `assumption-open-at-gate`: an entry of a register of
+  their lane or an earlier one still open, or handed to a lane up to theirs and closed nowhere
+  (`pm.open_at_gate`). The spec and plan gates read every register of the item's signed papers (PRD, impact
+  map, solution, contracts — `pm.item_contracts` — and the work-manifests) and refuse `unanswered-question`:
+  any question of a log they drop with no answer, a default too (accepting it records the answer).
+- Spikes: every gate from the solution on refuses `open-spike` — a spike not closed while an entry it closes is
+  neither closed nor handed on (`pm.open_spikes`); `blocking` no longer exempts one.
+- Sweeps: `solution-gaps` adds `open-assumption`, `open-spike` and `assumed-rests-on` (an `[assumed]` fact a
+  question rests on that the register does not hold). The contract gate gets a review
+  (`gates.contract.review: papers.contract_gaps`, `open-assumption`, `open-question`), resolved through
+  `/resolve-decisions` and recorded in the contract's manifest `review` (`review-unresolved`).
+
+### Changed — rc.9.2: zero open assumptions by build (A2: a register in every lane)
+
+- The impact map, solution, contract, work-manifest (the spec lane's) and plan keep an assumptions register
+  (`assumptions`), in the PRD's ASM shape (`pm.register_problems`: `bad-register`, `carried-not-code`,
+  `carried-backwards`, `unchecked-close`, `unsettled-fact-accepted`).
+- One ledger across the item's signed papers (`pm.item_registers`, `pm.handed_to`, `pm.unclosed`): what an
+  upstream register hands to a lane is closed in that lane's own register, or handed on to a later lane
+  (`assumption-unclosed`). Naming an id is no longer settling it: `pm.carried_unsettled` and `carried-unsettled`
+  are gone (impact, grounding, spec).
+- A solution spike names the register entries it closes (`closes: [ASM-nn]`, `unlinked-spike`).
+
+### Changed — rc.9.2: zero open assumptions by build (A1: the reference, kinds, lanes)
+
+- `references/assumptions.md`: the register, an assumption's kind (`fact` a role can check now, `code` only the
+  code shows, `bet` only real use settles), its statuses and its lifecycle; every judge and resolve skill cites it.
+- Contract: `assumption_kind`; `confirm_stage` is `readiness`, a later lane, or `release`; `carry_lane` [impact,
+  solution, contract, spec, plan] replaces `carry_stage`. `spike`, `promote`, `prd-gate` and `grounding` are no
+  longer targets.
+- PRD: only a code fact is carried (`carried-not-code`); only a bet is accepted as a risk
+  (`unsettled-fact-accepted`) and only a bet waits for release (`release-not-bet`). Readiness refuses handover
+  while an assumption is open and nobody checks it (`unchecked-assumption`, R8); an open code fact handed to a
+  later lane with its checker is not asked again in the rounds (it replaces the spike exemption).
+
+### Fixed — rc.9.2: ids grow past their width
+
+Every id pattern is built from the contract's format: `{nn}` is at least two digits and grows (`REQ-100`,
+`ASM-100`, `ACT-100`, `BEH-100`, `TSK-W1-100`), `{nnn}` at least three (`TCS-1000`). The hard-coded two-digit
+patterns are gone (`pm.ID`, `pm.DEF_ROW`, `pm.TASK_ID`, `pm.CONTEXT_ID`, the PRD's prose references, the task
+gate's branch, ADR citations and file names, the board's title trim, and every `ASM-`/`REQ-`/`SLD-`/`CTR-` pattern
+in the papers' rules); `pm.id_fragment`, `pm.ANY_ID` and `pm.PRODUCT_ID` build them. Findings list ids by their
+numbers (`pm.id_key`: `REQ-99` before `REQ-100`). prove_contract refuses a hand-written digit count or a registered
+prefix spelled with its digits in any id pattern.
+
+### Changed — rc.9.2: only the release team approves into main; the design decider signs integrate
+
+- Contract `bindings.github.rulesets.roles.release.required_reviewers`: the release decider's team must approve
+  every file of a pull request into the release branch; the integration and feature rulesets name no reviewers.
+  The setup manifest carries it symbolically (`team`, `file_patterns`, `minimum_approvals`); the setup resolves
+  the team.
+- `kind_flows.<kind>.integrate_decider` is `design-decider` for every delivery kind (was the release decider).
+
+### Added — rc.9.2: board traceability
+
+The board is a one-way picture: only `/sync-board` writes or closes a ticket, no paper, gate or check reads it,
+and no pull request carries a closing keyword. Its tree is item → repo → contract / wave → task (guide § The
+board).
+
+- Contract `board`: a `repo` ticket per impact-map repo (`{id}/{repo}`, done when that repo's integrate merges),
+  a `contract` ticket per solution contract (`{id}/contract/{CTR}`, in its provider's repo, linked to its contract
+  pull request), waves under their repo ticket ordered by the signed plan; fields `Lane`, `Contract`, `Order`;
+  `close_reasons` (done → completed, stopped → not planned).
+- `prayog board-plan` schema 3: `--programme`, `--impact`, `--solution`, `--plan`; every ticket's `fields`,
+  `blocked_by` and `close_reason`; the fork lanes (solution) count on the board.
+- `prayog board-links`: `prs` (the item's gate, closeout, integrate, release and closure pull requests as Project
+  items, with Lane and Status) and `deps` (the plan's blocked-by as native dependencies; `ORDER-ONLY` when the
+  forge refuses one, never a failure).
+- `/open-pr` writes `item:`, `repo:`, `wave:`, `task:` lines and never `Closes`/`Fixes`/`Resolves`; `/build-task`
+  cuts the task branch linked to its ticket (`gh issue develop`, from forge-reads.md).
+- Setup: the board's `Order` field is a number; every programme repo has its issues on.
+- Waves and contracts: a wave that `needs` a contract is blocked by its ticket (the wave's body carries
+  `needs:`; `BODY-ONLY` when the forge refuses the cross-repo link); a contract's ticket lists its `provided by:`
+  waves; board-plan's `notes` report a ref no ticket has (`unknown-ref`) and a contract nothing provides
+  (`unprovided`), never invented (contract `board.tickets.contract.ref`, `wave.refs`).
+
+### Fixed — the brief the person provides, and an ask given as text
+
+- `references/sources.md` § The brief: the brief is the intake and any file the person points at as part of it,
+  declared `brief:<name>` and cited by name and section. `/write-outline`, `/write-prd` and `/run-readiness` cite
+  it; readiness's read scope now admits it (it refused the file the outline and the candidate had declared), and
+  V5 allows citing it. Test: every PM step reads `brief:<name>`; a bare outside path stays `borrowed-answer`.
+- `/triage-item` § An ask given as text: with a forge remote the text is filed as the intake issue on the repo
+  that owns the kind (its intake form, labels; a daily kind's id takes the new issue's number) before the marker
+  and stamp; without one it is the local intake. Triage never runs on an ask that lives only in chat.
+
+### Added — planted evals for the design judges (#220)
+
+- `evals/planted/design/base/`: a meta repo and three service repos, seeded as git repos at build so citations
+  read back. `evals/planted/solution/` plants one defect per row D1–D8 for `/review-solution` (D5 also scored by
+  a disagreed out); `evals/planted/contract/` plants I1–I5 for `/review-contract`. Each lane has a clean control
+  the judge must pass.
+- `tools/eval/planted.py` builds the design lanes (`also` edits a second file, e.g. a repo's code) and keeps the
+  judge's papers lint-clean; `run_evals.py planted` runs the judge in the meta or the provider repo.
+
+### Changed — prayog gives the artifacts and their guarantees; the team owns the toolchain (audit gaps)
+
+Pressure-tested against programmes far from a web service (an RTOS agent on a board, firmware, a mobile app):
+every rule that assumed one toolchain, one test layout or one regulation is now stated in the team's own words
+and checked for structure and traceability. Domain fit is the judge's and the owner's.
+
+- Contracts: the spec is in any machine-readable format the team uses (`bad-spec` is gone). Breaking is computed
+  from the fields alone, the same on every machine (no oasdiff). A field may say `in: request|response`; a new
+  required response field does not break consumers. The rollout is free text its owner answers.
+- Plan: an order entry may name `after: [{repo, wave}]`, so a reader is live before the writer switches on
+  (`early-enable`); a library orders by when its code is built.
+- PRD: the data's destination and lawful basis (or `not-personal`), untrusted-input handling, requirement
+  evidence and the acceptance proof are stated in the team's words. The closed lists `data_to`, `data_basis`,
+  `input_handling`, `req_evidence` and `proof_kind` are gone.
+- Build: a task proof is `{kind, expected, command or where}` — a rig, a schedule or a store review is a
+  `where`. A case test lives wherever the team keeps its tests (this repo or a sibling), named with its case id.
+  No test-runner parsing (`unknown-case-test`, `proof-misses-case` are gone). `failed-first: false` needs a why
+  saying how it is known the test can fail.
+- Removed: `tests/acceptance/{id}` and `tests/quarantine.yaml` seeding, the work manifest's `area`, the
+  integrate fold (`prayog fold`, `fold-conflict`); integrate drops only `docs/spec/{id}/` and the migration plan.
+  `harness-gap` asks whether the repo can run the item's acceptance tests where it keeps them.
+- `/write-tests` learns the harness from the grounding report, not a fixed `tests/README.md`.
+- `prayog required-checks` reads the set the ruleset requires (the setup writes each repo's resolved
+  `required_checks` and `check_apps` to programme.json); a check an app posts is NOT CHECKED HERE. Its PASS
+  line names the contract's guarded-path decider.
+- The meta repo is the sibling holding programme.json, whatever its name: `../{meta}/` replaces `../*-meta/`
+  in the read scopes, and frontier drops the `*-meta` fallback.
+- The hold check reads any GitHub host (Enterprise included) under the programme's org.
+- Removed declarations nothing read: `records.deployment`, `incident`, `online-signal`, `task-context`;
+  `artifacts.deployment`, `incident` (and the seeded `docs/incident`); `recorded_decisions`;
+  `merge_queue: optional`; `independence.not_authors` (the rule stands in the code); `defaults.max-attempts` and
+  `on-exhausted` (contract and workflow.yaml). The migration plan is wired: `artifacts.migration-plan.kinds:
+  [data-migration]`, `/write-spec` writes `docs/migration/{id}.md` with stated `steps`, `undo` and `check`
+  (`missing-migration-plan`).
+- Wording: the spec disposition `tdd-only` is `spec-only` (the spec holds the decision, whatever the method).
+  Removed web- and tool-bound text: "app factory", Spectral, MADR on solution decisions (ADRs keep MADR 4.0, the
+  file format prayog checks), "Use on Friday", `*-lgtm` labels and ForgeClient (neither exists), a flag or a
+  route as the only example. `/write-tests` speaks of this repo's boundary, not a service's.
+- PM lane: a fold may define an id it `closes` (N2); an answered `replaces` question lets a refuted kill
+  assumption go forward revised (N3); `from_outline` may list merged assumptions (N4); readiness counts rounds
+  per stage, each with the loop's cap (N1).
+
+### Added — the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
+
+- #219: an api or event contract carries its machine-readable promise, with the contract's examples in it
+  (`missing-spec`). How a consumer verifies against it (a mock served from the
+  spec, the provider's build, any tool) is the team's verification strategy: the contract check runs nothing and
+  names no tool. I3 is now judged: one example per operation and per error, each in the spec unchanged. The stub
+  file, `stub_run` and `missing-stub` are gone.
+- #219: the ledger records `published: {repo, commit}` on a claim once its contract gate is signed. The plan lane
+  writes it from the gate's receipt (the signer never commits), and the plan gate refuses a covered provider's
+  unpublished contract (`unpublished-contract`). The closure gate has a script: the item's claims move to
+  `released` (`unreleased-claim`, `unpublished-release`). `latest_version` counts released rows.
+- #219: `ledger-conflict` names both items' owners (from each solution's stamp).
+- #218: the impact map records each row's catalogue entry fingerprint (`catalog`). The impact lint, the solution
+  gate (through its walk), the contract gate and the plan gate refuse a change since (`catalog-drift`). A signed
+  map changes by an amendment (`amendments: [{n, repos, why}]`, `bad-amendment`) and is re-signed at the solution
+  gate (map-impact § Amend).
+- Fixed: `prayog check`'s usage listed `<id>` twice.
+
+### Added — consumer sign-off, scope beyond the PRD, a rival design (#246 D4, D9, D13)
+
+- D4: each consumer team signs off a contract version through its fit question (decision kind `contract-fit`,
+  `asked-to` the consumer repo, fits / misfits), brought back by the provider's owner in person; the contract gate
+  refuses until every consumer answered fits (`unsigned-consumer`). An unread consumer is that open question
+  (`unasked-consumer`), never a callout.
+- D9: an in or maybe repo outside the signed PRD's `scope.repos` is the PM's `scope-change` question with its cost
+  (`beyond_scope`; `beyond-scope`). Bring in: a callout the solution gate's decider sees. Cut or later changes the
+  signed PRD: map-impact stops with "PRD rejected: re-triage" (outcome `failed`).
+- D13: a rival design, written in a fresh context from the PRD and the impact map only (`/write-solution {id}
+  --rival`, artifact `solution-rival`, dropped at the solution gate; `author`, `differs`; `same-as-solution`,
+  `leaked-brief`, `borrowed-answer`). write-solution hands over only with it (`missing-rival`); review-solution
+  scores it on D1–D8 and the owner chooses (decision kind `solution-choice`, `rival {q, chosen, kept}`;
+  `unchosen-rival`); the rival chosen sends the work back (`findings`). references/judge-context.md covers the
+  rival's author.
+- Fixed: a read of this item's own `docs/solution/{id}-rival.md` (or `-review`, `-questions`) was refused as
+  another item's paper (`borrowed-answer`): the shorter `{id}.md` template read it as item `{id}-rival`'s.
+
+### Changed — the solution's one-way doors, interface and carried facts (#246 D5, D10, D11)
+
+- D5: a contract's rollout, and a breaking contract's new version, are owner decisions: decision kinds `rollout`
+  and `breaking-change` (`ask: always`); the contract names the answered question (`asked.<kind>`;
+  `unasked-owner-decision`).
+- D10: write-solution's `api` must be among its provider's `providesApis` in the catalog (a new interface starts
+  at v1; `unknown-api`), and its version the next after the latest of that api another item holds — the ledger
+  and the provider's contracts (`stale-version`).
+- D11: `impact` joins `carry_stage` and `confirm_stage`: the PRD may carry a code fact to /map-impact, the first
+  step that reads the code, which settles it or asks it (`carried-unsettled`). run-readiness points code facts
+  there first.
+
+### Changed — the design judges: fresh context, shared asking, read scope, owned questions (#246 D14–D17)
+
+- D14: references/judge-context.md defines the fresh-context rule and the fixed sub-agent brief once (review-spec's
+  copy now cites it). Every row judge (review-solution, review-contract, review-plan, review-wave, review-spec)
+  records `judge {mode, brief, at?}` and is checked by one `pm.judge_context` (`leaked-brief`); prove_contract
+  requires it of every step whose validator scores rows.
+- D15: review-solution, review-contract and review-plan ask their questions (an accepted row, the escalation)
+  through question-message.md § Asking and record them with `prayog ask record` in the lane's log.
+- D16: every solution- and contract-lane paper declares `read` (code-access.md § Read scope): its repo and the
+  clones beside it, never another item's papers, the harness or the runtimes (`borrowed-answer`;
+  `pm.read_scope(…, siblings=True)`).
+- D17: a contract-lane question names a contract-lane decision kind (its owner) and a lane persona as raiser
+  (`unowned-question`).
+
+### Changed — the design judges' evidence is read back (#246 D12)
+
+- A judge's row quote must occur verbatim in one of its source papers, or the row cites the code it rests on
+  (`evidence`, read back with git): `unquoted-verdict` for review-solution, review-contract, review-plan and
+  review-wave.
+- review-solution: an agreed out records the judge's own `searched`, run again on the repo's integration branch
+  (`out-contradicted`); a disagreed out cites the code that links the repo, read back.
+- review-contract: a consumer's fit or misfit citation is read back (`unverified-evidence`).
+- The read-back helpers (`read_back`, `citation_problems`, `search_code`) moved from the impact lint to
+  prayog/manifest (references/code-access.md).
+
+### Added — one code-access reference (#245, #246 D18)
+
+- references/code-access.md: the order (a code-graph tool in the session → the workspace → forge code search),
+  the stop and its fix, what is never evidence, recording the source, the evidence read back whatever the tool,
+  and a link text cannot settle stays a `maybe` for its owner. map-impact, write-solution, review-solution,
+  write-contract, review-contract and ground-prd cite it (ground-prd's "do not require a code-graph tool" is gone).
+- Every design paper (solution, contract and both reviews, as the impact map) names its `code_access`
+  (`no-code-access`, one shared check).
+- No forge command in a skill's text: map-impact's code search, triage-item's intake search and ground-prd's issue
+  read are operations in forge-reads.md; prove_skills refuses a `gh` command outside the forge skills.
+
+### Changed — loop caps, enforcement and escalation kinds from the contract (#247 U6–U10)
+
+- Caps live in the contract (U6): ground-prd drops its unenforced "at most 10 questions"; review-spec,
+  run-readiness and sign-gate cite `steps.<judge>.loop` and references/escalation.md for the way out instead of
+  restating it. prove_skills refuses a restated cap (`max-rounds`, "at most N questions", "plus one extension").
+- Every declared loop is enforced (U7): plan_review and wave_review call `pm.judge_loop` (lost-history,
+  dropped-finding, unescalated-exhaustion; accept → pass, upstream → failed, stop → failed). review-plan and
+  review-wave gain the owner's-choice Outcome rows and a loop check; upstream there is a stop naming the signed
+  paper that holds the cause. The integrate lane gains its question log, contract artifact `wave-questions`
+  (`docs/spec/{id}/closeout/questions/W{wave}.md`, dropped at the integrate gate), produced by review-wave: the
+  wave escalation and the rows its owner accepts had nowhere to be recorded. escalation.md lists all six loops.
+  prove_contract: a step with a `loop` has a skill that cites escalation.md and `steps.<s>.loop`, a validator
+  that enforces it, and a row in escalation.md.
+- Escalation kinds from the contract (U8): question-message.md and stop.md say "every `decision_kinds` kind with
+  `escalation: true`" instead of a list that named five of ten; prove_skills refuses a hand list.
+- Stale references (U9, U10): prompt-architecture.md cites § Asking and § End and lists decision-packet.md;
+  manifest-core.md drops its lanes table (four lanes missing) for the contract's `lanes`.
+
+### Changed — every run ends by citing next-step.md § End (#247 U2, U3)
+
+- The End of run sections (12) and the rc.9 skills' ending sentences (8) are one line citing
+  references/next-step.md § End, plus only what is the skill's own (resolve-decisions' resolved counts,
+  review-change's check). The paraphrases had dropped the `NOT CHECKED HERE` lines and the no-forge-block rule.
+- sign-gate, setup-required-checks, check-stale, triage-item, review-learnings gain an End of run;
+  correct-course cites it.
+- prove_skills: every skill outside forge/ cites § End and never restates it.
+
+### Changed — asking cited, not copied (#247 U1, U4)
+
+- The asking turn is defined once, in references/question-message.md § Asking. Twelve skills (write-outline,
+  run-readiness, resolve-decisions, map-impact, write-solution, write-contract, ground-prd, write-spec, review-spec,
+  plan-build, triage-item, build-task) replace their copy of it, and their `### Question message` subsections, with
+  the citation plus what is theirs: the log, the kinds, the meta fields, the body's own lines. The copies had
+  drifted (none carried the governed-session rule).
+- correct-course, setup-required-checks and open-pr (its authorization question) ask through § Asking.
+- prove_skills: the guards that required the copied phrases are reversed — a skill that asks cites § Asking and
+  never carries the procedure's phrases — and the asking guards run over every skill this repo writes, not only
+  the workflow's.
+
+### Changed — `produces` declared once (#247 U11)
+
+- A step's artifacts are declared only on the contract step (`steps.<s>.produces`); workflow.yaml's kind graphs
+  carry none (prove_contract refuses one). The lock's `skills.<s>.produces` and `pm.produces_on_path` derive from
+  the steps; kind graphs lose `produces` (lock_schema 6).
+- Reconciled the drift: triage-item produces `intake-local`, write-spec also `migration-plan` (data-migration's);
+  review-spec (`spec-review`), review-ux (`ux-review`) and sign-gate (`decision`) now appear in the lock's skills.
+
+### Removed — revise-live: a later lane rejects a signed PRD (#248 D/E)
+
+- A signed PRD is never rewritten. `/write-prd` has no revise-live mode, reads no service repo, and a PRD
+  decision can no longer come from `grounding` or `spec-review` (`manifest.source_stages`; lock_schema 5).
+- The lanes that found the PRD wrong now reject it: `/ground-prd` (an answered `changes_prd: true` item:
+  `prd-findings` → `failed`), `/review-spec` (S10 FAIL, or the owner's upstream at the cap: `stop`; the
+  `back-to-pm` action and `product` outcome are gone) and `/review-solution` (the owner's upstream: `failed`;
+  the `product` outcome is gone). Each stops with "PRD rejected: re-triage" (references/stop.md, mentioning the
+  prd gate's decider team); the PM re-triages the item as the next revision of its id.
+- prove_contract: no step outside the pm lane routes into it. prove_skills: the three lanes name the stop reason;
+  no skill or reference names a live revision.
+- The prd gate lets another live PRD's touch on a revision's predecessor carry over (`cites-superseded-prd`
+  still refuses a cross-initiative supersede; its fix is that PRD's re-triage).
+- references/escalation.md: `upstream` into the PRD is the rejection; at the circuit breaker a design lane's
+  cut is out of the item (the PM triages it as a new item).
+
+### Added — a revision restarts its item (#248 C)
+
+- A revision's PRD supersedes the item before it (`unsuperseded-revision`). Every paper of the items it supersedes
+  (its base id and lower revisions) drops at its PRD gate in the meta repo and its spec gate in each service repo
+  (`item_id.superseded_drop_at`, checked to name gates); their ledger claims are released at its solution gate
+  (`superseded-claim`) and never count as a `ledger-conflict`. A cross-item `supersedes` (one initiative's PRD
+  replacing another's) is unchanged: it drops the other PRD only.
+
+### Added — revision ids (#248 B)
+
+- `item_id.revision` (`-{rrr}`): every kind's id format may end with a three-digit revision. A PRD a later lane
+  rejected is re-triaged as the next revision of its id (`INIT-XXX-010` → `INIT-XXX-010-001`); a revision keeps
+  its base id's number, so the next new id skips it. references/ids.md § Revisions.
+- `prayog ids propose --revision-of <id>`; `pm.next_revision`, `pm.revision_base`.
+- The evaluator reads the revision from policy.json (`item_id_revision`, rendered by the setup).
+- /triage-item § Re-triage: a rejected PRD.
+
+### Fixed — an item id is matched exactly (#248 A)
+
+- `pm.names_item`: an id names an item as a whole token, never as the start of a longer id (`INIT-TST-010` is not
+  `INIT-TST-010-001`). The frontier's uncommitted papers and the merged pull requests (`prayog/facts/pr.py`) use
+  it; they matched the id as a substring.
+- The branch readers (`kind_from_branch`, the check's `--task` / `--wave` from the branch) read only the item's
+  own branches (`item_from_branch`): the old id read `…/INIT-TST-010-001` as task `001` of `INIT-TST-010`.
+
+### Added — the owner decides at the design gates (#246 D3)
+
+- The solution and contract lanes adopt the decision packet: review-solution writes
+  `docs/solution/{id}-decisions.md`, review-contract `docs/contracts/{id}/{contract}-decisions.md`, with every
+  owner decision of the lane answered for the owner (`acting`, `policy`); the owner resolves it with
+  /resolve-decisions; the author folds a changed answer (`folded`); the gates refuse until it is resolved
+  (`owner-decisions-unresolved`). One reference for both lanes: references/decision-packet.md.
+- The judges refuse `pass` with an owner decision answered for the owner left out of the packet
+  (`owner-decisions-unpacked`), and send an owner's changed answer the author has not folded back (`findings`).
+- `owner_unresolved` is shared (`pm.owner_unresolved`), scoped to one contract where a lane has one paper per
+  contract.
+
+### Fixed
+
+- A path is its most specific artifact: `docs/solution/{id}-review.md` was read as the solution (`{id}` matched
+  `<id>-review`), so a paper's producing lane and a packet's own rules could be the wrong ones.
+
+### Fixed — the design lanes pause and their gates hold (#246 D1, D2)
+
+- write-solution and write-contract pause on an unanswered question with `needs-input` (back to themselves on
+  the next run), which their Outcome tables already wrote: the workflow declared `findings` instead, so a paused
+  write-solution failed its handoff (`bad-handoff`). `lock_schema` 4 (the authors' `findings` outcome is gone).
+- tools/prove_skills.py checks every skill's Outcome table against the outcomes the workflow declares for it,
+  both ways.
+- The solution gate refuses an open blocking question in every question log it drops (impact and solution); the
+  contract gate in the contract's own log. Both read the logs from the contract (`drop-at`), as the plan gate now
+  does.
+
+## [3.0.0-rc.9.1] — 2026-12-18
+
+Lane release: prayog-skills owns the rules and releases on its own (#234). Set up with any setup supporting
+`sdd-delivery/v3`, lock schema 3 and manifest schema 1. The PM-lane agent evals on the `.prayog/` layout (#240)
+run with rc.9.2.
+
+### Added — the manual steps in the manifest (the first setup on real GitHub)
+
+- `manual_steps`: what the setup cannot do — the org secret the policy checks read the teams with, and people in
+  the decider teams — each with its fix, so the setup names and checks them instead of a programme looking set up
+  while every policy check fails.
+- `change_request`: the setup lands content on an existing repo through a `harness/{id}` pull request, one id per
+  repo, so the branch checks accept it and the harness gate signs it (it opened `setup/prayog-<ref>`, which no
+  branch role accepts).
+
+### Fixed — the rc.9.1 audit
+
+- CI runs the tests with pytest: without it, prove.sh fell back to unittest, which skips the hook that keeps team
+  reads offline (tests/conftest.py), so the gate tests read real teams and failed. prove.sh now needs pytest.
+- `prayog delivery` refuses a catalogue entry for a repo `.prayog/programme.json` does not list, once the setup
+  has written it (#239).
+- docs/setup-interface.md says how `skills` are mounted: the pin as a submodule, committed relative links (#238).
+
+### Changed — the developer's clone
+
+- The skill links are committed by the setup: `git clone --recurse-submodules` has them, with no setup tool and no
+  token. The guide names `submodule.recurse` (a pull that moves the pin) and, on Windows, `core.symlinks`.
+
+### Fixed
+
+- A missing policy token is logged as its refusal and fix, not a traceback; an unexpected exception keeps its
+  traceback.
+
+### Fixed — rc.9 follow-ups (#214)
+
+- The review's `moot-assumption` matches by ASM id, never shared words: a dropped item names it, it is the
+  unchosen rival's bet, or another candidate's kill assumption the chosen PRD does not hold (walk 5 D3).
+- An empty stamp field is refused on every paper (`bad-stamp`); `prayog ask` stamps `repo` from the programme
+  when the checkout has no origin (walk 5 M2).
+- Readiness: message wording is a two-way door, never an owner question alone; a message that presumes a
+  surface the PRD lacks is scope (`scope-grew`), not wording (walk 5 R6, R7).
+- `/correct-course` is in the guide; `tests/fixtures/correct-course/routes.json` walks every route (#196).
+- `tests/test_tooling_gaps.py` traces each readiness tooling gap of #207 item 4 to its resolution and test.
+
+### Changed — releases name schemas, never a setup release (#212)
+
+- `tools/release.py prepare` keeps a VERSION already set on the base (no empty commit); `rc.N.M` lane releases
+  order between rc.N and rc.N+1.
+- Release notes say "set up with any setup supporting `sdd-delivery/v3`, lock schema N, manifest schema M"; notes
+  that pair the release with a setup release are refused. README and docs say "the setup".
+- `tools/prove_setup_files.py` also refuses a setup tool by name in what prayog ships.
+
+### Added — the repo lifecycle in the lanes (#241)
+
+- No new work lands in an archived repo, and an external repo is a reference only: the chosen outline shape, the
+  impact map's in and maybe rows and the plan refuse them (`archived-repo`, `external-repo`). A repo the setup has
+  not created yet may be named.
+- Build in such a repo waits on the setup: the frontier's `waiting-on-setup` names the repo, its role, stack and
+  owner team, and clears once the repo is live and cloned.
+- A paper a newer prayog wrote (stamp `skill-version` or `contract-version` past this pin) is refused
+  (`newer-paper`), naming the fix: raise the repo's pin. `pm.version_key` orders rc.N < rc.N.M < rc.N+1 < final.
+
+### Changed — lanes read `.prayog/programme.json` (#240)
+
+- The PM lane's service repos (outline budget C10 and `shapes[].repos`, map-impact coverage), the frontier's
+  meta repo, service repos and integration branch, `role_branch`, `ground-prd`'s `programme_repos` and
+  `sync-board`'s board come from the meta repo's `.prayog/programme.json` (planned and live repos; archived and
+  external take no work). The read scopes add it beside the catalogue, which keeps the APIs.
+- The ux lane switch is the contract governance key `ux_lane` (delivery file); the condition
+  `catalog.services_gt_1` is `programme.services_gt_1`: `lock_schema` 3.
+- `prayog required-checks --meta DIR` and `prayog ids --meta DIR` read the delivery file and programme.json
+  (`--governance` and `--branch` are gone: the branch names are programme.json's).
+- The renderer refuses a stack skill the pin does not carry; community skills are opted into per stack in the
+  delivery file (`docs/community-skills.md`).
+- `tools/prove_setup_files.py`: no script, skill or doc reads a setup configuration file.
+
+### Added — the setup renderer (#238)
+
+- `prayog render-setup --facts F --meta M --repo R` (`prayog/setup/`): the setup facts, the delivery file and the
+  catalogue → one repo's manifest (`docs/setup-interface.md`): its files (policy.json, evaluator, workflows,
+  CODEOWNERS, issue forms, PR template, profile, and `.prayog/programme.json` in the meta repo), folders, skills,
+  protected branches, labels, board and the GitHub rulesets and event policies with symbolic ids. The setup
+  applies it and renders nothing itself. Parity with the setup's former renderers checked on the example.
+- `profiles/generic.yaml`: what a repo mounts when its stack has no profile (the renderer warns).
+
+### Changed — the code host's needs are a binding (#239)
+
+- The contract's `github:` section is `bindings.github` (labels, code owners, rulesets, policy checks, the
+  evaluator, workflows, provenance, decider source, policy.json); another host gets its own binding beside it.
+  The lock carries `bindings.github` instead of those top-level keys: `lock_schema` 2. Readers go through
+  `pm.binding()`.
+- **The delivery file and the service catalogue** (`docs/delivery-file.md`, examples in `docs/examples/.prayog/`):
+  `delivery-<org>.yaml` holds the decider team per role, the contract's governance keys (programme scope at the
+  top, repo scope under `repos.<name>`) and extra skills per stack; `service-catalog-<org>.yaml` holds owner,
+  type and the APIs and dependencies of each repo, never stack, teams or status. `prayog/delivery.py` checks both
+  against the pin (a key the pin does not know is a warning); `prayog delivery [META_DIR]` runs it.
+- Skills, references, rules and the contract name "the setup", never a setup tool: a guarded harness, a
+  missing policy.json and the board binding say what to apply, not which tool (`preflight: setup`,
+  `set_by: setup`).
+
+### Changed — the lock declares what it is (#213)
+
+- The lock carries `contract`, `lock_schema` and `manifest_schema` (declared in the contract), so a reader is
+  compatible by version, never by tag. Adding a key, field or list member keeps `lock_schema`; renaming or
+  removing one needs a bump: `tools/gen_contract_lock.py` refuses otherwise, against the last shape in
+  `tools/lock-shape.json`.
+
+### Changed — the programme's files live in `.prayog/`, guarded in every repo
+
+- The meta repo's `config/` (harness, governance, service catalog) is now `.prayog/`; every read, skill and
+  fixture follows. A repo's own `config/` is its own again: nothing of prayog's lives there.
+- `task_gates.guarded_paths` guards `.prayog/` in every repo, beside `.github/`; a guarded path takes no
+  `roles` (prove_contract refuses one).
+
+### Changed — one entry point, the product apart from the repo's tooling
+
+- **`bin/prayog <command>`** replaces the 50-odd `scripts/*.py`: `check`, `frontier`, `ids`, `stamp`, `ask`,
+  `claim`, `attest`, `send-back`, `receipt`, `board-plan`, `fold`, `required-checks`, `policy`; a paper's
+  rules run as `prayog lint <paper>` and a gate's refusals as `prayog gate <gate>`. Every skill, reference and
+  doc names the command; `prayog help` lists them.
+- **The contract names rule modules, not files**: `validator: papers.<paper>`, `script: gates.<gate>`,
+  `review: papers.<paper>` (`prayog/rules/papers/`, `prayog/rules/gates/`). The walk record names each check
+  the same way.
+- **`prayog/` is the product, `tools/` is this repo's own** (proofs, `prove.sh`, lock generator, release, the
+  eval runner). Layout: [docs/architecture.md](docs/architecture.md).
+
+### Changed — shared code without copies
+
+- **`prayog/manifest.py` (2,400 lines) is the package `prayog/manifest/`**: one module per concern (the
+  contract, paper text, ids, read scope, the repo, forge reads, shared checks, loops, judges, grounding,
+  send-back, sources). Callers still use the one namespace `pm`.
+- **One runner per rule kind:** `prayog lint` and `prayog gate` run a rule module through the shared runner
+  unless it has its own flags; 25 copy-pasted `main`s are gone. The four row judges share their ending
+  (`pm.judge_close`).
+
+### Changed — `prayog walk` is `prayog check <gate> --record`
+
+- `prayog check <gate>` already checks every step of the walk to the gate; `/sign-gate` ran `prayog walk` as
+  well, so every check ran twice. `prayog walk` is gone: `prayog check <gate> <id> --record` adds the walk
+  record (phase, questions and rounds, candidates, the promote decision, the review loop, where the lane
+  stands) from the same run, in text and `--json` (`record`). The eval harness reads it.
+
+### Added — session modes: attended and governed
+
+- **A run is attended or governed, declared by `PRAYOG_GOVERNOR`** ([docs/governor.md](docs/governor.md)).
+  A governor sets `PRAYOG_ON_BEHALF_OF` (the person accountable for the run: the stamp's `on-behalf-of`) and
+  `PRAYOG_MODEL`; `prayog stamp` takes them, and refuses a governed run that lacks either.
+- **`prayog session`** prints the mode, the person, the stamp and whether the session reads the forge.
+- **One forge seam** (`prayog/facts/forge.py`): every `gh` call goes through it. A governed run reads the
+  forge only with `PRAYOG_FORGE=gh`; otherwise gh never runs.
+- **What a session cannot read is `NOT CHECKED HERE`, never a pass.** The hold label (`prayog check`,
+  `prayog lint task plan`) and whether the pull request is open (`frontier`, the grounding's next step) used to
+  read as "not held" / "none open" when gh failed; they now say they were not checked. `prayog receipt` with no
+  forge and no `--pr-json` prints `UNCHECKED` and exits 4.
+- **A governed question is recorded open and the run pauses** (`prayog ask record --open`); the governor
+  routes it and re-runs the step. Every skill learns its mode at the start of a run (`references/next-step.md`).
+
+### Changed — one rule set: the local commands judge as CI does
+
+- **`attest`, `receipt` and `gate task` call `prayog/rules/policy.py`**, the rules the CI checks run, through
+  `prayog/facts/pr.py` and `prayog/facts/repo.py`; their own copies of the signer, independence, digest and
+  review rules are gone. Where the copies had drifted, the local answer now matches CI:
+  - a bot `agents` does not list never signs (the copies let it sign as a person);
+  - an author's attestation counts only where `gate_self_sign` is on **and** it says `self-signed: true`;
+  - `attest` prints the fenced ```` ```yaml ```` block `records.attestation.format` requires;
+  - a signer typed in another case is matched to the login `policy.json` and the team spell.
+- **`policy.json` carries the merge rule** (`merge_commits`, `merge_exempt_committers`, `merge_exempt_requires`,
+  from the lock's `independence`), so a GitHub merge is judged the same everywhere.
+- **A team a command cannot read is `NOT CHECKED HERE`**, not a refusal: the command judges everything else and
+  CI reads the team. A declared agent signer reads no team at all.
+
+### Changed — prayog-skills owns enforcement (#210)
+
+- **The policy checks live here.** `prayog/rules/policy.py` (the rules) and `prayog/ci/github.py` (the GitHub
+  adapter the workflows run, `prayog policy`) moved from launchpad with their tests. The contract names the files
+  the setup copies (`bindings.github.evaluator`: under `.github/prayog/` with the package layout kept, run as
+  `PYTHONPATH=.github/prayog python3 -m prayog.ci.github <mode>`), and the lock carries their text, so the setup
+  copies the code of the commit whose contract it renders and keeps no copy of its own. The rules name no forge API, so another code host is another adapter. What the checks enforce:
+  [docs/policy-checks.md](docs/policy-checks.md).
+- **Decider teams are read live and fail closed.** `policy.json` (schema 2) names teams, never people
+  (`decider_source: read: live`, `token_secret`). A missing token, or one that cannot read a team, fails every
+  check and names the secret. `prayog attest`, `prayog receipt` and `prayog gate task` read the same teams through `gh`
+  (`prayog/facts/teams.py`); `gate task` refuses when it cannot, `attest` and `receipt` say `NOT CHECKED HERE`.
+- **No agent signs through a team.** A bot `agents` does not list never verifies, reviews or signs; a listed agent
+  signs only where `autonomy.sign` lets it, whatever team it sits in.
+- **CODEOWNERS routes reviews only.** The `code-owner` task gate level and `policy.json` `owners` are gone; a
+  `policy.json` still on that level is refused.
+- **`.prayog/` is guarded in every repo** (`task_gates.guarded_paths`; a guarded path takes no `roles`): a change
+  to the programme's files needs the release decider's approval at every level.
+
 ## [3.0.0-rc.9] — 2026-12-15
 
 Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on
@@ -15,7 +868,7 @@ v0.5.x. Paired with launchpad v0.5.40-rc.9; needs `channel: pre-release`.
 
 rc.9 adds the solution, contract and plan lanes (many repos, coordinated), the graph v2
 engine, the frontier and NEXT box, session stamps, and the PM lane's quality bar,
-proven in agent and human walks of the sapota playground.
+proven in agent and human walks of a playground programme.
 
 ### Fixed — PRD quality from walks 5a–5c
 

@@ -25,10 +25,11 @@ field users can test for flow and content. Lo-fi shows structure, content and
 navigation, not brand colour, imagery or final styling, so testers comment on
 the flow, not the look.
 
-**Lane and role.** ux lane; role `ui-designer` (author). Second of the four
-named steps that replace the stub `design-ux`:
-`write-ux-brief` → `build-lofi-wireframe` → `plan-ux-validation` → `distill-ux-feedback`.
-Wired into `workflow.yaml` and `delivery-contract.yaml` under `lanes.ux`.
+**Lane and role.** ux lane; role `ui-designer` (author).
+
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
 
 **Contracts (read, do not fork):** `prayog-skills/references/manifest-core.md`,
 `sources.md`, `next-step.md`, `ids.md`; the lane PRD's ids `J-{nn}`,
@@ -64,16 +65,17 @@ When the Figma MCP server is connected, load Figma's official skills via **Figma
 
 ## Inputs
 
-| Upstream | Mandatory | Read from |
+| Input (contract `steps.build-lofi-wireframe.consumes`) | Mandatory | Read from |
 |---|---|---|
-| `docs/ux/{id}/ux-brief.md` | yes | the ux lane branch |
-| the PM's approving GitHub review on the UX brief PR (screen list confirmed) | yes | GitHub |
-| `docs/ux/{id}/test-plan.md` (iterate round, for task start links and affected tasks) | no | the ux lane branch |
-| `docs/ux/{id}/validation-report.md` with a merged **iterate** outcome (rerun) | no | the ux lane branch |
-| an earlier `docs/ux/{id}/prototype-manifest.md` and the index `docs/ux/{id}.md` (rerun) | no | the ux lane branch |
+| `prd` (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |
+| `ux-brief` (`docs/ux/{id}/ux-brief.md`) | yes | the ux lane branch |
+| the owner's approving GitHub review on the UX brief PR (screen list confirmed) | context | GitHub |
+| the test plan (`docs/ux/{id}/test-plan.md`) on an iterate round | context | the ux lane branch |
+| the validation report (`docs/ux/{id}/validation-report.md`) with a merged **iterate** outcome | context | the ux lane branch |
+| an earlier `docs/ux/{id}/prototype-manifest.md` and the index `docs/ux/{id}.md` (rerun) | context | the ux lane branch |
 
-Record each in `sources` and anything not as it should be in `callouts`
-(`sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream. Record each in `sources` and anything not as it should be in `callouts`.
 
 ## Sequence
 
@@ -186,17 +188,19 @@ rate limit) **and** the PM agrees to review HTML:
    text arrives as text layers, not one image (REQ-12); then wire the
    prototype as in step 7.
 
-If the PM does not agree, stop with `handoff.outcome: blocked` and report the
+If the owner does not agree, stop with `handoff.outcome: failed` and report the
 cause (REQ-45). Never leave partial Figma content.
 
 ## Outcome
 
 | Facts | `handoff.outcome` |
 |---|---|
-| brief not confirmed, or iterate escalated | `blocked` (nothing written) |
-| Figma unavailable and no agreed HTML fallback | `blocked` |
+| brief not confirmed, or iterate escalated | `failed` (nothing written) |
+| Figma unavailable and no agreed HTML fallback | `failed` |
 | HTML draft waiting to be pushed to Figma | `needs-input` |
 | otherwise | `pass` |
+
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 
@@ -224,15 +228,15 @@ cause (REQ-45). Never leave partial Figma content.
 | skill | build-lofi-wireframe |
 | skill-version | 3.0.0-rc.10 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | ui-designer |
 | lane | ux |
 | act | author |
-| actor | from `python3 prayog-skills/scripts/stamp.py` (never typed) |
-| actor-type | from `stamp.py`: human or agent |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| actor | from `prayog stamp` (never typed) |
+| actor-type | from `prayog stamp`: human or agent |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
 | contributors | everyone else who wrote part of this paper, as logins |
-| model | from `stamp.py --model <id>`; n/a for a person |
+| model | from `prayog stamp --model <id>`; n/a for a person |
 
 ## NON-NEGOTIABLE
 

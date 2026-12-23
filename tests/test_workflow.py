@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 ROOT = Path(__file__).parent.parent
@@ -17,22 +18,25 @@ V3_SKILLS = {
     "triage-item",
     "write-outline",
     "write-prd",
+    "write-prd-red",
     "run-readiness",
+    "evaluate-prd",
     "resolve-decisions",
-    "ground-prd",
+    "ground-solution",
     "write-spec",
     "write-tests",
     "review-spec",
+    "resolve-spec",
     "build-task",
     "review-change",
     "close-wave",
-    "sign-gate",
-    "check-stale",
-    "review-learnings",
     # rc.9 lanes; ux's skills are provisioned (declared, shipped in rc.11)
     "map-impact",
     "write-solution",
+    "write-solution-red",
     "review-solution",
+    "evaluate-solution",
+    "resolve-solution",
     "write-contract",
     "review-contract",
     "plan-build",
@@ -54,9 +58,6 @@ class V3WorkflowContractTest(unittest.TestCase):
         cls.workflow = yaml.safe_load((ROOT / "workflow.yaml").read_text())
         # rc.9 flow/rules split: the step rules live in the contract's `steps`
         cls.workflow["nodes"] = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())["steps"]
-        cls.meta_skills = set(
-            yaml.safe_load((ROOT / "profiles" / "meta-pm.yaml").read_text())["skills"]
-        )
         cls.app_skills = set(
             yaml.safe_load((ROOT / "profiles" / "python-backend.yaml").read_text())["skills"]
         )
@@ -81,7 +82,8 @@ class V3WorkflowContractTest(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertIn(f"name: {name}", text)
                 profile = nodes[name]["profile"]
-                listed = self.meta_skills if profile == "meta-pm" else self.app_skills
+                own = ROOT / "profiles" / f"{profile}.yaml"   # a role profile (meta-pm, solution-design)
+                listed = set(yaml.safe_load(own.read_text())["skills"]) if own.is_file() else self.app_skills
                 self.assertIn(name, listed)
 
     def test_outcomes_target_existing_nodes(self) -> None:
@@ -97,7 +99,6 @@ class V3WorkflowContractTest(unittest.TestCase):
         self.assertEqual(
             gates,
             {
-                "outline",
                 "prd",
                 "spec",
                 "task",
@@ -105,7 +106,6 @@ class V3WorkflowContractTest(unittest.TestCase):
                 "integrate",
                 "release",
                 "closure",
-                "spike-record",
                 "rollout",
                 "harness",
                 "solution",
@@ -119,6 +119,35 @@ class V3WorkflowContractTest(unittest.TestCase):
             with self.subTest(stage=stage):
                 self.assertIn("decider", self.contract["gates"][stage])
                 self.assertEqual(set(nodes[stage]) - {"type", "outcomes", "forge"}, set())
+
+    def test_a_spike_is_an_unknown_kind(self) -> None:
+        """The spike kind, its finding paper and its spike-record gate are gone: an item stamped spike is
+        refused as an unknown kind."""
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from prayog import manifest as pm
+        self.assertNotIn("spike", self.contract["kinds"])
+        self.assertNotIn("spike", self.contract["kind_flows"])
+        self.assertNotIn("finding", self.contract["artifacts"])
+        self.assertNotIn("spike-record", self.contract["gates"])
+        with tempfile.TemporaryDirectory() as d:
+            prd = Path(d) / "docs" / "prd" / "SPK-TST-001.md"
+            prd.parent.mkdir(parents=True)
+            prd.write_text("---\nkind: spike\n---\n# SPK-TST-001\n", encoding="utf-8")
+            kind, refuse = pm.resolve_kind(Path(d), "SPK-TST-001", None)
+            self.assertIsNone(kind)
+            self.assertTrue(any("unknown-kind" in r for r in refuse), refuse)
+            kind, refuse = pm.resolve_kind(Path(d), "SPK-TST-001", "spike")
+            self.assertTrue(any("unknown-kind" in r for r in refuse), refuse)
+
+    def test_the_outline_has_no_gate_of_its_own(self) -> None:
+        """The outline is checked at its step, then dropped and signed with the PRD's pull request."""
+        self.assertNotIn("outline", self.contract["gates"])
+        self.assertNotIn("outline", self.workflow["nodes"])
+        self.assertEqual(self.workflow["nodes"]["write-outline"]["outcomes"]["pass"], "write-prd")
+        self.assertEqual(self.contract["artifacts"]["outline"]["drop-at"], "prd")
+        graph = self.workflow["kinds"]["initiative"]["graph"]
+        self.assertFalse([b for b in graph if b.get("block") == "gate" and b.get("id") == "outline"])
 
     def test_pr_action_opens_ready_onto_gate(self) -> None:
         nodes = self.workflow["nodes"]

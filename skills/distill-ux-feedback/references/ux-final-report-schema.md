@@ -81,7 +81,7 @@ All seven sections are required, in this order, followed by `## callouts`,
 | Section | Holds |
 |---|---|
 | `## status-signoff` | **Status** (`proposed-go`, `proposed-iterate`, `proposed-no-go`, `signed-go`, `signed-iterate`, `signed-no-go`); round; table: role (ux-researcher author, ux-reviewer verdict, product-manager decision, design-decider `ux` gate sign), who (login), verdict, GitHub review link, date — signoff rows `pending` until the human acts |
-| `## input-hashes` | table: input (PRD, companion PRD, impact map, outline), canonical path, commit SHA (full), SHA-256 of the file content (`sha256:<hex>`, as the meta repo's impact maps record `source_prd_digest`), status (`signed` / `unsigned` / `stale`) |
+| `## input-hashes` | table: input (PRD, companion PRD, impact map, outline), canonical path, commit SHA (full), SHA-256 of the file content (`sha256:<hex>`, as the solution-design repo's impact maps record `source_prd_digest`), status (`signed` / `unsigned` / `stale`) |
 | `## figma-links` | table: design file URL, `fileKey`, unified single-page interactive prototype URL, `Customer Journey Flowcharts` page link, `Gaps & Assumptions` page link, pinned named version (title and version ID) |
 | `## completed-flows` | table: `J-{nn}`, persona, screens (`SCR-{nn}`), states drawn, status (complete / partial); plus the End-to-End Persona Flow Review Gate results (unified page, reachable / total, dead ends, broken links, screenshot issues, personas traced) |
 | `## open-issues` | table: `OQ-{nn}` or issue, `SCR-{nn}`, red note node link, owner, blocks (`J-{nn}` / `REQ-{nn}` / next lane), blocking (yes / no) |
@@ -101,9 +101,9 @@ All seven sections are required, in this order, followed by `## callouts`,
   "previous_report": null,
   "sources": [
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/{id}.md", "commit": "<full sha>", "sha256": "sha256:<hex>", "status": "signed"},
-    {"artifact": "ux-validation", "repo": "<meta-repo>", "path": "docs/ux/{id}/validation-report.md", "commit": "<full sha>", "status": "unsigned"},
-    {"artifact": "ux-prototype", "repo": "<meta-repo>", "path": "docs/ux/{id}/prototype-manifest.md", "commit": "<full sha>", "status": "unsigned"},
-    {"artifact": "ux-review", "repo": "<meta-repo>", "path": "docs/ux/{id}/review.md", "commit": "<full sha>", "status": "unsigned"}
+    {"artifact": "ux-validation", "repo": "<design-repo>", "path": "docs/ux/{id}/validation-report.md", "commit": "<full sha>", "status": "unsigned"},
+    {"artifact": "ux-prototype", "repo": "<design-repo>", "path": "docs/ux/{id}/prototype-manifest.md", "commit": "<full sha>", "status": "unsigned"},
+    {"artifact": "ux-review", "repo": "<design-repo>", "path": "docs/ux/{id}/review.md", "commit": "<full sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "status": "proposed-go",

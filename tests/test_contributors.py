@@ -3,22 +3,18 @@ every contributor (a person who edited an agent's paper). git shows who committe
 leaves one out; no contributor signs the paper."""
 from __future__ import annotations
 
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import prayog_manifest as pm  # noqa: E402
-
-
-def git(repo: Path, *a: str) -> None:
-    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+from prayog import manifest as pm
 
 
+from support import git  # noqa: E402
 class Contributors(unittest.TestCase):
     def test_the_stamp_counts_actor_person_and_contributors(self):
         fm = {"actor": "claude-code", "on-behalf-of": "lena", "contributors": "[ravi, Asha]"}
@@ -36,7 +32,7 @@ class Contributors(unittest.TestCase):
             git(r, "-c", "user.name=Ravi Kumar", "-c", "user.email=42+ravi@users.noreply.github.com",
                 "commit", "-qam", "ravi edits")
             self.assertEqual(pm.git_contributors(r, paper), {"claude", "ravi"})
-            # the stamp names lena (on-behalf-of) and the agent's commit identity, not ravi: check.py warns
+            # the stamp names lena (on-behalf-of) and the agent's commit identity, not ravi: prayog check warns
             fm = {"actor": "claude", "on-behalf-of": "lena"}
             self.assertEqual(pm.git_contributors(r, paper) - pm.stamp_people(fm), {"ravi"})
 

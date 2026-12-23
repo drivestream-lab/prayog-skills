@@ -30,14 +30,14 @@
      "handoff"
     ],
     "value": {
-     "stage": "ground-prd",
+     "stage": "ground-solution",
      "outcome": "needs-input"
     }
    }
   ]
  },
  {
-  "name": "ground good-prd-findings",
+  "name": "ground good-prd-rejected",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -47,7 +47,7 @@
     "path": [
      "items",
      0,
-     "changes_prd"
+     "changes_solution"
     ],
     "value": true
    },
@@ -58,14 +58,14 @@
      "handoff"
     ],
     "value": {
-     "stage": "ground-prd",
-     "outcome": "findings"
+     "stage": "ground-solution",
+     "outcome": "failed"
     }
    }
   ]
  },
  {
-  "name": "ground good-carried",
+  "name": "ground wrong-verdict a grounding decision in the PRD does not absorb a solution change",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -75,23 +75,9 @@
     "path": [
      "items",
      0,
-     "changes_prd"
+     "changes_solution"
     ],
     "value": true
-   },
-   {
-    "op": "manifest-append",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "decisions"
-    ],
-    "value": {
-     "id": "PDC-09",
-     "kind": "user-visible",
-     "source_stage": "grounding",
-     "q": "Q1",
-     "repo": "drivestream-lab/fx-api"
-    }
    },
    {
     "op": "manifest-append",
@@ -107,10 +93,11 @@
      "repo": "drivestream-lab/fx-api"
     }
    }
-  ]
+  ],
+  "expect": "wrong-verdict"
  },
  {
-  "name": "ground good-out",
+  "name": "ground good-out: the signed solution gives this repo no contract",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -191,13 +178,57 @@
      "handoff"
     ],
     "value": {
-     "stage": "ground-prd",
+     "stage": "ground-solution",
      "outcome": "out"
     }
    },
    {
     "op": "delete",
     "file": "fx-api/docs/grounding/INIT-FX-030/questions.md"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
+    "path": [
+     "contracts",
+     0,
+     "provider"
+    ],
+    "value": "fx-web"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
+    "path": [
+     "contracts",
+     0,
+     "consumers"
+    ],
+    "value": [
+     "fx-console"
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/solution.md",
+    "path": [
+     "contracts",
+     0,
+     "provider"
+    ],
+    "value": "fx-web"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/solution.md",
+    "path": [
+     "contracts",
+     0,
+     "consumers"
+    ],
+    "value": [
+     "fx-console"
+    ]
    }
   ]
  },
@@ -346,7 +377,7 @@
     "path": [
      "items",
      0,
-     "changes_prd"
+     "changes_solution"
     ],
     "value": true
    }
@@ -415,7 +446,7 @@
     "path": [
      "read"
     ],
-    "value": "prayog-skills/skills/ground-prd/SKILL.md"
+    "value": "prayog-skills/skills/ground-solution/SKILL.md"
    },
    {
     "op": "manifest-append",
@@ -423,7 +454,7 @@
     "path": [
      "read"
     ],
-    "value": "prayog-skills/skills/ground-prd/references/grounding.md"
+    "value": "prayog-skills/skills/ground-solution/references/grounding.md"
    },
    {
     "op": "manifest-append",
@@ -487,7 +518,7 @@
     "path": [
      "read"
     ],
-    "value": "prayog-skills/scripts/ground_lint.py"
+    "value": "prayog-skills/prayog/rules/papers/ground.py"
    }
   ],
   "expect": "borrowed-answer"
@@ -501,10 +532,10 @@
     "op": "manifest-set",
     "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
     "path": [
-     "prd_source"
+     "solution_source"
     ],
     "value": {
-     "repo": "drivestream-lab/fx-meta",
+     "repo": "drivestream-lab/fx-design",
      "via": "pr",
      "pr": 4,
      "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
@@ -512,23 +543,23 @@
    },
    {
     "op": "delete",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md"
+    "file": "fx-design/docs/solution/INIT-FX-030.md"
    }
   ]
  },
  {
-  "name": "ground stale-prd",
+  "name": "ground stale-solution",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
    {
     "op": "replace",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
     "old": "## summary\n",
     "new": "## summary\nRevised after grounding.\n"
    }
   ],
-  "expect": "stale-prd"
+  "expect": "stale-solution"
  },
  {
   "name": "ground no-snapshot",
@@ -537,10 +568,10 @@
   "edits": [
    {
     "op": "delete",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md"
+    "file": "fx-api/docs/grounding/INIT-FX-030/solution.md"
    }
   ],
-  "expect": "ungrounded-prd"
+  "expect": "ungrounded-solution"
  },
  {
   "name": "ground source-without-pr",
@@ -551,16 +582,267 @@
     "op": "manifest-set",
     "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
     "path": [
-     "prd_source"
+     "solution_source"
     ],
     "value": {
-     "repo": "drivestream-lab/fx-meta",
+     "repo": "drivestream-lab/fx-design",
      "via": "pr",
      "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
     }
    }
   ],
-  "expect": "ungrounded-prd"
+  "expect": "ungrounded-solution"
+ },
+ {
+  "name": "ground stale-contract",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/contracts/INIT-FX-030-CTR-01/v1/contract.md",
+    "old": "## summary\n",
+    "new": "## summary\nRevised after grounding.\n"
+   }
+  ],
+  "expect": "stale-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: the role is not the solution's",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts",
+     0,
+     "role"
+    ],
+    "value": "consumer"
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: not the signed version",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts",
+     0,
+     "version"
+    ],
+    "value": 2
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: not on the provider's integration branch",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "delete",
+    "file": "fx-api/contracts/INIT-FX-030-CTR-01/v1/contract.md"
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: no sha256",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts",
+     0,
+     "sha256"
+    ]
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground uncovered-id: a contract of the signed solution",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts"
+    ],
+    "value": []
+   }
+  ],
+  "expect": "uncovered-id"
+ },
+ {
+  "name": "ground bad-register",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05"
+     }
+    ]
+   }
+  ],
+  "expect": "bad-register"
+ },
+ {
+  "name": "ground good: an open assumption in the register",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "none",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open",
+      "status_note": "",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "spec assumption-unregistered: open in the grounding report",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "none",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open",
+      "status_note": "",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   }
+  ],
+  "expect": "assumption-unregistered"
+ },
+ {
+  "name": "spec good: the work-manifest registers what the grounding left open",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "none",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open",
+      "status_note": "",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   },
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "observed",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "confirmed",
+      "status_note": "tech-lead read src/app/routes.py: submit_name is the only writer",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "gate stale-contract",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/contracts/INIT-FX-030-CTR-01/v1/contract.md",
+    "old": "## summary\n",
+    "new": "## summary\nRevised after grounding.\n"
+   }
+  ],
+  "expect": "stale-contract"
+ },
+ {
+  "name": "gate ungrounded-solution: nothing signed to check the snapshot against",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "delete",
+    "file": "fx-design/docs/solution/INIT-FX-030.md"
+   }
+  ],
+  "expect": "ungrounded-solution"
  },
  {
   "name": "ground programme repos missing this repo",
@@ -730,12 +1012,30 @@
     "value": {
      "id": "SDC-03",
      "kind": "user-visible",
-     "disposition": "tdd-only",
+     "disposition": "spec-only",
      "rationale": "x"
     }
    }
   ],
   "expect": "misrouted"
+ },
+ {
+  "name": "spec bad-decision (tdd-only renamed spec-only: the spec holds it, whatever the method)",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions",
+     0,
+     "disposition"
+    ],
+    "value": "tdd-only"
+   }
+  ],
+  "expect": "bad-decision"
  },
  {
   "name": "spec bad-id (behaviour in the old form)",
@@ -921,7 +1221,7 @@
     "value": {
      "id": "SDC-03",
      "kind": "data-model",
-     "disposition": "tdd-only",
+     "disposition": "spec-only",
      "refs": [
       "REQ-03"
      ],
@@ -932,7 +1232,7 @@
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
     "old": "## acceptance-tests",
-    "new": "SDC-03 (data-model, tdd-only).\n\n## acceptance-tests"
+    "new": "SDC-03 (data-model, spec-only).\n\n## acceptance-tests"
    }
   ],
   "expect": "unasked-disposition"
@@ -951,7 +1251,7 @@
     "value": {
      "id": "SDC-03",
      "kind": "wave-split",
-     "disposition": "tdd-only",
+     "disposition": "spec-only",
      "refs": [
       "REQ-03"
      ],
@@ -963,7 +1263,7 @@
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
     "old": "## acceptance-tests",
-    "new": "SDC-03 (wave-split, tdd-only).\n\n## acceptance-tests"
+    "new": "SDC-03 (wave-split, spec-only).\n\n## acceptance-tests"
    }
   ]
  },
@@ -1068,7 +1368,7 @@
     "new": "- answer:"
    }
   ],
-  "expect": "ungrounded-prd"
+  "expect": "ungrounded-solution"
  },
  {
   "name": "spec yaml-manifest",
@@ -1294,7 +1594,7 @@
   ]
  },
  {
-  "name": "review good-back-to-pm",
+  "name": "review good S10 rejects the PRD",
   "run": "review_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/review.md",
   "edits": [
@@ -1325,7 +1625,7 @@
      "recommend"
     ],
     "value": {
-     "action": "back-to-pm",
+     "action": "stop",
      "reasons": [
       {
        "id": "1",
@@ -1345,7 +1645,7 @@
     ],
     "value": {
      "stage": "review-spec",
-     "outcome": "product"
+     "outcome": "failed"
     }
    }
   ]
@@ -1511,7 +1811,7 @@
     ],
     "value": {
      "mode": "sub-agent",
-     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context. The spec is solid; SDC-01 is tdd-only because it follows SDC-02."
+     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context. The spec is solid; SDC-01 is spec-only because it follows SDC-02."
     }
    }
   ],
@@ -1939,7 +2239,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | tdd-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n"
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n- targets: S8, W1\n"
    },
    {
     "op": "manifest-set",
@@ -2098,7 +2398,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | tdd-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n"
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n- targets: S8, W1\n"
    },
    {
     "op": "manifest-set",
@@ -2269,7 +2569,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | tdd-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n"
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n- targets: S8, W1\n"
    },
    {
     "op": "manifest-set",
@@ -2419,7 +2719,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | tdd-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n"
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n- targets: S8, W1\n"
    },
    {
     "op": "manifest-set",
@@ -2538,7 +2838,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | tdd-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n"
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Round 5 still has findings: how do we get out of the loop · round 5, 1 of 1\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A — accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Accept with the risk recorded | the spec moves on | the builder must load one more file |\n| **B** | Extend by one round | one more try | the same finding has failed four times |\n| **C** | Send upstream | none here; the PRD is not the cause | delay |\n| **D** | Stop | nothing built on a gap | the initiative stalls |\n\n- raiser: tech-lead\n- blocks: true\n- kind: spec-escalation\n- answer: A — accept; the builder loads the module\n- answered-by: owner\n- round: 5\n- applies-to: 1\n- targets: S8, W1\n"
    },
    {
     "op": "manifest-set",
@@ -2730,10 +3030,10 @@
     "path": [
      "handoff",
      "forge",
-     "apply_labels"
+     "labels"
     ],
     "value": [
-     "spec/revised"
+     "hold"
     ]
    }
   ],
@@ -2940,18 +3240,18 @@
   "expect": "missing-artifact"
  },
  {
-  "name": "gate stale-prd",
+  "name": "gate stale-solution",
   "run": "spec_gate",
   "target": "fx-api",
   "edits": [
    {
     "op": "replace",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
     "old": "## summary\n",
     "new": "## summary\nRevised after grounding.\n"
    }
   ],
-  "expect": "stale-prd"
+  "expect": "stale-solution"
  },
  {
   "name": "walk good",
@@ -3017,131 +3317,12 @@
   "expect": "review-not-pass"
  },
  {
-  "name": "ground carried-unsettled",
-  "run": "ground_lint",
-  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
-  "edits": [
-   {
-    "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "assumptions"
-    ],
-    "value": [
-     {
-      "id": "ASM-01",
-      "evidence": "none",
-      "kills_shape": true,
-      "confirm_by": {
-       "who": "Platform engineer",
-       "stage": "grounding"
-      },
-      "status": "carried",
-      "status_note": "carried by the PM lane",
-      "if_false": "the field offers nothing; the shape is reopened"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "callouts"
-    ],
-    "value": [
-     {
-      "source": "assumption",
-      "ref": "ASM-01",
-      "what": "browsers offer past entries — carried",
-      "effect": "checked downstream",
-      "accepted_by": "product-manager"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md",
-    "path": [
-     "assumptions"
-    ],
-    "value": [
-     {
-      "id": "ASM-01",
-      "evidence": "none",
-      "kills_shape": true,
-      "confirm_by": {
-       "who": "Platform engineer",
-       "stage": "grounding"
-      },
-      "status": "carried",
-      "status_note": "carried by the PM lane",
-      "if_false": "the field offers nothing; the shape is reopened"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md",
-    "path": [
-     "callouts"
-    ],
-    "value": [
-     {
-      "source": "assumption",
-      "ref": "ASM-01",
-      "what": "browsers offer past entries — carried",
-      "effect": "checked downstream",
-      "accepted_by": "product-manager"
-     }
-    ]
-   }
-  ],
-  "expect": "carried-unsettled"
- },
- {
-  "name": "spec carried-unsettled",
+  "name": "spec assumption-unregistered",
   "run": "spec_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
   "edits": [
    {
     "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "assumptions"
-    ],
-    "value": [
-     {
-      "id": "ASM-01",
-      "evidence": "none",
-      "kills_shape": true,
-      "confirm_by": {
-       "who": "Platform engineer",
-       "stage": "spec"
-      },
-      "status": "carried",
-      "status_note": "carried by the PM lane",
-      "if_false": "the field offers nothing; the shape is reopened"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "callouts"
-    ],
-    "value": [
-     {
-      "source": "assumption",
-      "ref": "ASM-01",
-      "what": "browsers offer past entries — carried",
-      "effect": "checked downstream",
-      "accepted_by": "product-manager"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
     "file": "fx-meta/docs/prd/INIT-FX-030.md",
     "path": [
      "assumptions"
@@ -3151,6 +3332,7 @@
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
        "who": "Platform engineer",
        "stage": "spec"
@@ -3178,6 +3360,246 @@
     ]
    }
   ],
-  "expect": "carried-unsettled"
+  "expect": "assumption-unregistered"
+ },
+ {
+  "name": "spec good: the work-manifest's register closes what the PRD handed to spec",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "evidence": "none",
+      "kills_shape": true,
+      "kind": "code",
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "spec"
+      },
+      "status": "carried",
+      "status_note": "carried by the PM lane",
+      "if_false": "the field offers nothing; the shape is reopened"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "assumption",
+      "ref": "ASM-01",
+      "what": "browsers offer past entries — carried",
+      "effect": "checked downstream",
+      "accepted_by": "product-manager"
+     }
+    ]
+   },
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "assumption": "browsers offer past entries",
+      "kind": "code",
+      "evidence": "observed",
+      "kills_shape": true,
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "spec"
+      },
+      "status": "confirmed",
+      "status_note": "Platform engineer read src/form.py:40"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "spec gate refuses an open assumption in the work-manifest's register",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "fx-api keeps one error body",
+      "kind": "code",
+      "evidence": "assumed",
+      "kills_shape": false,
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open"
+     }
+    ]
+   }
+  ],
+  "expect": "assumption-open-at-gate"
+ },
+ {
+  "name": "spec gate refuses a default question nobody answered",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How contract CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Which log level a refusal takes · round 2, 1 of 1\n\n- question: Which log level does a refused name take?\n- scenario: requirement REQ-02 refuses names; spec decision SDC-01 logs it.\n- example: A refused name logs at info by default.\n- recommendation: A — info, the default, because a refused name is expected traffic, not a fault.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | info | quiet | easy to miss |\n| **B** | warn | seen | noisy |\n\n- raiser: tech-lead\n- blocks: false\n- kind: test-policy\n- answer: \n- round: 2\n- applies-to: 1\n- targets: SDC-01\n"
+   }
+  ],
+  "expect": "unanswered-question"
+ },
+ {
+  "name": "spec gate good: a default question answered by accepting its default",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How contract CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Which log level a refusal takes · round 2, 1 of 1\n\n- question: Which log level does a refused name take?\n- scenario: requirement REQ-02 refuses names; spec decision SDC-01 logs it.\n- example: A refused name logs at info by default.\n- recommendation: A — info, the default, because a refused name is expected traffic, not a fault.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | info | quiet | easy to miss |\n| **B** | warn | seen | noisy |\n\n- raiser: tech-lead\n- blocks: false\n- kind: test-policy\n- answer: A — info, the default accepted\n- round: 2\n- applies-to: 1\n- targets: SDC-01\n"
+   }
+  ]
+ },
+ {
+  "name": "spec gate refuses a spec the owner has not reviewed",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "review"
+    ]
+   }
+  ],
+  "expect": "review-unresolved"
+ },
+ {
+  "name": "spec gate refuses an unresolved spec packet",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/decisions.md",
+    "old": "- status: resolved",
+    "new": "- status: awaiting-owner"
+   }
+  ],
+  "expect": "owner-decisions-unresolved"
+ },
+ {
+  "name": "spec gate refuses an open assumption the review did not ask",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "fx-api keeps one error body",
+      "kind": "code",
+      "evidence": "assumed",
+      "kills_shape": false,
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open"
+     }
+    ]
+   }
+  ],
+  "expect": "review-unresolved"
+ },
+ {
+  "name": "spec-gaps finds an open assumption",
+  "run": "spec_gaps",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "fx-api keeps one error body",
+      "kind": "code",
+      "evidence": "assumed",
+      "kills_shape": false,
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open"
+     }
+    ]
+   }
+  ],
+  "expect": "open-assumption"
+ },
+ {
+  "name": "spec-gaps finds a default question nobody answered",
+  "run": "spec_gaps",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How contract CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n- targets: R18\n\n## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n- targets: SDC-01, SDC-02\n\n## Q3 — Which log level a refusal takes · round 2, 1 of 1\n\n- question: Which log level does a refused name take?\n- scenario: requirement REQ-02 refuses names; spec decision SDC-01 logs it.\n- example: A refused name logs at info by default.\n- recommendation: A — info, the default, because a refused name is expected traffic, not a fault.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | info | quiet | easy to miss |\n| **B** | warn | seen | noisy |\n\n- raiser: tech-lead\n- blocks: false\n- kind: test-policy\n- answer: \n- round: 2\n- applies-to: 1\n- targets: SDC-01\n"
+   }
+  ],
+  "expect": "open-question"
+ },
+ {
+  "name": "spec-gaps finds an [assumed] fact the register does not hold",
+  "run": "spec_gaps",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "old": "- rests-on: the item's papers this question cites [observed: the papers named in the scenario]",
+    "new": "- rests-on: the consumer parses the body [assumed]"
+   }
+  ],
+  "expect": "assumed-rests-on"
+ },
+ {
+  "name": "spec-gaps good: nothing open",
+  "run": "spec_gaps",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md"
  }
 ]

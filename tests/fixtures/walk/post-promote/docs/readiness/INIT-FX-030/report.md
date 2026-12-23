@@ -18,9 +18,6 @@ See questions.md.
 ## eval
 Tables per candidate.
 
-## red-team
-RIVAL.
-
 ## manifest
 ```json
 {
@@ -30,7 +27,7 @@ RIVAL.
       "repo": "fx-meta",
       "path": "docs/prd/INIT-FX-030/1.md",
       "commit": "HEAD",
-      "status": "signed"
+      "status": "unsigned"
     }
   ],
   "id": "INIT-FX-030",
@@ -38,7 +35,7 @@ RIVAL.
   "read": [
     "docs/prd/INIT-FX-030/1.md",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "candidates": [
     {
@@ -137,11 +134,6 @@ RIVAL.
           "verdict": "PASS",
           "severity": "none",
           "quote": "V5: quoted evidence"
-        },
-        "V6": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "V6: quoted evidence"
         },
         "H1": {
           "verdict": "PASS",
@@ -294,11 +286,6 @@ RIVAL.
           "severity": "none",
           "quote": "V5: quoted evidence"
         },
-        "V6": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "V6: quoted evidence"
-        },
         "H1": {
           "verdict": "PASS",
           "severity": "none",
@@ -354,17 +341,6 @@ RIVAL.
       ]
     }
   ],
-  "red_team": {
-    "verdict": "RIVAL",
-    "rival_shape": "site-owned opt-in list",
-    "same_job": true,
-    "assumption": "visitors notice the list",
-    "removes_cost": "shared-device exposure",
-    "budget": {
-      "repos": 1,
-      "waves": 1
-    }
-  },
   "folds": [
     {
       "q": "Q1",
@@ -378,7 +354,7 @@ RIVAL.
     }
   ],
   "recommend": {
-    "action": "promote",
+    "action": "handover",
     "n": 1,
     "reasons": [
       {
@@ -397,11 +373,6 @@ RIVAL.
     "stage": "run-readiness",
     "outcome": "pass"
   },
-  "promote_decision": {
-    "q": "Q2",
-    "chosen_n": 1,
-    "why": "candidate 1, because the shared screen must stay clean",
-    "answers": []
-  }
+  "stage": "promoted"
 }
 ```

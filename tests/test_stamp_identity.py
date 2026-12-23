@@ -4,9 +4,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import prayog_manifest as pm  # noqa: E402
-import stamp                   # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
+from prayog.commands import stamp
+from prayog import session
 
 RC9 = "3.0.0-rc.9"
 import io  # noqa: E402
@@ -14,9 +15,9 @@ import shutil  # noqa: E402
 import tempfile  # noqa: E402
 from contextlib import redirect_stdout  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import board_plan  # noqa: E402
-import prd_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.commands import board_plan
+from prayog.rules.papers import prd as prd_lint
 PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
 def stamped(dst: Path, version: str, act: str) -> Path:
     """A copy of the board fixture's PRD stamped by write-prd at `version` with `act`."""
@@ -54,9 +55,9 @@ class AgentStamp(unittest.TestCase):
 
 class SessionIdentity(unittest.TestCase):
     def test_runtime_detection(self):
-        self.assertEqual(stamp.agent_runtime({"AI_AGENT": "claude-code_2-1-333_agent"}), "claude-code")
-        self.assertEqual(stamp.agent_runtime({"CURSOR_AGENT": "1"}), "cursor-agent")
-        self.assertIsNone(stamp.agent_runtime({}))
+        self.assertEqual(session.agent_runtime({"AI_AGENT": "claude-code_2-1-333_agent"}), "claude-code")
+        self.assertEqual(session.agent_runtime({"CURSOR_AGENT": "1"}), "cursor-agent")
+        self.assertIsNone(session.agent_runtime({}))
 
     def test_an_agent_without_a_model_is_refused(self):
         s, problem = stamp.identity(Path("."), None, {"AI_AGENT": "claude-code_x"})
@@ -77,7 +78,7 @@ class StampVocabularyTest(unittest.TestCase):
             prd = stamped(Path(d) / "meta", "3.0.0-rc.7", "write-prd")
             buf = io.StringIO()
             with redirect_stdout(buf):
-                rc = prd_lint.main(["prd_lint.py", str(prd)])
+                rc = prd_lint.main(["prayog lint prd", str(prd)])
             self.assertEqual(rc, 1, buf.getvalue())
             self.assertIn("bad-stamp: act 'write-prd'", buf.getvalue())
             # board_plan reads the same PRD as its source: no bad-source
@@ -102,11 +103,13 @@ class Unattributed(unittest.TestCase):
     """a commit whose git author has no GitHub login fails independence closed."""
 
     def test_an_unlinked_author_is_named(self):
-        import attest
+        from prayog.facts import pr as pr_facts
+        from prayog.rules import policy
+        lost = lambda pr: policy.unattributed({}, pr_facts.to_facts(pr))  # noqa: E731
         pr = {"commits": [{"oid": "a" * 40, "authors": [{"login": "dev-c"}]},
                           {"oid": "b" * 40, "authors": [{"login": ""}]}]}
-        self.assertEqual(attest.unattributed(pr), ["b" * 12])
-        self.assertEqual(attest.unattributed({"commits": [{"oid": "a" * 40, "authors": [{"login": "x"}]}]}), [])
+        self.assertEqual(lost(pr), ["b" * 7])
+        self.assertEqual(lost({"commits": [{"oid": "a" * 40, "authors": [{"login": "x"}]}]}), [])
 
 
 class PolicyAnswers(unittest.TestCase):
@@ -115,12 +118,24 @@ class PolicyAnswers(unittest.TestCase):
     def test_unrecorded_policy(self):
         f = {"answered-by": "policy", "blocks": "true", "kind": "user-visible", "skill-version": "3.0.0-rc.9"}
         self.assertTrue(any(e.startswith("unrecorded-policy") for e in pm.policy_problems(f, "Q1")))
-        f = {"answered-by": "policy", "blocks": "false", "kind": "red-team-skip", "skill-version": "3.0.0-rc.9"}
+        f = {"answered-by": "policy", "blocks": "false", "kind": "shape", "skill-version": "3.0.0-rc.9"}
         self.assertTrue(pm.policy_problems(f, "Q4"))
         self.assertEqual(pm.policy_problems({"answered-by": "owner", "blocks": "true"}, "Q1"), [])
 
     def test_a_policy_answer_is_not_the_owners_decision(self):
-        d = {"source_stage": "readiness", "q": "Q4", "kind": "red-team-skip"}
+        d = {"source_stage": "readiness", "q": "Q4", "kind": "shape"}
         self.assertTrue(pm.owner_decided(d))
         self.assertFalse(pm.owner_decided(d, {"Q4": "policy"}))
         self.assertTrue(pm.owner_decided(d, {"Q4": "owner"}))
+
+
+class EmptyStampField(unittest.TestCase):
+    """Walk 5 M2: the questions log's stamp had `repo:` blank, and no lint refused it."""
+
+    def test_an_empty_stamp_field_is_refused_on_any_paper(self) -> None:
+        stamp = {"contract-version": "3", "skill": "write-outline", "skill-version": pm.pin_version(), "kind": "initiative",
+                 "repo": "", "role": "pm", "lane": "pm", "act": "author", "actor": "a", "actor-type": "human",
+                 "model": "n/a"}
+        errs = [e for e in pm.check_stamp(stamp, "write-outline") if e.startswith("bad-stamp: repo")]
+        self.assertEqual(len(errs), 1, pm.check_stamp(stamp, "write-outline"))
+        self.assertFalse([e for e in pm.check_stamp({**stamp, "repo": "o/r"}, "write-outline") if "empty" in e])

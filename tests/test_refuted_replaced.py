@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import readiness_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.rules.papers import readiness as readiness_lint
 
 FX = ROOT / "tests" / "fixtures" / "readiness" / "bad-kill-refuted-not-reshaped"
 ID = "INIT-FX-030"
@@ -88,11 +88,36 @@ class RefutedReplaced(unittest.TestCase):
         errs, wrong = self.next_step()
         self.assertEqual(wrong, [], errs)
 
-    def test_replaces_must_name_a_refuted_kill_assumption(self):
+    def test_a_refuted_assumption_that_kills_nothing_keeps_its_replacement_link(self):
+        """walk 216 (R49): the root answer's link to a refuted, non-kill assumption was refused and dropped by hand."""
+        cand = self.report.parents[2] / "prd" / ID / "1.md"
+        cand.write_text(cand.read_text().replace('  "assumptions": [\n', '  "assumptions": [\n    {"id": "ASM-07", '
+                        '"evidence": "observed", "kills_shape": false, "confirm_by": {"who": "Platform engineer", '
+                        '"stage": "readiness"}, "kind": "fact", "status": "refuted"},\n', 1))
+        self.answer(replaces="ASM-07")
+        self.recommend("reshape", None)
+        errs, _ = self.next_step()
+        self.assertFalse([e for e in errs if e.startswith("bad-replaces")], errs)
+
+    def test_replaces_must_name_a_refuted_assumption(self):
         self.answer(replaces="ASM-07")
         self.recommend("reshape", None)
         errs, _ = self.next_step()
         self.assertTrue(any(e.startswith("bad-replaces: Q3 replaces ASM-07") for e in errs), errs)
+
+    def test_an_answer_that_changes_an_outline_decision_reshapes(self):
+        """walk 216 (L4): an answer voided the outline's states; the outline kept them and the PRD silently departed."""
+        self.answer()
+        self.log.write_text(self.log.read_text().replace("- applies-to: 1\n", "- applies-to: 1\n- supersedes: outline Q6\n", 1))
+        self.recommend("revise", 1)
+        _, wrong = self.next_step()
+        self.assertTrue(any("the facts require reshape" in e for e in wrong), wrong)
+        outline = self.report.parents[2] / "outline" / f"{ID}.md"
+        outline.parent.mkdir(parents=True, exist_ok=True)
+        outline.write_text('# Outline\n\n## manifest\n\n```json\n{"questions": [{"id": "Q9", "carried_from": '
+                           '"readiness Q1"}]}\n```\n')
+        errs, wrong = self.next_step()
+        self.assertEqual(wrong, [], errs)
 
     def test_a_budget_answer_never_replaces(self):
         self.answer(kind="budget")

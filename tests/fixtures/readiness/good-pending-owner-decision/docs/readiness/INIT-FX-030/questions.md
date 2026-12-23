@@ -20,3 +20,4 @@
 - answer:
 - round: 1
 - applies-to: 1
+- targets: R18

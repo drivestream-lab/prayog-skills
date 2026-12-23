@@ -1,30 +1,30 @@
 # prayog-skills
 
 **Agent skills and the delivery contract for specification-driven delivery.**
-Launchpad pins this repo into a programme; the same pin runs in **Cursor**,
+The setup pins this repo into a programme; the same pin runs in **Cursor**,
 **Claude Code**, PI and OpenCode. People and agents walk one contract,
-`sdd-delivery/v3`, from `/write-outline` to the last `/sign-gate`.
+`sdd-delivery/v3`, from `/write-outline` to the closure pull request. A gate
+is signed by its decider approving its pull request; one required check,
+`prayog`, guards the rest ([docs/policy-checks.md](docs/policy-checks.md)).
 
 | | |
 |---|---|
-| **Tag** | **`v3.0.0-rc.9`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
-| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.9` |
+| **Tag** | **`v3.0.0-rc.9.2`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
+| **Set up with** | any setup supporting `sdd-delivery/v3`, lock schema 13 and manifest schema 2 ([docs/setup-interface.md](docs/setup-interface.md)) |
 | **Contract** | [`delivery-contract.yaml`](delivery-contract.yaml) and [`workflow.yaml`](workflow.yaml): the rules; these pages do not restate them |
 | **License** | [MIT](LICENSE) |
 
 ## Install
 
-Through launchpad only; it owns the pin and the Cursor and Claude Code mirrors
-(do not use `npx skills add`):
+Through the setup only; it owns the pin and the Cursor and Claude Code mirrors
+(do not use `npx skills add`). For each repo the setup runs this pin's
+`prayog render-setup` and applies the manifest it prints: the meta repo (PM
+lane) and every service repo (spec, build and integrate)
+([docs/setup-interface.md](docs/setup-interface.md)).
 
-```bash
-launchpad apply-harness --meta --apply             # PM lane, in <slug>-meta
-launchpad apply-harness --repo <service> --apply   # spec, build and integrate, in each service
-```
-
-Skills are gitignored until clone + apply. Open the **repo root** and invoke
-`/<name>`. A programme that pins an rc tag sets `channel: pre-release` in its
-launchpad harness config.
+The skill links are committed: clone with `--recurse-submodules` (on Windows,
+with symlinks on — [docs/guide.md](docs/guide.md)), open the **repo root** and
+invoke `/<name>`.
 
 ## UX lane
 
@@ -41,7 +41,7 @@ lane, and both join before contracts.
 | 3. Validation plan | ux-researcher | `/plan-ux-validation` | `docs/ux/{id}/test-plan.md` |
 | 4. Feedback synthesis | ux-researcher | `/distill-ux-feedback` | `docs/ux/{id}/validation-report.md` and the final report `docs/reports/{id}-UX-{report_name}-{version}.md` |
 | 5. Review | ux-reviewer, not the author | `/review-ux`, in a fresh chat | `docs/ux/{id}/review.md` (checklist `C01`–`C36`) |
-| 6. Sign | design-decider | `/sign-gate ux` | attestation on the UX lane pull request |
+| 6. Sign | design-decider | approves the UX pull request | `{kind}/{id}-ux` |
 
 Instructions:
 
@@ -77,10 +77,9 @@ Instructions:
    clipped text, and trace every persona's full flow. `/review-ux` then runs
    the `C01`–`C36` checklist.
 8. **Open the UX lane pull request** from `{kind}/{id}-ux` into the
-   integration branch. The `ux` gate is signed with the standard
-   `/sign-gate` attestation on that pull request; its digest covers
-   `docs/ux/{id}.md`, which records the pinned Figma version ID. The signer
-   must not be an author of the pull request.
+   integration branch. The `ux` gate is signed by the design-decider
+   approving that pull request; `docs/ux/{id}.md` records the pinned Figma
+   version ID. The signer must not be an author of the pull request.
 
 The step-by-step walk is in [docs/guide.md](docs/guide.md); the rules are in
 [`delivery-contract.yaml`](delivery-contract.yaml) and

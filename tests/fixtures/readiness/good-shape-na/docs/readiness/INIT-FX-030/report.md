@@ -18,9 +18,6 @@ See questions.md.
 ## eval
 Tables per candidate.
 
-## red-team
-RIVAL.
-
 ## manifest
 ```json
 {
@@ -30,7 +27,7 @@ RIVAL.
       "repo": "fx-meta",
       "path": "docs/prd/INIT-FX-030/1.md",
       "commit": "HEAD",
-      "status": "signed"
+      "status": "unsigned"
     }
   ],
   "id": "INIT-FX-030",
@@ -38,7 +35,7 @@ RIVAL.
   "read": [
     "docs/prd/INIT-FX-030/1.md",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "candidates": [
     {
@@ -138,11 +135,6 @@ RIVAL.
           "severity": "none",
           "quote": "V5: quoted evidence"
         },
-        "V6": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "V6: quoted evidence"
-        },
         "H1": {
           "verdict": "PASS",
           "severity": "none",
@@ -154,7 +146,7 @@ RIVAL.
         },
         "R17": {
           "verdict": "N/A",
-          "quote": "lifecycle: entity null \u2014 the shape keeps nothing durable"
+          "quote": "lifecycle: entity null — the shape keeps nothing durable"
         },
         "R18": {
           "verdict": "PASS",
@@ -190,7 +182,6 @@ RIVAL.
       ]
     }
   ],
-  "red_team": null,
   "recommend": {
     "action": "answer-questions",
     "n": 1,
@@ -205,6 +196,7 @@ RIVAL.
   "handoff": {
     "stage": "run-readiness",
     "outcome": "needs-input"
-  }
+  },
+  "stage": "candidate-1"
 }
 ```

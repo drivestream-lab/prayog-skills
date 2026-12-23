@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
 
 
 def git(repo: Path, *a: str) -> str:
@@ -25,6 +25,8 @@ class HarnessPinTest(unittest.TestCase):
         (upstream / "rules.py").write_text("RULE = 1\n")
         git(upstream, "add", "-A")
         git(upstream, "commit", "-qm", "harness")
+        (root / "meta" / ".prayog").mkdir(parents=True)   # the programme beside it names develop
+        (root / "meta" / ".prayog" / "programme.json").write_text('{"branches": {"integration": "develop"}}')
         self.repo = root / "svc"
         self.repo.mkdir()
         git(self.repo, "init", "-q", "-b", "develop")
@@ -54,12 +56,12 @@ class HarnessPinTest(unittest.TestCase):
         self.assertIn("not the pin on develop", problem)
 
     def test_a_branch_that_edits_the_profile_copy_stops_the_checks(self):
-        """An agent once edited .harness/profile.yaml on an owner's say-so: the harness is all launchpad lands."""
+        """An agent once edited .harness/profile.yaml on an owner's say-so: the harness is all the setup lands."""
         git(self.repo, "switch", "-q", "-c", "initiative/INIT-TST-001")
         (self.repo / ".harness" / "profile.yaml").write_text("profile: python-backend\nlayout: {}\n")
         self.assertIn(".harness/profile.yaml", pm.harness_problem(self.repo))
         git(self.repo, "commit", "-qam", "fix the profile")
-        self.assertIn("differ from what launchpad landed on develop", pm.harness_problem(self.repo))
+        self.assertIn("differ from what the setup landed on develop", pm.harness_problem(self.repo))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-"""check.py on parallel tasks: which task record a build-task check reads, and the task gate's Next.
+"""prayog check on parallel tasks: which task record a build-task check reads, and the task gate's Next.
 
-Tasks of a wave run in parallel, so an item has several task records. check.py reads the one --task names,
+Tasks of a wave run in parallel, so an item has several task records. prayog check reads the one --task names,
 else the one the checked-out task branch names ({kind}/{id}-{task}), else the only one; several and none
 named is refused with the fix. The task gate has no signer, so its Next names what policy-review needs.
 """
@@ -14,10 +14,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import check  # noqa: E402
+from prayog.commands import check
 from test_build_lane import HAPPY, ID, Base  # noqa: E402
 
 TASKS = Path("docs") / "spec" / ID / "tasks"
@@ -30,7 +30,7 @@ class ParallelTaskRecordTest(Base):
         (self.repo / TASKS / "TSK-W1-02.md").write_text("# Task record, not written yet\n", encoding="utf-8")
 
     def run_check(self, *extra: str) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "build-task", ID,
+        return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "check", "build-task", ID,
                                "--repo", str(self.repo), "--json", *extra], capture_output=True, text=True)
 
     def test_task_names_the_record(self) -> None:
@@ -76,13 +76,14 @@ class TaskGateNextTest(Base):
         line = r["next"][0]
         self.assertNotIn("commit the drop", line)
         self.assertNotIn("(none", line)
-        self.assertIn("no one signs the task gate; policy-review merges the pull request", line)
-        self.assertIn("level reviewed: verified, approval (task_gates.levels.reviewed.needs)", line)
-        self.policy(task_gate="open")
+        self.assertIn("no one signs the task gate; its pull request merges on an approval of its head by someone "
+                      "who is not its author or last pusher and task/verified added by someone who is not an author "
+                      "(task_gates.levels.verified)", line)
+        self.policy(task_gate="reviewed")
         line = check.check_gate("task", ID, self.repo, "initiative", [])["next"][0]
-        self.assertIn("level open: the required checks only", line)
+        self.assertIn("who is not its author or last pusher (task_gates.levels.reviewed)", line)
 
-    def test_a_signed_gate_leaves_its_signing_to_sign_gate(self) -> None:
+    def test_a_signed_gate_leaves_its_approval_to_its_pull_request(self) -> None:
         r = check.check("spec", "INIT-FX-030", ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api")
         self.assertEqual(r["next"], [])  # only a gate no one signs names how it passes
 

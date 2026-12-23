@@ -12,8 +12,9 @@ create a report file to hold this content; present it in chat as the table below
 | PR URL | {url} |
 | PR number | {number} |
 | Draft | false |
-| Labels applied | {list from `apply_labels`, plus `revise_labels` when the PR already existed} |
-| Labels removed | {list from `remove_labels`, or none} |
+| Upstream | `upstream: owner/name#N@head`, or the intake issue, or none |
+| Drop commit | {sha}, or none (nothing to drop) |
+| Reviewer requested | {org/team} |
 | Head ref | {branch} |
 | Base ref | {branch} |
 
@@ -21,7 +22,7 @@ create a report file to hold this content; present it in chat as the table below
 
 | Field | Value |
 |-------|-------|
-| Reason | missing `handoff.forge` required slot / tooling unavailable / user declined confirm |
+| Reason | missing `handoff.forge` required slot / the gate's check refused / the upstream gate has not merged / tooling unavailable / user declined confirm |
 | Missing slots | {list} |
 
 

@@ -23,7 +23,7 @@ proposes exactly one outcome for the PM to record on GitHub.
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "test-plan", "repo": "<meta-repo>", "path": "docs/ux/{id}/test-plan.md", "commit": "<full sha>", "status": "unsigned"}
+    {"artifact": "test-plan", "repo": "<design-repo>", "path": "docs/ux/{id}/test-plan.md", "commit": "<full sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "round": 1,

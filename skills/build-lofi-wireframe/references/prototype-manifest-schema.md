@@ -26,7 +26,7 @@ testing (REQ-50).
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "ux-brief", "repo": "<meta-repo>", "path": "docs/ux/{id}/ux-brief.md", "commit": "<full sha>", "status": "unsigned"}
+    {"artifact": "ux-brief", "repo": "<design-repo>", "path": "docs/ux/{id}/ux-brief.md", "commit": "<full sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "brief_confirmed_by": "<PM login, from the approving GitHub review>",

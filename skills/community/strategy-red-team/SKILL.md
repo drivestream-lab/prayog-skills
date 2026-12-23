@@ -5,7 +5,7 @@ description: >-
   candidate rests on: steelman each, then attack that version; rank the
   failure modes by impact × likelihood × cheapness to test; say plainly what
   holds. Findings only, in the reply: it writes no file, asks nothing, and
-  signs no gate. Use from /run-readiness at its red-team step.
+  signs no gate. Use from /write-prd-red, on candidate 1.
 ---
 
 # Strategy red-team (curated wrapper)
@@ -18,15 +18,16 @@ upstream license is in `upstream/LICENSE`.
 
 ## Overrides
 
-1. **One caller, one step.** Used by `/run-readiness` at its red-team step,
-   on the lone handover-yes candidate `docs/prd/{id}/{n}.md`. The plan
-   upstream calls `$ARGUMENTS` is that candidate; there is no other input.
+1. **One caller, one step.** Used by `/write-prd-red` on candidate 1
+   `docs/prd/{id}/1.md`, as readiness passed it. The plan upstream calls
+   `$ARGUMENTS` is that candidate; there is no other input.
 2. **Single model.** Skip the upstream cross-model mode (step 7).
 3. **Findings only, in the reply.** Write no file, ask the person nothing,
-   never sign a gate or set a label. `/run-readiness` owns the gate, the ids,
-   the question format and `ask.py`: it takes the ranked kill-assumptions as
-   input to its own red-team tests and the rival it names, and any decision
-   they raise goes through its own questions.
+   never sign a gate or set a label. `/write-prd-red` owns the record, the
+   ids, the question format and `prayog ask`: it checks each finding against
+   the brief and candidate 1, and writes the rival or the no-rival record in
+   candidate 2's manifest; any decision a finding raises goes through its own
+   questions.
 4. **Claims from the candidate.** Take the load-bearing claims from the
    candidate's `assumptions` (`ASM-*`), its kill threshold and its chosen
    shape; cite each by id. A claim the candidate already backs with

@@ -31,19 +31,42 @@ only decisions, and facts you cannot check from here, go to a person.
 4. **End the turn.**
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the question's body with a meta block (the answer and
-   the fields) to `ask.py record LOG` (`prayog-skills/references/next-step.md`
+   the fields) to `prayog ask record LOG` (`prayog-skills/references/next-step.md`
    § Scripts) — it
    checks the body is complete, writes the persisted shape and runs
-   `questions_lint`; fix every finding. Then ask the next question exactly
+   `prayog lint questions`; fix every finding. Then ask the next question exactly
    like the first. One question per turn. Q2 and every later question carry
    the same full body as Q1 (table with pros and cons, example,
    recommendation and why); a shorter follow-up is a failed run
-   (`short-question`).
-**A runtime with no chat** (an orchestrated agent): the walker names the
-channel that stands in for the reply — for example a comment on the work
-item. Post the same full body there and end the turn; the answer comes back
-through that channel, and the answer turn still runs `ask.py record`. The
-body is never skipped or shortened because nobody reads a chat.
+   (`short-question`). The meta block goes after the body, as an HTML
+   comment — never as `- key:` lines (those are the log `ask record`
+   writes, not its input):
+
+   ```markdown
+   <!-- meta
+   raiser: <role>
+   blocks: true
+   round: <r>
+   applies-to: <candidate numbers, or 1>
+   targets: <the ids it clears (§ Targets)>
+   context-gap: <a context part, only when the intake's context would have answered it (§ Context gaps)>
+   answer: <the person's words, or the chosen option's full text>
+   answered-by: owner
+   -->
+   ```
+
+   `prayog ask record --help` lists every further field. A record is all or
+   nothing: on any finding the log is unchanged — fix and run again, never
+   edit the log by hand. Before asking, `prayog ask check LOG < body.md`
+   runs the same body checks and writes nothing; to correct a recorded
+   question, `prayog ask amend LOG Q<n>` replaces it in place.
+**A governed session** (`prayog session` says `governed`; nobody reads the
+chat): pipe each question's full body, with its meta block and no answer, to
+`prayog ask record LOG --open`, then end the run as a pause — not a stop. The
+governor takes the open questions from the log to whoever answers, and re-runs
+the step with the answer; that run records it (step 5) and the question is
+filled in place (step 7). The body is never skipped or shortened because
+nobody reads a chat.
 
 6. **Name every id the first time** (`unnamed-id`; `references/ids.md`).
 7. **Resume, never re-ask.** On a re-run, read the questions log first: an
@@ -69,7 +92,7 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
    the question and the answer are written to the log together, in the turn
    that receives the answer (`log-before-answer`). Only when the person
    pauses the interview are open questions written with an empty answer
-   (`ask.py record LOG --open`); the next run asks them in chat, one per
+   (`prayog ask record LOG --open`); the next run asks them in chat, one per
    turn, and the answer fills the open question in place.
 4. **End your turn after the question**, and wait for the answer. Do not
    write the artifact in the same turn as a question.
@@ -90,11 +113,11 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 ## Body
 
 You write this body in your reply — in every skill that asks a person
-anything, with no exception; `scripts/ask.py record` checks it when the
+anything, with no exception; `bin/prayog ask record` checks it when the
 answer comes back and writes the log.
 
 ```markdown
-## Q{id} — {short title} · round {r}, {i} of {k}   (checks: C3)
+## Q{id} — {short title} · round {r}, {i} of {k}   (targets: C3)
 
 {the question, one line}
 
@@ -110,7 +133,7 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
-**Rests on:** {fact} [observed: {where}]; {fact} [assumed]
+**Rests on:** {fact} [observed: {where}]; {fact} [assumed: {register entry}]
 **Decision:** {kind} — {owner}'s
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
@@ -119,13 +142,13 @@ Reply **A**, **B**, **C**, or your own words. I'll wait.
 This block is the only example of a question to copy: the template's lines
 carry nothing but the template. **Rests on:** follows § What the
 recommendation rests on; **Decision:** names a contract decision kind and its
-owner (§ Who answers). A skill's log shows what `ask.py record` writes from
+owner (§ Who answers). A skill's log shows what `prayog ask record` writes from
 it (`- question:`, an option / text / pros / cons table): that is the log,
 never a way to ask.
 
 **Numbering.** `Q{id}` is unique across the whole log and continues from round
 to round (round 2 starts after the last id of round 1). `round {r}` is the
-round the question is asked in — the report's current round; `ask.py record`
+round the question is asked in — the report's current round; `prayog ask record`
 refuses a round below one already in the log: rounds only go up, and a
 round's questions sit together. `{i} of {k}` counts within that round: `i` is
 1, 2, … for its questions in order, and `k` is how many the round has once its
@@ -133,16 +156,17 @@ list is set (raise it, and say so, if a question appears mid-round; it never
 shrinks). Round 2 with three questions after one in round 1 reads
 `Q2 — … · round 2, 1 of 3` … `Q4 — … · round 2, 3 of 3` (`bad-numbering`).
 
-`(checks: …)` names the challenge checks the question settles (outline);
-leave it out where the skill has none. Two options are allowed when only two
+`(targets: …)` names what the question settles, as its meta `targets:` does
+(§ Targets; an outline question's check rows and objective lines); the meta's
+line wins when both are given. Two options are allowed when only two
 are real; never pad with a strawman.
 
 No option edits the harness: `prayog-skills/`, `.harness/` and
-`.cursor/rules/`, which launchpad sets up. A defect in it (a check that is
+`.cursor/rules/`, which the setup lays down. A defect in it (a check that is
 wrong, two scripts that disagree) is not a question but a stop
-(`prayog-skills/references/stop.md`), fixed through launchpad or upstream;
+(`prayog-skills/references/stop.md`), fixed through the setup or upstream;
 every check refuses `harness-modified` while the harness differs from what
-launchpad landed.
+the setup landed.
 
 The recommendation can be taken as it stands: choosing it is a complete
 answer. An option that needs facts only the answerer has (a name, a date, a
@@ -157,17 +181,27 @@ were false, would change which option you recommend — each with its status
 
 | Status | Means | Write |
 |---|---|---|
-| `observed` | Seen in a file this run read, or stated by its owner in an answer | `{fact} [observed: {the file, or the question that settled it}]` |
-| `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed]` |
+| `observed` | Seen in a file this run read, stated by its owner in an answer, or stated in the intake's context | `{fact} [observed: {the file, the question that settled it, or intake § Context, <line>}]` |
+| `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed: ASM-nn]`, its register entry |
 | `none` | A checkable fact nobody has checked yet | `{fact} [none]` |
 
-Build the facts from **this** item's papers, never from the prompt. When a fact
-is `assumed` or `none`, say so in **When:** before the person chooses, and
-carry it into the paper you write as an assumption or a parked item (each
-skill says where) — it never disappears with the answer. When the papers
+Build the facts from **this** item's papers, never from the prompt. **A
+decision never rests on a `none` fact** (`unchecked-rests-on`): before you put
+the decision, ask the fact itself of whoever can check it (the code, a log, a
+dashboard) as an `assumption` question with confirmed and refuted first; the
+decision then rests on `[observed: Q<n>]`. Carrying a checkable fact to a later
+lane is only for a fact no decision of this lane rests on. When a fact
+is `assumed`, say so in **When:** before the person chooses: it is an entry of
+the lane paper's assumptions register (`references/assumptions.md`) before the
+question is asked, and the fact names it (`[assumed: ASM-nn]`,
+`unregistered-assumed`) — it never disappears with the answer. When the person
+corrects a fact a question rested on, record the correction as its own
+`assumption` question closed refuted (`checked-by:` the person and their
+source) before the next question, so the record shows what changed and why.
+When the papers
 contradict each other on a fact, it is not `observed`: name both sources and
 offer the option that settles it (a check, a spike, or the owner's answer).
-`ask.py` refuses a body without the line, or a fact without a status
+`prayog ask` refuses a body without the line, or a fact without a status
 (`bad-rests-on`).
 
 ### Options are decisions, never requests for facts
@@ -180,11 +214,15 @@ it changes, and the person chooses.
 
 An assumption question (`kind: assumption`) offers the assumption's closes,
 each with its impact; the meta block names them (`closes: A=confirmed,
-B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
-(`not-a-close`). "Keep it open" is never the owner's answer: a live PRD carries no
-open assumption (`assumption-open-at-gate`); `open` is only the close of an `acting` answer that waits in the
-decision packet: the owner saying they will bring the answer (`answered-by: owner`), or an acting answer,
-until the owner brings it at `/resolve-decisions`. The meta also names the ASM's
+B=refuted, C=accepted-risk`), and `prayog ask` writes and checks them
+(`not-a-close`). A question that closes several assumptions together records
+each one's own close with the answer (`item-closes: ASM-11=confirmed,
+ASM-01=open`, and `evidence:` one per assumption the same way;
+`grouped-close`): an item left `open` waits in the decision packet like any
+other. "Keep it open" is never the owner's answer: a live PRD carries no
+open assumption (`assumption-open-at-gate`); `open` is only the close of an answer that waits in the
+decision packet: the owner saying they will bring the answer (`answered-by: owner`, `brought-by`, § Who answers),
+or an acting answer, until the owner brings it at `/resolve-decisions`. The meta also names the ASM's
 `evidence`; an answer that closes it **confirmed or refuted** names who checked it and the source in
 `checked-by:` (`unchecked-close`) — deciding without a check is overridden; a **checkable fact** (`evidence: none`) is asked of whoever can
 check it (`asked-to:` the ASM's `confirm_by.who`), with both confirmed and
@@ -202,6 +240,32 @@ false):
 
 **Recommendation:** {letter} — {why: the worst case for the actor weighed
 against what checking first would delay}.
+
+## Targets
+
+Every question clears a named unknown. Its meta `targets:` names the ids it
+clears, comma separated: an assumption (`ASM-*`, an entry of a lane paper's
+register), an open question (`OPQ-*`), a decision (`PDC-*`, `SLD-*`, `SDC-*`), or
+a rubric row (`R8`, `D3`). Each is defined in the item's papers in this repo
+(`untargeted`, `bad-target`). A question asks only what it targets: an id named
+in its words but not in `targets:` is not asked, and an answer settles only
+its targets — mentioned is not settled. An assumption question that closes
+several assumptions targets each, and records each one's close (`item-closes`).
+A packet entry keeps its question's targets; a review entry is targeted by its
+`from`; an intake question (`triage`) makes the item and has none.
+
+## Context gaps
+
+For a kind that brings its context at triage (contract `artifacts.intake.context_kinds`), a question the
+intake's context would have answered, had the PM supplied it, carries `context-gap: <part>` in its meta —
+`<part>` one of the contract's `context_parts` (objective, actors, facts, policies, glossary). The paper
+that asks the round counts its tagged questions per round (`context_gaps: {"<round>": n}`); an objective
+that serves no stated programme objective (`serves.programme: "not stated"`) is the gap `objective`. A gap
+is a warning, never a stop: the gate that ends the PM lane lists the facts to supply next time, with their
+sources, among its callouts, and every gate's summary carries the context line. Only a bad shape is refused
+(`bad-context-gap`): an unknown part, a tag with no round, a tag on a kind that brings no context, counts
+that differ from the tags, or a tag on a question whose rests-on already cites the intake's context; and a
+cited context line the intake does not hold (`bad-intake-cite`).
 
 ## Who answers
 
@@ -223,20 +287,30 @@ answers a `blocks: true` question or an `ask: always` decision
 | `owner` | the kind's owner in person (a person of the owning team) |
 | `acting` | whoever is doing the step for the owner, a person or an agent — a routine question, or an owner's decision answered provisionally (the decision packet puts it to the owner) |
 | `policy` | an answer policy the owner recorded — routine, non-blocking questions only; never a `blocks: true` question or an `ask: always` owner decision (`unrecorded-policy`) |
+| `<role>` | the role a fact was asked of (`asked-to`), answering it: an `assumption` question closed `confirmed` or `refuted` with `checked-by:` — a fact, not a choice, so it never waits in the decision packet (`references/decision-packet.md`); any other answer by a role is refused (`role-answered-choice`) |
 
 **Who the reply comes from.** Record `owner` when the owner replied. A reply
 that says it answers for the owner — a line `Answered by: acting` (an agent
 or a colleague standing in) or `Answered by: policy` — is recorded as that.
 Never record `owner` for an answer the reply says someone else gave.
 
+**An answer the owner brings.** When the owner replies that the answer is an
+outside party's (legal, operations, a vendor, a council) and they will bring
+it, record their working answer with `answered-by: owner` and
+`brought-by: <party>, by <when>` in the meta. The question is answered for the
+round, and it waits in the decision packet (`references/decision-packet.md`)
+until the owner records the party's answer at `/resolve-decisions`. It is never
+asked again in a later round (§ Asking 7).
+
 **Escalations are answered by their owner in person, never by a policy or by
-whoever is acting.** An escalation is a kind marked `escalation: true` in the
-contract (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`,
-`reclassify`), and **any question raised on a capped loop** (the round has
-reached the loop node's `loop.max-rounds`), whatever kind its record names:
-a loop at its cap waits for its owner, so a review that keeps failing can
-never run on unattended. On a capped loop the kind is the loop's own
-(`loop.kind`, an escalation kind of that lane). `questions_lint`, `ask.py` and
+whoever is acting.** An escalation is every kind marked `escalation: true` in
+the contract's `decision_kinds`, and **the loop's escalation question** — the one its judge asks when the
+loop would go round again at its cap (`escalation.md`), whatever kind its record names: a loop at its cap
+waits for its owner, so a review that keeps failing can never run on unattended. Its kind is the loop's own
+(`loop.kind`, an escalation kind of that lane). The cap is the loop's `max-rounds` (contract
+`steps.<judge>.loop`) plus the rounds the owner granted (`extend`), its rounds counted as the judge counts
+them (within the stage for a staged judge). A routine question asked in the cap round or in a granted round
+stays routine; a question past the cap has no round to belong to and is an escalation. `prayog lint questions`, `prayog ask` and
 the judges' `check_escalation` refuse an escalation answered any other way
 (`policy-answered-escalation`) or labelled with a routine kind on a capped
 loop (`bad-escalation-kind`).
@@ -245,20 +319,20 @@ When an agent stops on an escalation it posts the full body as a comment on
 the pull request or ticket and mentions the team of the kind's `mention`
 decider (the handle governance binds to it), writes the stop record, and
 ends with a `Next:` line. The owner answers there; the answer is recorded
-with `ask.py record` (`answered-by: owner`) and committed; the agent re-reads
+with `prayog ask record` (`answered-by: owner`) and committed; the agent re-reads
 the record and resumes (fix-and-resume).
 
 ### Mid-build escalation kinds (build lane)
 
 | Kind | Owner | Mentions | What it does |
 |---|---|---|---|
-| `spec-change` | tech-lead | design-decider | the signed spec is wrong or incomplete: the spec lane reopens (`/write-spec` revise → review → spec gate) and the spec pull request shows `spec/stale` (`/check-stale`); the build does not patch around it |
+| `spec-change` | tech-lead | design-decider | the signed spec is wrong or incomplete: the spec lane reopens (`/write-spec` revise → review → spec gate; the frontier shows the merged spec gate stale once its upstream changes); the build does not patch around it |
 | `blocked` | tech-lead | design-decider | the task cannot go on until something else lands: `blocks` names the dependency (an item, a task, a pull request or a repo), not true / false (`unnamed-dependency`) |
 | `reclassify` | product-manager | intent-decider | the item is another kind than triage recorded (a "bug" that is a feature): the owner moves it, and the walk continues on the new kind's path |
 
 A build-lane question is recorded in the task record of the task that raised
 it (`docs/spec/{id}/tasks/{task}.md`, same persisted shape). An unanswered
-escalation or blocking question holds the wave: `closeout_lint` and the
+escalation or blocking question holds the wave: `prayog lint closeout` and the
 integrate gate refuse `open-escalation` until it is answered.
 
 ## Fields to persist
@@ -271,7 +345,9 @@ integrate gate refuse `open-escalation` until it is answered.
 | options | A/B/C, each with text, pros, cons |
 | recommendation | option id **and why** (not the letter alone) |
 | answer | the PM's words, or the chosen option's full text; empty until answered |
-| answered-by | `owner`, `acting` or `policy` (§ Who answers); `owner` for every escalation |
+| answered-by | `owner`, `acting`, `policy`, or the checking role for a fact (§ Who answers); `owner` for every escalation |
+| targets | the ids the question clears (§ Targets) |
+| context-gap | the context part that would have answered it, for a kind that brings its context (§ Context gaps) |
 | blocks | `true` / `false`; a `blocked` question names its dependency here instead |
 | applies-to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |
 | kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). Who may answer: see § Who answers |

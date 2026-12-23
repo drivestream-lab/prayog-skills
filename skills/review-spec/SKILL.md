@@ -4,7 +4,7 @@ description: >-
   Judge this service's spec package — spec, work-manifest, ADRs and test
   cases — against the grounding and the live PRD, row by row with
   verbatim quotes, in a fresh context. Writes docs/spec/{id}/review.md and
-  recommends pass, findings or back-to-pm. Use after write-tests, before the
+  recommends pass, findings or stop. Use after write-tests, before the
   spec gate. One skill for a person and an agent.
 disable-model-invocation: true
 ---
@@ -28,33 +28,35 @@ Output (contract path, walk-time, dropped at the spec gate):
 - **spec-review** → `docs/spec/{id}/review.md`, also posted on the spec pull
   request (evidence off-tree)
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
-| Upstream (contract `steps.review-spec.consumes`) | Mandatory |
-|---|---|
-| `spec` (`docs/spec/{id}/spec.md`) | yes |
-| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
+| Input (contract `steps.review-spec.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `spec` (`docs/spec/{id}/spec.md`) | yes | this lane's branch |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes | this lane's branch |
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | no | this lane's branch |
+| `grounding-report` (`docs/grounding/{id}/report.md`), with the solution snapshot | no | this lane's branch |
 
-Record each upstream you read in the manifest's `sources`, pinned to the commit
-you read it at, and whatever was not as it should be (not signed yet, changed
-since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
-a missing mandatory upstream stops the run.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.
 
-1. **Fresh context, not the author.** A judge that drafted the work grades
-   its memory, not the files. If this chat wrote the spec or the test cases,
-   launch the judge as a **sub-agent** when the runtime can, with exactly this
-   brief and nothing else — no summary, no reasons, no view of the package:
-   `Run /review-spec {id} in the repo at <path>. Read only the files your
-   read scope allows; you have no other context.` (`<path>` is the repo's
-   absolute path, so a sub-agent that does not start in the repo finds it;
-   it is the brief's only variable part.) Otherwise end with `Next: /review-spec {id} — in a
-   new chat`. Record `judge {mode: new-chat | sub-agent, brief}` in the
-   manifest (`leaked-brief`).
-2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
+1. **Fresh context, not the author.** If this chat wrote the spec or the
+   test cases, the judge runs as `prayog-skills/references/judge-context.md`
+   defines (a sub-agent, or a new chat), its invocation `/review-spec {id}`;
+   record `judge` in the manifest (`leaked-brief`).
+2. **Gate.** `prayog lint spec` on `docs/spec/{id}/spec.md` and `prayog lint tests`
    on `docs/spec/{id}/test-cases.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.
 3. **Read** only what § Read scope allows: the package, the grounding, the
@@ -70,29 +72,24 @@ Follow these steps in order. They are not advice.
    spec's own description of itself.
 6. **Recommend** the action the rows derive (§ Next step), with numbered
    reasons, each citing its row.
-7. **At the cap**, when the rows would send the spec round again
-   (`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one
-   was granted): do not loop. **Ask** the escalation question (to its owner, contract `decision_kinds`)
-   (`prayog-skills/references/question-message.md` § Asking): options accept /
-   extend once / upstream / stop from `escalation.md`, recommendation from
-   the facts there. Write the full body in your reply (the person never
-   sees tool output) and **End your turn** — the person replies in chat. **Never call a question tool** (no picker)
-   (`picker-call`); **No tool call in a question turn** after the body (`tool-in-question-turn`). On
-   the answer, record `escalation`; the action follows the choice
-   (`unescalated-exhaustion`).
+7. **At the cap** (contract `steps.review-spec.loop`), when the rows would
+   send the spec round again: do not loop; ask the escalation question
+   (`prayog-skills/references/question-message.md` § Asking, § Targets) as
+   `prayog-skills/references/escalation.md` § The cap and the way out
+   defines, and record `escalation` (§ Manifest).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
    The spec pull request's opener (or its agent) commits it, **never the
    identity that will sign the spec gate**: a commit makes its author an
    author of the change, and an author cannot sign (`independence`). A judge
    running as the signing identity hands the file over uncommitted.
-9. **Validate.** Run `python3 prayog-skills/scripts/check.py review-spec {id}` and fix every finding. Then stop and end the
+9. **Validate.** Run `python3 prayog-skills/bin/prayog check review-spec {id}` and fix every finding. Then stop and end the
    run (§ End of run); on `pass` the manifest's `handoff.forge` carries the
    baton (§ Forge baton).
 
 ### Read scope
 
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
-spec names, `docs/grounding/{id}/` (with the PRD snapshot), the
+spec names, `docs/grounding/{id}/` (with the solution snapshot), the PRD on meta, the
 files in this repo (code, tests) that the package names, and
 `AGENTS.md` / `README.md` when a task context names them. When the
 grounding names a contract this repo consumes, the provider repo's
@@ -104,23 +101,17 @@ session that wrote this spec — or the skills repo's `tests/`
 
 ## Next step
 
-`review_lint.py` derives it from the rows; declare the same one.
+`prayog lint spec-review` derives it from the rows; declare the same one.
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|
-| S10 `FAIL` | `back-to-pm` | `product` — the PRD is revised live, then grounded again |
+| S10 `FAIL` | `stop` | `failed` — the signed PRD is wrong: stop with "PRD rejected: re-triage" (`prayog-skills/references/stop.md`) |
 | any other `critical` `FAIL` | `findings` | `findings` |
 | otherwise | `pass` | `pass` → the spec pull request |
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
-printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
-improvise the next step.
-
-Never print a handoff or forge block in chat: at a pass the baton is in the
-manifest (§ Forge baton).
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Manifest
 
@@ -155,16 +146,9 @@ path in the brief>"}`: the check rebuilds the brief from `at` and compares the t
 | `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
 | `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
 | `round`, `history`, `carried` | the round ledger (`escalation.md`): same round as the spec and test cases (`round-mismatch`); every earlier round kept (`lost-history`); every finding of last round carried (`dropped-finding`) |
-| `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every open critical row with its risk (`uncovered-risk`); `extend` once (`second-extension`); the action follows the choice: accept → `pass`, extend → `findings`, upstream → `back-to-pm`, stop → `stop` |
-| `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief of § Sequence step 1 (`leaked-brief`) |
-| `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
-
-### LEARN clerk (walk-time)
-
-When the spec is **revised** after this review, append one row to
-`docs/records/{id}/learnings.yaml`. `human-artifact` is required (a review
-comment or `spec/revised`). `skill` is `write-spec` (the producer), not this
-reviewer. The producing skill does not grade itself.
+| `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every open critical row with its risk (`uncovered-risk`); `extend` once (`second-extension`); the action follows the choice: accept → `pass`, extend → `findings`, upstream (the cause is in the signed PRD) → `stop` with "PRD rejected: re-triage", stop → `stop` |
+| `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
+| `handoff` | `{stage, outcome}`: `outcome` from the contract `handoff.review_outcome`; never `next` (`bad-handoff`) |
 
 ### Forge baton (pass)
 
@@ -194,17 +178,17 @@ Write these fields on `review.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

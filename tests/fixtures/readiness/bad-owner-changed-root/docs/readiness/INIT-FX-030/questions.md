@@ -21,6 +21,7 @@
 - answered-by: acting
 - round: 1
 - applies-to: 1
+- targets: R1
 
 ## Q2 — Which candidate do you promote · round 2, 1 of 1
 
@@ -44,3 +45,4 @@
 - answered-by: acting
 - round: 2
 - applies-to: 1, 2
+- targets: E1

@@ -24,10 +24,11 @@ prototype, with whom (by code), under which field conditions, how success is
 judged, and what happens if a participant cannot run the prototype**. The plan
 prepares sessions; people run them.
 
-**Lane and role.** ux lane; role `ux-researcher` (author). Third of the four
-named steps that replace the stub `design-ux`:
-`write-ux-brief` → `build-lofi-wireframe` → `plan-ux-validation` → `distill-ux-feedback`.
-Wired into `workflow.yaml` and `delivery-contract.yaml` under `lanes.ux`.
+**Lane and role.** ux lane; role `ux-researcher` (author).
+
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
 
 **Contracts (read, do not fork):** `prayog-skills/references/manifest-core.md`,
 `sources.md`, `next-step.md`; the lane PRD's ids `J-{nn}`, `OQ-{nn}`,
@@ -56,15 +57,16 @@ Load the curated community usability-testing and field-study skills (pinned and 
 
 ## Inputs
 
-| Upstream | Mandatory | Read from |
+| Input (contract `steps.plan-ux-validation.consumes`) | Mandatory | Read from |
 |---|---|---|
-| `docs/ux/{id}/prototype-manifest.md` | yes | the ux lane branch |
-| `docs/ux/{id}/ux-brief.md` | yes | the ux lane branch |
-| the signed PRD `docs/prd/{id}.md` (acceptance criteria) | yes | the integration branch |
-| the previous `docs/ux/{id}/validation-report.md` (iterate round) | no | the ux lane branch |
-| an earlier `docs/ux/{id}/test-plan.md` and the index `docs/ux/{id}.md` (rerun) | no | the ux lane branch |
+| `prd` (`docs/prd/{id}.md`): acceptance criteria | yes | the meta repo's integration branch |
+| `ux-brief` (`docs/ux/{id}/ux-brief.md`) | yes | the ux lane branch |
+| `ux-prototype` (`docs/ux/{id}/prototype-manifest.md`) | yes | the ux lane branch |
+| the previous `docs/ux/{id}/validation-report.md` (iterate round) | context | the ux lane branch |
+| an earlier `docs/ux/{id}/test-plan.md` and the index `docs/ux/{id}.md` (rerun) | context | the ux lane branch |
 
-Record each in `sources` and anything not as it should be in `callouts`.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream. Record each in `sources` and anything not as it should be in `callouts`.
 
 ## Sequence
 
@@ -116,9 +118,11 @@ Record each in `sources` and anything not as it should be in `callouts`.
 
 | Facts | `handoff.outcome` |
 |---|---|
-| prototype not ready | `blocked` (nothing written) |
+| prototype not ready | `failed` (nothing written) |
 | a REQ-50 coded or data-backed prototype is required and not ready, or a blocking `OQ` is open | `needs-input` |
 | otherwise | `pass` |
+
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 
@@ -142,15 +146,15 @@ Record each in `sources` and anything not as it should be in `callouts`.
 | skill | plan-ux-validation |
 | skill-version | 3.0.0-rc.10 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | ux-researcher |
 | lane | ux |
 | act | author |
-| actor | from `python3 prayog-skills/scripts/stamp.py` (never typed) |
-| actor-type | from `stamp.py`: human or agent |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| actor | from `prayog stamp` (never typed) |
+| actor-type | from `prayog stamp`: human or agent |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
 | contributors | everyone else who wrote part of this paper, as logins |
-| model | from `stamp.py --model <id>`; n/a for a person |
+| model | from `prayog stamp --model <id>`; n/a for a person |
 
 ## NON-NEGOTIABLE
 

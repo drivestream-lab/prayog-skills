@@ -17,15 +17,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import adr_lint  # noqa: E402
-import ground_lint  # noqa: E402
-import review_lint  # noqa: E402
-import spec_gate  # noqa: E402
-import spec_lint  # noqa: E402
-import tests_lint  # noqa: E402
-import walk_check  # noqa: E402
+from prayog.rules.papers import adr as adr_lint
+from prayog.rules.papers import ground as ground_lint
+from prayog.rules.papers import spec_review as review_lint
+from prayog.rules.gates import spec as spec_gate
+from prayog.rules.papers import spec_gaps
+from prayog.rules.papers import spec as spec_lint
+from prayog.rules.papers import tests as tests_lint
 
 FIX = ROOT / "tests" / "fixtures" / "spec-lane"
 ID = "INIT-FX-030"
@@ -37,13 +37,16 @@ RUN = {
     "review_lint": lambda p: review_lint.lint(p),
     "adr_lint": lambda p: adr_lint.lint(p),
     "spec_gate": lambda p: spec_gate.gate(ID, "initiative", p, "spec"),
-    "walk_spec": lambda p: [f for c in walk_check.walk("spec", ID, p)["checks"] for f in c["findings"]],
+    "spec_gaps": lambda p: [f"{e['check']}: {e['what']}" for e in spec_gaps.sweep(p)["entries"]],
+    "walk_spec": lambda p: [f["message"] for f in check.check("spec", ID, p)["findings"]],
 }
 import subprocess  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm
+from prayog.commands import check
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
-ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0]
+ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0].replace(
+    "[assumed: ASM-01]", "[observed: contract CTR-01]")   # the grounding register holds no entry for it
 
 
 def _walk(obj, path):
@@ -89,28 +92,61 @@ def apply(root: Path, edit: dict) -> None:
 
 
 class SpecLaneTest(unittest.TestCase):
+    def test_a_proof_runs_where_the_team_runs_it(self) -> None:
+        """A task's proof is a command, or — for evidence that runs on a rig, a schedule, a store review — where it
+        runs; its kind is the team's words. A proof with neither is refused (no-proof), as is an acceptance test
+        that names no proof."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            shutil.copytree(SPEC, root, dirs_exist_ok=True)
+            spec = root / "fx-api" / "docs" / "spec" / ID / "spec.md"
+            man = root / "fx-api" / "docs" / "spec" / ID / "manifest.yaml"
+            proof = lambda **p: apply(root, {"file": f"fx-api/docs/spec/{ID}/manifest.yaml", "op": "json-set",
+                                             "path": ["work", 0, "tasks", 0, "exit", "proof"], "value": p})
+            codes = lambda: [e.split(":")[0] for e in spec_lint.lint(spec)]
+            proof(kind="HIL run on the bench", where="the nightly rig run, in before the integrate gate",
+                  expected="every frame decoded")
+            self.assertNotIn("no-proof", codes())
+            proof(kind="HIL run on the bench", expected="every frame decoded")
+            self.assertIn("no-proof", codes())
+            text = spec.read_text()
+            spec.write_text(text.replace('"proof": "unit"', '"proof": "a statistical evaluation on the holdout set"', 1))
+            self.assertNotIn("bad-manifest", codes())
+            spec.write_text(text.replace('"proof": "unit"', '"proof": ""', 1))
+            self.assertIn("bad-manifest", codes())
+
+    def test_the_tests_writer_learns_the_harness_from_grounding(self) -> None:
+        """#17: no fixed tests/README.md — the harness (test command, where tests live) is the grounding
+        report's; a README outside the read scope is a borrowed answer."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            shutil.copytree(SPEC, root, dirs_exist_ok=True)
+            cov = root / "fx-api" / "docs" / "spec" / ID / "test-cases.md"
+            self.assertNotIn("borrowed-answer", [e.split(":")[0] for e in tests_lint.lint(cov)])
+            apply(root, {"file": f"fx-api/docs/spec/{ID}/test-cases.md", "op": "manifest-append",
+                         "path": ["read"], "value": "tests/README.md"})
+            self.assertIn("borrowed-answer", [e.split(":")[0] for e in tests_lint.lint(cov)])
+
     def test_next_block_follows_the_workflow(self) -> None:
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
-        self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → /sign-gate spec (design-decider) "
-                                    f"→ /sync-board → /build-task {ID} (software-engineer)")
-        self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
+        self.assertEqual(review[0], f"Next: /resolve-spec {ID} — tech-lead, this repo")
+        self.assertEqual(pm.next_step("resolve-spec", "pass", ID)[0],
+                         f"Next: /commit-workspace → /open-pr → design-decider approves the spec pull request "
+                         f"→ /sync-board → /plan-build {ID} (tech-lead)")
+        self.assertEqual(review[1], f"Also: /ground-solution {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
-        back = pm.next_step("review-spec", "product", ID)
-        self.assertEqual(back, [f"Next: /write-prd revise-live {ID} — product-manager, in the meta repo; "
-                                f"then /ground-prd {ID} here"])
+        self.assertEqual(pm.next_step("review-spec", "failed", ID), [f"Next: nothing for {ID} in this repo"])
         judge = pm.next_step("write-tests", "pass", ID)
         self.assertIn("in a new chat or a sub-agent", judge[0])
-        self.assertEqual(pm.next_step("ground-prd", "pass", ID),
+        self.assertEqual(pm.next_step("ground-solution", "pass", ID),
                          [f"Next: /commit-workspace → /write-spec {ID} — tech-lead, this repo"])
         outline = pm.next_step("write-outline", "pass", ID)[0]
-        self.assertIn("(optional: /sign-gate outline (intent-decider) on a pull request)", outline)
+        self.assertEqual(outline, f"Next: /commit-workspace → /write-prd {ID} — product-manager, this repo")  # no gate
 
     def test_other_repos_are_programme_repos_only(self) -> None:
-        import prayog_manifest as pm
-        prd = {"ids": {"contracts": [{"id": "CTR-01", "provider": "api", "consumer": "web"},
-                                     {"id": "CTR-02", "provider": "OutsideService", "consumer": "api"}]}}
-        self.assertEqual(pm.other_repos(prd, "org/api", ["api", "web"]), ["web"])
+        from prayog import manifest as pm
+        self.assertEqual(pm.other_repos({"api", "web", "OutsideService"}, "org/api", ["api", "web"]), ["web"])
 
     def test_gate_reports_accepted_risks(self) -> None:
         case = next(c for c in json.loads((FIX / "cases.json").read_text(encoding="utf-8"))
@@ -134,14 +170,14 @@ class SpecLaneTest(unittest.TestCase):
                 shutil.copytree(FIX / "base", root)
                 for e in cases[name]["edits"]:
                     apply(root, e)
-                rec = walk_check.walk("spec", ID, root / "fx-api")["record"]
+                rec = check.check("spec", ID, root / "fx-api", record=True)["record"]
                 self.assertEqual(rec["state"], state, rec)
                 self.assertTrue(rec["unblock"])
 
     def test_walk_record(self) -> None:
-        w = walk_check.walk("spec", ID, FIX / "base" / "fx-api")
-        self.assertTrue(w["pass"], w)
-        self.assertEqual((w["record"]["review"], w["record"]["test_cases"], w["record"]["negative_cases"]), ("pass", 3, 2))
+        r = check.check("spec", ID, FIX / "base" / "fx-api", record=True)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual((r["record"]["review"], r["record"]["test_cases"], r["record"]["negative_cases"]), ("pass", 3, 2))
 
     def test_cases(self) -> None:
         cases = json.loads((FIX / "cases.json").read_text(encoding="utf-8"))
@@ -200,8 +236,8 @@ class GroundingQuestionTest(unittest.TestCase):
                                                                  "GH_TOKEN", "GITHUB_TOKEN")}
         env.update(GH_CONFIG_DIR=str(log.parents[3] / ".no-gh"), GIT_CONFIG_COUNT="1",
                    GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="lead-a", **({"AI_AGENT": "claude-code"} if agent else {}))
-        return subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
-                              input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\n{meta}"
+        return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)],
+                              input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\ntargets: G1\n{meta}"
                                                   f"answer: A\n-->\n", capture_output=True, text=True, env=env)
 
     def test_the_log_is_stamped_like_the_steps_paper(self) -> None:
@@ -219,11 +255,11 @@ class GroundingQuestionTest(unittest.TestCase):
             fm = pm.frontmatter(text)
             self.assertEqual((fm["skill"], fm["lane"], fm["act"], fm["role"], fm["kind"], fm["actor"],
                               fm["actor-type"], fm["on-behalf-of"], fm["model"]),
-                             ("ground-prd", "spec", "judge", "tech-lead", "initiative", "claude-code", "agent",
+                             ("ground-solution", "spec", "judge", "tech-lead", "initiative", "claude-code", "agent",
                               "lead-a", "claude-opus-5-5"))
             self.assertIn("- applies-to: 1", text)
             self.assertNotIn("- model:", text)  # the stamp's, not the question's
-            self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "scripts" / "questions_lint.py"),
+            self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "lint", "questions",
                                                   str(log)], capture_output=True, text=True).stdout)
 
     def test_a_person_stamps_as_themself(self) -> None:
@@ -258,13 +294,13 @@ class JudgeBriefTest(unittest.TestCase):
 
     def test_the_repo_location_is_the_only_variable_part(self) -> None:
         tail = ". Read only the files your read scope allows; you have no other context."
-        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID}{tail}", FX_ID))
-        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID,
+        self.assertTrue(pm.brief_ok(f"Run /review-spec {FX_ID}{tail}", "review-spec", FX_ID))
+        self.assertTrue(pm.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", "review-spec", FX_ID,
                                              "/work/fx-api"))
-        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID))
-        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail} "
-                                              f"SDC-01 is settled.", FX_ID, "/work/fx-api"))
-        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", FX_ID, "a b"))
+        self.assertFalse(pm.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", "review-spec", FX_ID))
+        self.assertFalse(pm.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail} "
+                                              f"SDC-01 is settled.", "review-spec", FX_ID, "/work/fx-api"))
+        self.assertFalse(pm.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", "review-spec", FX_ID, "a b"))
 
 
 if __name__ == "__main__":

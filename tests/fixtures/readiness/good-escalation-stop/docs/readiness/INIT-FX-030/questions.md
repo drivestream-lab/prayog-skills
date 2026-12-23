@@ -20,6 +20,7 @@
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1
+- targets: R18
 
 ## Q2 — Round 5 still needs a rival: how do we get out of the loop · round 5, 1 of 1
 
@@ -44,3 +45,4 @@
 - answered-by: owner
 - round: 5
 - applies-to: 1
+- targets: R8
