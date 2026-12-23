@@ -77,14 +77,19 @@ def stage_round(m: dict) -> int:
     return 1 + len(pm.stage_rounds(hist, str(m.get("stage") or "")))
 
 
-def round_at(m: dict, r: int) -> int | None:
-    """Overall round r (a question's `round`) counted the way the cap counts it: within its stage, since the last
-    return. None for a round the report does not record yet."""
+def round_at(m: dict, r: int) -> tuple[int, int] | None:
+    """Overall round r (a question's `round`) as the judge counts it against its cap: (its round within its
+    stage, since the last return; the extra rounds the owner granted in that stage before it, as judge_loop
+    counts them). None for a round the report does not record yet."""
     hist = [h for h in m.get("history") or [] if isinstance(h, dict)]
     if r == m.get("round"):
-        return stage_round(m)
-    i = next((i for i, h in enumerate(hist) if h.get("round") == r), None)
-    return None if i is None else 1 + len(pm.stage_rounds(hist[:i], str(hist[i].get("stage") or "")))
+        before = pm.stage_rounds(hist, str(m.get("stage") or ""))
+    else:
+        i = next((i for i, h in enumerate(hist) if h.get("round") == r), None)
+        if i is None:
+            return None
+        before = pm.stage_rounds(hist[:i], str(hist[i].get("stage") or ""))
+    return 1 + len(before), pm.granted(before)
 
 
 def passed(m: dict) -> set[int]:

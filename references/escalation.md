@@ -40,8 +40,9 @@ again at the cap, the judge does **not** loop: it asks the loop's owner the
 **escalation question** — asked like every question (`question-message.md`
 § Asking: the full body in the reply, the reply in chat, no question tool; the
 four choices below are its options; the kind is the loop node's
-`loop.kind`, whose owner the contract's `decision_kinds` names). A question raised on a capped loop is an escalation of that kind
-whatever kind its record names (`bad-escalation-kind`), and only its owner
+`loop.kind`, whose owner the contract's `decision_kinds` names). The escalation question (the one the report's
+`escalation.q` names, and any question past the cap plus the rounds granted) is an escalation of that kind
+whatever kind its record names (`bad-escalation-kind`); the round's routine questions stay routine. Only its owner
 answers it, in person — never an answer policy or whoever is acting
 (`answered-by: owner`; `policy-answered-escalation`). When the owner is not
 in the conversation, it is a stop (`stop.md`): the comment that asks it

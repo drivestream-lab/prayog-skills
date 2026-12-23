@@ -72,7 +72,7 @@ step's own paper is stamped: role from the contract, identity from the session
 (prayog stamp), the item's kind as prayog check resolves it, the meta block's model.
 
 An escalation (an `escalation: true` kind such as prd-escalation, spec-change,
-blocked or reclassify, or any question raised on a capped loop) is recorded
+blocked or reclassify, or the loop's escalation question at its cap) is recorded
 only with `answered-by: owner`: a policy or whoever is acting never answers
 it (policy-answered-escalation). A `blocked` question names its dependency in
 `blocks` instead of true / false.
@@ -400,7 +400,7 @@ def main(argv: list[str]) -> int:
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",
                                        capped_loop=questions_lint.capped({"round": str(q.get("round", ""))},
                                                                          pm.loop_node(lane), pm.loop_report(
-                                                                             log, pm.loop_node(lane) or "")))
+                                                                             log, pm.loop_node(lane) or ""), f"Q{n}"))
     if not errs:  # the escalation rule names its own finding first; then: no unrecorded answer policy
         errs += pm.policy_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}")
     skill = producer(log)

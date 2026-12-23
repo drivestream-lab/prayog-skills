@@ -301,32 +301,62 @@ class EscalationTest(unittest.TestCase):
             self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
 
     def test_the_cap_counts_rounds_within_the_stage(self) -> None:
-        """A staged judge's cap counts rounds within the stage, as the judge does: overall round 5 is not capped
-        in its stage's round 1 (candidate 2, promoted), and still is in round 5 of one stage."""
-        on1 = [{"round": r, "candidate": 1, "action": "revise", "failed": []} for r in (1, 2, 3, 4)]
-        q5 = {"round": "5"}
+        """A staged judge's cap counts rounds within the stage, as the judge does: overall round 6 is not past the
+        cap in its stage's round 2 (candidate 2, promoted), and is past it in round 6 of one stage."""
+        on1 = [{"round": r, "candidate": 1, "action": "revise", "failed": []} for r in (1, 2, 3, 4, 5)]
+        q6 = {"round": "6"}
         # pm lane (run-readiness): rounds count per candidate
-        rival = {"round": 5, "stage": "candidate-2", "candidates": [{"n": 1}, {"n": 2}], "history": on1}
-        self.assertIsNone(questions_lint.capped(q5, "run-readiness", rival))
-        same = {"round": 5, "stage": "candidate-1", "candidates": [{"n": 1}], "history": on1}
-        self.assertEqual(questions_lint.capped(q5, "run-readiness", same), "run-readiness")
-        later = dict(rival, round=6, history=on1 + [{"round": 5, "candidate": 2, "action": "revise", "failed": []}])
-        self.assertIsNone(questions_lint.capped(q5, "run-readiness", later))     # a round the ledger recorded
-        self.assertEqual(questions_lint.capped(q5, "run-readiness", dict(same, round=6, history=on1 + [
-            {"round": 5, "candidate": 1, "action": "revise", "failed": []}])), "run-readiness")
-        tidy = dict(same, history=on1[:3] + [dict(on1[3], consistency=True)])   # a consistency round is not spent
-        self.assertIsNone(questions_lint.capped(q5, "run-readiness", tidy))
+        rival = {"round": 6, "stage": "candidate-2", "candidates": [{"n": 1}, {"n": 2}], "history": on1}
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", rival))
+        same = {"round": 6, "stage": "candidate-1", "candidates": [{"n": 1}], "history": on1}
+        self.assertEqual(questions_lint.capped(q6, "run-readiness", same), "run-readiness")
+        later = dict(rival, round=7, history=on1 + [{"round": 6, "candidate": 2, "action": "revise", "failed": []}])
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", later))     # a round the ledger recorded
+        tidy = dict(same, history=on1[:4] + [dict(on1[4], consistency=True)])   # a consistency round is not spent
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", tidy))
         # solution lane (review-solution): rounds count per stage
-        c1 = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in (1, 2, 3, 4)]
-        self.assertIsNone(questions_lint.capped(q5, "review-solution", {"round": 5, "stage": "promoted",
+        c1 = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in (1, 2, 3, 4, 5)]
+        self.assertIsNone(questions_lint.capped(q6, "review-solution", {"round": 6, "stage": "promoted",
                                                                          "history": c1}))
-        self.assertEqual(questions_lint.capped(q5, "review-solution", {"round": 5, "stage": "candidate-1",
+        self.assertEqual(questions_lint.capped(q6, "review-solution", {"round": 6, "stage": "candidate-1",
                                                                          "history": c1}), "review-solution")
-        # a round no report records yet is not capped; the judge's own check holds the cap when it does
-        self.assertIsNone(questions_lint.capped(q5, "run-readiness", {}))
+        # a round no report records yet is not past the cap; the judge's own check holds the cap when it does
+        self.assertIsNone(questions_lint.capped(q6, "run-readiness", {}))
         # an unstaged loop counts the log's round
-        self.assertEqual(questions_lint.capped(q5, "review-spec", {}), "review-spec")
-        self.assertEqual(questions_lint.capped(q5, "review-contract"), "review-contract")
+        self.assertEqual(questions_lint.capped(q6, "review-spec", {}), "review-spec")
+        self.assertEqual(questions_lint.capped(q6, "review-contract"), "review-contract")
+
+    def test_the_cap_round_and_granted_rounds_stay_routine(self) -> None:
+        """At the cap only the escalation question is the owner's: the cap round's routine questions, and those of
+        the rounds the owner granted (extend), stay routine; past cap + granted, a question is an escalation."""
+        cap = pm.loop_cap("run-readiness")
+        on1 = [{"round": r, "candidate": 1, "action": "revise", "failed": []} for r in range(1, cap)]
+        at_cap = {"round": cap, "stage": "candidate-1", "candidates": [{"n": 1}], "history": on1,
+                  "escalation": {"q": "Q9", "choice": "extend", "extra_rounds": 2, "why": "w"}}
+        self.assertIsNone(questions_lint.capped({"round": str(cap)}, "run-readiness", at_cap, "Q8"))
+        self.assertEqual(questions_lint.capped({"round": str(cap)}, "run-readiness", at_cap, "Q9"), "run-readiness")
+        ext = on1 + [{"round": cap, "candidate": 1, "action": "revise", "failed": [], "choice": "extend",
+                      "extra_rounds": 2}]
+        for r, want in ((cap + 1, None), (cap + 2, None), (cap + 3, "run-readiness")):   # granted rounds run on
+            m = {"round": r, "stage": "candidate-1", "candidates": [{"n": 1}],
+                 "history": ext + [{"round": x, "candidate": 1, "action": "revise", "failed": []}
+                                   for x in range(cap + 1, r)]}
+            self.assertEqual(questions_lint.capped({"round": str(r)}, "run-readiness", m), want, r)
+        # the solution lane counts the grant within its stage
+        s1 = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": []} for r in range(1, cap)] + [
+            {"round": cap, "stage": "candidate-1", "outcome": "findings", "failed": [], "choice": "extend",
+             "extra_rounds": 1}]
+        node = "review-solution"
+        self.assertIsNone(questions_lint.capped({"round": str(cap + 1)}, node,
+                                                {"round": cap + 1, "stage": "candidate-1", "history": s1}))
+        self.assertEqual(questions_lint.capped({"round": str(cap + 2)}, node, {
+            "round": cap + 2, "stage": "candidate-1",
+            "history": s1 + [{"round": cap + 1, "stage": "candidate-1", "outcome": "findings", "failed": []}]}), node)
+        # an unstaged loop: the same, on the log's round
+        spec = {"round": cap + 1, "history": [{"round": cap, "choice": "extend", "extra_rounds": 1}]}
+        self.assertIsNone(questions_lint.capped({"round": str(cap + 1)}, "review-spec", spec))
+        self.assertIsNone(questions_lint.capped({"round": str(cap)}, "review-spec", {}))
+        self.assertEqual(questions_lint.capped({"round": str(cap + 2)}, "review-spec", spec), "review-spec")
 
     def test_a_question_logs_report_is_found_beside_it(self) -> None:
         log = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
@@ -338,9 +368,9 @@ class EscalationTest(unittest.TestCase):
             self.assertEqual(pm.loop_report(sol / "INIT-FX-030-questions.md", "review-solution"), {"round": 3})
             self.assertEqual(pm.loop_report(sol / "INIT-FX-031-questions.md", "review-solution"), {})
 
-    def test_the_lint_counts_the_rivals_rounds_on_their_own(self) -> None:
-        """The fixture's round 5 question, labelled routine: capped on candidate 1's fifth round, not on the
-        rival's first."""
+    def test_the_lint_reads_the_escalation_from_the_report(self) -> None:
+        """The fixture's round-5 escalation question, labelled routine, is refused as the report's escalation; the
+        same question that the report does not name is a routine question of the cap round."""
         src = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030"
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
@@ -348,10 +378,12 @@ class EscalationTest(unittest.TestCase):
             log.write_text((src / "questions.md").read_text(encoding="utf-8").replace(
                 "- kind: prd-escalation", "- kind: scope"), encoding="utf-8")
             report = (src / "report.md").read_text(encoding="utf-8")
+            esc = re.search(r'"escalation": \{[^}]*"q": "(Q\d+)"', report)
+            self.assertIsNotNone(esc, "the fixture's report names its escalation question")
             (log.parent / "report.md").write_text(report, encoding="utf-8")
             self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
-            (log.parent / "report.md").write_text(report.replace('"stage": "candidate-1"', '"stage": "candidate-2"')
-                                                  .replace('"n": 1,', '"n": 2,', 1), encoding="utf-8")
+            (log.parent / "report.md").write_text(report.replace(f'"q": "{esc.group(1)}"', '"q": "Q999"'),
+                                                  encoding="utf-8")
             self.assertNotIn("bad-escalation-kind", codes(questions_lint.lint(log)))
 
     def test_check_escalation_reads_the_question(self) -> None:
