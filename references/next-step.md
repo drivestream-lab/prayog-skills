@@ -37,7 +37,9 @@ Every skill's run starts here (its § Start of run cites this section), in this 
    - one `Next: <command with the id> in <repo> — <why>` line, from the step's own handoff
      outcome through the contract. The why is the outcome and the paper's own reason (a judge's
      failing rows and its reasons, when it sends the work back). A judge's command adds that it
-     runs in a new chat or a sub-agent given only the files. When the outcome leads through a pull
+     runs in a new chat or a sub-agent given only the files. When the step's own outcome ends its hop (triage:
+     pass), the line names the item's next step in its kind graph (workflow.yaml), and a step whose contract
+     asks a board sync starts it with `/sync-board`. When the outcome leads through a pull
      request and a gate, the line is the chain (`/commit-workspace → /open-pr → <decider> approves
      the <gate> pull request → …`).
    Copy both lines as they are, outside any code block; never write your own next step. A gate's

@@ -207,7 +207,8 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
             return res | empty | {"verdict": "UNCHECKED", "findings": [], "unchecked": [unread]}
         return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
                               "outcome": "failed" if errs else "pass",
-                              "next": [] if errs else pm.next_step(node, "pass", iid, path=repo, here=repo)}
+                              "next": [] if errs else commit_first(node, iid, repo)
+                              + pm.next_step(node, "pass", iid, path=repo, here=repo)}
     path, arts, problem = handoff_path(node, iid, repo, at)
     if problem:
         return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}

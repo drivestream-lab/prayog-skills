@@ -31,7 +31,9 @@ def next_step(stage: str, outcome: str, iid: str, *, path: Path, here: Path | No
     here = here or pm.docs_root(path)
     target = pm.outcome_target(stage, outcome, at) if stage in c["skills"] else \
         (nodes.get(stage, {}).get("outcomes") or {}).get(outcome)
-    chain: list[str] = []
+    if target == "stop" and outcome == "pass":   # the step's own hop ends here; the item goes on in its kind graph
+        target = _graph_next(stage, at, iid, here) or target
+    chain: list[str] = ["/sync-board"] if ((nodes.get(stage) or {}).get("forge") or {}).get("sync_board") else []
     runs_in, judged = here.name, False
     while target and len(chain) < 6:
         node = nodes.get(target, {})
@@ -41,7 +43,7 @@ def next_step(stage: str, outcome: str, iid: str, *, path: Path, here: Path | No
             break
         if kind == "skill":
             word = _target_stage(stage, at, outcome, target)
-            if not chain:
+            if not [x for x in chain if x != "/sync-board"]:
                 runs_in = _runs_in(target, here)
                 judged = any(lane.get("judge") == target for lane in c["lanes"].values())
             chain.append(f"/{target} {iid}" + (f" {word}" if word else ""))
@@ -64,6 +66,17 @@ def next_step(stage: str, outcome: str, iid: str, *, path: Path, here: Path | No
     why += list(notes or [])
     why += [f"also /ground-solution {iid} in {', '.join(others)}"] if others else []
     return ["Next: " + line + " — " + "; ".join(why)]
+
+
+def _graph_next(stage: str, at: str | None, iid: str, here: Path) -> str | None:
+    """The skill after this step in the item's kind graph (workflow.yaml `next`), for a step whose own outcomes end
+    its hop (triage: pass → stop): the order is the workflow's, never inferred from the item's state."""
+    from prayog import graph
+    kind = pm.resolve_kind(here, iid)[0]
+    blocks = pm.contract()["kind_graphs"].get(kind or "")
+    me = f"{stage}@{at}" if at else stage
+    b = next((x for x in graph.flat(blocks or []) if graph.node_name(x) == me), None)
+    return graph.skill_of(str(b["next"])) if b and b.get("next") else None
 
 
 def _target_stage(stage: str, at: str | None, outcome: str, target: str) -> str | None:
