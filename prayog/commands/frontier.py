@@ -935,6 +935,14 @@ class Frontier:
             ahead = {graph.skill_of(n) for n in names[i + 1:]} - {graph.skill_of(n) for n in names[:i]}
             if tgt and tgt != b.get("skill") and tgt in ahead:  # handed forward past me, not sent back
                 return "skipped", f"/{prev['skill']} handed on {out} to /{tgt}"
+        if b.get("stage") and b.get("block") == "review" and me in got:
+            path = check_mod().handoff_path(b["skill"], self.iid, repo, {})[0]
+            doc = pm.artifact_doc(path) if path else {}
+            out = (doc.get("handoff") or {}).get("outcome")
+            behind = {graph.skill_of(n) for n in names[:i]}
+            if doc.get("stage") == b["stage"] and out and out != "pass" \
+                    and pm.outcome_target(b["skill"], str(out), b["stage"]) in behind:
+                return None   # this stage's judge sent the work back: review_sent_back routes it, whatever follows
         if b.get("stage") and any(n in got for n in names[i + 1:]):
             return "done", ""
         first = next(n for n in names if graph.skill_of(n) == b.get("skill"))
@@ -968,6 +976,15 @@ class Frontier:
                     x for x in (author.get("reason"), f"/{node} round {rnd} found: {found}" if found else "") if x))
                 return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} "
                                                       f"{h.get('outcome')})"}
+            own = pm.outcome_target(node, "findings", e.get("stage"))   # the stage's own author
+            mine = next((x for x in reversed(self.entries) if x.get("step") == own and x.get("repo") == e.get("repo")
+                         and x.get("instance") == e.get("instance")), None) if own and own != h["next"] else None
+            paper = check.handoff_path(own, self.iid, repo, at)[0] if mine else None
+            if paper and paper.is_file() and paper.stat().st_mtime <= work.stat().st_mtime:
+                # sent upstream (reshape): the upstream paper is revised, the stage's own paper not yet
+                mine.update(state="runnable", command=f"/{own}",
+                            reason=f"revise after /{h['next']} (round {rnd} {h.get('outcome')})")
+                return {"state": "waiting", "reason": f"after /{own} revises (round {rnd} {h.get('outcome')})"}
             nxt = f"round {rnd + 1}" + (f" of {cap}" if cap else "")
             return {"state": "runnable", "reason": f"{nxt}: judge the revised work (round {rnd} found: {found})"
                     if found else f"{nxt}: re-review, revised after round {rnd}"}

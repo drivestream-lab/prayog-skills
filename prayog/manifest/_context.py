@@ -78,7 +78,10 @@ def intake_cite_problems(qid: str, rests_on: str, tagged: bool, intake: Path) ->
     if not intake.is_file():
         return errs + [f"bad-intake-cite: {qid} cites the intake's context, but there is no intake at {intake}"]
     ctx = pm.sections(intake.read_text(encoding="utf-8")).get("context", "")
-    lines = [_norm(ln) for ln in ctx.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    # the PM's words as running text: a sentence the intake wraps over two lines is one line of the context
+    paras = re.split(r"\n\s*\n|\n(?=\s*(?:[-*+]|\d+\.)\s)",
+                     "\n".join(ln for ln in ctx.splitlines() if not ln.lstrip().startswith("#")))
+    lines = [_norm(p) for p in paras if p.strip()]
     for line in cited:
         if not _norm(line) or not any(_norm(line) in ln for ln in lines):
             errs.append(f"bad-intake-cite: {qid} cites intake § Context {line!r}, which is no line of "

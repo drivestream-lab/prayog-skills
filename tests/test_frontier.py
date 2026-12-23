@@ -692,6 +692,55 @@ class ReviewLoopStage(unittest.TestCase):
         self.assertIn(f"round 2 of {frontier.pm.loop_cap(node)}", got["reason"])
 
 
+class ReshapeRoute(unittest.TestCase):
+    """walk 1 (F86): candidate 1's judge ended reshape while its packet held facts the owner brings; the packet
+    made /resolve-decisions "reached", so the stage read as done and NEXT named /write-prd-red. A reshape goes to
+    /write-outline; once the outline is revised, candidate 1's author revises before the judge runs again."""
+
+    def frontier(self, d: Path, report: Path, papers: dict) -> frontier.Frontier:
+        f = frontier.Frontier.__new__(frontier.Frontier)
+        f.iid, f.kind, f.c = ID, "initiative", frontier.pm.contract()
+        f._reached = {d.name: ["write-outline", "write-prd@candidate-1", "run-readiness@candidate-1",
+                               "resolve-decisions"]}
+        f.entries = [{"step": s, "repo": "r", "instance": "i", "state": "done"} for s in papers]
+        return f
+
+    def test_a_reshape_is_not_done_by_a_reached_packet_and_goes_upstream_then_to_the_author(self):
+        import os
+        import time
+        node, stage = "run-readiness", "candidate-1"
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            report = d / "report.md"
+            report.write_text('## manifest\n\n```json\n' + json.dumps(
+                {"round": 1, "stage": stage, "handoff": {"outcome": "reshape"}}) + '\n```\n')
+            papers = {"write-outline": d / "outline.md", "write-prd": d / "1.md"}
+            old = time.time() - 120
+            for p in papers.values():
+                p.write_text("x")
+                os.utime(p, (old, old))
+            from prayog.commands import check
+            real = check.handoff_path
+            check.handoff_path = lambda n, *a, **k: (report if n == node else papers.get(n), [], None)
+            try:
+                f = self.frontier(d, report, papers)
+                block = next(b for b in f.blocks if frontier.graph.node_name(b) == f"{node}@{stage}")
+                self.assertIsNone(f.stage_state(block, d))   # judged on its own paper: it sent the work back
+                e = {"repo": "r", "instance": "i", "stage": stage}
+                self.assertEqual(f.review_sent_back(node, d, {}, e)["state"], "waiting")
+                self.assertEqual([x["step"] for x in f.entries if x["state"] == "runnable"], ["write-outline"])
+                os.utime(papers["write-outline"], None)   # the outline is amended
+                f = self.frontier(d, report, papers)
+                self.assertEqual(f.review_sent_back(node, d, {}, e)["state"], "waiting")
+                self.assertEqual([x["step"] for x in f.entries if x["state"] == "runnable"], ["write-prd"])
+                later = time.time() + 60
+                os.utime(papers["write-prd"], (later, later))   # candidate 1 revised against it
+                f = self.frontier(d, report, papers)
+                self.assertEqual(f.review_sent_back(node, d, {}, e)["state"], "runnable")
+            finally:
+                check.handoff_path = real
+
+
 class Stages(unittest.TestCase):
     """State per skill@stage: a staged node is done once a node after it is reached; a node the step before it
     handed past is skipped; a skill's later stage not yet reached is its next run."""

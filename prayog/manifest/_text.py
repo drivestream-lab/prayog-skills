@@ -124,13 +124,35 @@ def question_blocks(text: str) -> list[dict]:
 REST = re.compile(r"^(.+?)\s*\[\s*([a-z-]+)\s*(?::\s*(.*?))?\s*\]$")
 
 
+def _facts(raw: str) -> list[str]:
+    """The facts of a rests-on line: split on `;` outside a quotation ("…", “…”) and outside a `[status: source]`
+    tag, so a quoted source that holds a semicolon stays one fact."""
+    out, cur, quote, depth = [], [], "", 0
+    pairs = {'"': '"', "“": "”"}
+    for ch in raw:
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in pairs:
+            quote = pairs[ch]
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth = max(0, depth - 1)
+        elif ch == ";" and not depth:
+            out.append("".join(cur))
+            cur = []
+            continue
+        cur.append(ch)
+    return out + ["".join(cur)]
+
+
 def rests_on(raw: str) -> tuple[list[dict], list[str]]:
     """A recommendation's `rests-on`: `<fact> [observed: <source>]; <fact> [assumed]; …` — each fact the
     recommendation depends on, with its status from the contract (assumption_evidence) and, when observed,
     where it was observed. → ([{fact, status, source}], findings)."""
     statuses = pm.vocab("assumption_evidence")
     items, errs = [], []
-    parts = [p.strip() for p in str(raw or "").split(";") if p.strip()]
+    parts = [p.strip() for p in _facts(str(raw or "")) if p.strip()]
     if not parts:
         return [], ["bad-rests-on: name each fact the recommendation rests on, with its status "
                     f"(`<fact> [{statuses[0]}: <source>]`; one of {', '.join(statuses)})"]

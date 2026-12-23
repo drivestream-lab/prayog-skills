@@ -234,7 +234,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
             errs.append(e)  # nothing cites what is deleted before it
     fm_ = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
     if fm_.get("actor"):  # everyone who wrote the paper is in its stamp (stamp.contributor_field)
-        for who in sorted(pm.git_contributors(repo, path) - pm.stamp_people(fm_)):
+        for who in sorted(pm.uncredited_contributors(repo, path, fm_)):
             pm._WARNINGS.append(f"uncredited-contributor: {who} committed to {path.relative_to(repo).as_posix()} but "
                                 f"its stamp does not name them — add `contributors: [{who}]` (they never sign it)")
     integ = pm.integration_name(repo)

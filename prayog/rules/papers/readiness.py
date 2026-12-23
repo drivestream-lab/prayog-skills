@@ -464,7 +464,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 errs.append(f"unasked-owner-decision: candidate {n} {d.get('id')} ({d.get('kind')}) is owned by "
                             f"{kind['owner']} and no pending_decisions entry names its question")
 
-        findings = prd_lint.lint(cfile) + prd_lint.cross_prd(cfile)[0]
+        # answer-unfolded is what this report sends the revise (write-prd's check holds it), not a finding to overrule
+        findings = [f for f in prd_lint.lint(cfile) + prd_lint.cross_prd(cfile)[0]
+                    if not f.startswith("answer-unfolded:")]
         linted[n] = findings
         for f in findings:
             rid = LINT_ROW.get(f.split(":", 1)[0])

@@ -52,6 +52,8 @@ Findings:
                          an objective that serves no stated programme objective is the gap `objective`
   bad-intake-cite        a question cites `[observed: intake § Context, <line>]` and the intake's ## context
                          holds no such line
+  uncarried-reshape      a readiness answer supersedes an outline question (supersedes: outline Q<n>) and no
+                         outline question carries it (questions[].carried_from: readiness Q<m>)
   malformed-weeks        the appetite's weeks are not whole weeks (at least 1), or its calendar is not an
                          ISO week range
   missing-scope          no scope: an intent, in-scope items (SCP ids) and at least one
@@ -425,7 +427,22 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"parked-without-owner: {c} needs a parked entry with who, by, if_no")
 
     errs += pm.read_scope(need("read", list), READ_SCOPE, path.stem, SKILL)
+    errs += uncarried_reshape(path, m)
     return list(dict.fromkeys(errs))
+
+
+def uncarried_reshape(path: Path, m: dict) -> list[str]:
+    """A reshape is carried (SKILL.md § Reshaping): every answered readiness question that supersedes an outline
+    question is an outline question with `carried_from: readiness Q<m>`."""
+    log = path.resolve().parent.parent / "readiness" / path.stem / "questions.md"
+    if not log.is_file():
+        return []
+    carried = {str(q.get("carried_from") or "").strip() for q in m.get("questions") or [] if isinstance(q, dict)}
+    return [f"uncarried-reshape: readiness {q['id']} supersedes {q['fields']['supersedes'].strip()} and no outline "
+            f"question carries it — add it with carried_from: \"readiness {q['id']}\" (SKILL.md § Reshaping)"
+            for q in pm.question_blocks(log.read_text(encoding="utf-8"))
+            if re.fullmatch(r"outline Q\d+", str(q["fields"].get("supersedes") or "").strip())
+            and not pm.blank(q["fields"].get("answer")) and f"readiness {q['id']}" not in carried]
 
 
 def after_pass(path: Path) -> list[str]:

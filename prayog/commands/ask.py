@@ -18,8 +18,10 @@ runs questions_lint on the log.
   prayog ask amend LOG Q<n> < answered.md  (correct a recorded question: its block
                                          is replaced in place, number kept)
 
-Recording is all or nothing: the new log is checked whole (prayog lint questions)
-before it is written; on any finding nothing is written and the log is unchanged.
+Recording is all or nothing for the question recorded: the new log is checked whole
+(prayog lint questions); a finding on this question leaves the log unchanged. A
+finding the log already had elsewhere does not stop the record: it is reported
+after it, and the exit is 1 until the log is clean.
 
 A pause records each open question with an empty answer (--open). The next
 run asks it again in chat, one question per turn, and records the answer the
@@ -107,7 +109,8 @@ def stamp(log: Path, skill: str, q: dict) -> tuple[str, list[str]]:
     (skill_roles), identity from the session (prayog stamp: actor, actor-type and, for an agent, on-behalf-of and the
     meta block's model), the item's kind as prayog check resolves it. Or why it cannot be written."""
     from prayog.commands import stamp as session
-    git = lambda *a: subprocess.run(["git", "-C", str(log.parent), *a], capture_output=True,  # noqa: E731
+    base = next(d for d in log.parents if d.is_dir())   # a new log's folder may not exist yet
+    git = lambda *a: subprocess.run(["git", "-C", str(base), *a], capture_output=True,  # noqa: E731
                                     text=True).stdout.strip()
     top = git("rev-parse", "--show-toplevel")
     repo = pm.find_repo(log) or (Path(top) if top else None)
@@ -362,7 +365,9 @@ def main(argv: list[str]) -> int:
         q.setdefault("lane", pm.frontmatter(log.read_text(encoding="utf-8")).get("lane") or "")
     if not log.resolve().parent.parent.name == "readiness" and pm.blank(str(q.get("applies-to", ""))):
         q["applies-to"] = "1"  # one document, no candidates (questions_lint)
-    resume = None if errs or is_open else (recorded_block(log, amend) if amend else open_block(log, q))
+    # amend replaces a recorded block, an open one too (--open keeps it open); a plain record fills the open
+    # entry it answers, a pause adds one
+    resume = None if errs else recorded_block(log, amend) if amend else None if is_open else open_block(log, q)
     if amend and not errs and not resume:
         errs = [f"bad-field: {log} has no {amend} to amend"]
     n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
@@ -426,12 +431,16 @@ def main(argv: list[str]) -> int:
         text = text + sep + persisted(q, n)
     before = log.read_text(encoding="utf-8") if log.is_file() else None
     had = set(questions_lint.lint(log)) if before is not None else set()
+    made = [d for d in reversed(log.parents) if not d.exists()]   # the folders a first record creates
+    log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(packet_head(text, str(q.get("round", ""))) if packet else text, encoding="utf-8")
     lerrs = questions_lint.lint(log)
     mine = [e for e in lerrs if e not in had and re.search(rf"\bQ{n}\b", e)]
     if mine:  # all or nothing: a finding on this question leaves the log as it was
         if before is None:
             log.unlink()
+            for d in reversed(made):
+                d.rmdir()
         else:
             log.write_text(before, encoding="utf-8")
         print(f"FAIL  Q{n} not recorded — {log} is unchanged; fix the body or the meta block and run again:")

@@ -39,7 +39,8 @@ Findings:
   untargeted           a question with no meta `targets:` naming the ids it clears (an ASM, an OPQ, a decision
                        PDC / SLD / SDC, or a rubric row); a review entry's target is its `from`, and an
                        intake question (an ops-lane kind: triage) makes the item, so it has none
-  bad-target           a target that is none of those, or an id the item's papers in this repo do not define
+  bad-target           a target that is none of those, or an id the item's papers in this repo do not define (an
+                       answered question of an earlier round is history: its ids may since be closed)
   unregistered-assumed a rests-on fact marked `[assumed]` that does not name its entry in the lane paper's
                        assumptions register (`[assumed: ASM-nn]`, references/assumptions.md)
   not-a-close          an `assumption` question option that is not a close
@@ -173,9 +174,13 @@ def lint(path: Path, review: bool = True) -> list[str]:
         errs += pm.check_stamp(fm, fm["skill"] if fm["skill"] in writers else writers[0])
     known, register = pm.lane_ids(path)
     rows = set(pm.check_rows(*pm.contract()["ids"]["checks"]))
+    current = current_round(blocks)
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
-        errs += target_problems(q, known, rows)
+        # an answered question of an earlier round is history: its targets were defined when it was recorded,
+        # and a later revise may close them (a settled OPQ is replaced everywhere it was cited)
+        settled = qid not in current and not pm.blank(fields.get("answer"))
+        errs += target_problems(q, None if settled else known, rows)
         errs += [f"unregistered-assumed: {qid} rests on {r['fact']!r} [assumed] — name its entry in the lane "
                  f"paper's assumptions register (`[assumed: ASM-nn]`, references/assumptions.md); an assumed fact "
                  f"never disappears with the answer" for r in pm.rests_on(fields.get("rests-on", ""))[0]
@@ -280,6 +285,19 @@ def lint(path: Path, review: bool = True) -> list[str]:
                 errs += pm.rule(g["review"]).review_problems(path, text, blocks)
                 errs += resolved_before_promote(path, text, blocks, g)
     return errs
+
+
+def current_round(blocks: list[dict]) -> set[str]:
+    """The questions of the log's current round: the trailing run of blocks that share the last block's round and
+    candidate (applies-to). A log's rounds follow one another in order, so a later stage's round 1 after an
+    earlier stage's round 2 is still the current one."""
+    key = lambda q: (str(q["fields"].get("round", "")).strip(), str(q["fields"].get("applies-to", "")).strip())
+    run: set[str] = set()
+    for q in reversed(blocks):
+        if run and key(q) != key(blocks[-1]):
+            break
+        run.add(q["id"])
+    return run
 
 
 def target_problems(q: dict, known: set[str] | None, rows: set[str]) -> list[str]:
