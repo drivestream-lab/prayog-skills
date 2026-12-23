@@ -28,11 +28,12 @@ Findings:
                        (an assumption question asked to it, closed confirmed or refuted with checked-by)
   unnamed-dependency   a `blocked` question does not name its dependency in
                        `blocks` (an item, task, pull request or repo it waits on)
-  bad-escalation-kind  a question raised on the lane's capped loop (round at the
-                       loop's max-rounds) names a kind that is not an escalation
-                       kind of that lane — it is an escalation whatever its label
+  bad-escalation-kind  the loop's escalation question (the one its judge's report
+                       names, or a question past the loop's cap plus the owner's
+                       extension) names a kind that is not an escalation kind of
+                       that lane — it is an escalation whatever its label
   policy-answered-escalation  an escalation (an `escalation: true` kind, or a
-                       question raised on a capped loop) answered by policy or by
+                       loop's escalation question) answered by policy or by
                        whoever is acting; only its owner answers it in person
                        (answered-by: owner)
   untargeted           a question with no meta `targets:` naming the ids it clears (an ASM, an OPQ, a decision
@@ -268,7 +269,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
         elif not dep and "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
         errs += pm.answered_by_problems(q)
-        errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop, report))
+        errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop, report, qid))
         errs += pm.policy_problems(fields, qid)
     for b in blocks:  # the owner answered on a role's behalf (a declaration): a role the registry lacks warns
         pm.role_warning(str(b["fields"].get("declared-by") or ""), f"{b['id']} declared-by")
@@ -321,16 +322,28 @@ def resolved_before_promote(path: Path, text: str, blocks: list[dict], g: dict) 
             f"after promote, with the review of the promoted paper; until then each entry stays open"]
 
 
-def capped(fields: dict, loop: str | None, report: dict | None = None) -> str | None:
-    """The loop node when the question was raised on that loop at its cap: its round, counted as the loop's judge
-    counts it against max-rounds. A staged judge (its rule's round_at) counts within the stage, from its report;
-    a round the report does not record yet is not capped (the judge's own check holds the cap when it does)."""
+def capped(fields: dict, loop: str | None, report: dict | None = None, qid: str | None = None) -> str | None:
+    """The loop node when the question is raised on that loop as its owner's: the escalation question its judge's
+    report names (escalation.q), or a question past the loop's effective cap (max-rounds plus the rounds the owner
+    granted), its round counted as the judge counts it (a staged judge's round_at: within the stage). A routine
+    question of the cap round, or of a granted round, stays routine. A round the report does not record yet is
+    not past the cap (the judge's own check holds the cap when it does)."""
     rnd = re.match(r"\d+", fields.get("round", ""))
     if not (loop and rnd):
         return None
-    r: int | None = int(rnd.group(0))
+    report = report or {}
+    esc = report.get("escalation") if isinstance(report.get("escalation"), dict) else {}
+    if qid and esc.get("q") == qid:
+        return loop
+    r = int(rnd.group(0))
     validator = (pm.contract()["nodes"].get(loop) or {}).get("validator")
     mod = pm.rule(validator) if validator else None
     if hasattr(mod, "round_at"):
-        r = mod.round_at(report or {}, r)
-    return loop if r is not None and r >= pm.loop_cap(loop) else None
+        at = mod.round_at(report, r)
+        if at is None:
+            return None
+        r, extra = at
+    else:
+        extra = pm.granted([h for h in report.get("history") or [] if isinstance(h, dict)
+                            and isinstance(h.get("round"), int) and h["round"] < r])
+    return loop if r > pm.loop_cap(loop) + extra else None

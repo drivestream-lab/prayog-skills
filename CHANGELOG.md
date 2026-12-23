@@ -9,6 +9,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.0-rc.9.2] — 2026-12-22
 
+### Fixed — at the cap only the escalation question is the owner's; granted rounds run on
+
+- The question rule took every question of the cap round, and of every round the owner granted (`extend`), as an
+  escalation: each was forced to the loop's escalation kind and answered by the owner in person. It now matches
+  the judge: the escalation question is the one the report names (`escalation.q`), plus any question past the
+  effective cap (`max-rounds` plus the rounds granted, `pm.granted`, shared with `check_escalation`). A routine
+  question of the cap round or of a granted round stays routine.
+
 ### Fixed — a staged loop's cap counts the round within its stage
 
 - A question's round is the log's overall round; the staged judges (`/run-readiness`, `/review-solution`) count

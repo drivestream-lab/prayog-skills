@@ -304,11 +304,13 @@ asked again in a later round (§ Asking 7).
 
 **Escalations are answered by their owner in person, never by a policy or by
 whoever is acting.** An escalation is every kind marked `escalation: true` in
-the contract's `decision_kinds`, and **any question raised on a capped loop** (the round, counted
-as its judge counts it — within the stage for a staged judge — has reached its cap, contract `steps.<judge>.loop`), whatever kind its record names:
-a loop at its cap waits for its owner, so a review that keeps failing can
-never run on unattended. On a capped loop the kind is the loop's own
-(`loop.kind`, an escalation kind of that lane). `prayog lint questions`, `prayog ask` and
+the contract's `decision_kinds`, and **the loop's escalation question** — the one its judge asks when the
+loop would go round again at its cap (`escalation.md`), whatever kind its record names: a loop at its cap
+waits for its owner, so a review that keeps failing can never run on unattended. Its kind is the loop's own
+(`loop.kind`, an escalation kind of that lane). The cap is the loop's `max-rounds` (contract
+`steps.<judge>.loop`) plus the rounds the owner granted (`extend`), its rounds counted as the judge counts
+them (within the stage for a staged judge). A routine question asked in the cap round or in a granted round
+stays routine; a question past the cap has no round to belong to and is an escalation. `prayog lint questions`, `prayog ask` and
 the judges' `check_escalation` refuse an escalation answered any other way
 (`policy-answered-escalation`) or labelled with a routine kind on a capped
 loop (`bad-escalation-kind`).

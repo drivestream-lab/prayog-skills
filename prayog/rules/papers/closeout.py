@@ -87,7 +87,7 @@ def question_problems(paths: list[Path], repo: Path, rerun: str = "/close-wave")
         report = pm.loop_report(p, loop) if loop else {}
         for b in pm.question_blocks(p.read_text(encoding="utf-8")):
             f, rel = b["fields"], p.resolve().relative_to(repo.resolve()).as_posix()
-            esc = (pm.decision_kind(f.get("kind", "")) or {}).get("escalation") or questions_lint.capped(f, loop, report)
+            esc = (pm.decision_kind(f.get("kind", "")) or {}).get("escalation") or questions_lint.capped(f, loop, report, b["id"])
             if not f.get("answer") and esc:
                 dk = pm.decision_kind(f.get("kind", "")) or {}
                 errs.append(f"open-escalation: {rel} {b['id']} ({f.get('kind')}) is unanswered — the "
@@ -95,7 +95,7 @@ def question_problems(paths: list[Path], repo: Path, rerun: str = "/close-wave")
                             f"{dk.get('mention', 'decider')} team), then re-run {rerun}")
             elif not f.get("answer") and pm.is_blocking(f):
                 errs.append(f"unanswered-blocking-question: {rel} {b['id']} — answer it, then re-run {rerun}")
-            errs += [f"{e} ({rel})" for e in pm.escalation_problems(f, b["id"], capped_loop=questions_lint.capped(f, loop, report))]
+            errs += [f"{e} ({rel})" for e in pm.escalation_problems(f, b["id"], capped_loop=questions_lint.capped(f, loop, report, b["id"]))]
     return errs
 
 

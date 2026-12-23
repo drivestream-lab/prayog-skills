@@ -212,14 +212,17 @@ def stage_round(m: dict) -> int:
     return rounds_on([h for h in m.get("history") or [] if isinstance(h, dict)], n)
 
 
-def round_at(m: dict, r: int) -> int | None:
-    """Overall round r (a question's `round`) counted the way the cap counts it: within its candidate, a
-    consistency round not spent (rounds_on). None for a round the report does not record yet."""
+def round_at(m: dict, r: int) -> tuple[int, int] | None:
+    """Overall round r (a question's `round`) as the judge counts it against its cap: (its round within its
+    candidate, a consistency round not spent (rounds_on); the extra rounds the owner granted before it, as
+    check_escalation counts them). None for a round the report does not record yet."""
     hist = [h for h in m.get("history") or [] if isinstance(h, dict)]
     if r == m.get("round"):
-        return stage_round(m) - (m.get("consistency") is True)
+        return stage_round(m) - (m.get("consistency") is True), pm.granted(hist)
     i = next((i for i, h in enumerate(hist) if h.get("round") == r), None)
-    return None if i is None else rounds_on(hist[:i], judged(hist[i])) - (hist[i].get("consistency") is True)
+    if i is None:
+        return None
+    return rounds_on(hist[:i], judged(hist[i])) - (hist[i].get("consistency") is True), pm.granted(hist[:i])
 
 
 def listed(m: dict, key: str) -> list:

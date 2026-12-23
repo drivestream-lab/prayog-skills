@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions', 'open_blocking', 'unanswered', 'gate_question_logs', 'stage_rounds', 'judge_loop', 'unowned_questions', 'consumer_fits',
+    'answered_questions', 'open_blocking', 'unanswered', 'gate_question_logs', 'stage_rounds', 'granted', 'judge_loop', 'unowned_questions', 'consumer_fits',
 ]
 
 
@@ -102,7 +102,7 @@ def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: 
     loop, so it is an escalation of the loop's kind whatever kind its record names."""
     errs: list[str] = []
     extended = [h for h in hist if h.get("choice") == "extend"]
-    effective = cap + sum(int(h.get("extra_rounds") or 0) for h in extended)
+    effective = cap + granted(hist)
     esc = m.get("escalation") if isinstance(m.get("escalation"), dict) else None
     if looping and rnd >= effective and esc is None:
         errs.append(f"unescalated-exhaustion: round {rnd} of {effective} would loop again; ask the owner the "
@@ -186,6 +186,12 @@ def gate_question_logs(gate: str, item: str, contract: str = "") -> list[str]:
     return [str(a["path"]).replace("{id}", item).replace("{contract}", contract)
             for name, a in pm.contract()["artifacts"].items()
             if name.endswith("-questions") and a.get("drop-at") == gate]
+
+
+def granted(hist: list[dict]) -> int:
+    """The extra rounds the owner granted at the cap (history rounds whose choice was extend): the loop's
+    effective cap is max-rounds plus these."""
+    return sum(int(h.get("extra_rounds") or 0) for h in hist if isinstance(h, dict) and h.get("choice") == "extend")
 
 
 def stage_rounds(hist: list[dict], stage: str) -> list[dict]:
