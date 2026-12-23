@@ -985,7 +985,7 @@ autonomy:
 # default is fix-and-resume: someone fixes it directly (a label, an answer, a
 # file → commit, push) or fixes the agent, and the agent re-reads state and
 # continues. `hold` (a source label on the item) pauses it: skills check it at
-# start and before each forge action; on a pull request it blocks the merge
+# start and before each forge action; it blocks a PR's merge
 # (the `prayog` check).
 stops:
   comment: required
@@ -1443,7 +1443,7 @@ bindings:
       - { name: attr/performance, color: D4C5F9, description: attribute performance, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: attr/docs, color: D4C5F9, description: attribute docs, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action; on a pull request it blocks the merge, set_by: anyone, target: item, profiles: [meta-pm, solution-design, app] }
+      - { name: hold, color: D73A4A, description: "pauses the item: skills check it at start and before each forge action; it blocks a PR's merge", set_by: anyone, target: item, profiles: [meta-pm, solution-design, app] }
       - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it (not an author); removed on any push, set_by: non-author, cleared_by: prayog, target: pr, profiles: [app] }
       - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label) by someone who is not an author of the closeout PR, set_by: non-author, target: pr, profiles: [app] }
     # Code owners per repo role: review routing only. The setup renders
