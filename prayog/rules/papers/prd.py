@@ -53,6 +53,8 @@ Findings:
                              without a bound
   decision-without-question  an outline / readiness / owner (decision packet) decision with no Q id
   outline-answer-lost        an outline question not carried into decisions
+  outline-amended            an outline question added after this candidate (a reshape amended the outline) has
+                             no decision; the revise carries it
   unasked-owner-decision     a decision of a kind its owner must make (contract
                              decision_kinds, ask: always) that the owner did not
                              make; in candidate 2, a `write-prd-red` decision is
@@ -625,7 +627,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             listed = set(m.get("outline_questions") or []) if isinstance(m.get("outline_questions"), list) else set()
             for q in (om or {}).get("questions") or []:   # the outline as it stands: amended after a reshape too
                 if isinstance(q, dict) and q.get("id") and q["id"] not in carried | listed:
-                    errs.append(f"outline-answer-lost: outline {q['id']} has no decision")
+                    errs.append(f"outline-amended: outline {q['id']} came after this candidate and has no decision "
+                                f"— the revise carries it (a decision with that q, source_stage outline)")
             outline_scp = {i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)}
             for it in (pscope or {}).get("in") or []:
                 if isinstance(it, dict) and it.get("id") not in outline_scp \

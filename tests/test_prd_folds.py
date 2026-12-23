@@ -198,7 +198,9 @@ class StaleAfterReshape(unittest.TestCase):
             q.update(id="Q10", answer="A — keep the hold")
             m["questions"].append(q)
         self.edit(self.docs / "outline" / "INIT-FX-030.md", ask)
-        self.assertIn("outline-answer-lost: outline Q10 has no decision", self.new())
+        self.assertTrue([e for e in self.new() if e.startswith("outline-amended: outline Q10 came after")], self.new())
+        report = self.docs / "readiness" / "INIT-FX-030" / "report.md"
+        self.assertFalse([e for e in readiness_lint.lint(report) if "outline-amended" in e])
 
     def test_a_reshape_sends_its_answers_to_the_revise(self) -> None:
         log = self.docs / "readiness" / "INIT-FX-030" / "questions.md"

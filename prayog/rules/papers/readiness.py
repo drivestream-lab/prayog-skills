@@ -464,9 +464,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 errs.append(f"unasked-owner-decision: candidate {n} {d.get('id')} ({d.get('kind')}) is owned by "
                             f"{kind['owner']} and no pending_decisions entry names its question")
 
-        # answer-unfolded is what this report sends the revise (write-prd's check holds it), not a finding to overrule
+        # what this report sends the revise (write-prd's check holds it) is no finding to overrule: the answers it
+        # sends back, and the outline questions a reshape added after the candidate
         findings = [f for f in prd_lint.lint(cfile) + prd_lint.cross_prd(cfile)[0]
-                    if not f.startswith("answer-unfolded:")]
+                    if not f.startswith(("answer-unfolded:", "outline-amended:"))]
         linted[n] = findings
         for f in findings:
             rid = LINT_ROW.get(f.split(":", 1)[0])
@@ -591,7 +592,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     outline = pm.docs_root(path) / "docs" / "outline" / f"{own}.md"
     om = pm.manifest(outline.read_text(encoding="utf-8"))[0] if outline.is_file() else None
     in_outline = {str(q.get("carried_from")) for q in (om or {}).get("questions") or [] if isinstance(q, dict)}
-    supersede = []
+    supersede, carried_up = [], []    # carried_up: this round's answers the outline has carried since
+    this_round = questions_lint.current_round(qblocks)
     for q in qblocks:
         sup = str(q["fields"].get("supersedes") or "").strip()
         if not sup or pm.blank(q["fields"].get("answer")):
@@ -601,7 +603,12 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                         f"question whose decision this answer changes")
         elif f"readiness {q['id']}" not in in_outline:
             supersede.append(f"{q['id']} ({sup})")
+        elif q["id"] in this_round:
+            carried_up.append(q["id"])
+    reshaped = (m.get("recommend") or {}).get("action") == "reshape" and bool(carried_up)
     if refuted or supersede:  # the shape rests on what the evidence or the PM changed: reshape it
+        need = ("reshape", None)
+    elif reshaped:  # this report reshaped and the outline now carries it: the reshape stands (the revise is next)
         need = ("reshape", None)
     elif blocking_open:
         need = ("answer-questions", latest)
