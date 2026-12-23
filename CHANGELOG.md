@@ -16,9 +16,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A reshape routes upstream.** After `/run-readiness` reshapes, NEXT names `/write-outline`, then `/write-prd`
   (the revise), then `/run-readiness`. Before, the decision packet made the step after look reached, and NEXT
   skipped the reshape.
-- **A stale candidate is refused after a reshape.** A candidate is checked against the outline as it stands, and
-  each outline question needs a decision (`outline-answer-lost`). A reshape sends its readiness answers to the
-  revise (`answer-unfolded`).
+- **A stale candidate is refused after a reshape.** A candidate is checked against the outline as it stands: an
+  outline question the reshape added needs a decision (`outline-amended`), and a reshape sends its readiness
+  answers to the revise (`answer-unfolded`). The readiness judge leaves both to the revise's check.
+- **A reshape the outline has since carried stands.** Once the outline carries the round's reshaping answer, the
+  reshape report still passes (it was refused `wrong-next-step`), so NEXT goes on to `/write-prd`.
 - **An uncarried reshape answer is refused.** A readiness answer with `supersedes: outline Q<n>` that no outline
   question carries (`carried_from`) is refused by `prayog lint outline` (`uncarried-reshape`).
 - **The person an agent worked for is credited.** The `uncredited` warning compares a commit's identities (its
