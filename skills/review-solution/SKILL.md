@@ -50,7 +50,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | the code of the impacted and out repos (`prayog-skills/references/code-access.md`), the catalog | context | the repos beside this one |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §

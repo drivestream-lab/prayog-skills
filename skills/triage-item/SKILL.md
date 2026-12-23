@@ -154,7 +154,7 @@ Attributes (zero or more): `security`, `performance`, `infrastructure`,
 `docs`.
 
 Each kind's path is its graph in `workflow.yaml`; this skill names no step
-after it (the next steps do, `next-step.md` § End).
+after it (its check's Next line does, `next-step.md` § End).
 
 ## Outputs
 

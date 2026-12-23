@@ -45,7 +45,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): each one this repo provides or consumes in the signed solution | no | its provider's integration branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 Every contract this repo provides or consumes in the signed solution is required (`ungrounded-contract`); a

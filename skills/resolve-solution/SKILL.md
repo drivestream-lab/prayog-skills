@@ -7,7 +7,7 @@ description: >-
   solution — every gap the chosen design leaves open and everything the lanes
   after the gate will need, put one at a time with a recommendation, pros and
   cons. The skill records each answer and the review, and folds none. Use when
-  the next steps names it.
+  a step's Next line names it.
 disable-model-invocation: true
 ---
 

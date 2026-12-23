@@ -38,9 +38,9 @@ def closeouts(item: str, repo: Path) -> dict[int, Path]:
 def upstream_receipt(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     """The upstream gates' receipt fact readable from the tree (pm.gate_upstream): their papers are dropped. (A merged
     pull request is prayog receipt's, read from the forge.)"""
-    from prayog.commands.frontier import Frontier
+    from prayog.item_facts import ItemFacts
     return [f"undropped-papers: {d} should have left with the {up} gate — drop it through a pull request"
-            for up in pm.gate_upstream(gate, kind, Frontier(repo, item, kind).cond)
+            for up in pm.gate_upstream(gate, kind, ItemFacts(repo, item).holds)
             for d in pm.gate_drops(up, item, kind, repo)[0]]
 
 

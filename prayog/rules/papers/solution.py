@@ -265,7 +265,7 @@ RETURNED = "returned: the promoted solution was judged major — candidate 1 aga
 
 
 def stale(path: Path) -> str:
-    """For the walk (prayog check reached_nodes, the frontier's why): why a paper of an earlier pass counts for
+    """For the walk record (prayog check <gate> --record, through reached_nodes): why a paper of an earlier pass counts for
     nothing — '' when it is this pass's."""
     return f"{RETURNED}; {path.name} is of the pass before, written again in this one" if superseded(path) else ""
 

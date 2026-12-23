@@ -129,20 +129,22 @@ class SpecLaneTest(unittest.TestCase):
 
     def test_next_block_follows_the_workflow(self) -> None:
         from prayog import manifest as pm
-        review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
-        self.assertEqual(review[0], f"Next: /resolve-spec {ID} — tech-lead, this repo")
-        self.assertEqual(pm.next_step("resolve-spec", "pass", ID)[0],
-                         f"Next: /commit-workspace → /open-pr → design-decider approves the spec pull request "
-                         f"→ /sync-board → /plan-build {ID} (tech-lead)")
-        self.assertEqual(review[1], f"Also: /ground-solution {ID} — in fx-web")
-        self.assertEqual(review[2], "Notes: S8 should-fix")
-        self.assertEqual(pm.next_step("review-spec", "failed", ID), [f"Next: nothing for {ID} in this repo"])
-        judge = pm.next_step("write-tests", "pass", ID)
+        api = Path("/nowhere/fx-api/docs/spec") / ID / "review.md"
+        meta = Path("/nowhere/fx-meta/docs/outline") / f"{ID}.md"
+        review = pm.next_step("review-spec", "pass", ID, path=api, others=["fx-web"], notes=["S8 should-fix"])
+        self.assertEqual(review, [f"Next: /resolve-spec {ID} in fx-api — /review-spec pass; S8 should-fix; "
+                                  f"also /ground-solution {ID} in fx-web"])
+        self.assertEqual(pm.next_step("resolve-spec", "pass", ID, path=api),
+                         [f"Next: /commit-workspace in fx-api → /open-pr → design-decider approves the spec pull "
+                          f"request → /sync-board → /plan-build {ID} — /resolve-spec pass"])
+        self.assertEqual(pm.next_step("review-spec", "failed", ID, path=api),
+                         [f"Next: nothing for {ID} in fx-api — /review-spec failed"])
+        judge = pm.next_step("write-tests", "pass", ID, path=api)
         self.assertIn("in a new chat or a sub-agent", judge[0])
-        self.assertEqual(pm.next_step("ground-solution", "pass", ID),
-                         [f"Next: /commit-workspace → /write-spec {ID} — tech-lead, this repo"])
-        outline = pm.next_step("write-outline", "pass", ID)[0]
-        self.assertEqual(outline, f"Next: /commit-workspace → /write-prd {ID} — product-manager, this repo")  # no gate
+        self.assertEqual(pm.next_step("ground-solution", "pass", ID, path=api),
+                         [f"Next: /write-spec {ID} in fx-api — /ground-solution pass"])
+        outline = pm.next_step("write-outline", "pass", ID, path=meta)
+        self.assertEqual(outline, [f"Next: /write-prd {ID} in fx-meta — /write-outline pass"])  # no gate
 
     def test_other_repos_are_programme_repos_only(self) -> None:
         from prayog import manifest as pm

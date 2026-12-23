@@ -218,7 +218,7 @@ Follow `prayog-skills/references/next-step.md` § End.
 | the candidates, the readiness report, the evaluation and its `promote_decision` (promote); the live PRD, the report and the decision packet (fold); `docs/readiness/{id}/questions.md` with every `blocks: true` row answered | context | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Outputs

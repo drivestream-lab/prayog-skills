@@ -7,7 +7,7 @@ description: >-
   that differs in shape (other repos, other interfaces or contracts, another
   data owner) — or, when no design is stronger, the no-rival record that shows
   the attacks that failed. Revise candidate 2 when its judge sends it back. Use
-  when the next steps names it.
+  when a step's Next line names it.
 disable-model-invocation: true
 ---
 
@@ -43,7 +43,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | the code of the impacted repos, where an attack rests on it | context | `prayog-skills/references/code-access.md` |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ### Read scope

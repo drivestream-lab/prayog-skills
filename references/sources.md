@@ -27,8 +27,8 @@ commit its gate merged — never from a working tree, a lane or work branch,
   `git -C <repo> show <branch>:<path>`.
 - `prayog upstream <step> <id> [--contract CTR]` checks it, and prints one
   `source:` line per paper read (artifact, repo, path, the branch's commit):
-  the rows to record. `prayog claim` runs it, so a step never starts without
-  its upstream; every gate runs it again. It refuses `unsigned-upstream` (not
+  the rows to record. Every step's start runs it (`next-step.md` § Start), so a
+  step never starts without its upstream; every gate runs it again. It refuses `unsigned-upstream` (not
   on the integration branch) and `stale-upstream` (the commit you recorded no
   longer matches what the branch holds: re-read, revise, record the new commit).
 

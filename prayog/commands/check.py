@@ -46,12 +46,12 @@ JSON (schema_version 1):
    context: [the intake's context check and the context gaps, one line; none for a kind that brings no
    context]} — what the
    decider approves, as /open-pr writes it into the pull request's description; null on a step,
-   frontier: the item's frontier (bin/prayog frontier) after a PASS, or null,
    unchecked: [what this session could not read], record: the walk record (--record on a gate) or null}
-  On a PASS the text ends with the next steps from the frontier; a step's own
-  skill-to-skill Next line gives way to it; a gate's check states its facts and drops — the gate is signed
-  by its decider team approving the pull request's head after the drop (the --ref re-check at the drop's
-  head names that head).
+  On a step's PASS the text ends with `Commit first: <the step's uncommitted papers>` when there are some,
+  then one `Next: <command> in <repo> — <why>` line from the step's own handoff outcome through the contract
+  (references/next-step.md § End); `next` carries the same lines. A gate's check states its facts and
+  drops — the gate is signed by its decider team approving the pull request's head after the drop (the --ref
+  re-check at the drop's head names that head).
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
 When the item ticket carries the hold label (read through gh; contract
@@ -206,7 +206,8 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         if unread:
             return res | empty | {"verdict": "UNCHECKED", "findings": [], "unchecked": [unread]}
         return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
-                              "outcome": "failed" if errs else "pass"}
+                              "outcome": "failed" if errs else "pass",
+                              "next": [] if errs else pm.next_step(node, "pass", iid, path=repo, here=repo)}
     path, arts, problem = handoff_path(node, iid, repo, at)
     if problem:
         return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}
@@ -253,34 +254,44 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     lines = mod.after_pass(path) if not errs and hasattr(mod, "after_pass") else []
     art = pm.handoff_artifact(node, str(outcome or ""))
     fr = None
+    said = [ln for ln in lines if not ln.startswith(("Next:", "Handoff:"))]
     if not errs and outcome:  # the pull request's branches, from the contract (never typed in a manifest)
         kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
         head, base = pm.forge_refs(node, str(outcome), iid, kind_, {k: str(v) for k, v in (at or {}).items()} |
                                    ({"contract": str(m["contract"])} if m.get("contract") else {}), repo)
         if head and base:
-            lines = [*lines, f"Forge: {head} → {base}"]
+            said.append(f"Forge: {head} → {base}")
             fr = {"head_ref": head, "base_ref": base}
+    if not errs and gate is None:  # the step's own ending: its papers to commit, then its one Next line
+        stage = m.get("stage") if m.get("stage") in (n.get("stages") or {}) else None
+        ends = [ln for ln in lines if ln.startswith("Next:")] or \
+            [ln for ln in pm.ending(path, node, iid, stage) if ln.startswith("Next:")]
+        said += commit_first(node, iid, repo) + ends[:1]
     return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
                           "outcome": outcome, "handoff": {"path": path.relative_to(repo).as_posix(), "artifact": art}
-                          if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")],
-                          "forge_refs": fr}
+                          if art else None, "next": said, "forge_refs": fr}
+
+
+def commit_first(node: str, iid: str, repo: Path) -> list[str]:
+    """`Commit first:` the step's papers git has not committed (its produces and handoff artifacts), or nothing."""
+    c = pm.contract()
+    n = c["nodes"].get(node) or {}
+    hf = n.get("handoff_from")
+    arts = [a for a in dict.fromkeys([*(n.get("produces") or []), *(hf.values() if isinstance(hf, dict) else [hf])])
+            if a in c["artifacts"]]
+    papers = [rel for a in arts for rel in pm.artifact_files(a, iid, repo) if pm.uncommitted(repo / rel)]
+    return [f"Commit first: {', '.join(dict.fromkeys(papers))} (/commit-workspace)"] if papers else []
 
 
 def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | None:
     """The gate after the node whose signed artifacts are on the branch it merges into, or None."""
-    try:
-        from prayog.commands import frontier
-        f = frontier.Frontier(repo, iid)
-        if not f.kind or f.kind not in pm.contract()["kind_graphs"]:
-            return None
-        f.graph = pm.contract()["kind_graphs"][f.kind]
-        from prayog import graph
-        for g in pm.gates():
-            if graph.ran_before(f.graph, node, g) and f.signed_on(g, repo, at or {}):
-                return g
-    except Exception:
+    from prayog.item_facts import ItemFacts
+    kind = pm.resolve_kind(repo, iid)[0]
+    if kind not in pm.contract()["kind_graphs"]:
         return None
-    return None
+    facts, flow = ItemFacts(repo, iid), pm.contract()["kind_graphs"][kind]
+    return next((g for g in pm.gates() if graph.ran_before(flow, node, g) and facts.gate_signed(g, repo, at or {})),
+                None)
 
 
 def stamp_skill(path: Path) -> str | None:
@@ -542,9 +553,9 @@ def render_text(r: dict) -> str:
     out += record_text(r.get("record"))
     if r["next"] or r["handoff"]:
         out.append("")
-        out += r["next"]
         if r["handoff"]:
             out.append(f"Handoff: {r['handoff']['path']} (manifest; {r['handoff']['artifact']})")
+        out += r["next"]
     return "\n".join(out)
 
 
@@ -607,8 +618,8 @@ def main(argv: list[str]) -> int:
             opts[flag] = args[i + 1]
             args = args[:i] + args[i + 2:]
     if len(args) == 1:  # the item is optional: inferred from the branch, else the only item here
-        from prayog.commands import frontier
-        found, choices = frontier.infer_item(Path(opts.get("--repo", ".")).resolve())
+        from prayog.item_facts import item_here
+        found, choices = item_here(Path(opts.get("--repo", ".")).resolve())
         if not found:
             print(f"Which item? {', '.join(choices) if choices else 'none found here'} — "
                   f"prayog check {args[0]} <id>")
@@ -644,33 +655,9 @@ def main(argv: list[str]) -> int:
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
-    if r["verdict"] == "PASS" and not opts.get("--ref") and r.get("kind") != "gate":
-        from prayog.commands import claim  # the step is done: its claim is released
-        claim.release(live, iid, node, opts.get("--contract") or _from_branch(live, iid, "contract"))
-    box = _frontier(live, iid, kind or opts.get("--kind")) if r["verdict"] == "PASS" and not opts.get("--ref") else None
-    if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now
-        r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
-    r["frontier"] = box
     r.setdefault("forge_refs", None)
     r["unchecked"] = ([unread] if unread else []) + (r.get("unchecked") or [])
-    print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
-          render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
+    print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else render_text(r))
     if r["verdict"] == "UNCHECKED":
         return pm.UNCHECKED_EXIT
     return 0 if r["verdict"] in ("PASS", "N/A") else 1
-
-
-def _frontier(repo: Path, iid: str, kind: str | None) -> dict | None:
-    """The item's frontier after this check (bin/prayog frontier), or None when it cannot be computed here."""
-    try:
-        from prayog.commands import frontier
-        fr = frontier.Frontier(repo, iid, kind).run()
-        return None if fr.get("error") else fr
-    except Exception:  # the check's own result stands; the box is extra
-        return None
-
-
-def _frontier_text(fr: dict, repo: Path | None = None) -> str:
-    from prayog.commands import frontier
-    me = frontier._git(repo, "config", "user.name") if repo else None
-    return frontier.render(fr, me=me or None)

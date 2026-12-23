@@ -11,7 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from prayog import manifest as pm  # noqa: E402
-from prayog.commands import frontier  # noqa: E402
 from prayog.rules.papers import intake as intake_lint  # noqa: E402
 sys.path.insert(0, str(ROOT / "tests"))
 from support import git  # noqa: E402
@@ -149,20 +148,6 @@ class IntakeTest(unittest.TestCase):
                             "--intake", str(self.path), "--kind", "initiative"], capture_output=True, text=True, env=env)
         self.assertIn(f"intake-digest: {intake_lint.digest(STORED)}", r.stdout, r.stdout + r.stderr)
         self.assertIn("context-check: complete", r.stdout)
-
-    def test_the_walk_reads_the_kind_from_the_intake_and_names_the_outline(self) -> None:
-        self.path.write_text(stamped(STORED))
-        fr = frontier.Frontier(self.repo, ID).run()
-        self.assertEqual(fr.get("kind"), "initiative", fr)
-        text = frontier.render(fr)
-        # /triage-item produces the intake (steps.triage-item.produces): uncommitted, it is committed first
-        self.assertIn("- Commit first: /triage-item changed docs/intake/", text)
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-qm", "triage")
-        text = frontier.render(frontier.Frontier(self.repo, ID).run())
-        self.assertIn(f"- Run /write-outline {ID}", text)
-        self.assertIn("- Done in the ops lane: /triage-item.", text)  # the lane before, closed in one line
-
 
 if __name__ == "__main__":
     unittest.main()

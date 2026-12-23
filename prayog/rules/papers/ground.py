@@ -264,7 +264,7 @@ def after_pass(path: Path) -> list[str]:
     m, own = pm.manifest(text)[0] or {}, path.parent.name
     repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
     outcome = (m.get("handoff") or {}).get("outcome", "")
-    return pm.next_step(SKILL, outcome, own,
+    return pm.next_step(SKILL, outcome, own, path=path,
                         others=pm.other_repos(pm.impacted(root, own), repo, m.get("programme_repos"), root=root,
                                               iid=own) if outcome == "pass" else None,
                         questions=f"docs/grounding/{own}/questions.md") + pm.handoff_line(SKILL, outcome, path)
@@ -317,7 +317,7 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
 
 def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm: dict) -> tuple[str, str]:
     """Where the spec lane stands and the one-line way out, from this repo's files alone (the walk record works
-    without the programme; the next steps, prayog frontier, reads the whole programme)."""
+    without the programme)."""
     findings = [f for c in checks for f in c["findings"]]
     gq = repo / "docs" / "grounding" / iid / "questions.md"
     sq = repo / "docs" / "spec" / iid / "questions.md"

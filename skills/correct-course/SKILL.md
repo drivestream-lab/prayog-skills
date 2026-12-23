@@ -22,7 +22,7 @@ that reopens. Never decide the change yourself — it is the owner's call.
 ## Start
 
 Follow `prayog-skills/references/next-step.md` § Start (the item comes from where
-you are). No claim: this skill opens a question, it does not do a step.
+you are). It checks no upstream: this skill opens a question, it does not do a step.
 
 ## Route
 
@@ -46,8 +46,8 @@ Every question this skill puts to the person is asked as
    recommendation), recorded in the log of the lane that reopens; it
    mentions the owner's team.
 4. Stop, and end the run as `prayog-skills/references/next-step.md` § End
-   defines, its next steps from `prayog frontier`: the item now shows the
-   question as blocking, and who answers it.
+   defines: the question stands blocking in the lane's log, naming who
+   answers it.
 
 ## Stamp
 

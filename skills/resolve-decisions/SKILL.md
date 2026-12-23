@@ -9,7 +9,7 @@ description: >-
   the gate will need, put one at a time with a recommendation, pros and cons.
   The owner accepts, picks another option, answers in their own words (on a
   role's behalf if they consulted it), or sends an entry back; the skill
-  records each answer and folds none. Use when the next steps names it.
+  records each answer and folds none. Use when a step's Next line names it.
 disable-model-invocation: true
 ---
 

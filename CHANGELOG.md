@@ -9,6 +9,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.0-rc.9.2] — 2026-12-22
 
+### Changed — NEXT comes from the step that ran; the frontier and claims are removed
+
+prayog gives paper shapes, the checks that guarantee them, and the gates where people sign; the person or agent
+using it does the delivery and decides what runs when. The frontier had become an orchestrator: it inferred the
+item's state from file times, rounds, claims and loops, and a live walk found many wrong routings from it.
+
+- **NEXT is one line, from the step that just ran.** On PASS, `prayog check <step> <id>` ends with
+  `Commit first: <the step's uncommitted papers>` when there are some, then one
+  `Next: <command with the id> in <repo> — <why>` line. The command is the step's own handoff outcome through the
+  contract (a chain through `/commit-workspace → /open-pr →` a gate stays one line); the why is the outcome and the
+  paper's own reason (a judge's failing rows and its reasons). The JSON `next` carries the same lines; the
+  `frontier` key is gone. Nothing is inferred: no file or commit times, no Loop / Pending / Done lists.
+- **`prayog frontier` is removed.** What some checks needed from it is kept in `prayog/item_facts.py`, named for
+  what it is: `ItemFacts.holds` (a kind-graph condition, for the upstream checks), `gate_signed` (a gate's papers on
+  the branch it merges into), `wave_waits`, `unmerged_tasks` and `wave_closed` (build follows the signed plan's wave
+  order) and `item_here` (the item from the branch or the repo). `pm.setup_needed` (only the frontier read it) is
+  removed.
+- **`prayog claim` is removed.** A claim lived in one checkout's git config, so another clone never saw it: it could
+  not stop two people starting one step. Its two real guarantees move to `prayog upstream <step>`, which every
+  step's Start runs (`references/next-step.md` § Start): an unsigned or stale upstream is refused, and so is a lane
+  step on any branch but its lane's (`wrong-branch`, naming the lane's branch). The item id is optional there, as in
+  `prayog check`.
+- **A check judges a paper against the inputs it had.** The readiness rule no longer keeps a committed reshape
+  report standing once the outline carried its answer, and no longer leaves `outline-amended` to the revise: both
+  existed only because the frontier re-ran every step's check against later papers. The round cap and the
+  escalation are unchanged.
+
 ### Fixed — walk 1 (peela) scripts: the PM lane's checks and routing
 
 - **A closed id no longer blocks the check.** An answered question of an earlier round is history: its
@@ -18,9 +45,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   skipped the reshape.
 - **A stale candidate is refused after a reshape.** A candidate is checked against the outline as it stands: an
   outline question the reshape added needs a decision (`outline-amended`), and a reshape sends its readiness
-  answers to the revise (`answer-unfolded`). The readiness judge leaves both to the revise's check.
-- **A reshape the outline has since carried stands.** Once the outline carries the round's reshaping answer, the
-  reshape report still passes (it was refused `wrong-next-step`), so NEXT goes on to `/write-prd`.
+  answers to the revise (`answer-unfolded`). The readiness judge leaves `answer-unfolded` to the revise's check.
 - **An uncarried reshape answer is refused.** A readiness answer with `supersedes: outline Q<n>` that no outline
   question carries (`carried_from`) is refused by `prayog lint outline` (`uncarried-reshape`).
 - **The person an agent worked for is credited.** The `uncredited` warning compares a commit's identities (its
@@ -38,7 +63,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   check holds it, so the judge no longer reports it as `lint-overruled`.
 - **`--help` prints help.** `prayog lint <paper> --help` prints the paper's rules (it gave a traceback), and
   `prayog stamp --help` prints its usage (it was refused).
-- **A lint prints no `Next:` line.** Only `prayog check` (the frontier) names the next step.
+- **A lint prints no `Next:` line.** Only `prayog check` names the next step.
 
 ### Fixed — at the cap only the escalation question is the owner's; granted rounds run on
 

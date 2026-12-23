@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "eval"))
 sys.path.insert(0, str(ROOT / "tests"))
-from prayog.commands import frontier
 import planted  # noqa: E402
 from prayog import manifest as pm
 from prayog.rules.gates import prd as prd_gate
@@ -132,52 +131,41 @@ class Gate(Base):
 
 
 class NextSteps(Base):
-    def test_after_promote_the_next_step_is_the_owners_review(self):
-        from test_frontier import git as fgit, repo
-        (self.d / "w").mkdir()
-        meta = repo(self.d / "w", "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
-        fgit(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+    def meta(self) -> Path:
+        """The workspace as a committed meta repo on the item's work branch."""
+        meta = self.d / "w" / "fx-meta"
+        meta.mkdir(parents=True)
+        git(meta, "init", "-q", "-b", "develop")
+        (meta / ".prayog").mkdir()
+        (meta / ".prayog" / "programme.json").write_text('{"branches": {"integration": "develop"}}\n')
+        git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
-        fgit(meta, "add", "-A")
-        fgit(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
-        box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
-        self.assertIn("Run /resolve-decisions INIT-FX-030", box)
-        self.assertIn("in person — a human skill", box)
+        git(meta, "add", "-A")
+        git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
         return meta
 
-    def test_an_uncommitted_review_names_resolve_decisions_and_its_papers(self):
-        """The commit line names the step that changed the papers, not the step that owns the PRD; once the
-        PRD records the review, /resolve-decisions is done in the lane."""
-        meta = self.test_after_promote_the_next_step_is_the_owners_review()
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
-                               "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
-                               + GAP_ENTRY)
-        self.record()
-        shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
-        box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
-        self.assertIn(f"- Commit first: /resolve-decisions changed docs/prd/{ID}.md, "
-                      f"docs/readiness/{ID}/decisions.md", box)
-        self.assertNotIn("Run /resolve-decisions", box)
-        self.assertIn("/resolve-decisions.", box.split("- Done in the pm lane: ")[1])
-        # the judge reads the reviewed PRD at its own stage before the fold; the gate is not next
-        self.assertIn("- Then run /run-readiness INIT-FX-030 in fx-meta", box)
-        self.assertNotIn("/open-pr INIT-FX-030", box)
+    def ending(self, step: str, meta: Path) -> list[str]:
+        from prayog.commands import check
+        return check.check(step, ID, meta)["next"]
 
-    def test_a_packet_left_untracked_after_the_prd_is_committed_is_still_a_commit(self):
-        """No step's check owns the packet: whatever paper of the item is uncommitted is a commit first, named
-        by the step that wrote it."""
-        meta = self.test_after_promote_the_next_step_is_the_owners_review()
+    def test_after_promote_the_next_step_is_the_owners_review(self):
+        meta = self.meta()
+        self.assertEqual([ln.split(" — ")[0] for ln in self.ending("write-prd", meta)],
+                         [f"Next: /resolve-decisions {ID} in fx-meta"])
+
+    def test_an_uncommitted_review_is_a_commit_first_then_the_judge(self):
+        """The step's own papers git has not committed come before its Next line; the judge reads the reviewed PRD
+        at its own stage before the fold; the gate is not next."""
+        meta = self.meta()
         self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
                                + GAP_ENTRY)
         self.record()
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
-        from test_frontier import git as fgit
-        fgit(meta, "add", f"docs/prd/{ID}.md")
-        fgit(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "the reviewed PRD only")
-        box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
-        self.assertIn(f"- Commit first: /resolve-decisions changed docs/readiness/{ID}/decisions.md in fx-meta", box)
-        self.assertNotIn("- Run /open-pr", box)  # the commit comes first
+        got = self.ending("resolve-decisions", meta)
+        self.assertEqual(got[-2], f"Commit first: docs/readiness/{ID}/decisions.md (/commit-workspace)", got)
+        self.assertTrue(got[-1].startswith(f"Next: /run-readiness {ID} promoted in fx-meta"), got)
+        self.assertNotIn("/open-pr", got[-1])
 
 
 ENTRY = """

@@ -1,5 +1,5 @@
 """A step's upstream (references/sources.md § Upstream): the gates that sign what the step consumes, derived from the
-contract's `consumes`, and the one check every handover runs — at the step's start (prayog claim, prayog upstream)
+contract's `consumes`, and the one check every handover runs — at the step's start (prayog upstream)
 and at its gate. Each upstream paper is read on its repo's integration branch (pm.integration_ref), never a working
 tree or another branch; a paper the step's own gate signs or drops is the lane's own, never upstream."""
 from __future__ import annotations

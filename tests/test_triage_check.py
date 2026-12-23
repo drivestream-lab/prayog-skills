@@ -207,24 +207,6 @@ class TriageCheck(unittest.TestCase):
             self.assertEqual(rec.returncode, 0, rec.stdout + rec.stderr)
             self.assertTrue((repo / "docs" / "intake" / ID / "questions.md").is_file())
 
-    def test_the_frontier_takes_the_kind_from_the_forge_triage_record(self) -> None:
-        """T12: before any paper is stamped, the frontier found no kind although the intake issue had the stamp."""
-        with tempfile.TemporaryDirectory() as d:
-            repo = Path(d) / "acme-meta"
-            repo.mkdir()
-            git(repo, "init", "-q")
-            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
-            issue = {"number": 11, "body": f"the ask {MARKER}", "labels": [{"name": "kind/initiative"}],
-                     "repository": {"nameWithOwner": "acme/acme-meta"}}
-            script = (f"if args[:2] == ['search', 'issues']:\n    print(json.dumps([{json.dumps(issue)}]))\n"
-                      f"elif args[:2] == ['issue', 'view']:\n"
-                      f"    print(json.dumps({{'comments': [{{'body': {comment(STAMP)!r}}}]}}))\n"
-                      f"else:\n    sys.exit(1)\n")
-            r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "frontier", ID, "--repo", str(repo),
-                                "--json"], capture_output=True, text=True,
-                               env={**os.environ, **fake_gh(Path(d), script)})
-            self.assertEqual(json.loads(r.stdout).get("kind"), "initiative", r.stdout + r.stderr)
-
     def test_a_session_that_reads_no_forge_says_not_checked(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d)

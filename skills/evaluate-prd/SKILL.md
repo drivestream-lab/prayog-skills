@@ -4,7 +4,7 @@ description: >-
   Compare the PRD candidates readiness passed, blind and row by row (E1–E5), recommend one,
   ask the PM the promote question and record the comparison and the PM's answer
   (promote_decision) at docs/readiness/{id}/evaluation.md. Never edits a candidate. Use
-  when the next steps names it.
+  when a step's Next line names it.
 disable-model-invocation: true
 ---
 
@@ -36,7 +36,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `outline` (`docs/outline/{id}.md`): the job and the success measure the rows compare against | no | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ### Read scope

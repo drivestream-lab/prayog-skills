@@ -66,18 +66,16 @@ class PullRequests(unittest.TestCase):
 
 
 class UncommittedPapers(unittest.TestCase):
-    def test_the_frontier_keeps_only_the_items_own_papers(self) -> None:
-        from prayog.commands import frontier
+    def test_commit_first_keeps_only_the_items_own_papers(self) -> None:
+        from prayog.commands import check
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d)
             git(repo, "init", "-q", "-b", "develop")
             for iid in (OLD, NEW):
                 (repo / "docs" / "prd").mkdir(parents=True, exist_ok=True)
                 (repo / "docs" / "prd" / f"{iid}.md").write_text("x")
-            f = frontier.Frontier.__new__(frontier.Frontier)
-            f.iid = OLD
-            paths, _ = f.uncommitted_papers(repo)
-            self.assertEqual(paths, [f"docs/prd/{OLD}.md"])
+            self.assertEqual(check.commit_first("write-prd", OLD, repo),
+                             [f"Commit first: docs/prd/{OLD}.md (/commit-workspace)"])
 
 
 if __name__ == "__main__":

@@ -118,7 +118,7 @@ def lint(path: Path) -> list[str]:
 
 
 def stale(path: Path) -> str:
-    """For the walk (prayog check reached_nodes, the frontier's why): an earlier pass's evaluation counts for
+    """For the walk record (prayog check <gate> --record, through reached_nodes): an earlier pass's evaluation counts for
     nothing."""
     return solution_lint.stale(path)
 

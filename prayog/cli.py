@@ -17,14 +17,12 @@ from pathlib import Path
 # command -> its module under prayog/
 COMMANDS = {
     "check": "commands.check",
-    "frontier": "commands.frontier",
     "ids": "commands.item_ids",
     "session": "commands.session",
     "delivery": "commands.delivery",
     "render-setup": "commands.render_setup",
     "stamp": "commands.stamp",
     "ask": "commands.ask",
-    "claim": "commands.claim",
     "send-back": "commands.send_back",
     "receipt": "commands.receipt",
     "upstream": "commands.upstream",

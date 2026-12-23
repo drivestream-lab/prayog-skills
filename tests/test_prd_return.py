@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from prayog.commands import check, frontier
+from prayog.commands import check
 from prayog.rules.papers import evaluate, prd, readiness
 
 FX = Path(__file__).resolve().parent / "fixtures"
@@ -77,8 +77,9 @@ class Walk:
         write_manifest(self.one, m)
         self.live.unlink()
 
-    def box(self) -> str:
-        return frontier.render(frontier.Frontier(self.meta, ID, "initiative").run())
+    def next_line(self, step: str) -> str:
+        """The step's own Next line (prayog check)."""
+        return [ln for ln in check.check(step, ID, self.meta)["next"] if ln.startswith("Next:")][0]
 
 
 class MajorReturnsAsCandidateOne(unittest.TestCase):
@@ -88,10 +89,10 @@ class MajorReturnsAsCandidateOne(unittest.TestCase):
             w.major()
             self.assertEqual(readiness.lint(w.report), [])
             w.commit("major")
-            box = w.box()
-            self.assertIn(f"- Run /write-prd {ID} in fx-meta", box)
-            self.assertNotIn("Run /write-prd fold", box)
-            self.assertNotIn("/open-pr", box.split("- Pending")[0])
+            line = w.next_line("run-readiness")
+            self.assertTrue(line.startswith(f"Next: /write-prd {ID} in fx-meta — "), line)
+            self.assertNotIn("fold", line.split(" — ")[0])
+            self.assertNotIn("/open-pr", line)
 
     def test_the_returned_candidate_restarts_the_walk_at_candidate_one(self):
         with tempfile.TemporaryDirectory() as d:
@@ -103,7 +104,7 @@ class MajorReturnsAsCandidateOne(unittest.TestCase):
             # the earlier pass's papers stay and count for nothing: candidate 2, the evaluation, the judgement
             self.assertEqual(check.reached_nodes("initiative", ID, w.meta)[-1], "write-prd@candidate-1")
             self.assertTrue(prd.superseded(w.two) and evaluate.stale(w.evaluation) and readiness.stale(w.report))
-            self.assertIn(f"- Run /run-readiness {ID} in fx-meta", w.box())
+            self.assertTrue(w.next_line("write-prd").startswith(f"Next: /run-readiness {ID} in fx-meta"))
 
     def test_a_candidate_two_and_an_evaluation_of_the_earlier_pass_are_drafted_again(self):
         with tempfile.TemporaryDirectory() as d:

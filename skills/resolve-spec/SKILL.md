@@ -6,7 +6,7 @@ description: >-
   on — every open assumption of a register, every open spike, every
   unanswered question (defaults too) and every `[assumed]` fact — and reviews
   the spec. The skill records each answer and the review; it decides nothing
-  for the owner. Use when the next steps names it.
+  for the owner. Use when a step's Next line names it.
 disable-model-invocation: true
 ---
 

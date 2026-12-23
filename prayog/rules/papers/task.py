@@ -61,7 +61,7 @@ in .github/prayog/policy.json). It refuses, naming what the task waits for:
                          spec and each contract it provides or consumes, on
                          their repos' integration branches
   wave-waiting           the signed plan orders the task's wave after a provider
-                         wave not closed yet (the frontier's plan_waits)
+                         wave not closed yet
   earlier-wave-open      a task of an earlier wave of this repo has not merged into
                          feature/{id}
 When the item ticket carries the hold label (read through gh), it prints only
@@ -368,7 +368,7 @@ def lint(path: Path) -> list[str]:
 def after_pass(path: Path) -> list[str]:
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     outcome = str((m.get("handoff") or {}).get("outcome") or "pass")
-    return pm.next_step(SKILL, outcome, path.parent.parent.name) + pm.handoff_line(SKILL, outcome, path)
+    return pm.next_step(SKILL, outcome, path.parent.parent.name, path=path) + pm.handoff_line(SKILL, outcome, path)
 
 
 # --- plan ----------------------------------------------------------------------
@@ -385,9 +385,9 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
     fl = flow(repo, kind)
     if fl == "none":
         return [], [f"wrong-flow: a {kind} item builds no tasks (kind_flows.{kind}.flow none)"]
-    from prayog.commands.frontier import Frontier
-    f = Frontier(repo, iid, kind)
-    refuse, _ = pm.upstream_refusals(SKILL, iid, repo, kind, f.cond)   # references/sources.md § Upstream
+    from prayog.item_facts import ItemFacts
+    f = ItemFacts(repo, iid)
+    refuse, _ = pm.upstream_refusals(SKILL, iid, repo, kind, f.holds)   # references/sources.md § Upstream
     refuse += waits(f, repo, iid, spec)
     needs = needed_contracts(repo, iid, task)
     who = mention(repo)
@@ -409,15 +409,15 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
 
 
 def waits(f, repo: Path, iid: str, spec: dict) -> list[str]:
-    """What the task waits for before it starts besides its upstream (the frontier's reads): its wave's place in the
-    signed plan, and every task of the repo's earlier waves merged."""
+    """What the task waits for before it starts besides its upstream: its wave's place in the signed plan, and every
+    task of the repo's earlier waves merged."""
     wave = spec.get("wave")
     out = []
-    got = f.plan_waits(repo, wave) if isinstance(wave, int) else []
+    got = f.wave_waits(repo, wave) if isinstance(wave, int) else []
     if got:
         out.append(f"wave-waiting: the signed plan orders {repo.name} W{wave} after {', '.join(got)} — not closed yet")
     open_ = [t for w in sorted(pm.item_waves(repo, iid)) if isinstance(wave, int) and w < wave
-             for t in f.open_tasks(repo, w)]
+             for t in f.unmerged_tasks(repo, w)]
     if open_:
         out.append(f"earlier-wave-open: {', '.join(open_)} of an earlier wave of {repo.name} has not merged into "
                    f"{base(iid)} — a wave starts once every task before it is merged")

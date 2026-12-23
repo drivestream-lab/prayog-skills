@@ -227,7 +227,7 @@ CASES = [
     ("prayog lint outline --help prints its rules", "prayog lint outline", ["--help"], "says:^(?![\\s\\S]*Traceback)[\\s\\S]*bad-intake-cite"),
     ("prayog lint readiness --help prints its rules", "prayog lint readiness", ["--help"], "says:^(?![\\s\\S]*Traceback)[\\s\\S]*bad-intake-cite"),
     ("prayog stamp --help prints its usage", "prayog stamp", ["--help"], "says:Usage: prayog stamp"),
-    # walk 1 (F40, F58): a lint printed its own "Next:" (stale after the commit, and unlike the frontier's)
+    # walk 1 (F40, F58): a lint printed its own "Next:" (stale after the commit, and unlike prayog check's)
     ("prayog lint prd names no next step of its own", "prayog lint prd", ["tests/fixtures/prd/INIT-FX-010/1.md"], "says:^(?![\\s\\S]*\\nNext:)[\\s\\S]*PASS"),
     ("prayog lint readiness names no next step of its own", "prayog lint readiness", ["tests/fixtures/walk/post-promote/docs/readiness/INIT-FX-030/report.md"], "says:^(?![\\s\\S]*\\nNext:)[\\s\\S]*PASS"),
 ]

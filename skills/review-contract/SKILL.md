@@ -40,7 +40,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | the programme's interface style rules, when it has them | context | the meta repo |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §

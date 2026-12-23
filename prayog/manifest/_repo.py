@@ -11,7 +11,7 @@ __all__ = [
     'IntegrationError', 'integration_name', 'integration_ref', 'fetch_integration', 'integration_files', 'find_repo', 'uncommitted', 'tree_at', 'off_path', 'item_waves',
     'item_flow', '_template_regex', 'confined', 'artifact_files', 'artifact_doc',
     'signed_paths', 'item_kind', 'kind_from_branch', '_git', 'kind_at', 'dropped_kind', 'resolve_kind',
-    'repo_role', 'optional_gate_off', '_instance_match', 'gate_drops', '_git_out', 'lane_driver',
+    'repo_role', 'optional_gate_off', '_instance_match', 'gate_drops', '_git_out',
     'docs_root',
 ]
 
@@ -416,24 +416,6 @@ def _git_out(repo: Path, *a: str) -> str | None:
     import subprocess
     r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
-
-
-def lane_driver(lane: str | None, repo: Path | None = None) -> str:
-    """Who drives a lane — human | agent: the repo's policy.json autonomy.authorize (governance), else the
-    contract's autonomy.authorize; the lane's own key wins over '*'."""
-    rules = []
-    if repo is not None:
-        try:
-            rules.append(json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
-                         .get("autonomy", {}).get("authorize") or {})
-        except (OSError, ValueError):
-            pass
-    rules.append(pm.contract()["autonomy"].get("authorize") or {})
-    for rule in rules:
-        for key in (lane, "*"):
-            if key and key in rule:
-                return str(rule[key])
-    return "human"
 
 
 def docs_root(path: Path) -> Path:

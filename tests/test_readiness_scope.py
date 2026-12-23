@@ -24,7 +24,7 @@ class ReadScope(unittest.TestCase):
 
     def test_another_skills_package_is_borrowed(self):
         for read in ("prayog-skills/skills/write-prd/SKILL.md", "prayog-skills/skills/write-outline/SKILL.md",
-                     "prayog-skills/tests/test_frontier.py", "docs/readiness/INIT-FX-031/report.md"):
+                     "prayog-skills/tests/test_check.py", "docs/readiness/INIT-FX-031/report.md"):
             with self.subTest(read):
                 self.assertTrue(scope([read])[0].startswith("borrowed-answer"), read)
 

@@ -40,7 +40,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes | this repo's integration branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
-`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+`prayog-skills/references/sources.md` § Upstream; `prayog upstream` refuses to start without them. Record each
 in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
@@ -51,7 +51,7 @@ Follow these steps in order. They are not advice.
    run (a pause, not a stop: no stop comment). Check it again before each
    forge action.
 2. **Upstream.** The wave closes from its upstream as signed on the
-   integration branch: the claim checks it (`prayog-skills/references/next-step.md`
+   integration branch: the start checks it (`prayog-skills/references/next-step.md`
    § Start); its refusal stops the run, and the fix it names is the way back.
 3. **The wave.** Read `docs/spec/{id}/manifest.yaml`: the wave's tasks and
    the `REQ-nn` each `implements`. A kind whose path writes no work-manifest
