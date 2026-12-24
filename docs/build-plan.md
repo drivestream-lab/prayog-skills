@@ -93,6 +93,7 @@ Each phase’s test plan names which layers it needs. A lower layer must pass be
 | Rule | Why |
 | --- | --- |
 | T3 runs use a fresh session per run, and the reviewing run never sees the case file or the fault’s description | A reviewer that has seen the answer proves nothing |
+| A review run is given a folder holding only the paper, the papers its header names, the context files, and the mounted harness | That is all a reviewing skill may read (SK-06). Until `record` exists, the set-up enforces it |
 | The model and coding tool used for T3 are written in the evidence file | A catch rate means nothing without them |
 | A failed T3 is fixed in the skill or the format, then all cases are run again, not only the failed one | A fix for one case often breaks another |
 | Held-back cases are run once, at the end of T3, and never looked at while fixing | They are the only check that the skill was not tuned to its own tests |
@@ -161,17 +162,17 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | 0.3 | Carry across `cli.py` with `check` and `checklist` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests | `prayog/cli.py`, `bin/prayog` |
 | 0.4 | Carry across the two skills and their tests, and add the tests for no paper path and no server name | `skills/`, `tests/test_skills.py` |
 | 0.5 | Add the constitution tests that can already pass: built-in modules only, network off, the command list, and the Cursor rule equal to the constitution | `tests/test_command.py` |
-| 0.6 | Add the test workflow, `VERSION`, a short `README.md` and the licence | `.github/workflows/test.yml` |
-| 0.7 | Write one decision file per agreed decision, from the design document’s decision tables | `docs/decisions/` |
+| 0.6 | Add the test workflow, `VERSION`, a short `README.md` and the licence, which is the MIT licence the repo already had | `.github/workflows/test.yml` |
+| 0.7 | Write one decision file per agreed decision, covering every decision the PRD relies on. The earlier design document is not in the repo and is not needed: these files replace it | `docs/decisions/` |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1 | Whole suite | All pass with the network off |
 | T2 | The 37 existing cases | Unchanged results |
 
-**Exit.** The suite passes. `prayog` accepts only `check` and `checklist`. Every file on the branch is named by the PRD’s project structure. A new session of Cursor and of Claude Code each shows the constitution loaded. No behaviour was added beyond the trial slice.
+**Exit.** The suite passes. `prayog` accepts only `check` and `checklist`. Every file on the branch is named by the PRD’s project structure. A new session of Cursor and of Claude Code each shows the constitution loaded. The command does nothing the trial slice did not do. Tests, documents and the layout of the test base did change.
 
-**Needs from the person.** Agreement to the PRD and this plan. Nothing else.
+**Needs from the person.** Agreement to the PRD and this plan, recorded in the phase’s evidence file with its date. Nothing else.
 
 ### Phase 1: scratch.1, a reviewed PRD on a hand-mounted programme
 
@@ -183,7 +184,9 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | --- | --- | --- |
 | 1.1 | `release.json` and the ship test | `tests/test_ship.py`: shipped files equal the list, no installer named |
 | 1.2 | `next` in its first form: from the papers present in this repo it names the skill, its inputs and where its output goes. The two skills already ask it for the output path | `tests/test_next.py`: no brief, brief in review, brief approved with no PRD, PRD in review with no review |
-| 1.2a | `mount`, with `--dry-run`, `--check`, `--json`, for the three roles | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
+| 1.2a | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills. The first `prayog.toml` example holds only `programme` and `release` | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
+| 1.2b | The first check workflow, `workflows/prayog-check.yml`: runs `mount --check`, and `check` on every paper a PR changes. Nothing about the board yet | Run on a test repo, result recorded |
+| 1.2c | This repo’s test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` | Tried with one such PR, result recorded |
 | 1.3 | `docs/mounting.md` and `docs/programme-needs.md` | The examples in the document are run by `tests/test_docs.py` |
 | 1.4 | Run the Agent Skills validator on both skills and fix what it reports | The validator’s result is recorded. If it needs a package, it runs outside the suite |
 | 1.5 | Add held-back PRD cases: 4 judgement, 1 clean, on a second made-up item | T2 confirms they pass the command clean |
@@ -196,11 +199,13 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | T1, T2 | Suite, including mount and ship tests | All pass |
 | T3 | review-paper on 8 judgement cases and 1 clean, 5 runs each, then the held-back cases once | At least 36 of 40 caught, clean 5 of 5, no case at 0 of 5. Held-back: at least 3 of 4, clean passed |
 | T3 | write-requirements, 5 runs | 5 of 5 pass `check` with no question the context answers |
-| T4 | The person mounts scratch.1 on peela-meta from `docs/mounting.md` alone, writes a brief for INIT-PEL-002 by hand, runs write-requirements then review-paper | PRD approved in at most 2 rounds, within 2,500 words, fewer than 14 questions to the owner. Baseline: 5 rounds, 14 questions, 73 KB |
+| T4 | The person mounts from a checkout of the phase’s branch, at the commit named in the evidence file, on peela-meta, using `docs/mounting.md` alone, writes a brief for INIT-PEL-002 by hand, runs write-requirements then review-paper | PRD approved in at most 2 rounds, within the size limit of its format, fewer than 14 questions to the owner. Baseline: 5 rounds, 14 questions, 73 KB |
 
 **Exit.** All four rows pass, and the mounting document needed no help beyond its own text. If review-paper misses the bar after three fix cycles, stop and report: the fall-back is a reviewer per lane, which changes phases 3 to 5.
 
-**Needs from the person.** Peela cleaned, about an hour for T4, and a decision on which model reviews.
+**After the proof.** The person merges the phase’s PR and puts the tag on `feature/v4-scratch`. Mounting again from the tag must change no file, and `mount --check` shows it.
+
+**Needs from the person.** Peela cleaned, about an hour for T4, a decision on which model reviews (PRD Q-05), and a decision on how a question reaches a person (PRD Q-02). Until Q-02 is decided the builder uses the PRD’s recommendation: the coding tool’s chat when a person steers, with the answer written into the paper.
 
 ### Phase 2: scratch.2, from intake to PRD with records
 
@@ -237,6 +242,7 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 
 | Step | Build | Test written first |
 | --- | --- | --- |
+| 3.0 | The service catalogue, `services.toml`, with its example and its format of three statuses. A programme of only a meta and a solution design repo is valid | `tests/test_services.py`: zero service repos, a proposed repo, a retired repo, an entry removed (refused) |
 | 3.1 | Capabilities in `prayog.toml`: shape, allowed tools, write flag, roles, what to do when missing | `tests/test_programme_file.py`: a bad file is refused with the line named |
 | 3.2 | `next` lists the capabilities a step needs and refuses an undeclared one | New rows in the `next` state table |
 | 3.3 | Formats for impact, design and contract, each with planted cases | T2 for every attribute |
@@ -267,7 +273,8 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | 4.2 | write-spec, one run per repo | T3 |
 | 4.3 | `board`: tickets, PR text and what blocks what, computed from approved papers | `tests/test_board.py`: a made-up programme of 5 repos at each stage of approval, with the expected output stored. Same output on every run |
 | 4.4 | `board` with a file of GitHub’s state: every difference listed | Cases: edited title, missing ticket, extra ticket, wrong link, a task removed from a spec |
-| 4.5 | The check workflow: reads GitHub, passes the state to `board`, `check` and `mount --check` | Run on a test repo, results recorded |
+| 4.4a | Repos that join and leave: a proposed repo gets a "create repo" ticket that blocks its spec, and open tickets in a retired repo are reported | Cases in `tests/test_board.py` for PS-03 to PS-05 |
+| 4.5 | The check workflow grows: reads GitHub, passes the state to `board`, `check` and `mount --check` | Run on a test repo, results recorded |
 | 4.6 | The “write tickets” and “open PR” capabilities, used by the skills through GitHub’s MCP server | T4 only. Nothing in T1 may reach the network |
 
 | Layer | Test | Pass |

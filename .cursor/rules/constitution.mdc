@@ -26,7 +26,8 @@ write the conflict in the phase's evidence file. Do not work around it.
 
 ## The command
 6. Python 3.11 or newer, built-in library only. No package is installed, ever.
-7. Exactly the commands of PRD section 7. A new one needs the PRD changed first.
+7. Only commands of PRD section 7, each added in the phase the build plan
+   names. A command that section 7 lacks needs the PRD changed first.
 8. One module per command. cli.py holds arguments and exit codes only.
 9. Only `mount` and `record` write files. No command opens a network connection.
 10. Exit 0 pass, 1 findings, 2 refused. A check that cannot read its input
@@ -61,7 +62,9 @@ write the conflict in the phase's evidence file. Do not work around it.
 23. Commit messages: `<type>(scratch.N): <what changed>`.
 24. This branch started empty on purpose. rc.9.2 is not here. Read an old file
     only deliberately, with `git show v3.0.0-rc.9.2:<path>`, to learn what
-    went wrong. Never copy code or skill text from it.
+    went wrong. Never copy code or skill text from it. The trial branch
+    claude/project-thread-xk7sdb was carried in phase 0, each file checked
+    against the PRD first. After phase 0 it is not a source either.
 
 ## Writing
 25. Plain words. Say why, with the evidence, for every decision recorded in

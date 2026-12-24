@@ -2,7 +2,7 @@
 
 24 December 2026
 
-This document states what to build for prayog-skills v4.0.0, in enough detail to build and test it. The reasons behind each choice are in the design document, Prayog from scratch.
+This document states what to build for prayog-skills v4.0.0, in enough detail to build and test it. The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it.
 
 ## 1. Outcome and measures
 
@@ -27,14 +27,13 @@ The comparison baseline is walk 2 of INIT-PEL-002 on rc.9.2: 5 readiness rounds,
 ### In scope
 
 - 14 skills, packaged to the Agent Skills standard.
-- A format file for every paper: brief, PRD, impact, design, contract, spec, release, review, wave record, item record.
+- A format file for every paper that people or agents write: brief, PRD, impact, design, contract, spec, release, close, review, challenge and context file. The records that the command writes (item record, run record, wave record, mount record) are JSON with a fixed shape in section 6 and have no format file.
 - One `prayog` command with eight focused actions (section 7), and a mounting process any installer can use (section 8).
 - The flow from brief to release, shown on one GitHub board per programme.
 - Programme context as files, and the rules for questions.
 - An example runner: a workflow that calls `next` and starts the agent step it names, without a person.
-- A runner that starts agent steps without a person.
-- Moving a programme from one release to the next, and the documentation set (section 10).
-- Upgrading a programme from one release to the next.
+- Moving a programme from one release to the next.
+- The documentation set (section 10).
 
 ### Out of scope
 
@@ -49,11 +48,11 @@ The comparison baseline is walk 2 of INIT-PEL-002 on rc.9.2: 5 readiness rounds,
 
 | Item | Used by |
 | --- | --- |
-| A meta repo, a solution design repo and the service repos, each with this harness mounted at one release | Every skill |
+| A meta repo and a solution design repo, each with this harness mounted at one release. Service repos are optional on day one and join or leave later (requirements PS-01 to PS-05) | Every skill |
 | One project board for the programme | The board commands |
 | Branch rules: the `prayog` check is required, and merging happens by itself once approval and checks pass | Approvals |
 | The tools file turned into settings for each coding tool | Skills that use outside tools |
-| The service catalogue file in the meta repo | map-impact, the plan |
+| The service catalogue, `services.toml` in the meta repo (section 6.8), filled by the programme | map-impact, `board` |
 
 ## 3. Users and execution environments
 
@@ -101,17 +100,17 @@ Three rules hold across all parts:
 
 ## 5. Requirements
 
-Each requirement has an example that can be run to say pass or fail. “Rel” is the scratch release that delivers it (section 8).
+Each requirement has an example that can be run to say pass or fail. “Rel” is the scratch release that delivers it (section 11).
 
 ### Papers and formats
 
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
-| PF-01 | Every kind of paper has one format file stating its sections, attributes, size limit and path | `prayog codes` lists every attribute of every format, and no attribute text appears in any skill | 1 |
+| PF-01 | Every kind of paper has one format file stating its sections, attributes, size limit and path | `prayog checklist prd --all` lists every attribute of the PRD format, and a test fails if any attribute id appears in a skill | 1 |
 | PF-02 | Each attribute is a guarantee, a mechanical rule or a judgement. Only the first two have a rule in code | A format with a judgement that names a rule is refused when loaded | 1 |
 | PF-03 | A paper is Markdown with a TOML header naming its kind, format version, item and status | A paper with no header makes `prayog check` exit 2 | 1 |
 | PF-04 | Every paper has a size limit in words | A PRD of 2,600 words fails with the size attribute’s code | 1 |
-| PF-05 | A paper’s path is declared once, in its format | `prayog path prd INIT-PEL-002` prints `items/INIT-PEL-002/prd.md`, and no skill contains that path | 1 |
+| PF-05 | A paper’s path is declared once, in its format | With an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes, and a test fails if a skill contains a path | 1 |
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
 | PF-07 | A paper carries the version of the format it was written under | A paper with format 7 is refused when the release has rules only for format 1 | 1 |
 
@@ -124,7 +123,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | CM-03 | Exit codes are 0 pass, 1 findings, 2 refused | A missing brief gives 2, never 0 | 1 |
 | CM-04 | The command uses only Python’s built-in library, version 3.11 or newer | `python3 -m unittest` passes on a machine with no packages installed | 1 |
 | CM-05 | Every finding code has a test that triggers it | Removing a planted case makes the test suite fail and name the uncovered code | 1 |
-| CM-06 | There are exactly the eight commands of section 7, one question each | A test fails if the command accepts a ninth, or if a command other than `mount` and `record` writes a file | 1 |
+| CM-06 | The command accepts only commands of section 7, each added in the release that section 11 names. All eight exist by scratch.6 | A test fails if the command accepts a name that section 7 lacks, or if a command other than `mount` and `record` writes a file | 1, complete at 6 |
 | CM-07 | No command opens a network connection | The whole test suite passes with the network switched off | 1 |
 | CM-08 | `next` names the one next step for an item in this repo, with its inputs and where its output goes | With an approved brief and no PRD, `prayog next INIT-PEL-002` names write-requirements, the brief, the context and `items/INIT-PEL-002/prd.md` | 1 from the papers in the repo, 2 with the item record |
 | CM-09 | `record` is the only writer of the item record and the run record | After a review, `runs/` has one new line, and after the PRD merges `item.json` lists it with repo, path and commit | 2 |
@@ -141,7 +140,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | SK-03 | A skill is at most 120 lines | The test suite checks the length of every `SKILL.md` | 1 |
 | SK-04 | Every skill ends with one line: `outcome:` and pass, findings, needs-input or failed | The runner reads the last line of a run and finds one of the four words | 1 |
 | SK-05 | A writing skill runs `prayog check` on its paper before handing over | A PRD handed to review never has a command finding | 1 |
-| SK-06 | A reviewing skill reads only the paper, the papers its header names, the context and the checklist | The run record of a review lists no other file read | 2 |
+| SK-06 | A reviewing skill reads only the paper, the papers its header names, the context and the checklist | At scratch.1 the test run hands a review exactly these files and nothing else. From scratch.2 the run record of a review lists no other file read | 1 by the test set-up, 2 by the record |
 | SK-07 | review-paper catches planted judgement faults | On the judgement cases, at least 9 in 10 are caught across 5 runs each, and the clean case passes 5 of 5 | 1 |
 | SK-08 | The 14 skills exist: shape-item, write-requirements, map-impact, write-design, write-contract, write-spec, build-task, write-release, close-item, challenge-paper, review-paper, review-change, verify-wave, unblock-item | Each has planted cases, and each is used at least once in the peela run | 1 to 6 |
 
@@ -162,10 +161,10 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
-| CX-01 | Programme context is a set of files in the meta repo, changed only by PR | Adding a fact to the context needs an approved PR | 2 |
+| CX-01 | Programme context is a set of Markdown files in `context/` in the meta repo, changed only by PR. At scratch.1 they are plain Markdown with no format. The context format arrives at scratch.2 | Adding a fact to the context needs an approved PR | 1 plain, 2 with a format |
 | CX-02 | A skill never asks what the brief or the context answers | In the planted case where the context states the booking limit, a PRD that asks for it gets a finding | 1 |
-| CX-03 | Every question to a person carries two to four options, a recommendation and an owner | A question without a recommendation fails the command’s check | 1 |
-| CX-04 | All questions for one paper are asked together, before drafting | One run of write-requirements produces at most one batch of questions | 2 |
+| CX-03 | Every question to a person carries two to four options, a recommendation and an owner | A question in a paper’s Open questions section without a Recommendation field fails `check`, by the `item-field` rule (section 6.1) | 1 |
+| CX-04 | All questions for one paper are asked together, before drafting | One run of write-requirements leaves a draft PRD holding only its header and its Open questions, ends with `outcome: needs-input`, and asks nothing more in later runs | 2 |
 | CX-05 | A wording question is never put to a person | No question in the peela PRD is about wording alone | 2 |
 | CX-06 | An answer that holds beyond one item is proposed as a change to the context | After the sponsor answers a policy question, a PR to `context/` exists | 2 |
 | CX-07 | The company graph is a copy of the context files, loaded by the programme’s script. Agents only search it | No capability in the tools file allows a write to the company graph | 3 |
@@ -188,8 +187,8 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | EX-01 | One settings file per programme says, per lane, who starts steps, who answers and who approves | Switching the PM lane from a person to the runner is one edit, with no skill changed | 7 |
 | EX-02 | The runner is ordinary software. It starts the next step whose inputs are approved and whose output is missing | Given an approved brief and no PRD, the runner starts write-requirements and nothing else | 7 |
 | EX-03 | The runner enforces limits on rounds, cost and builders at once | A third review round is not started. The item waits for a person | 7 |
-| AP-01 | “Approved” means an approving review by the allowed person on the paper’s PR, then a merge | A PRD whose PR has only comments stays in-review | 2 |
-| AP-02 | An author cannot approve their own paper, and a person an agent worked for cannot approve that agent’s paper | The check fails a PR approved by its own author | 2 |
+| AP-01 | “Approved” means an approving review by the allowed person on the paper’s PR, then a merge | A PRD whose PR has only comments stays in-review. Until the check workflow of scratch.4, GitHub’s own branch rule (one approving review required) enforces this, set up from `docs/programme-needs.md` | 2 by branch rule, 4 by the check |
+| AP-02 | An author cannot approve their own paper, and a person an agent worked for cannot approve that agent’s paper | GitHub itself refuses an author’s approval of their own PR. From scratch.4 the check also fails a PR approved by the person the agent worked for | 2 by GitHub, 4 by the check |
 | AP-03 | A wave is approved once, on its wave record, which lists each repo’s PR and commit | Six PRs of one wave merge after one approval, and a PR whose commit differs from the record does not | 5 |
 | AP-04 | GitHub merges a PR by itself once approval and checks pass. Nobody presses merge | No agent role has a merge tool, and the wave still merges | 5 |
 
@@ -200,8 +199,8 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | MS-01 | Every judgement attribute has at least one planted-fault case that the command passes clean | The test suite fails if a judgement case triggers any command finding | 1 |
 | MS-02 | A reviewer’s run on a planted case is scored by a script | `score.py` prints caught, missed, false-alarm or clean-pass | 1 |
 | MS-03 | The run record carries the five signals: later-found fault, rejected recommendation, rounds, question the context answered, cost | A send-back from build names the paper at fault, and that paper’s record gains an escape | 2 |
-| MS-04 | A fix to a skill, format or check starts with a new planted case | A PR that changes a skill without adding or changing a case is flagged by the check | 2 |
-| MS-05 | Some cases are held back from tuning | Cases under `evals/held/` are run only at release | 2 |
+| MS-04 | A fix to a skill, format or check starts with a new planted case | In this repo, a PR that changes `skills/` or `formats/` without changing `evals/` fails this repo’s own test workflow, `.github/workflows/test.yml` | 1 |
+| MS-05 | Some cases are held back from tuning | Cases under `evals/held/` are run once, at the end of a phase’s agent tests and before its tag, and are never read while a skill is being fixed | 1 |
 
 ### Versions and upgrades
 
@@ -217,13 +216,26 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
-| MT-01 | `mount` puts one release into one repo as plain files, by role | Mounting on an empty repo with role meta gives the layout of section 8, and a fresh clone with no submodules can run `.prayog/bin/prayog` | 1 |
+| MT-01 | `mount` puts one release into one repo as plain files, by role | Mounting on an empty repo with role meta gives the layout of section 8 for that release, and a fresh clone with no submodules can run `.prayog/bin/prayog` | 1 |
 | MT-02 | `mount` never commits, pushes, or changes a paper, the context, the records or an existing `prayog.toml` | Mounting twice over a repo with papers leaves `git status` showing only harness files | 1 |
 | MT-03 | `mount --check` fails on any mounted file changed by hand, and on a tool’s skill copy that differs | Editing one line of a mounted skill makes the check exit 1 and name the file | 1 |
 | MT-04 | What ships is exactly what `release.json` lists | A test fails if a shipped folder holds a file the list lacks, or the list names a file from `tests`, `evals`, `docs` | 1 |
 | MT-05 | Prayog works on a programme mounted by hand | The peela run uses only `mount` and the steps of `docs/mounting.md`, typed by a person | 1 |
 | MT-06 | Nothing in the command, the skills or the formats names launchpad or any other installer | A test searches the shipped files and fails on the word | 1 |
 | MT-07 | `mount --remove` takes the harness out and leaves the papers | After removal, `items/`, `context/` and `runs/` are unchanged | 8 |
+
+### Programme shape
+
+A programme can start with only its meta and solution design repos. Service repos are added and retired through its life.
+
+| Id | Requirement | Acceptance example | Rel |
+| --- | --- | --- | --- |
+| PS-01 | A programme with no service repo is complete. Everything up to an approved solution works in it | On a programme of two repos, an initiative reaches approved impact, design and contracts, and `next` then says which repos it is waiting for | 3 |
+| PS-02 | `services.toml` is the one list of the programme's repos. A repo joins by a PR that adds it, and by mounting the harness on it | After the PR merges and the repo is mounted, `next` offers write-spec for it, with no other file changed | 3 |
+| PS-03 | map-impact may conclude that an initiative needs a repo that does not exist. It names the repo as proposed, and never creates it | The impact paper lists a proposed repo. `board` gives it a ticket "create repo", and the spec for it is blocked by that ticket | 4 |
+| PS-04 | A repo is retired, never deleted from the catalogue. Its entry gets `status = "retired"` and its approved papers stay where they are | After retiring a repo, every approved paper that names it still passes `check`, and `next` offers no new work in it | 4 |
+| PS-05 | A repo with open work cannot be retired silently. `board` reports every open ticket in a retired repo, and each affected item returns to map-impact | Retiring a repo that holds an open task makes `board` exit 1 and name the item and the task | 4 |
+| PS-06 | Retiring a repo that others depend on is delivered as an item of its own, and the last wave of that item sets the status | The catalogue PR that retires a repo names the item that removed its last reader | 6 |
 
 ### Documentation
 
@@ -274,6 +286,22 @@ author = "Product manager"
 | `- **Field:** value` | A field of the item above. Indented lines continue it |
 | `- text` outside an item | A plain entry of the section |
 
+A question to a person is an item of the paper’s Open questions section. Its answer is written into the same item, so the record is the same however the question reached the person.
+
+```markdown
+## Open questions
+
+### Q-01 Release an unused room
+- **Owner:** Sponsor
+- **Options:** (a) after 15 minutes; (b) after 30 minutes; (c) never.
+- **Recommendation:** (a), because one room in five is booked and never used.
+- **Answer:** (a). Answered by the sponsor on 2026-12-24.
+```
+
+`Owner`, `Options` and `Recommendation` are required by the format. `Answer` is absent until the question is answered. A paper with an unanswered question cannot be approved.
+
+A header field that a `ref-resolves` or `ref-covers` rule names holds the path of another paper, relative to this file. `check` reads that paper too, and refuses if it is missing. A field may hold a list of paths, for a paper that traces to several.
+
 ### 6.2 A format
 
 ```toml
@@ -302,6 +330,19 @@ id = "PRD-J03"
 kind = "judgement"
 must_fix = true                # false makes a finding a note
 statement = "Each requirement names every party it affects."
+```
+
+A path may use these placeholders, and no others: `{id}` the item, `{of}` the file name of the paper a review or a challenge is about, `{name}` a contract’s name, `{repo}` a repo’s name. So one review format serves every paper: `items/{id}/{of}-review.md` gives `prd-review.md` and `spec-review.md`.
+
+A guarantee is written like a mechanical rule. The kind says what breaking it means: a guarantee protects honesty and provenance, a mechanical rule protects form.
+
+```toml
+[[attribute]]
+id = "PRD-G01"
+kind = "guarantee"
+rule = "header-field"
+fields = ["paper", "format", "id", "status", "brief", "author"]
+statement = "The header names the paper, its format version, the item, its status, its brief and its author."
 ```
 
 The rule types are fixed. A rule that none can express is a judgement.
@@ -358,6 +399,8 @@ One JSON line per run, appended by the command to `runs/<yyyy-mm>.jsonl` in the 
 
 `prayog.toml` in the meta repo holds the tools and the execution settings. Whoever sets the programme up turns the tools part into each coding tool’s own MCP settings. Prayog only reads the file.
 
+The example that ships holds only what its release reads. At scratch.1 and scratch.2 that is `programme` and `release`. The `[capability]` tables arrive at scratch.3 and the `[lane]` tables at scratch.7. The file below is the finished shape.
+
 ```toml
 programme = "PEL"
 release = "4.0.0-scratch.3"
@@ -412,6 +455,29 @@ new = "- **Affects:** Staff."
 ```
 
 A fault counts as caught when a finding names the case’s attribute and its quote contains `quote_has`.
+
+### 6.8 The service catalogue
+
+`services.toml` in the meta repo lists the programme's repos. People write it. map-impact reads it to know which repos exist, and `board` reads it to know where tickets go. It arrives at scratch.3. On day one it may list only the meta and the solution design repo. An entry is never removed: a repo that leaves is marked retired, because approved papers still name it.
+
+```toml
+[[repo]]
+name = "peela-rides"
+role = "service"               # meta | solution-design | service
+status = "active"              # proposed | active | retired
+owner = "<GitHub team or login>"
+provides = "Ride requests and driver allocation."
+```
+
+### 6.9 What is not a paper
+
+| Thing | What it is | Where |
+| --- | --- | --- |
+| Intake | Raw input from the sponsor, in any wording. It has no format and is never checked. shape-item turns it into a brief | `intake.md` in the item's folder, so the brief can be traced to it |
+| Output of unblock-item | No paper. The reason the item is stuck and who must act go into the run record through `record`, and onto the item's ticket from scratch.4 | `runs/` |
+| Output of challenge-paper | A paper of kind `challenge`, shaped like a review, with its own format | `items/{id}/{of}-challenge.md` |
+| Close | A paper of kind `close`, written by close-item | `items/{id}/close.md` |
+| The company graph's load script and the code graph's indexing | The programme's own. Prayog gives them no shape and never runs them | Outside this repo |
 
 ## 7. Commands
 
@@ -485,10 +551,10 @@ Peela today mounts rc.9.2 as a git submodule plus three hand-kept copies of the 
 | Step | Who | Action | Why |
 | --- | --- | --- | --- |
 | 1 | Installer | Gets a release: a checkout of prayog-skills at tag `v4.0.0-scratch.N` | The tag is the only version there is. Nothing is installed on the machine |
-| 2 | Installer | Runs `bin/prayog mount <repo> --role meta\|solution-design\|service --dry-run` from that checkout | The dry run prints every file it would add, change or remove, as JSON on request, so an installer can show it before acting |
+| 2 | Installer | Runs `bin/prayog mount <repo> --role meta\|solution-design\|service --dry-run` from that checkout. `--skills-dir <folder>` says where the skills go, and defaults to `.claude/skills` | The dry run prints every file it would add, change or remove, as JSON on request, so an installer can show it before acting |
 | 3 | Installer | Runs the same without `--dry-run` | The command copies the files that `release.json` lists and writes `.prayog/mount.json` |
 | 4 | Installer | Commits and opens a PR by its own rules | The command never commits, so the installer’s process and approvals stay its own |
-| 5 | The GitHub check | Runs `prayog mount --check` on every PR | Fails if a mounted file was edited by hand, or a tool’s copy of a skill differs from the mounted one |
+| 5 | The GitHub check | Runs `prayog mount --check` on every PR | Fails if a mounted file was edited by hand |
 | 6 | Installer | For a new release, repeats steps 1 to 4 in every repo of the programme | The dry run also lists format versions that changed and draft papers in this repo still on the old format. Approved papers are never touched |
 | 7 | Installer | `mount --remove` takes the harness out | Papers, context and records stay |
 
@@ -497,20 +563,24 @@ Peela today mounts rc.9.2 as a git submodule plus three hand-kept copies of the 
 ```
 <repo>/
   .prayog/
-    mount.json            # release, role, files placed with checksums, tools copied to
+    mount.json            # release, role, skills folder, files placed with checksums
     bin/prayog
     prayog/               # the command
     formats/
-    skills/               # the one mounted copy of the skills
-  .claude/skills/         # a copy per coding tool named with --tools
+  .claude/skills/         # the one copy of the skills, or the folder given with --skills-dir
   .github/workflows/prayog-check.yml
   items/                  # created empty if absent
 
   # meta repo only
   prayog.toml             # written from the example only if absent
+  services.toml           # from scratch.3, written from the example only if absent
   context/                # created empty if absent
   runs/                   # created empty if absent
 ```
+
+There is one copy of the skills, not one per tool. Claude Code reads `.claude/skills/`, and Cursor’s documentation says it reads that folder too, beside its own. A programme on another tool passes `--skills-dir`.
+
+The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes, which is all that exists then. The board and wave parts are added at scratch.4 and scratch.5. `mount` always places the workflow of the release it mounts.
 
 The checksums in `mount.json` are ordinary file integrity, so a hand edit is noticed. They have nothing to do with approval, which stays a GitHub review.
 
@@ -525,7 +595,7 @@ An installer depends on three things only, and each is versioned with the releas
 | File or command | Holds |
 | --- | --- |
 | `release.json` | The files that ship, each format’s version, and every change since the last release marked no action, automatic, or needs a person |
-| `bin/prayog mount`, with `--dry-run`, `--check`, `--remove` and `--json` | The whole of mounting |
+| `bin/prayog mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check`, `--remove` and `--json` | The whole of mounting |
 | `docs/programme-needs.md` | What a programme must have that files cannot provide |
 
 ## 9. Project structure
@@ -534,20 +604,23 @@ An installer depends on three things only, and each is versioned with the releas
 
 ```
 prayog-skills/              # branch feature/v4-scratch, started empty
-  README.md   VERSION   CHANGELOG.md   LICENSE
-  CLAUDE.md   AGENTS.md   .cursor/rules/constitution.mdc   # pointers to docs/constitution.md
+  README.md   VERSION   CHANGELOG.md
+  LICENSE                   # MIT, as the repo already had
+  CLAUDE.md   AGENTS.md   .cursor/rules/constitution.mdc   # lead to docs/constitution.md
+  .github/workflows/test.yml  # this repo's own tests. Build only, never ships
   release.json              # ships: the interface for installers
   bin/prayog                # ships
   prayog/                   # ships: the command
     paper.py                #   reads a paper
     formats.py              #   reads a format
-    checker.py              #   the general checker and its rule types
+    checker.py              #   the module of `check`: the general checker and its rule types
+    checklist.py            #   the module of `checklist`
     cli.py                  #   arguments and exit codes only
     mount.py  next.py  record.py  board.py  wave.py  learn.py
   formats/<paper>.toml      # ships: one file per kind of paper
   skills/<name>/SKILL.md    # ships: one folder per skill, flat
   workflows/                # ships: prayog-check.yml, and prayog-run.yml as an example runner
-  examples/prayog.toml      # ships: the commented example mount writes into a meta repo
+  examples/                 # ships: prayog.toml and services.toml, the commented examples mount writes into a meta repo
   evals/<paper>/base/       # a clean made-up item
   evals/<paper>/cases/      # one planted fault per file
   evals/held/               # cases kept out of tuning
@@ -560,7 +633,7 @@ rc.9.2 is not in this branch. It stays readable at its tag, which is never moved
 
 | Rule | Why |
 | --- | --- |
-| One module per command, and `cli.py` holds no logic | A reader finds everything about a command in one file, and two commands cannot quietly share half a rule |
+| One module per command, and `cli.py` holds no logic. `paper.py` and `formats.py` are readers that every command shares | A reader finds everything about a command in one file, and two commands cannot quietly share half a rule |
 | What ships is exactly what `release.json` lists, and a test fails on any difference | An installer never guesses, and a test file can never reach a programme |
 | `evals`, `tests` and `docs` never ship | rc.9.2 ships 914 files where about 189 are needed |
 | Skills are flat under `skills/` | The Agent Skills standard and coding tools expect one folder per skill |
@@ -602,8 +675,8 @@ Each release is a tag `v4.0.0-scratch.N` on the prayog-skills repo. A release is
 
 | Release | Delivers | Proof needed before the tag |
 | --- | --- | --- |
-| scratch.1 | Formats for brief, PRD and review. The general checker. `check`, `checklist`, `mount`, and `next` reading the papers in the repo. write-requirements and review-paper. Planted faults for the PRD. `release.json` | review-paper catches at least 9 in 10 planted judgement faults across 5 runs each, and passes the clean case 5 of 5. The harness is mounted on peela-meta by hand from `docs/mounting.md`. On INIT-PEL-002 the PRD is approved in at most 2 rounds, within the size limit, with fewer than 14 questions to the owner |
-| scratch.2 | shape-item. Context files and their format. `record`, and `next` reading the item record. Held-back cases. The documentation set | A brief and PRD for INIT-PEL-002 are produced from the intake with no question the context answers. The item and run records are complete without anyone editing them |
+| scratch.1 | Formats for brief, PRD and review. The general checker. `check`, `checklist`, `mount`, and `next` reading the papers in the repo. write-requirements and review-paper. Planted faults for the PRD, with held-back cases. The first check workflow. `release.json` | review-paper catches at least 9 in 10 planted judgement faults across 5 runs each, and passes the clean case 5 of 5. The harness is mounted on peela-meta by hand from `docs/mounting.md`. On INIT-PEL-002 the PRD is approved in at most 2 rounds, within the size limit, with fewer than 14 questions to the owner |
+| scratch.2 | shape-item. Context files and their format. `record`, and `next` reading the item record. Held-back cases for the brief. The documentation set | A brief and PRD for INIT-PEL-002 are produced from the intake with no question the context answers. The item and run records are complete without anyone editing them |
 | scratch.3 | map-impact, write-design, write-contract. Their formats. Capabilities in `prayog.toml` | The solution for INIT-PEL-002 is approved in the solution design repo. With the code graph switched off, map-impact answers “not known” and does not guess |
 | scratch.4 | write-spec. `board`. The check workflow. Board seeded in steps through GitHub’s MCP server | Peela’s board shows the initiative, its repos and its tasks with “blocked by” links. A ticket edited by hand is reported. No `gh` call is made |
 | scratch.5 | build-task, review-change, verify-wave. `wave`. Automatic merge | Wave 1 of INIT-PEL-002 merges in every impacted repo after one approval, and every repo’s tests pass after each merge |
@@ -626,7 +699,7 @@ The order follows the flow of an item, so each release can be proved on real wor
 | A-03 | GitHub’s MCP server can create tickets, sub-tickets, “blocked by” links, board items and PRs across repos | The check in GitHub Actions makes the missing calls from the command’s output. Found at scratch.4 |
 | A-04 | GitHub’s automatic merge and branch rules can hold a PR until its wave record is approved | A required check that reads the wave record blocks the merge instead |
 | A-05 | The code graph reports freshness and cross-repo linking per repo | map-impact treats every repo as “not known” until a person confirms |
-| A-06 | Each coding tool reads skills only from its own folder, so `mount` must place a copy per tool | If the tools share one folder, `mount` places one copy and the per-tool check goes away |
+| A-06 | Claude Code and Cursor both read skills from `.claude/skills/`, so one copy serves both. Read from their documentation, not yet tried | `mount` takes `--skills-dir` more than once, places a copy in each, and `mount --check` compares them. Found at phase 1 |
 | A-07 | Peela is clean of rc.9.2 papers and skills before scratch.1 is tried on it | Use a separate branch in each peela repo |
 | A-08 | Eight commands are enough through scratch.8 | A ninth is added only by changing section 7 first, with its one question and its why |
 
@@ -637,7 +710,12 @@ The order follows the flow of an item, so each release can be proved on real wor
 | Q-01 | What are the three sizes of path, and what decides the size? | (a) fix, change, initiative, decided by repos touched and whether a contract changes. (b) decided by estimated effort. (c) chosen by the person | (a), because the command can decide it from the impact map and a person can only raise the size |
 | Q-02 | How does a question reach a person? | (a) a comment on the paper’s PR in every environment. (b) the chat of the coding tool when a person steers, the PR otherwise. (c) a ticket on the board | (b), with the answer always recorded in the paper, so the record is the same in all four |
 | Q-03 | What is the runner built on? | (a) a GitHub Actions workflow that starts a coding agent. (b) a small service of our own. (c) an agent product’s own scheduler | (a), because it needs no hosting and already has the events. Decide at scratch.7 |
-| Q-04 | Where do run records live? | (a) the meta repo. (b) a separate records repo. (c) outside git | (a) until the volume is a problem, because one repo then holds the whole story of an item |
 | Q-05 | Does review-paper run on a different model from the writer? | (a) always different. (b) same model, fresh run. (c) set per programme | (c), with (b) as the default, and measure both at scratch.1 |
 | Q-06 | Is the 9 in 10 catch rate the right bar for scratch.1? | (a) 9 in 10. (b) match rc.9.2’s readiness check on the same faults. (c) both | (c), because a bar with no comparison says little |
-| Q-07 | Where does the engineering PRD itself live once agreed? | (a) this document only. (b) also in the repo under `docs/` | (b), so a change to a requirement is a PR |
+
+### Settled since the first draft
+
+| Id | Question | Settled as |
+| --- | --- | --- |
+| Q-04 | Where do run records live? | `runs/` in the meta repo (section 6.4), until the volume is a problem |
+| Q-07 | Where does this PRD live? | `docs/engineering-prd.md` in the repo. A changed requirement is a PR |

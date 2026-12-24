@@ -2,6 +2,10 @@
 
 Phase 0 makes the repo ready for a builder. It is not a release and gets no tag.
 
+## Agreement
+
+The person agreed to the PRD and the build plan on 24 December 2026 in the project chat: the eight commands and the arm's length rules, mounting as plain files, the constitution, phase 0 first, and who runs the phase 1 trial on peela. A review of the documents followed the same day, and its fixes are part of this phase's PR.
+
 ## Built
 
 | Step | State |
@@ -11,7 +15,7 @@ Phase 0 makes the repo ready for a builder. It is not a release and gets no tag.
 | 0.3 Command with `check` and `checklist` only | Done. `path` and `codes` not carried. `cli.py` now only reads arguments. The checklist logic is in `prayog/checklist.py` |
 | 0.4 Two skills and the skill tests | Done. Added tests: no paper path, no server or installer name |
 | 0.5 Constitution tests | Done. `tests/test_command.py`: built-in library only, no network module imported, command list, and the three door files |
-| 0.6 Test workflow, VERSION, README, licence | Done. `VERSION` is 4.0.0-scratch.0. The licence file is the one from rc.9.2, unchanged |
+| 0.6 Test workflow, VERSION, README, licence | Done. `VERSION` is 4.0.0-scratch.0. The licence is MIT, the file the repo already had, unchanged |
 | 0.7 Decision files | Done. 17 files in `docs/decisions/` |
 
 ## Tests
