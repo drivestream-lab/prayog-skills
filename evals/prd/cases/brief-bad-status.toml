@@ -1,8 +1,0 @@
-id = "brief-bad-status"
-attribute = "BRF-G02"
-target = "brief.md"
-fault = "The status is not one of the three allowed."
-
-[[edit]]
-old = '''status = "approved"'''
-new = '''status = "final"'''

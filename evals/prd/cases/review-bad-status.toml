@@ -1,8 +1,0 @@
-id = "review-bad-status"
-attribute = "REV-M03"
-target = "prd-review.md"
-fault = "The status is not open, fixed or accepted."
-
-[[edit]]
-old = "- **Status:** open"
-new = "- **Status:** pending"

@@ -1,8 +1,0 @@
-id = "prd-bad-status"
-attribute = "PRD-G02"
-target = "prd.md"
-fault = "The status is not one of the three allowed."
-
-[[edit]]
-old = '''status = "in-review"'''
-new = '''status = "done"'''

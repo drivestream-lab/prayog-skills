@@ -163,7 +163,7 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | 0.4 | Carry across the two skills and their tests, and add the tests for no paper path and no server name | `skills/`, `tests/test_skills.py` |
 | 0.5 | Add the constitution tests that can already pass: built-in modules only, network off, the command list, and the Cursor rule equal to the constitution | `tests/test_command.py` |
 | 0.6 | Add the test workflow, `VERSION`, a short `README.md` and the licence, which is the MIT licence the repo already had | `.github/workflows/test.yml` |
-| 0.7 | Write one decision file per agreed decision, covering every decision the PRD relies on. The earlier design document is not in the repo and is not needed: these files replace it | `docs/decisions/` |
+| 0.7 | Read the decision files already in `docs/decisions/` against the PRD. Add a file for any decision the PRD relies on that has none. Never edit an agreed file | `docs/decisions/` |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 
 **Exit.** The suite passes. `prayog` accepts only `check` and `checklist`. Every file on the branch is named by the PRD’s project structure. A new session of Cursor and of Claude Code each shows the constitution loaded. The command does nothing the trial slice did not do. Tests, documents and the layout of the test base did change.
 
-**Needs from the person.** Agreement to the PRD and this plan, recorded in the phase’s evidence file with its date. Nothing else.
+**Needs from the person.** Agreement to the PRD and this plan. The person gave it on 24 December 2026, and the builder copies this line into the evidence file. Nothing else.
 
 ### Phase 1: scratch.1, a reviewed PRD on a hand-mounted programme
 

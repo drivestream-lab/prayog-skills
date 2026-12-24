@@ -1,9 +1,0 @@
-id = "review-no-reviewer"
-attribute = "REV-G01"
-target = "prd-review.md"
-fault = "The header does not name the reviewer."
-
-[[edit]]
-old = '''reviewer = "Reviewer"
-'''
-new = ""

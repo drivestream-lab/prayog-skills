@@ -1,8 +1,0 @@
-id = "review-bad-id"
-attribute = "REV-M01"
-target = "prd-review.md"
-fault = "A finding id has the wrong form."
-
-[[edit]]
-old = "### F-01 The"
-new = "### F1 The"

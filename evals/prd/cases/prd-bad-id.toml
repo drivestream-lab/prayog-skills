@@ -1,8 +1,0 @@
-id = "prd-bad-id"
-attribute = "PRD-M02"
-target = "prd.md"
-fault = "A requirement id has the wrong form."
-
-[[edit]]
-old = "### R-02 See"
-new = "### R-2 See"

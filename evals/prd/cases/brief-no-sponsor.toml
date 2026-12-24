@@ -1,9 +1,0 @@
-id = "brief-no-sponsor"
-attribute = "BRF-G01"
-target = "brief.md"
-fault = "The header does not name the sponsor."
-
-[[edit]]
-old = '''sponsor = "Head of library services"
-'''
-new = ""

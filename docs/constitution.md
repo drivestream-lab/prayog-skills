@@ -56,8 +56,8 @@ write the conflict in the phase's evidence file. Do not work around it.
 24. This branch started empty on purpose. rc.9.2 is not here. Read an old file
     only deliberately, with `git show v3.0.0-rc.9.2:<path>`, to learn what
     went wrong. Never copy code or skill text from it. The trial branch
-    claude/project-thread-xk7sdb was carried in phase 0, each file checked
-    against the PRD first. After phase 0 it is not a source either.
+    claude/project-thread-xk7sdb may be read and carried in phase 0 only, each
+    file checked against the PRD first. After phase 0 it is not a source.
 
 ## Writing
 25. Plain words. Say why, with the evidence, for every decision recorded in

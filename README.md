@@ -25,12 +25,4 @@ Give a coding agent this instruction, one phase per session:
 > Build phase N of `docs/build-plan.md`. Follow `docs/constitution.md`. Stop at
 > the phase's exit and write its evidence file. Do not start phase N+1.
 
-## Try what exists
-
-Needs Python 3.11 or newer and nothing else.
-
-```
-python3 -m unittest discover -s tests -t .
-bin/prayog check evals/prd/base/items/INIT-LIB-001/prd.md
-bin/prayog checklist prd
-```
+Nothing is built yet. Phase 0 is the first job.

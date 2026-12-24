@@ -1,9 +1,0 @@
-id = "review-no-weight"
-attribute = "REV-M04"
-target = "prd-review.md"
-fault = "A finding has no weight."
-
-[[edit]]
-old = '''- **Weight:** note
-'''
-new = ""
