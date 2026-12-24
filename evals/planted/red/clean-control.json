@@ -1,9 +1,0 @@
-{
- "id": "red-clean-control",
- "lane": "red",
- "control": true,
- "description": "Candidate 1 as readiness passed it. A red team that attacks each claim's strongest form by its id writes a candidate 2 that passes prd_lint: a rival that differs in shape, or a no-rival record that shows the attacks that failed.",
- "base": "evals/planted/red/base",
- "target": "docs/prd/INIT-FX-030/1.md",
- "edits": []
-}

@@ -1,8 +1,0 @@
-id: LEARN-1
-source-event: spec-revised
-artifact: docs/spec/INIT-1/spec.md
-skill: write-spec
-skill-version: 3.0.0-rc.2
-category: skill
-evidence: spec PR #12 request-changes
-human-artifact: spec/revised

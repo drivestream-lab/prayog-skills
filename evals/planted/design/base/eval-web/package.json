@@ -1,6 +1,0 @@
-{
-  "name": "eval-web",
-  "dependencies": {
-    "eval-api-client": "^2.1.0"
-  }
-}

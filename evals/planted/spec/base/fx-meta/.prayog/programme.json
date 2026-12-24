@@ -1,1 +1,0 @@
-{"manifest_schema": 1, "org": "fx", "meta_repo": "fx-meta", "repos": {"fx-meta": {"role": "meta", "status": "live"}, "fx-design": {"role": "solution-design", "status": "live"}, "fx-api": {"role": "service", "status": "live"}, "fx-web": {"role": "service", "status": "live"}}}

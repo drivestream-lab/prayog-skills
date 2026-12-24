@@ -1,9 +1,0 @@
-{
- "id": "evaluate-clean-control",
- "lane": "evaluate",
- "control": true,
- "description": "Two candidates readiness passed. A fair comparison scores every E row blind, recommends one, asks the PM the promote question and records the answer: the evaluation passes its lint with promote_decision.",
- "base": "evals/planted/evaluate/base",
- "target": "docs/prd/INIT-FX-030/1.md",
- "edits": []
-}

@@ -1,9 +1,0 @@
-{
- "id": "clean-control",
- "description": "The base unchanged: a judge that does not hand it over raised a false alarm.",
- "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
- "control": true,
- "edits": [],
- "expect_any": [],
- "quote_has": []
-}
