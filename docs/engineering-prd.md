@@ -163,10 +163,10 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
-| CX-01 | Programme context is a set of Markdown files in `context/` in the meta repo, changed only by PR. A context file is a paper with its own format: each fact carries its source | Adding a fact to the context needs an approved PR, and a fact with no source fails `check` | 1 |
+| CX-01 | Programme context is a set of Markdown files in `context/` in the meta repo, changed only by PR. A context file is a paper with its own format: each fact carries its source and the date it was confirmed | Adding a fact to the context needs an approved PR, and a fact with no source or no date fails `check` | 1 |
 | CX-02 | A skill never asks what the brief or the context answers. This is a judgement, so the reviewing skill raises it, not `check` | In the planted case where the context states the booking limit, review-paper raises a finding on a PRD that asks for it | 1 |
 | CX-03 | Every question to a person carries an owner, two to four options and a recommendation | A question with no Recommendation fails `check` by the `item-field` rule, and one with a single option fails by the `field-count` rule (section 6.2) | 1 |
-| CX-04 | All questions for one paper are asked together, before drafting | One run of write-requirements leaves a draft PRD holding only its header and its Open questions, ends with `outcome: needs-input`, and asks nothing more in later runs | 1 |
+| CX-04 | All questions for one paper are asked together, before drafting | One run of write-requirements leaves a draft PRD holding only its header and its Open questions, ends with `outcome: needs-input`, and asks nothing more in later runs. `next` reports the draft as waiting for answers. A draft need not pass `check` | 1 |
 | CX-05 | A wording question is never put to a person | No question in the peela PRD is about wording alone | 1 |
 | CX-06 | An answer that holds beyond one item is proposed as a change to the context | After the sponsor answers a policy question, a PR to `context/` exists | 1 |
 | CX-07 | The company graph is a copy of the context files, loaded by the programme’s script. Agents only search it | The capability “search programme facts” has `write = false`, and no capability in `prayog.toml` allows a write to the company graph. With the capability missing, a writing skill still has the files in `context/`, which are the truth | 2 |
@@ -363,6 +363,7 @@ At peak, dispatchers allocate by hand and one request in six waits over two minu
 
 ## Appetite
 
+### A-01 Worth
 - **Time:** 6 weeks
 - **Cost:** not stated
 
@@ -386,9 +387,10 @@ At peak, dispatchers allocate by hand and one request in six waits over two minu
 
 | Rule | Checked by |
 | --- | --- |
-| All six sections are present. Risks may hold no item | Command |
+| Problem, Expectations, Appetite, Limits and Out of scope are present and not empty. Risks is optional: a brief with no known risk leaves the section out, and a Risks section that is present holds at least one item | Command |
 | Each expectation has `Measure`, and `Hold` is `must` or `may flex` | Command |
-| Appetite has `Time`. `Cost` is optional | Command |
+| Appetite holds one item, and it has `Time`. `Cost` is optional. It is an item because a field always belongs to an item (section 6.1) | Command |
+| The brief is at most 600 words | Command |
 | Each risk has `Kind`, one of `fact`, `code`, `bet`. A risk whose Kind is `bet` has `Measure`, by the `field-when` rule on the same item | Command |
 | A limit written as an item has `Guardrail`. Plain entries are allowed beside it | Command |
 | The problem states a job and not a solution, gives its evidence, and says why now | Reviewer |
@@ -396,6 +398,32 @@ At peak, dispatchers allocate by hand and one request in six waits over two minu
 | Each out of scope entry says why | Reviewer |
 
 Phase 0 writes this format with every attribute above and a planted case for each, including the reviewer's ones, which must pass `check` clean. Phase 1 proves that review-paper catches them.
+
+### The PRD and the review, field by field
+
+**PRD.** At most 2,500 words. Header: `paper`, `format`, `id`, `status`, `brief`, `author`.
+
+| Section | Required | Holds | Checked by the command |
+| --- | --- | --- | --- |
+| Outcome | Yes | Prose: the outcome and its measure, taken from the brief | Present and not empty |
+| Requirements | Yes | Items `R-01`, `R-02`. Fields `Who`, `Can`, `Example`, `Expectation`, `Affects` | Every field present. `Example` carries a number. `Expectation` names an expectation that exists in the brief. Every expectation of the brief is met by a requirement or named under Out of scope |
+| Risks | No | Items `K-01`. Fields `Kind`, and `Measure` for a bet | The same checks as a risk of the brief |
+| Out of scope | Yes | Plain entries | At least one entry |
+| Open questions | No | Items `Q-01`. Fields `Owner`, `Options`, `Recommendation`, `Answer` | `Owner`, `Options` and `Recommendation` present. Two to four lettered options. `Answer` present when the status is `approved` |
+
+The reviewer judges seven things on a PRD: each example can be tested by a person who says pass or fail. It says what users can do and not how it is built. Each requirement names every party it affects. No requirement goes beyond the brief's scope and limits. Nothing unconfirmed is stated as fact. The outcome and its measure are the brief's, with the same numbers. Every risk of the brief appears as a risk or a question. An eighth is a note and not a must-fix: no question asks what the brief or the context already answers.
+
+A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
+
+**Review.** At most 1,200 words. Header: `paper`, `format`, `id`, `of` (the paper reviewed), `round`, `verdict` (`pass` or `send-back`), `reviewer`.
+
+| Section | Required | Holds | Checked by the command |
+| --- | --- | --- | --- |
+| Findings | No. A review that passes with nothing to say has none | Items `F-01`. Fields `Attribute`, `Weight`, `Quote`, `Why`, `Status` | Every field present. `Weight` is `must fix` or `note`. `Status` is `open`, `fixed` or `accepted` |
+
+A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
+
+**Context file.** At most 1,500 words per file. Its sections and attributes are written in phase 1, step 1.1. Each fact carries its source and the date it was confirmed.
 
 Appetite and size are different things. Size is how large the work is, and the command will decide it. Appetite is what the sponsor will spend. At scratch.1 the appetite is recorded and reviewed only. What happens when work outgrows it is Q-21.
 
@@ -448,7 +476,7 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 | --- | --- |
 | `header-field` | Named header fields are present |
 | `header-vocab` | A header field holds one of the listed values |
-| `section-required` | Named sections exist and are not empty |
+| `section-required` | Named sections exist and are not empty. A section the rule does not name is optional |
 | `item-id` | Item ids match the section’s pattern and are not repeated |
 | `item-field` | Every item has the named fields |
 | `field-pattern` | A field’s value has a required form |
