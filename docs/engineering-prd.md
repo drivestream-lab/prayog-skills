@@ -320,11 +320,11 @@ A header field that a `ref-resolves` or `ref-covers` rule names holds the path o
 
 | Part | Answers | Checked by |
 | --- | --- | --- |
-| Problem | What is wrong today, for whom | Reviewer |
-| Expectations | What must be true afterwards, each with how it is measured | Command for the measure being present, reviewer for whether it can be measured |
+| Problem | What is wrong today, for whom, how often and at what cost, with the source of that evidence, and why now. It states the job to be done, not a solution | Reviewer: three judgement attributes, job not solution, why now, problem evidence |
+| Expectations | What must be true afterwards, each with how it is measured, and each marked `must` or `may flex`. A may-flex expectation is one that can shrink or wait to keep the appetite | Command for the measure being present, reviewer for whether it can be measured |
 | Appetite | How much the sponsor says this is worth: a length of time, and a cost if they wish. It is the sponsor's statement of worth, not an estimate of the work | Command for presence, reviewer for whether it fits the expectations |
-| Limits | What the work must not break or exceed | Reviewer |
-| Risks | What is already known to be uncertain. Each becomes a question or an accepted risk in the PRD | Reviewer |
+| Limits | What the work must not break or exceed. A limit that can be counted is a guardrail: it names what is counted and the level it must not pass, and it is watched after release | Reviewer |
+| Risks | What is already known to be uncertain. Each is one of three kinds: a `fact` a person can check now, `code` that only the programme's code can show, or a `bet` that only real use settles. A bet names the measure that would show it false. Each becomes a question or an accepted risk in the PRD | Command for the kind and for a bet's measure, reviewer for the rest |
 | Out of scope | What will not be done, with why | Command for presence |
 
 Appetite and size are different things. Size is how large the work is, and the command will decide it. Appetite is what the sponsor will spend. At scratch.1 the appetite is recorded and reviewed only. What happens when work outgrows it is Q-21.
@@ -842,18 +842,19 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 
 | Id | To design | Needed at |
 | --- | --- | --- |
-| Q-08 | The sections and attributes of the impact, design, contract and challenge formats | scratch.2 |
-| Q-09 | The sections of a spec and the shape of a task | scratch.3 |
+| Q-08 | The sections and attributes of the impact, design, contract and challenge formats. A contract change that breaks a reader, and how a contract reaches users, are one-way doors: the contract format must require an answered question from its owner for each | scratch.2 |
+| Q-09 | The sections of a spec and the shape of a task. Two sections to include: acceptance cases written by the spec's writer, which build-task turns into tests, so the coder does not define done. And what the code does today, with evidence, so a spec is not written from the design alone | scratch.3 |
 | Q-10 | What a skill does on the walk when GitHub's MCP server cannot make a link across repos, beyond the fall-back of A-03 | scratch.3 |
+| Q-22 | How an approved paper is amended when later work shows it wrong: a repo the impact missed, a contract that must change, a spec that cannot be built as written. Who may reopen it, what status it takes, and which later papers must be looked at again | scratch.3 |
 | Q-11 | Who draws the boundary of a wave, and where that is written before `wave` prints the record | scratch.4 |
 | Q-12 | The home of the rule "add the new form of a contract first, remove the old one in a later wave", and whether `wave` refuses a wave that breaks it | scratch.4 |
 | Q-13 | Whether one task is one PR | scratch.4 |
 | Q-14 | The shape of a planted case for a code change and for a journey, where such cases live, and how `score.py` scores them | scratch.4 |
-| Q-20 | The sections and attributes of the release and close formats | scratch.5 |
+| Q-20 | The sections and attributes of the release and close formats. To include: the guardrails of the brief as what the release watches, each bet with what real use showed, and in the close paper a trace from every requirement to its merged PRs, computed by the command | scratch.5 |
 | Q-21 | What `next` does when an item outgrows its appetite, designed together with the three sizes of Q-01 | scratch.5 |
 | Q-15 | Whether close waits for the programme's deployment, or only for the approved release paper | scratch.5 |
 | Q-16 | How the catalogue names the item that removed a retired repo's last reader | scratch.5 |
-| Q-17 | The rules an approving agent works under, and their shape in `prayog.toml` | scratch.6 |
+| Q-17 | The rules an approving agent works under, and their shape in `prayog.toml`. Starting point: answers an agent gave on the owner's behalf stand provisionally and are confirmed by the owner in one place before approval | scratch.6 |
 | Q-18 | The field names of the limits on cost and on builders at once, and how `next` learns how many builders are running without reading GitHub | scratch.6 |
 | Q-19 | Proof of reading the previous format, and of bringing a draft forward, for papers other than the PRD | scratch.7 |
 

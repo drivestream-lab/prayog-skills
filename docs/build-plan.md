@@ -215,7 +215,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | Step | Build | Files |
 | --- | --- | --- |
 | 0.1 | Carry the paper reader, the format reader and the general checker, with their tests. Add the two rule types the PRD has and the trial lacks, `field-count` and `field-when`, each with a planted case first | `prayog/paper.py`, `formats.py`, `checker.py`, `tests/test_checker.py` |
-| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the brief's Appetite and Risks with a planted case each, the test base's context as a `context/` folder | `formats/`, `evals/` |
+| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the brief's Appetite, its Risks with their three kinds, and the must or may-flex mark on each expectation, with a planted case each, the test base's context as a `context/` folder | `formats/`, `evals/` |
 | 0.3 | Carry `cli.py` with `check` and `checklist --all` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests. Write `checklist.py`, the module of `checklist`, which the trial did not have | `prayog/cli.py`, `prayog/checklist.py`, `bin/prayog` |
 | 0.4 | Add the constitution tests that can already pass: built-in modules only, no network module, the phase 0 command list from the table above, one module per command, the three doors | `tests/test_command.py` |
 | 0.5 | Add this repo's test workflow, `VERSION` reading `4.0.0-scratch.0`, and the licence, which is the MIT licence the repo had at the rc.9.2 tag | `.github/workflows/test.yml`, `VERSION`, `LICENSE` |
@@ -253,7 +253,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | 1.1 | The format for a context file, with planted cases | A fact with no source, an unreadable file |
 | 1.2 | `next`: from paper headers in this checkout and the item record, it names the skill, its inputs, where its output goes and the capabilities it needs. It prints an empty capability list, because none exists before phase 2. It honours `[limits] review_rounds` | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved with no PRD, PRD waiting for answers, PRD has findings, two rounds used) and the expected answer for each |
 | 1.3 | `record`: writes `item.json` and one line in `runs/` | `tests/test_record.py`: the shapes of PRD section 6, only this command writes them, it copies the status from the paper's header |
-| 1.4 | The three skills, written from the PRD and the formats and not carried from the trial: shape-item turns `intake.md` into a brief, write-requirements writes the PRD, review-paper reviews either. The writers call `checklist --all` before writing. Every item is `full` until phase 5, so shape-item does not judge size | `tests/test_skills.py`: no path, attribute id, server name or `gh`, the length limit, and every command a skill names is one the program accepts. Planted cases for the brief's judgement attributes, among them an appetite that does not fit the expectations and an expectation that cannot be measured |
+| 1.4 | The three skills, written from the PRD and the formats and not carried from the trial: shape-item turns `intake.md` into a brief, write-requirements writes the PRD, review-paper reviews either. The writers call `checklist --all` before writing. Every item is `full` until phase 5, so shape-item does not judge size | `tests/test_skills.py`: no path, attribute id, server name or `gh`, the length limit, and every command a skill names is one the program accepts. Planted cases for the brief's judgement attributes, among them an appetite that does not fit the expectations, an expectation that cannot be measured, a problem stated as a solution, a problem with no evidence, and no reason for doing it now |
 | 1.5 | Every skill starts by asking `next` and ends by calling `record` | `tests/test_skills.py`: every skill names both |
 | 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release` and `[limits]`, and the ship test | `tests/test_ship.py` |
 | 1.7 | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills and writes the mount record of PRD section 6.10 | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
@@ -337,7 +337,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** Each impacted repo has an approved spec, and anyone can follow the initiative on the GitHub board, which is written only from approved papers. Repos can join the programme.
 
-**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02, FL-01 (spec per repo, plan), outcome O-5. Design step first: PRD Q-09 and Q-10.
+**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02, FL-01 (spec per repo, plan), outcome O-5. Design step first: PRD Q-09, Q-10 and Q-22.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -423,7 +423,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 5.1 | Formats for release and close, with planted cases | T2, T3 |
 | 5.2 | `learn`: run records of an item by the five signals | `tests/test_learn.py` on stored run records |
 | 5.3 | write-release and close-item | T3. close-item must sort each learning into skill, format, context or command |
-| 5.4 | unblock-item: finds why an item is stuck and names who must act. It writes no paper: the reason goes into the run record and onto the ticket | T3: stuck states such as a round limit reached, a missing capability, an unanswered question |
+| 5.4 | unblock-item: finds why an item is stuck, names who must act, and gives the step that resumes the work. It writes no paper: the reason goes into the run record and onto the ticket | T3: stuck states such as a round limit reached, a missing capability, an unanswered question |
 | 5.5 | The three sizes of path in `next` (PRD Q-01) | New rows in the `next` state table for each size |
 | 5.6 | Retiring a repo as an item of its own | A case in `tests/test_board.py` for PS-06 |
 
