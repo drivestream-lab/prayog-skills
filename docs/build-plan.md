@@ -46,16 +46,16 @@ A builder that starts fresh each session repeats the mistakes the design was mad
 
 ### One text, three doors
 
-The rules are written once, in `docs/constitution.md`. Each coding tool gets a small file that only points to it, so the rules cannot drift between tools.
+The rules are written once, in `docs/constitution.md`. Each coding tool gets a small file that leads to it, so the rules cannot drift between tools. Claude Code inlines an imported file, so its file is a pointer. Cursor treats a file named in a rule as a place to look and does not inline it, so its rule file carries a generated copy of the text.
 
 | File | Read by | Content |
 | --- | --- | --- |
 | `docs/constitution.md` | People, and every tool through the files below | The rules |
-| `.cursor/rules/constitution.mdc` | Cursor | Header with `alwaysApply: true`, then `@docs/constitution.md` |
+| `.cursor/rules/constitution.mdc` | Cursor | Header with `alwaysApply: true`, then a generated copy of the text. Never edited by hand |
 | `CLAUDE.md` | Claude Code | `@docs/constitution.md` |
 | `AGENTS.md` | Other coding agents | One line pointing to `docs/constitution.md` |
 
-These four files are for building prayog-skills. They never ship to a programme, and a test checks the three doors hold nothing but the pointer.
+These four files are for building prayog-skills. They never ship to a programme, and a test checks that the Cursor copy equals the text and that the other two hold nothing but the pointer.
 
 ### The text
 
