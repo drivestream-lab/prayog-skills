@@ -38,7 +38,7 @@ def plant(case_path: Path, out: Path) -> Path:
             raise SystemExit(f"{case['id']}: the text to replace must occur exactly once in {case['target']}")
         text = text.replace(edit["old"], edit["new"])
     if case.get("pad_words"):
-        text += "\n## Appendix\n\n" + " ".join(["filler"] * case["pad_words"]) + "\n"
+        text += "\n" + " ".join(["filler"] * case["pad_words"]) + "\n"
     target.write_text(text, encoding="utf-8")
     return target
 

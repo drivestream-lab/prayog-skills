@@ -45,6 +45,7 @@ class Paper:
     header: dict
     sections: dict[str, Section]
     words: int
+    orphan_fields: list[str] = field(default_factory=list)
 
 
 _FIELD = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
@@ -57,6 +58,8 @@ def read(path: Path) -> Paper:
         text = path.read_text(encoding="utf-8")
     except OSError as err:
         raise Unreadable("no-file", f"cannot read {path}: {err.strerror}") from err
+    except UnicodeDecodeError as err:
+        raise Unreadable("no-file", f"cannot read {path}: not UTF-8 text") from err
     if not text.startswith("+++\n"):
         raise Unreadable("no-header", f"{path}: no header (the file must start with a +++ line)")
     end = text.find("\n+++\n", 3)
@@ -71,10 +74,16 @@ def read(path: Path) -> Paper:
     section: Section | None = None
     item: Item | None = None
     last: str | None = None
+    orphan_fields: list[str] = []
     for line in body.splitlines():
         if line.startswith("## "):
-            section = Section(line[3:].strip())
-            sections[section.title.lower()] = section
+            title = line[3:].strip()
+            key = title.lower()
+            if key in sections:
+                section = sections[key]
+            else:
+                section = Section(title)
+                sections[key] = section
             item, last = None, None
         elif line.startswith("### ") and section is not None:
             head = line[4:].strip()
@@ -83,11 +92,18 @@ def read(path: Path) -> Paper:
             section.items.append(item)
             last = None
         elif section is None:
+            if _FIELD.match(line):
+                orphan_fields.append(line.strip())
             continue
         elif m := _FIELD.match(line):
             last = m.group(1).strip()
-            if item is not None:
-                item.fields[last] = m.group(2).strip()
+            value = m.group(2).strip()
+            if item is None:
+                orphan_fields.append(line.strip())
+            elif last in item.fields:
+                item.fields[last] = (item.fields[last] + " " + value).strip()
+            else:
+                item.fields[last] = value
         elif (m := _BULLET.match(line)) and item is None:
             section.bullets.append(m.group(1).strip())
         elif line.startswith("  ") and line.strip() and item is not None and last:
@@ -95,4 +111,4 @@ def read(path: Path) -> Paper:
         elif line.strip():
             section.prose.append(line.strip())
             last = None
-    return Paper(path, header, sections, len(body.split()))
+    return Paper(path, header, sections, len(body.split()), orphan_fields)

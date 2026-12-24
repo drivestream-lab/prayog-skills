@@ -5,5 +5,5 @@ fault = "A requirement does not name every party it affects."
 quote_has = "Staff."
 
 [[edit]]
-old = '''- **Affects:** Staff; the member whose booking changes, who is told by email.'''
+old = '''- **Affects:** Staff; the member whose booking changes, who is told by email; other members, who lose that room.'''
 new = '''- **Affects:** Staff.'''

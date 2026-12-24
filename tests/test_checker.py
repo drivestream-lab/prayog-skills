@@ -1,6 +1,7 @@
 """The checker against the planted cases: every code fires on its fault and on nothing clean."""
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -93,6 +94,13 @@ class Formats(unittest.TestCase):
     def test_the_brief_starts_from_intake(self):
         self.assertEqual(formats.load("brief")["starts_from"], "items/{id}/intake.md")
 
+    def test_the_brief_path_and_the_review_blocks_flag(self):
+        self.assertEqual(formats.load("brief")["path"], "items/{id}/brief.md")
+        self.assertIs(formats.load("review")["blocks"], True)
+
+    def test_the_rule_tables_are_the_same_set(self):
+        self.assertEqual(set(checker.RULES), formats.RULES)
+
     def test_no_record_format_links_to_a_working_paper(self):
         working = {name for name in formats.names() if formats.load(name).get("keeps") == "working"}
         for name in formats.names():
@@ -179,6 +187,11 @@ class RefusesWhenBlind(unittest.TestCase):
             path = self.planted(tmp, 'brief = "brief.md"', 'brief = "gone.md"')
             self.refused(["check", str(path)], "no-file")
 
+    def test_brief_it_traces_to_is_unreadable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted(tmp, "+++\npaper", "paper", name="brief.md")
+            self.refused(["check", str(path)], "no-header")
+
     def test_review_opens_the_paper_named_in_of(self):
         with tempfile.TemporaryDirectory() as tmp:
             planted = plant.plant(ROOT / "evals/review/cases/review-clean.toml", Path(tmp) / "w")
@@ -186,17 +199,27 @@ class RefusesWhenBlind(unittest.TestCase):
             (planted.parent / "prd.md").unlink()
             self.refused(["check", str(review)], "no-file")
 
+    def with_formats(self, mutate):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        broken = Path(tmp.name) / "formats"
+        shutil.copytree(ROOT / "formats", broken)
+        mutate(broken)
+        original = formats.FORMATS
+        formats.FORMATS = broken
+        self.addCleanup(lambda: setattr(formats, "FORMATS", original))
+        return broken
+
     def test_unknown_rule_type_in_a_format(self):
-        fmt = formats.load("prd")
-        fmt["attribute"][0]["rule"] = "no-such-rule"
-        original = formats.load
-        formats.load = lambda name: fmt if name == "prd" else original(name)
-        try:
-            with self.assertRaises(Unreadable) as raised:
-                checker.check(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")
-            self.assertEqual(raised.exception.code, "unknown-rule")
-        finally:
-            formats.load = original
+        def mutate(folder):
+            path = folder / "prd.toml"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace('rule = "header-field"', 'rule = "no-such-rule"', 1), encoding="utf-8")
+
+        self.with_formats(mutate)
+        with self.assertRaises(Unreadable) as raised:
+            checker.check(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")
+        self.assertEqual(raised.exception.code, "unknown-rule")
 
     def test_bad_format_missing_required_key(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -249,5 +272,290 @@ class RefusesWhenBlind(unittest.TestCase):
         self.assertGreater(len(all_rows), len(data["attributes"]))
 
 
+class ReviewFindings(unittest.TestCase):
+    """Must-fix findings of the scratch.0 review, each with a test."""
+
+    def run_cmd(self, argv) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def planted_prd(self, tmp):
+        return plant.plant(ROOT / "evals/prd/cases/prd-clean.toml", Path(tmp) / "w")
+
+    def planted_brief(self, tmp):
+        return plant.plant(ROOT / "evals/brief/cases/brief-clean.toml", Path(tmp) / "w")
+
+    def planted_review(self, tmp):
+        return plant.plant(ROOT / "evals/review/cases/review-clean.toml", Path(tmp) / "w")
+
+    def codes(self, path):
+        return {f.code for f in checker.check(path)}
+
+    def refused(self, argv, code):
+        exit_code, out, err = self.run_cmd(argv)
+        self.assertEqual(exit_code, 2)
+        self.assertIn(code, err + out)
+        return err + out
+
+    def with_formats(self, mutate):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        broken = Path(tmp.name) / "formats"
+        shutil.copytree(ROOT / "formats", broken)
+        mutate(broken)
+        original = formats.FORMATS
+        formats.FORMATS = broken
+        self.addCleanup(lambda: setattr(formats, "FORMATS", original))
+
+    def test_appetite_without_an_item_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_brief(tmp)
+            text = path.read_text()
+            path.write_text(text.replace(
+                "### A-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not stated\n",
+                "To be agreed.\n",
+            ))
+            self.assertIn("BRF-M17", self.codes(path))
+
+    def test_expectations_as_a_plain_bullet_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_brief(tmp)
+            text = path.read_text()
+            start = text.index("### E-01")
+            end = text.index("## Appetite")
+            path.write_text(text[:start] + "- To be written.\n\n" + text[end:])
+            self.assertIn("BRF-M04", self.codes(path))
+
+    def test_risks_as_a_plain_bullet_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_brief(tmp)
+            text = path.read_text()
+            path.write_text(text.replace(
+                "### K-01 Members confirm arrival\n- **Kind:** bet\n- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.\n",
+                "- None known.\n",
+            ))
+            self.assertIn("BRF-M16", self.codes(path))
+
+    def test_requirements_as_prose_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            start = text.index("### R-01")
+            end = text.index("## Risks")
+            path.write_text(
+                text[:start] + "TBD\n\n" + text[end:].replace(
+                    "- Payments.\n",
+                    "- Payments.\n- E-01, E-02 and E-03.\n",
+                )
+            )
+            self.assertIn("PRD-M19", self.codes(path))
+
+    def test_approved_question_as_prose_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text().replace('status = "in-review"', 'status = "approved"')
+            start = text.index("### Q-01")
+            path.write_text(text[:start] + "Should a member who misses bookings lose self-booking?\n")
+            self.assertIn("PRD-M20", self.codes(path))
+
+    def test_a_repeated_section_keeps_the_first_faults(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            first = (
+                "## Requirements\n\n"
+                "### R-9 Broken\n"
+                "- **Can:** Book a room.\n"
+                "- **Example:** 1 booking.\n"
+                "- **Expectation:** E-01\n"
+                "- **Affects:** The member.\n\n"
+            )
+            path.write_text(text.replace("## Requirements\n", first, 1))
+            codes = self.codes(path)
+            self.assertIn("PRD-M02", codes)
+            self.assertIn("PRD-M03", codes)
+
+    def test_a_repeated_field_does_not_hide_the_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_brief(tmp)
+            text = path.read_text()
+            path.write_text(text.replace("- **Hold:** must\n", "- **Hold:** maybe\n- **Hold:** must\n", 1))
+            self.assertIn("BRF-M07", self.codes(path))
+
+    def test_a_paper_that_is_not_utf8_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            path.write_bytes(b"\xff\xfe not utf-8")
+            self.refused(["check", str(path)], "no-file")
+
+    def test_a_format_with_a_broken_pattern_is_refused(self):
+        def mutate(folder):
+            path = folder / "prd.toml"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace('pattern = "\\\\d"', 'pattern = "["', 1), encoding="utf-8")
+
+        self.with_formats(mutate)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            self.refused(["check", str(path)], "bad-format")
+
+    def test_a_format_with_max_words_as_text_is_refused(self):
+        def mutate(folder):
+            path = folder / "prd.toml"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace("max_words = 2500", 'max_words = "600"', 1), encoding="utf-8")
+
+        self.with_formats(mutate)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            self.refused(["check", str(path)], "bad-format")
+
+    def test_a_linked_brief_of_the_wrong_format_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            brief = path.parent / "brief.md"
+            brief.write_text(brief.read_text().replace("format = 1", "format = 7", 1))
+            self.refused(["check", str(path)], "wrong-format")
+
+    def test_a_review_of_an_unknown_kind_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            planted = self.planted_review(tmp)
+            review = planted.parent / "prd-review.md"
+            prd = planted.parent / "prd.md"
+            prd.write_text(prd.read_text().replace('paper = "prd"', 'paper = "memo"', 1))
+            self.refused(["check", str(review)], "unknown-paper")
+
+    def test_a_review_of_a_paper_with_the_wrong_format_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            planted = self.planted_review(tmp)
+            review = planted.parent / "prd-review.md"
+            prd = planted.parent / "prd.md"
+            prd.write_text(prd.read_text().replace("format = 1", "format = 7", 1))
+            self.refused(["check", str(review)], "wrong-format")
+
+    def test_a_missing_required_key_after_version_is_refused(self):
+        for key in ("home", "per", "keeps", "path", "max_words", "skill", "role"):
+            def mutate(folder, key=key):
+                path = folder / "prd.toml"
+                lines = [line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith(f"{key} =")]
+                path.write_text("".join(lines), encoding="utf-8")
+
+            with self.subTest(key=key):
+                self.with_formats(mutate)
+                with self.assertRaises(Unreadable) as raised:
+                    formats.load("prd")
+                self.assertEqual(raised.exception.code, "bad-format")
+
+    def test_repeated_item_ids_are_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            path.write_text(text.replace("### R-02 See and cancel own bookings", "### R-01 See and cancel own bookings", 1))
+            self.assertIn("PRD-M02", self.codes(path))
+
+    def test_more_than_four_options_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            path.write_text(text.replace(
+                "- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.",
+                "- **Options:** (a) One. (b) Two. (c) Three. (d) Four. (e) Five.",
+            ))
+            self.assertIn("PRD-M12", self.codes(path))
+
+    def test_an_empty_required_section_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            start = text.index("## Outcome")
+            end = text.index("## Requirements")
+            path.write_text(text[:start] + "## Outcome\n\n" + text[end:])
+            self.assertIn("PRD-M01", self.codes(path))
+
+    def test_each_prd_header_field_is_required(self):
+        removals = {
+            "id": 'id = "INIT-LIB-001"\n',
+            "status": 'status = "in-review"\n',
+            "brief": 'brief = "brief.md"\n',
+            "author": 'author = "Product manager"\n',
+        }
+        for field, line in removals.items():
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                path = self.planted_prd(tmp)
+                path.write_text(path.read_text().replace(line, "", 1))
+                if field == "brief":
+                    self.refused(["check", str(path)], "no-file")
+                else:
+                    self.assertIn("PRD-G01", self.codes(path))
+
+    def test_word_count_does_not_include_the_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            long_author = "word " * 3000
+            path.write_text(text.replace('author = "Product manager"', f'author = "{long_author.strip()}"', 1))
+            self.assertEqual(self.codes(path), set())
+
+    def test_an_unknown_section_is_refused_and_names_every_title(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_brief(tmp)
+            text = path.read_text()
+            path.write_text(text.replace("## Risks", "## Risk", 1) + "\n## Appendix\n\nNotes.\n")
+            message = self.refused(["check", str(path)], "unknown-section")
+            self.assertIn("Risk", message)
+            self.assertIn("Appendix", message)
+
+    def test_a_field_that_belongs_to_no_item_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            path.write_text(text.replace("## Outcome\n", "## Outcome\n\n- **Who:** A member.\n", 1))
+            self.refused(["check", str(path)], "unknown-section")
+
+    def test_out_of_scope_matches_whole_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            text = text.replace("- **Expectation:** E-03\n", "- **Expectation:** E-01\n", 1)
+            text = text.replace("- Payments.\n", "- Payments.\n- E-030 is a later idea.\n", 1)
+            path.write_text(text)
+            self.assertIn("PRD-M06", self.codes(path))
+
+    def test_an_option_letter_in_prose_is_not_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_prd(tmp)
+            text = path.read_text()
+            path.write_text(text.replace(
+                "- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.",
+                "- **Options:** (a) No limit in the first release. Unlike (b), which was dropped.",
+            ))
+            self.assertIn("PRD-M12", self.codes(path))
+
+    def test_an_unknown_format_key_is_refused(self):
+        def mutate(folder):
+            path = folder / "review.toml"
+            text = path.read_text(encoding="utf-8")
+            path.write_text("block = true\n" + text, encoding="utf-8")
+
+        self.with_formats(mutate)
+        with self.assertRaises(Unreadable) as raised:
+            formats.load("review")
+        self.assertEqual(raised.exception.code, "bad-format")
+
+    def test_section_fields_as_text_are_refused(self):
+        def mutate(folder):
+            path = folder / "brief.toml"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace('fields = ["Time"]', 'fields = "Time"', 1), encoding="utf-8")
+
+        self.with_formats(mutate)
+        with self.assertRaises(Unreadable) as raised:
+            formats.load("brief")
+        self.assertEqual(raised.exception.code, "bad-format")
+
+
 if __name__ == "__main__":
     unittest.main()
+

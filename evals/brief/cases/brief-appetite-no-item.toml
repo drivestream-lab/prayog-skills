@@ -1,0 +1,12 @@
+id = "brief-appetite-no-item"
+attribute = "BRF-M17"
+target = "brief.md"
+fault = "Appetite is present and holds no item."
+
+[[edit]]
+old = '''### A-01 Worth
+- **Time:** 6 weeks
+- **Cost:** not stated
+'''
+new = '''To be agreed.
+'''

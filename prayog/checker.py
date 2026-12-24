@@ -14,7 +14,7 @@ from pathlib import Path
 from prayog import formats
 from prayog.paper import Paper, Section, Unreadable, read
 
-_LETTERED = re.compile(r"\([a-z]\)")
+_OPTION = re.compile(r"(?:^|\s)\(([a-z])\)(?=\s|$)")
 
 
 @dataclass(frozen=True)
@@ -46,13 +46,39 @@ def _ids(text: str) -> list[str]:
     return [t for t in re.split(r"[,\s]+", text.strip()) if t]
 
 
-def _open_named(paper: Paper, rel: str) -> Paper:
+def _tokens(text: str) -> set[str]:
+    return {t for t in re.split(r"[^A-Za-z0-9-]+", text) if t}
+
+
+def open_paper(path: Path) -> tuple[Paper, dict]:
+    """Read a paper, load its format, and refuse what this release cannot check."""
+    paper = read(Path(path))
+    kind = paper.header.get("paper")
+    if not kind or not isinstance(kind, str):
+        raise Unreadable("unknown-paper", f"{path}: the header does not say what kind of paper this is")
+    fmt = formats.load(kind)
+    if paper.header.get("format") != fmt["version"]:
+        raise Unreadable("wrong-format", f"{path}: written for format {paper.header.get('format')!r}; "
+                         f"this release has rules only for format {fmt['version']}")
+    known = {sec["title"].lower() for sec in fmt["section"]}
+    unknown = [sec.title for key, sec in paper.sections.items() if key not in known]
+    if unknown or paper.orphan_fields:
+        parts = []
+        if unknown:
+            parts.append("unknown section " + ", ".join(unknown))
+        if paper.orphan_fields:
+            parts.append("a field that belongs to no item")
+        raise Unreadable("unknown-section", f"{path}: " + "; ".join(parts))
+    return paper, fmt
+
+
+def _open_named(paper: Paper, rel: str) -> tuple[Paper, dict]:
     if not rel or not isinstance(rel, str):
         raise Unreadable("no-file", f"{paper.path}: a named paper has no path")
     other = paper.path.parent / rel
     if not other.is_file():
         raise Unreadable("no-file", f"{paper.path}: named paper {rel!r} is not there")
-    return read(other)
+    return open_paper(other)
 
 
 def _other(paper: Paper, target: str) -> tuple[dict, Section | None]:
@@ -61,8 +87,7 @@ def _other(paper: Paper, target: str) -> tuple[dict, Section | None]:
     rel = paper.header.get(link)
     if not rel or not isinstance(rel, str):
         raise Unreadable("no-file", f"{paper.path}: the header has no {link!r}, so its references cannot be checked")
-    other = _open_named(paper, rel)
-    ofmt = formats.load(str(other.header.get("paper", "")))
+    other, ofmt = _open_named(paper, rel)
     return ofmt, _section(other, ofmt, key)
 
 
@@ -139,10 +164,11 @@ def ref_covers(paper, fmt, a):
     if target is None:
         return []
     used = {r for it in (sec.items if sec else []) for r in _ids(it.fields.get(a["field"], ""))}
-    named = ""
+    named: set[str] = set()
     if a.get("or_named_in"):
         other = _section(paper, fmt, a["or_named_in"])
-        named = " ".join(other.bullets + other.prose) if other else ""
+        if other:
+            named = _tokens(" ".join(other.bullets + other.prose + [it.id + " " + it.title for it in other.items]))
     return [(it.id, "nothing in this paper answers it")
             for it in target.items if it.id not in used and it.id not in named]
 
@@ -151,7 +177,8 @@ def min_items(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
         return []
-    count = len(sec.items) + len(sec.bullets)
+    section = formats.section_def(fmt, a["section"])
+    count = len(sec.items) if section.get("item_id") else len(sec.bullets)
     if count >= a["min"]:
         return []
     return [(formats.section_title(fmt, a["section"]), f"{count} entries, at least {a['min']} needed")]
@@ -169,7 +196,8 @@ def field_count(paper, fmt, a):
     out = []
     for it in sec.items:
         value = it.fields.get(a["field"], "")
-        count = len(_LETTERED.findall(value))
+        letters = {m.group(1) for m in _OPTION.finditer(value)}
+        count = len(letters)
         if count < a["min"] or count > a["max"]:
             out.append((it.id, f"{a['field']!r} has {count} lettered entries, not {a['min']} to {a['max']}"))
     return out
@@ -226,26 +254,19 @@ def _follow_header_links(paper: Paper, fmt: dict) -> None:
 
 def check(path: Path) -> list[Finding]:
     """Every finding of the command-checked attributes. Raises Unreadable when it cannot judge."""
-    paper = read(Path(path))
-    kind = paper.header.get("paper")
-    if not kind or not isinstance(kind, str):
-        raise Unreadable("unknown-paper", f"{path}: the header does not say what kind of paper this is")
-    fmt = formats.load(kind)
-    if paper.header.get("format") != fmt["version"]:
-        raise Unreadable("wrong-format", f"{path}: written for format {paper.header.get('format')!r}; "
-                         f"this release has rules only for format {fmt['version']}")
+    paper, fmt = open_paper(Path(path))
     _follow_header_links(paper, fmt)
     findings: list[Finding] = []
     for attr in fmt["attribute"]:
         if attr["kind"] == "judgement":
             continue
-        rule = RULES.get(attr["rule"])
-        if rule is None:
-            raise Unreadable("unknown-rule", f"{kind}.toml: {attr['id']} uses a rule type that does not exist ({attr['rule']!r})")
+        rule = RULES[attr["rule"]]
         try:
             hits = rule(paper, fmt, attr)
         except KeyError as err:
-            raise Unreadable("bad-format", f"{kind}.toml: {attr['id']} lacks the setting {err} its rule needs") from err
+            raise Unreadable("bad-format", f"{fmt['paper']}.toml: {attr['id']} lacks the setting {err} its rule needs") from err
+        except re.error as err:
+            raise Unreadable("bad-format", f"{fmt['paper']}.toml: {attr['id']} pattern does not compile ({err})") from err
         findings += [Finding(attr["id"], attr["kind"], where, detail, attr["statement"]) for where, detail in hits]
     return findings
 
@@ -258,6 +279,13 @@ def run(paper: str, as_json: bool) -> int:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
         else:
             print(f"refused: {err.code}: {err.message}", file=sys.stderr)
+        return 2
+    except Exception as err:
+        message = f"refused: {err}"
+        if as_json:
+            print(json.dumps({"refused": {"code": "bad-format", "message": str(err)}}))
+        else:
+            print(message, file=sys.stderr)
         return 2
     if as_json:
         print(json.dumps({"findings": [f.as_dict() for f in findings]}))

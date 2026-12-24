@@ -4,5 +4,5 @@ target = "prd-review.md"
 fault = "The verdict is not pass or send-back."
 
 [[edit]]
-old = '''verdict = "send-back"'''
+old = '''verdict = "pass"'''
 new = '''verdict = "maybe"'''

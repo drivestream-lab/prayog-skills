@@ -196,6 +196,22 @@ min = 1
 statement = "A Risks section that is present holds at least one risk."
 
 [[attribute]]
+id = "PRD-M19"
+kind = "mechanical"
+rule = "min-items"
+section = "requirements"
+min = 1
+statement = "The PRD states at least one requirement."
+
+[[attribute]]
+id = "PRD-M20"
+kind = "mechanical"
+rule = "min-items"
+section = "questions"
+min = 1
+statement = "An Open questions section that is present holds at least one question."
+
+[[attribute]]
 id = "PRD-J01"
 kind = "judgement"
 statement = "Each example can be tested: a person could run it and say pass or fail."

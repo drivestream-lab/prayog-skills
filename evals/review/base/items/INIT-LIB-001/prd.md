@@ -47,7 +47,7 @@ the no-show rate is under 10%, down from 22%.
 - **Example:** Room 2 has a broken light. A staff member moves its 15:00 booking to Room 5 in
   under 1 minute, and the member is told of the new room.
 - **Expectation:** E-03
-- **Affects:** Staff; the member whose booking changes, who is told by email.
+- **Affects:** Staff; the member whose booking changes, who is told by email; other members, who lose that room.
 
 ### R-05 Booking limit
 - **Who:** A member with a library card.

@@ -5,6 +5,10 @@ fault = "There is no Outcome section."
 
 [[edit]]
 old = '''## Outcome
+
+Members book study rooms at the Central branch themselves, and rooms nobody uses go back to
+other members. Within 8 weeks of launch, 70% of study room bookings are made without staff and
+the no-show rate is under 10%, down from 22%.
+
 '''
-new = '''## Notes
-'''
+new = ''''''

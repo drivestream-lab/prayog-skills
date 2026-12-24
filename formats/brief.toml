@@ -125,7 +125,7 @@ kind = "mechanical"
 rule = "item-field"
 section = "appetite"
 fields = ["Time"]
-statement = "Appetite states the time the sponsor says the item is worth."
+statement = "Appetite states the time the sponsor says the item is worth. Cost is optional."
 
 [[attribute]]
 id = "BRF-M10"
@@ -183,6 +183,14 @@ rule = "min-items"
 section = "risks"
 min = 1
 statement = "A Risks section that is present holds at least one risk."
+
+[[attribute]]
+id = "BRF-M17"
+kind = "mechanical"
+rule = "min-items"
+section = "appetite"
+min = 1
+statement = "Appetite holds the item A-01."
 
 [[attribute]]
 id = "BRF-J01"

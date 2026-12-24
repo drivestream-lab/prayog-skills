@@ -1,6 +1,7 @@
 """Constitution tests that can already pass in phase 0."""
 import ast
 import io
+import re
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -60,8 +61,13 @@ class CommandList(unittest.TestCase):
     def test_phase_0_accepts_check_and_checklist_only(self):
         self.assertEqual(self.run_cmd(["check", str(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")]), 0)
         self.assertEqual(self.run_cmd(["checklist", "prd"]), 0)
-        for name in ("path", "codes", "next", "record", "mount", "board", "wave", "learn"):
+        for name in ("path", "codes", "next", "record", "mount", "board", "wave", "learn", "doctor"):
             self.assertEqual(self.run_cmd([name]), 2, name)
+
+    def test_accepted_commands_are_exactly_the_phase_list(self):
+        cli = (ROOT / "prayog" / "cli.py").read_text(encoding="utf-8")
+        names = set(re.findall(r'add_parser\("([^"]+)"', cli))
+        self.assertEqual(names, {"check", "checklist"})
 
     def test_one_module_per_command(self):
         for name in COMMAND_MODULES:
@@ -69,6 +75,18 @@ class CommandList(unittest.TestCase):
         cli = (ROOT / "prayog" / "cli.py").read_text(encoding="utf-8")
         self.assertNotIn("def header_field", cli)
         self.assertNotIn("tomllib", cli)
+
+    def test_code_contains_no_paper_path(self):
+        needles = ("items/", "brief.md", "prd.md", "prd-review.md", "{id}", "{of}")
+        for path in prayog_modules():
+            text = path.read_text(encoding="utf-8")
+            for needle in needles:
+                self.assertNotIn(needle, text, f"{path.name} contains {needle}")
+
+    def test_the_launcher_refuses_python_older_than_3_11(self):
+        launcher = (ROOT / "bin" / "prayog").read_text(encoding="utf-8")
+        self.assertIn("3, 11", launcher)
+        self.assertIn("exit 2", launcher)
 
 
 class ThreeDoors(unittest.TestCase):

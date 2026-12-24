@@ -1,9 +1,19 @@
 id = "brief-appetite-too-small"
 attribute = "BRF-J05"
 target = "brief.md"
-fault = "The appetite does not fit the must expectations."
-quote_has = "1 day"
+fault = "The appetite is two weeks, and the expectations need a new service."
+quote_has = "2 weeks"
+
+[[edit]]
+old = '''### E-01 Members book a study room themselves
+- **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.
+- **Hold:** must
+'''
+new = '''### E-01 Members book a study room themselves, on a new booking service for every branch
+- **Measure:** 70% of study room bookings at all four branches are made by members without staff, read 8 weeks after launch.
+- **Hold:** must
+'''
 
 [[edit]]
 old = '''- **Time:** 6 weeks'''
-new = '''- **Time:** 1 day'''
+new = '''- **Time:** 2 weeks'''

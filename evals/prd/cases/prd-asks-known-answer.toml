@@ -1,9 +1,14 @@
 id = "prd-asks-known-answer"
 attribute = "PRD-J07"
 target = "prd.md"
-fault = "A question asks what the context already answers."
+fault = "The programme context already states the policy: at most 2 upcoming bookings."
 quote_has = "How many upcoming bookings"
 
 [[edit]]
 old = '''### Q-01 Should a member who misses 3 bookings in a month lose self-booking for a while?'''
-new = '''### Q-01 How many upcoming bookings may a member hold?'''
+new = '''### Q-02 How many upcoming bookings may one member hold?
+- **Owner:** Head of library services
+- **Options:** (a) 2. (b) 3. (c) No limit.
+- **Recommendation:** (a).
+
+### Q-01 Should a member who misses 3 bookings in a month lose self-booking for a while?'''
