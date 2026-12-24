@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from prayog import checker, checklist, formats
+from prayog import checker, checklist, formats, mount, next as next_cmd, record
 
 VERSION = (formats.ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
@@ -20,6 +20,24 @@ def main(argv: list[str]) -> int:
     p.add_argument("--all", action="store_true", help="include what the command checks")
     p.add_argument("--json", action="store_true")
     p.set_defaults(run=lambda args: checklist.run(args.kind, args.all, args.json))
+    p = sub.add_parser("next", help="name the one next step for an item or a standing paper")
+    p.add_argument("item")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(run=lambda args: next_cmd.run(args.item, args.json))
+    p = sub.add_parser("record", help="write the run record, and the item record when the paper has a status")
+    p.add_argument("paper")
+    p.add_argument("--override")
+    p.set_defaults(run=lambda args: record.run(args.paper, args.override))
+    p = sub.add_parser("mount", help="place one release into one repo, or check what was placed")
+    p.add_argument("repo", nargs="?")
+    p.add_argument("--role")
+    p.add_argument("--skills-dir", default=".claude/skills")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--check", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(run=lambda args: mount.run(
+        args.repo, args.role, args.skills_dir, args.dry_run, args.check, args.json,
+    ))
     try:
         args = parser.parse_args(argv)
     except SystemExit as err:

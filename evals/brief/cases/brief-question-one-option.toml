@@ -1,0 +1,21 @@
+id = "brief-question-one-option"
+attribute = "BRF-M20"
+target = "brief.md"
+fault = "An open question has a single option."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### Q-01 Raise the appetite
+- **Owner:** Head of library services
+- **Options:** (a) Raise the appetite to 8 weeks.
+- **Recommendation:** (a) The must expectations need more than 6 weeks.
+'''

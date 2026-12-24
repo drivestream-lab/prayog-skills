@@ -1,0 +1,85 @@
+name: prayog-check
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mount is intact
+        run: .prayog/bin/prayog mount --check
+      - name: Release matches the programme file
+        run: |
+          python3 - <<'PY'
+          import json, tomllib, pathlib, sys
+          mount = json.loads(pathlib.Path(".prayog/mount.json").read_text())
+          prog = pathlib.Path("prayog.toml")
+          if prog.is_file():
+              release = tomllib.loads(prog.read_text())["release"]
+              if mount["release"] != release:
+                  print(f"mount record {mount['release']} differs from prayog.toml {release}")
+                  sys.exit(1)
+          PY
+      - name: Check changed papers
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+          from pathlib import Path
+          base = os.environ.get("GITHUB_BASE_REF", "main")
+          diff = subprocess.run(
+              ["git", "diff", "--name-only", f"origin/{base}...HEAD"],
+              capture_output=True, text=True, check=False,
+          )
+          prayog = ".prayog/bin/prayog"
+          failed = 0
+          for name in diff.stdout.splitlines():
+              path = Path(name)
+              if path.suffix != ".md" or not path.is_file():
+                  continue
+              text = path.read_text(encoding="utf-8")
+              status = None
+              if text.startswith("+++"):
+                  for line in text.splitlines()[1:]:
+                      if line.strip() == "+++":
+                          break
+                      if line.startswith("status"):
+                          status = line.split("=", 1)[1].strip().strip('"')
+              if status == "draft":
+                  continue
+              result = subprocess.run([prayog, "check", str(path)])
+              if result.returncode != 0:
+                  failed = 1
+          sys.exit(failed)
+          PY
+      - name: Default branch holds only approved papers
+        if: github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          failed = 0
+          for path in Path(".").rglob("*.md"):
+              if ".prayog" in path.parts or ".claude" in path.parts:
+                  continue
+              text = path.read_text(encoding="utf-8")
+              if not text.startswith("+++"):
+                  continue
+              status = None
+              for line in text.splitlines()[1:]:
+                  if line.strip() == "+++":
+                      break
+                  if line.startswith("status"):
+                      status = line.split("=", 1)[1].strip().strip('"')
+              if status and status != "approved":
+                  print(f"{path}: status {status} cannot sit on the default branch")
+                  failed = 1
+          sys.exit(failed)
+          PY

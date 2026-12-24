@@ -44,6 +44,12 @@ fields = ["Kind"]
 key = "out-of-scope"
 title = "Out of scope"
 
+[[section]]
+key = "questions"
+title = "Open questions"
+item_id = "Q-\\d{2}"
+fields = ["Owner", "Options", "Recommendation"]
+
 [[attribute]]
 id = "BRF-G01"
 kind = "guarantee"
@@ -191,6 +197,49 @@ rule = "min-items"
 section = "appetite"
 min = 1
 statement = "Appetite holds the item A-01."
+
+[[attribute]]
+id = "BRF-M18"
+kind = "mechanical"
+rule = "item-id"
+section = "questions"
+statement = "Each open question has its own id, Q-01, Q-02 and so on."
+
+[[attribute]]
+id = "BRF-M19"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Owner", "Options", "Recommendation"]
+statement = "Each open question has an owner, options and a recommendation."
+
+[[attribute]]
+id = "BRF-M20"
+kind = "mechanical"
+rule = "field-count"
+section = "questions"
+field = "Options"
+min = 2
+max = 4
+statement = "Each open question has two to four lettered options."
+
+[[attribute]]
+id = "BRF-M21"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Answer"
+when = "status"
+equals = "approved"
+statement = "A brief whose status is approved has an answer on every question."
+
+[[attribute]]
+id = "BRF-M22"
+kind = "mechanical"
+rule = "min-items"
+section = "questions"
+min = 1
+statement = "An Open questions section that is present holds at least one question."
 
 [[attribute]]
 id = "BRF-J01"

@@ -1,0 +1,9 @@
+id = "shape-no-why-now"
+attribute = "BRF-J03"
+target = "intake.md"
+fault = "The intake does not say why now."
+quote_has = "Two desk staff leave in February."
+
+[[edit]]
+old = ''' Two desk staff leave in February.'''
+new = ''''''

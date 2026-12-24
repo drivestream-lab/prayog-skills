@@ -1,8 +1,11 @@
 """Constitution tests that can already pass in phase 0."""
 import ast
 import io
-import re
+import os
+import stat
+import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -12,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from prayog.cli import main  # noqa: E402
 
-COMMAND_MODULES = ("checker", "checklist")
+COMMAND_MODULES = ("checker", "checklist", "next", "record", "mount")
 NETWORK = {
     "socket", "ssl", "urllib", "http", "ftplib", "smtplib", "imaplib",
     "poplib", "telnetlib", "xmlrpc", "asyncio", "socketserver", "webbrowser",
@@ -61,13 +64,26 @@ class CommandList(unittest.TestCase):
     def test_phase_0_accepts_check_and_checklist_only(self):
         self.assertEqual(self.run_cmd(["check", str(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")]), 0)
         self.assertEqual(self.run_cmd(["checklist", "prd"]), 0)
-        for name in ("path", "codes", "next", "record", "mount", "board", "wave", "learn", "doctor"):
+        for name in ("path", "codes", "board", "wave", "learn", "doctor"):
             self.assertEqual(self.run_cmd([name]), 2, name)
 
     def test_accepted_commands_are_exactly_the_phase_list(self):
-        cli = (ROOT / "prayog" / "cli.py").read_text(encoding="utf-8")
-        names = set(re.findall(r'add_parser\("([^"]+)"', cli))
-        self.assertEqual(names, {"check", "checklist"})
+        result = subprocess.run(
+            [sys.executable, "-m", "prayog", "-h"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHONPATH": str(ROOT)},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        listed = result.stdout
+        self.assertIn("check", listed)
+        self.assertIn("checklist", listed)
+        self.assertIn("next", listed)
+        self.assertIn("record", listed)
+        self.assertIn("mount", listed)
+        for name in ("board", "wave", "learn", "doctor", "path", "codes"):
+            self.assertNotRegex(listed, rf"\b{name}\b")
 
     def test_one_module_per_command(self):
         for name in COMMAND_MODULES:
@@ -76,6 +92,15 @@ class CommandList(unittest.TestCase):
         self.assertNotIn("def header_field", cli)
         self.assertNotIn("tomllib", cli)
 
+    def test_code_contains_no_paper_or_skill_name(self):
+        from prayog import formats
+        names = list(formats.names())
+        names += [formats.load(name)["skill"] for name in formats.names() if formats.load(name).get("skill") not in (None, "none")]
+        for path in prayog_modules():
+            text = path.read_text(encoding="utf-8")
+            for name in names:
+                self.assertNotRegex(text, rf"(?<![\w-]){name}(?![\w-])", f"{path.name} contains {name}")
+
     def test_code_contains_no_paper_path(self):
         needles = ("items/", "brief.md", "prd.md", "prd-review.md", "{id}", "{of}")
         for path in prayog_modules():
@@ -83,10 +108,38 @@ class CommandList(unittest.TestCase):
             for needle in needles:
                 self.assertNotIn(needle, text, f"{path.name} contains {needle}")
 
+    def test_the_launcher_runs_check(self):
+        result = subprocess.run(
+            [str(ROOT / "bin" / "prayog"), "check", str(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("pass", result.stdout)
+
     def test_the_launcher_refuses_python_older_than_3_11(self):
-        launcher = (ROOT / "bin" / "prayog").read_text(encoding="utf-8")
-        self.assertIn("3, 11", launcher)
-        self.assertIn("exit 2", launcher)
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "python3"
+            fake.write_text(
+                "#!/usr/bin/env python3\n"
+                "import os, sys\n"
+                "if sys.argv[1:2] == ['-c'] and 'version_info' in sys.argv[2]:\n"
+                "    raise SystemExit(1)\n"
+                "os.execv(sys.executable, [sys.executable, *sys.argv[1:]])\n",
+                encoding="utf-8",
+            )
+            fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+            env = {**os.environ, "PATH": tmp + os.pathsep + os.environ.get("PATH", "")}
+            result = subprocess.run(
+                [str(ROOT / "bin" / "prayog"), "check", str(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("3.11", result.stderr)
 
 
 class ThreeDoors(unittest.TestCase):

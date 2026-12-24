@@ -1,0 +1,29 @@
+---
+name: shape-item
+description: Turn a raw intake into a brief. Use when next names this skill. Never use it to write a later paper.
+---
+
+# Shape an item
+
+Start by asking `prayog next` for the item. Do only the step it names. Read only the inputs it lists.
+
+Every item is full until a later release says otherwise. Do not judge size.
+
+Ask `prayog checklist` with `--all` for the kind of paper next named. Write the paper so that every line of that list can pass.
+
+Write a brief that answers six things:
+
+- The problem: the job to be done, for whom, how often and at what cost, with the source of that evidence, and why now. State the job, not a product, a screen or a tool.
+- Expectations: what must be true afterwards. Each has a measure a person could count, and is marked must or may flex.
+- Appetite: how much time the sponsor says this is worth, and a cost if they named one. The appetite must fit the must expectations. A new service in two weeks does not fit.
+- Limits: what the work must not break. A limit that can be counted names what is counted and the level it must not pass.
+- Risks: what is already uncertain. Each is a fact a person can check now, code only the programme can show, or a bet only real use settles. A bet names the measure that would show it false.
+- Out of scope: what will not be done, and why.
+
+Do not ask a person what the intake or the programme context already answers. If a policy answer is still missing, write it as a question with an owner, two to four options and a recommendation. Ask every such question together, before drafting the rest. A draft that is waiting for answers need not pass check. End with needs-input.
+
+When the paper is written, run `prayog check` on it. Fix every finding the command reports. Hand over only when check passes. Set the status to in-review in the same change.
+
+End by calling `prayog record` on the paper, with one JSON object on standard input holding skill, model, outcome, must_fix, notes, questions, answered_from_context, seconds, cost and caused_by.
+
+End the run with one line: `outcome:` and one of pass, findings, needs-input, failed.

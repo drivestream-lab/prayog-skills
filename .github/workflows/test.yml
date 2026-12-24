@@ -15,3 +15,17 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python3 -m unittest discover -s tests -t .
+      - name: Skills and formats change with evals
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          from tests.evals_changed import skills_or_formats_need_evals
+          base = "origin/${{ github.base_ref }}"
+          diff = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, text=True)
+          paths = [line for line in diff.stdout.splitlines() if line]
+          if not skills_or_formats_need_evals(paths):
+              print("a change to skills/ or formats/ must also change evals/")
+              sys.exit(1)
+          PY
+

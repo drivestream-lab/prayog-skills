@@ -351,14 +351,7 @@ The PRD's sections, attributes, size limit, path and place in the flow are in `f
 
 The review's sections, attributes, size limit, path and place in the flow are in `formats/review.toml`. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status. A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
 
-**Context file.** At most 1,500 words per file, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`, where status takes the same three values as any paper. It has no `id`, because it is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
-
-| Section | Required | Holds | Checked by the command |
-| --- | --- | --- | --- |
-| Facts | Yes | Items `F-01`. A one-line statement as the title, fields `Source` and `Date` | Both fields present. `Date` is a date |
-| Standing choices | No | Items `C-01`. Fields `Decided by` and `Date` | Both fields present |
-
-The reviewer judges two things: each fact is a fact and not an opinion or a wish, and no fact contradicts another context file.
+The context file's sections, attributes, size limit, path and place in the flow are in `formats/context.toml`. It has no `id`, because it is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
 
 ### What is kept, and what is working paper
 

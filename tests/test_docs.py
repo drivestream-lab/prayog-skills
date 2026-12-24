@@ -1,0 +1,61 @@
+"""Generated documents are current, and every mounting example runs."""
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from tests.generate_docs import commands_text, formats_text  # noqa: E402
+
+
+class GeneratedDocs(unittest.TestCase):
+    def test_commands_copy_is_current(self):
+        held = (ROOT / "docs" / "commands.md").read_text(encoding="utf-8")
+        self.assertEqual(held, commands_text())
+
+    def test_formats_copy_is_current(self):
+        held = (ROOT / "docs" / "formats.md").read_text(encoding="utf-8")
+        self.assertEqual(held, formats_text())
+
+
+class MountingExamples(unittest.TestCase):
+    def test_every_example_in_mounting_runs(self):
+        text = (ROOT / "docs" / "mounting.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"```(?:sh|bash)\n(.*?)```", text, re.S)
+        self.assertTrue(blocks)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lib-meta"
+            repo.mkdir()
+            env_root = str(ROOT)
+            for block in blocks:
+                for line in block.splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    cmd = line.replace("<repo>", str(repo)).replace("<checkout>", env_root)
+                    result = subprocess.run(
+                        cmd, shell=True, cwd=ROOT, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, f"{cmd}\n{result.stderr}\n{result.stdout}")
+
+
+class NeededDocs(unittest.TestCase):
+    def test_the_phase_1_documents_exist(self):
+        for name in (
+            "README.md", "CHANGELOG.md", "docs/flow.md", "docs/mounting.md",
+            "docs/programme-needs.md", "docs/commands.md", "docs/formats.md",
+            "docs/extending.md",
+        ):
+            self.assertTrue((ROOT / name).is_file(), name)
+
+    def test_programme_needs_states_the_branch_rule(self):
+        text = (ROOT / "docs" / "programme-needs.md").read_text(encoding="utf-8")
+        self.assertIn("one approving review", text.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()

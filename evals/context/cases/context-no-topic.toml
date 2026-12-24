@@ -1,0 +1,9 @@
+id = "context-no-topic"
+attribute = "CTX-G01"
+target = "programme.md"
+fault = "The header does not name the topic."
+
+[[edit]]
+old = '''topic = "programme"
+'''
+new = ''''''

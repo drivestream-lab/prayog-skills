@@ -1,0 +1,12 @@
+id = "context-choice-bad-date"
+attribute = "CTX-M08"
+target = "programme.md"
+fault = "A standing choice date is not a date."
+
+[[edit]]
+old = '''### C-01 Study rooms are booked in whole hours
+- **Decided by:** Head of library services
+- **Date:** 2026-11-01'''
+new = '''### C-01 Study rooms are booked in whole hours
+- **Decided by:** Head of library services
+- **Date:** last November'''

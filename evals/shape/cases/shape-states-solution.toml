@@ -1,0 +1,9 @@
+id = "shape-states-solution"
+attribute = "BRF-J02"
+target = "intake.md"
+fault = "The intake asks for a product instead of stating the job."
+quote_has = "self-service booking app"
+
+[[edit]]
+old = '''Members can book a study room only through staff. 22% of booked rooms sit empty because nobody turned up, from the desk log of November 2026.'''
+new = '''We need a self-service booking app for study rooms.'''

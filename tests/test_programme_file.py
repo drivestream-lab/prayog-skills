@@ -1,0 +1,76 @@
+"""The programme file: independence of roles, and a bad file refused."""
+import io
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from prayog.cli import main  # noqa: E402
+from prayog.paper import Unreadable  # noqa: E402
+from prayog import programme  # noqa: E402
+
+ONE = '''
+programme = "LIB"
+release = "4.0.0-scratch.1"
+[roles]
+sponsor = ["asha"]
+product = ["asha"]
+reviewer = ["asha"]
+approver = ["asha"]
+[limits]
+review_rounds = 2
+'''
+
+TWO = '''
+programme = "LIB"
+release = "4.0.0-scratch.1"
+[roles]
+sponsor = ["asha"]
+product = ["asha"]
+reviewer = ["ravi"]
+approver = ["ravi"]
+[limits]
+review_rounds = 2
+'''
+
+
+class ProgrammeFile(unittest.TestCase):
+    def test_one_person_as_only_writer_and_approver_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(ONE, encoding="utf-8")
+            with self.assertRaises(Unreadable) as caught:
+                programme.load(root)
+            self.assertEqual(caught.exception.code, "bad-programme-file")
+
+    def test_a_team_of_two_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(TWO, encoding="utf-8")
+            data = programme.load(root)
+            self.assertEqual(data["programme"], "LIB")
+
+    def test_next_refuses_the_one_person_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(ONE, encoding="utf-8")
+            (root / "items" / "INIT-LIB-001").mkdir(parents=True)
+            err = io.StringIO()
+            cwd = Path.cwd()
+            try:
+                import os
+                os.chdir(root)
+                with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    code = main(["next", "INIT-LIB-001"])
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(code, 2)
+            self.assertIn("bad-programme-file", err.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

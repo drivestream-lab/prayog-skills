@@ -1,7 +1,7 @@
 id = "prd-brief-risk-dropped"
 attribute = "PRD-J08"
 target = "prd.md"
-fault = "A risk of the brief appears neither as a risk nor as a question."
+fault = "The brief risk that members confirm arrival appears neither as a risk nor as a question."
 quote_has = "Members confirm arrival"
 
 [[edit]]

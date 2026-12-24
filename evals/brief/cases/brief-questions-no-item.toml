@@ -1,0 +1,18 @@
+id = "brief-questions-no-item"
+attribute = "BRF-M22"
+target = "brief.md"
+fault = "Open questions is present and holds no item."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+Should the appetite be raised?
+'''

@@ -118,12 +118,49 @@ def load(paper: str) -> dict:
                 re.compile(attr["pattern"])
             except re.error as err:
                 raise Unreadable("bad-format", f"{path.name}: {ident} pattern does not compile ({err})") from err
-        if attr.get("rule") == "field-count":
-            if not isinstance(attr.get("min"), int) or not isinstance(attr.get("max"), int):
-                raise Unreadable("bad-format", f"{path.name}: {ident} field-count needs integer min and max")
-        if attr.get("rule") == "min-items" and not isinstance(attr.get("min"), int):
-            raise Unreadable("bad-format", f"{path.name}: {ident} min-items needs an integer min")
+        if attr["kind"] != "judgement":
+            _rule_settings(attr, ident, path)
     return fmt
+
+
+def _rule_settings(attr: dict, ident: str, path: Path) -> None:
+    rule = attr["rule"]
+    needed = {
+        "header-field": ("fields",),
+        "header-vocab": ("field", "values"),
+        "section-required": ("sections",),
+        "item-id": ("section",),
+        "item-field": ("section", "fields"),
+        "field-pattern": ("section", "field", "pattern"),
+        "ref-resolves": ("section", "field", "target"),
+        "ref-covers": ("section", "field", "target"),
+        "min-items": ("section", "min"),
+        "max-words": (),
+        "field-count": ("section", "field", "min", "max"),
+        "field-when": ("section", "field", "when", "equals"),
+    }[rule]
+    for key in needed:
+        if key not in attr:
+            raise Unreadable("bad-format", f"{path.name}: {ident} lacks {key!r}")
+    if "fields" in attr and (not isinstance(attr["fields"], list) or not all(isinstance(x, str) for x in attr["fields"])):
+        raise Unreadable("bad-format", f"{path.name}: {ident} fields must be a list of names")
+    if "sections" in attr and (not isinstance(attr["sections"], list) or not all(isinstance(x, str) for x in attr["sections"])):
+        raise Unreadable("bad-format", f"{path.name}: {ident} sections must be a list of names")
+    if "values" in attr and (not isinstance(attr["values"], list) or not all(isinstance(x, str) for x in attr["values"])):
+        raise Unreadable("bad-format", f"{path.name}: {ident} values must be a list of words")
+    if "section" in attr and not isinstance(attr["section"], str):
+        raise Unreadable("bad-format", f"{path.name}: {ident} section must be a name")
+    if "field" in attr and not isinstance(attr["field"], str):
+        raise Unreadable("bad-format", f"{path.name}: {ident} field must be a name")
+    if rule == "field-count":
+        if not isinstance(attr.get("min"), int) or not isinstance(attr.get("max"), int):
+            raise Unreadable("bad-format", f"{path.name}: {ident} field-count needs integer min and max")
+    if rule == "min-items" and not isinstance(attr.get("min"), int):
+        raise Unreadable("bad-format", f"{path.name}: {ident} min-items needs an integer min")
+    if rule == "field-when" and not isinstance(attr.get("equals"), str):
+        raise Unreadable("bad-format", f"{path.name}: {ident} equals must be a word")
+    if rule == "header-vocab" and not isinstance(attr.get("field"), str):
+        raise Unreadable("bad-format", f"{path.name}: {ident} field must be a name")
 
 
 def section_title(fmt: dict, key: str) -> str:

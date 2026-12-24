@@ -1,0 +1,9 @@
+id = "prd-held-missing-party"
+attribute = "PRD-J03"
+target = "prd.md"
+fault = "A requirement does not name every party it affects."
+quote_has = "Staff."
+
+[[edit]]
+old = '''- **Affects:** Staff; the member whose renewal is refused.'''
+new = '''- **Affects:** Staff.'''

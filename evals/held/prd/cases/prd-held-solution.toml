@@ -1,0 +1,9 @@
+id = "prd-held-solution"
+attribute = "PRD-J02"
+target = "prd.md"
+fault = "A requirement says how the system is built."
+quote_has = "Postgres"
+
+[[edit]]
+old = '''- **Can:** Renew a book loan that has not been renewed twice, for 21 more days.'''
+new = '''- **Can:** Renew a book loan that has not been renewed twice, for 21 more days. The loan service writes each renewal to a Postgres table.'''

@@ -1,0 +1,21 @@
+id = "brief-question-bad-id"
+attribute = "BRF-M18"
+target = "brief.md"
+fault = "An open question has an id the format does not allow."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### Q-1 Raise the appetite
+- **Owner:** Head of library services
+- **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
+- **Recommendation:** (a) The must expectations need more than 6 weeks.
+'''

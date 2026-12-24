@@ -1,0 +1,9 @@
+id = "brief-held-no-evidence"
+attribute = "BRF-J04"
+target = "brief.md"
+fault = "The problem gives no evidence."
+quote_has = "frustrating"
+
+[[edit]]
+old = '''Members can renew a loan only at the desk, and 18% of loans become overdue because the member could not reach the desk in time (desk log, November 2026).'''
+new = '''Members find renewing a loan frustrating.'''

@@ -1,0 +1,20 @@
+id = "brief-question-no-recommendation"
+attribute = "BRF-M19"
+target = "brief.md"
+fault = "An open question has no recommendation."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### Q-01 Raise the appetite
+- **Owner:** Head of library services
+- **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
+'''

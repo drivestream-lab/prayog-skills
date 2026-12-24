@@ -18,11 +18,15 @@ from prayog.cli import main  # noqa: E402
 from prayog.paper import Unreadable  # noqa: E402
 from tests.codes import all_codes  # noqa: E402
 
-CASES = sorted((ROOT / "evals").glob("*/cases/*.toml"))
-BASES = [
-    path for path in sorted((ROOT / "evals").glob("*/base/**/*.md"))
-    if path.name != "programme.md"
-]
+PAPERS = set(formats.names())
+CASES = sorted(
+    p for p in (ROOT / "evals").glob("*/cases/*.toml")
+    if p.relative_to(ROOT / "evals").parts[0] in PAPERS
+)
+BASES = sorted(
+    p for p in (ROOT / "evals").glob("*/base/**/*.md")
+    if p.relative_to(ROOT / "evals").parts[0] in PAPERS and p.name != "intake.md"
+)
 
 
 def attributes() -> dict[str, dict]:
@@ -237,6 +241,12 @@ class RefusesWhenBlind(unittest.TestCase):
 
     def test_checklist_unknown_paper(self):
         self.refused(["checklist", "memo"], "unknown-paper")
+
+    def test_unreadable_context_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/context/cases/context-clean.toml", Path(tmp) / "w")
+            target.write_text(target.read_text().replace("+++\npaper", "paper", 1))
+            self.refused(["check", str(target)], "no-header")
 
     def test_pass_and_findings_exit_codes(self):
         base = ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md"
@@ -554,6 +564,76 @@ class ReviewFindings(unittest.TestCase):
         with self.assertRaises(Unreadable) as raised:
             formats.load("brief")
         self.assertEqual(raised.exception.code, "bad-format")
+
+    def test_header_vocab_values_must_be_a_list(self):
+        def mutate(folder):
+            path = folder / "prd.toml"
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace('values = ["draft", "in-review", "approved"]', "values = 3", 1), encoding="utf-8")
+
+        self.with_formats(mutate)
+        with self.assertRaises(Unreadable) as raised:
+            formats.load("prd")
+        self.assertEqual(raised.exception.code, "bad-format")
+        code, out, err = self.run_cmd(["checklist", "prd"])
+        self.assertEqual(code, 2)
+        self.assertIn("bad-format", err + out)
+
+    def test_home_per_and_keeps_must_be_allowed_values(self):
+        originals = {"home": 'home = "meta"', "per": 'per = "item"', "keeps": 'keeps = "record"'}
+        for key, bad in (("home", "attic"), ("per", "team"), ("keeps", "forever")):
+            def mutate(folder, key=key, bad=bad):
+                path = folder / "prd.toml"
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text.replace(originals[key], f'{key} = "{bad}"', 1), encoding="utf-8")
+
+            with self.subTest(key=key):
+                self.with_formats(mutate)
+                with self.assertRaises(Unreadable) as raised:
+                    formats.load("prd")
+                self.assertEqual(raised.exception.code, "bad-format")
+
+    def test_an_indented_line_continues_a_field(self):
+        from prayog.paper import read
+        paper = read(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")
+        example = paper.sections["requirements"].items[0].fields["Example"]
+        self.assertIn("Thursday 14:00", example)
+        self.assertIn("told it is taken", example)
+
+    def test_each_brief_header_field_is_required(self):
+        removals = {
+            "id": 'id = "INIT-LIB-001"\n',
+            "status": 'status = "approved"\n',
+            "sponsor": 'sponsor = "Head of library services"\n',
+        }
+        for field, line in removals.items():
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                path = self.planted_brief(tmp)
+                path.write_text(path.read_text().replace(line, "", 1))
+                self.assertIn("BRF-G01", self.codes(path))
+
+    def test_each_review_header_field_is_required(self):
+        removals = {
+            "of": 'of = "prd"\n',
+            "round": "round = 1\n",
+            "verdict": 'verdict = "pass"\n',
+            "reviewer": 'reviewer = "Reviewer"\n',
+        }
+        for field, line in removals.items():
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                planted = self.planted_review(tmp)
+                review = planted.parent / "prd-review.md"
+                review.write_text(review.read_text().replace(line, "", 1))
+                self.assertIn("REV-G01", self.codes(review))
+
+    def test_the_appetite_case_keeps_the_central_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = plant.plant(ROOT / "evals/brief/cases/brief-appetite-too-small.toml", Path(tmp) / "w")
+            text = path.read_text()
+            self.assertIn("Central branch", text)
+            self.assertNotIn("every branch", text)
+            self.assertNotIn("all four branches", text)
+            self.assertEqual(self.codes(path), set())
 
 
 if __name__ == "__main__":
