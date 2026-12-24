@@ -1,0 +1,8 @@
+id = "brief-bad-appetite-id"
+attribute = "BRF-M08"
+target = "brief.md"
+fault = "Appetite uses an id other than A-01."
+
+[[edit]]
+old = '''### A-01 Worth'''
+new = '''### A-02 Worth'''

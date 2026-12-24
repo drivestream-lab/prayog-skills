@@ -1,0 +1,9 @@
+id = "prd-bet-no-measure"
+attribute = "PRD-M17"
+target = "prd.md"
+fault = "A bet has no Measure."
+
+[[edit]]
+old = '''- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+'''
+new = ''''''

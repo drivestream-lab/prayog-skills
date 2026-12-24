@@ -1,0 +1,9 @@
+id = "prd-no-affects"
+attribute = "PRD-M07"
+target = "prd.md"
+fault = "A requirement does not name who it affects."
+
+[[edit]]
+old = '''- **Affects:** The member; other members, who get a fairer share of rooms.
+'''
+new = ''''''

@@ -1,0 +1,9 @@
+id = "prd-no-author"
+attribute = "PRD-G01"
+target = "prd.md"
+fault = "The header does not name the author."
+
+[[edit]]
+old = '''author = "Product manager"
+'''
+new = ''''''

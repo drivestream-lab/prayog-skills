@@ -1,0 +1,9 @@
+id = "brief-bet-no-measure"
+attribute = "BRF-M15"
+target = "brief.md"
+fault = "A bet has no Measure."
+
+[[edit]]
+old = '''- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+'''
+new = ''''''

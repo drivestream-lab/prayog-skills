@@ -1,0 +1,8 @@
+id = "brief-bad-hold"
+attribute = "BRF-M07"
+target = "brief.md"
+fault = "Hold is not must or may flex."
+
+[[edit]]
+old = '''- **Hold:** may flex'''
+new = '''- **Hold:** later'''

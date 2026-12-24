@@ -1,0 +1,8 @@
+id = "prd-approved-question-unanswered"
+attribute = "PRD-M13"
+target = "prd.md"
+fault = "An approved paper has a question with no answer."
+
+[[edit]]
+old = '''status = "in-review"'''
+new = '''status = "approved"'''

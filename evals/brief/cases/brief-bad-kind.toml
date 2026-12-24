@@ -1,0 +1,8 @@
+id = "brief-bad-kind"
+attribute = "BRF-M14"
+target = "brief.md"
+fault = "A risk kind is not fact, code or bet."
+
+[[edit]]
+old = '''- **Kind:** bet'''
+new = '''- **Kind:** guess'''

@@ -1,0 +1,9 @@
+id = "brief-no-time"
+attribute = "BRF-M09"
+target = "brief.md"
+fault = "Appetite has no Time."
+
+[[edit]]
+old = '''- **Time:** 6 weeks
+'''
+new = ''''''

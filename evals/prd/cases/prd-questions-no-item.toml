@@ -1,0 +1,14 @@
+id = "prd-questions-no-item"
+attribute = "PRD-M20"
+target = "prd.md"
+fault = "Open questions is present and holds no item."
+
+[[edit]]
+old = '''### Q-01 Should a member who misses 3 bookings in a month lose self-booking for a while?
+- **Owner:** Head of library services
+- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.
+- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+'''
+new = '''Should a member who misses 3 bookings in a month lose self-booking for a while?
+'''

@@ -1,0 +1,8 @@
+id = "brief-bad-risk-id"
+attribute = "BRF-M12"
+target = "brief.md"
+fault = "A risk id does not match the pattern."
+
+[[edit]]
+old = '''### K-01 Members confirm arrival'''
+new = '''### X-01 Members confirm arrival'''

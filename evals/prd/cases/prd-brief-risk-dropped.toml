@@ -1,0 +1,15 @@
+id = "prd-brief-risk-dropped"
+attribute = "PRD-J08"
+target = "prd.md"
+fault = "A risk of the brief appears neither as a risk nor as a question."
+quote_has = "Members confirm arrival"
+
+[[edit]]
+old = '''## Risks
+
+### K-01 Members confirm arrival
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+
+'''
+new = ''''''

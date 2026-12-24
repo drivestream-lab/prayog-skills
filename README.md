@@ -30,4 +30,4 @@ Give a coding agent this instruction, one phase per session:
 A phase is then reviewed by a second agent, walked on a real programme by a
 person, merged and tagged. Phases 1 to 5 are one lane of delivery each.
 
-Nothing is built yet. Phase 0 is the first job.
+Phase 0 holds the paper reader, the format reader, the general checker, `check`, `checklist`, and the brief, PRD and review formats.

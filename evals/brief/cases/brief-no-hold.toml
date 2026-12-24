@@ -1,0 +1,9 @@
+id = "brief-no-hold"
+attribute = "BRF-M06"
+target = "brief.md"
+fault = "An expectation has no Hold."
+
+[[edit]]
+old = '''- **Hold:** may flex
+'''
+new = ''''''
