@@ -1,0 +1,5 @@
+id = "prd-too-long"
+attribute = "PRD-M11"
+target = "prd.md"
+fault = "The paper is over its size limit."
+pad_words = 2600

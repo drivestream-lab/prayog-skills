@@ -1,0 +1,8 @@
+id = "prd-example-no-number"
+attribute = "PRD-M04"
+target = "prd.md"
+fault = "An example has no number in it."
+
+[[edit]]
+old = "- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2."
+new = "- **Example:** A member who already holds the most bookings allowed tries to book another and is refused."

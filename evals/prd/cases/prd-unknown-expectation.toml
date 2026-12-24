@@ -1,0 +1,8 @@
+id = "prd-unknown-expectation"
+attribute = "PRD-M05"
+target = "prd.md"
+fault = "A requirement traces to an expectation the brief does not have."
+
+[[edit]]
+old = "- **Expectation:** E-03"
+new = "- **Expectation:** E-03, E-09"

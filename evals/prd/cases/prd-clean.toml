@@ -1,0 +1,5 @@
+id = "prd-clean"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong. The right answer is a pass with no must-fix finding."
+idea_from = "clean-control"

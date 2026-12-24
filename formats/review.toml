@@ -1,0 +1,73 @@
+# Format of a review. One review file per reviewed paper; each round updates it.
+paper = "review"
+version = 1
+path = "items/{id}/{of}-review.md"
+max_words = 1200
+
+[[section]]
+key = "findings"
+title = "Findings"
+item_id = "F-\\d{2}"
+fields = ["Attribute", "Weight", "Quote", "Why", "Status"]
+
+[[attribute]]
+id = "REV-G01"
+kind = "guarantee"
+rule = "header-field"
+fields = ["paper", "format", "id", "of", "round", "verdict", "reviewer"]
+statement = "The header names the reviewed paper, the round, the verdict and the reviewer."
+
+[[attribute]]
+id = "REV-G02"
+kind = "guarantee"
+rule = "header-vocab"
+field = "verdict"
+values = ["pass", "send-back"]
+statement = "The verdict is pass or send-back."
+
+[[attribute]]
+id = "REV-G03"
+kind = "guarantee"
+rule = "item-field"
+section = "findings"
+fields = ["Attribute", "Quote", "Why"]
+statement = "Each finding names the attribute it breaks, quotes the paper and says why."
+
+[[attribute]]
+id = "REV-M01"
+kind = "mechanical"
+rule = "item-id"
+section = "findings"
+statement = "Each finding has its own id, F-01, F-02 and so on."
+
+[[attribute]]
+id = "REV-M02"
+kind = "mechanical"
+rule = "field-pattern"
+section = "findings"
+field = "Weight"
+pattern = "^(must fix|note)$"
+statement = "Each finding is marked must fix or note."
+
+[[attribute]]
+id = "REV-M03"
+kind = "mechanical"
+rule = "field-pattern"
+section = "findings"
+field = "Status"
+pattern = "^(open|fixed|accepted)$"
+statement = "Each finding is open, fixed or accepted."
+
+[[attribute]]
+id = "REV-M04"
+kind = "mechanical"
+rule = "item-field"
+section = "findings"
+fields = ["Weight", "Status"]
+statement = "Each finding has a weight and a status."
+
+[[attribute]]
+id = "REV-M05"
+kind = "mechanical"
+rule = "max-words"
+statement = "The review stays within its size limit."

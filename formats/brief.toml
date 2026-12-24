@@ -1,0 +1,79 @@
+# Format of an initiative brief. The sponsor states what is expected; every later paper traces to it.
+paper = "brief"
+version = 1
+path = "items/{id}/brief.md"
+max_words = 600
+
+[[section]]
+key = "problem"
+title = "Problem"
+
+[[section]]
+key = "expectations"
+title = "Expectations"
+item_id = "E-\\d{2}"
+fields = ["Measure"]
+
+[[section]]
+key = "limits"
+title = "Limits"
+
+[[section]]
+key = "out-of-scope"
+title = "Out of scope"
+
+[[attribute]]
+id = "BRF-G01"
+kind = "guarantee"
+rule = "header-field"
+fields = ["paper", "format", "id", "status", "sponsor"]
+statement = "The header names the paper, its format version, the item, its status and the sponsor."
+
+[[attribute]]
+id = "BRF-G02"
+kind = "guarantee"
+rule = "header-vocab"
+field = "status"
+values = ["draft", "in-review", "approved"]
+statement = "The status is draft, in-review or approved."
+
+[[attribute]]
+id = "BRF-M01"
+kind = "mechanical"
+rule = "section-required"
+sections = ["problem", "expectations", "limits", "out-of-scope"]
+statement = "The brief has a Problem, Expectations, Limits and Out of scope section."
+
+[[attribute]]
+id = "BRF-M02"
+kind = "mechanical"
+rule = "item-id"
+section = "expectations"
+statement = "Each expectation has its own id, E-01, E-02 and so on."
+
+[[attribute]]
+id = "BRF-M03"
+kind = "mechanical"
+rule = "item-field"
+section = "expectations"
+fields = ["Measure"]
+statement = "Each expectation says how it will be measured."
+
+[[attribute]]
+id = "BRF-M04"
+kind = "mechanical"
+rule = "min-items"
+section = "expectations"
+min = 1
+statement = "The brief states at least one expectation."
+
+[[attribute]]
+id = "BRF-M05"
+kind = "mechanical"
+rule = "max-words"
+statement = "The brief stays within its size limit."
+
+[[attribute]]
+id = "BRF-J01"
+kind = "judgement"
+statement = "Each measure can be read from real use, with a number and a time by which it is read."

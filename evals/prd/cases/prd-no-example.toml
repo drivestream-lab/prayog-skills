@@ -1,0 +1,9 @@
+id = "prd-no-example"
+attribute = "PRD-M03"
+target = "prd.md"
+fault = "A requirement has no example."
+
+[[edit]]
+old = '''- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.
+'''
+new = ""

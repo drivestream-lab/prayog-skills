@@ -1,0 +1,8 @@
+id = "review-bad-weight"
+attribute = "REV-M02"
+target = "prd-review.md"
+fault = "The weight is not must fix or note."
+
+[[edit]]
+old = "- **Weight:** note"
+new = "- **Weight:** blocker"

@@ -1,0 +1,8 @@
+id = "brief-bad-id"
+attribute = "BRF-M02"
+target = "brief.md"
+fault = "An expectation id has the wrong form."
+
+[[edit]]
+old = "### E-02 Fewer"
+new = "### E2 Fewer"

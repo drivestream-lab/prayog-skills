@@ -177,12 +177,13 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 
 **Outcome.** A product manager, person or agent, turns an approved brief into a PRD that passes the command and one independent review in at most two rounds.
 
-**Requirements.** PF-01 to PF-07, CM-01 to CM-07, SK-01 to SK-05, SK-07, CX-02, CX-03, MS-01, MS-02, MT-01 to MT-06, VR-01.
+**Requirements.** PF-01 to PF-07, CM-01 to CM-08 (first form), SK-01 to SK-05, SK-07, CX-02, CX-03, MS-01, MS-02, MT-01 to MT-06, VR-01.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
 | 1.1 | `release.json` and the ship test | `tests/test_ship.py`: shipped files equal the list, no installer named |
-| 1.2 | `mount`, with `--dry-run`, `--check`, `--json`, for the three roles | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
+| 1.2 | `next` in its first form: from the papers present in this repo it names the skill, its inputs and where its output goes. The two skills already ask it for the output path | `tests/test_next.py`: no brief, brief in review, brief approved with no PRD, PRD in review with no review |
+| 1.2a | `mount`, with `--dry-run`, `--check`, `--json`, for the three roles | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
 | 1.3 | `docs/mounting.md` and `docs/programme-needs.md` | The examples in the document are run by `tests/test_docs.py` |
 | 1.4 | Run the Agent Skills validator on both skills and fix what it reports | The validator’s result is recorded. If it needs a package, it runs outside the suite |
 | 1.5 | Add held-back PRD cases: 4 judgement, 1 clean, on a second made-up item | T2 confirms they pass the command clean |
@@ -211,7 +212,7 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | --- | --- | --- |
 | 2.1 | Format for a context file, and planted cases for it | Cases: a fact with no source, an unreadable file |
 | 2.2 | `record`: writes `item.json` and a line in `runs/` | `tests/test_record.py`: shapes of PRD section 6, only this command writes them, a status it is not given is refused |
-| 2.3 | `next`: the one next step for an item in this repo | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved, PRD has findings, two rounds used) and the expected answer for each |
+| 2.3 | `next` reads the item record and the round limit | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved, PRD has findings, two rounds used) and the expected answer for each |
 | 2.4 | shape-item: turns an intake into a brief and sizes the item | Planted cases for the brief’s judgement attributes, then T3 |
 | 2.5 | Both existing skills start with `next` and end with `record` | `tests/test_skills.py`: every skill names both |
 | 2.6 | The approval check for paper PRs: approving review by an allowed person, not the author | `tests/test_approval.py` on recorded PR states passed in as files |

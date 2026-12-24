@@ -1,0 +1,11 @@
+id = "prd-assumption-no-owner"
+attribute = "PRD-M09"
+target = "prd.md"
+fault = "An assumption has no owner."
+
+[[edit]]
+old = '''### A-01 Members read the library's emails
+- **Owner:** Head of library services
+'''
+new = '''### A-01 Members read the library's emails
+'''

@@ -1,0 +1,23 @@
+# Decisions
+
+One file per decision: the choice, the options tested and the evidence. A file is never edited once agreed. A changed decision gets a new file that names the one it replaces.
+
+| # | Decision |
+| --- | --- |
+| 001 | [v4 starts on an empty branch](001-start-empty.md) |
+| 002 | [A skill exists only for judgement](002-what-earns-a-skill.md) |
+| 003 | [Paper rules are data, read by one general checker](003-rules-as-data.md) |
+| 004 | [Guarantee, mechanical, judgement](004-three-kinds-of-rule.md) |
+| 005 | [A check that cannot read its input refuses](005-fail-closed.md) |
+| 006 | [Every attribute has a planted-fault test](006-planted-faults.md) |
+| 007 | [The command uses only Python's built-in library](007-built-in-library-only.md) |
+| 008 | [A paper's path is declared once](008-paths-declared-once.md) |
+| 009 | [Approved means a GitHub review and a merge](009-approval-is-a-review.md) |
+| 010 | [The board is written from approved papers](010-board-from-papers.md) |
+| 011 | [Skills name capabilities, not servers](011-tools-by-capability.md) |
+| 012 | [Eight commands, one question each](012-eight-focused-commands.md) |
+| 013 | [Prayog works at arm's length from any installer](013-arms-length-from-installers.md) |
+| 014 | [The harness is mounted as plain files](014-mount-as-plain-files.md) |
+| 015 | [A skill is fixed on recorded signals](015-fix-on-signals.md) |
+| 016 | [One set of skills for four execution environments](016-four-environments.md) |
+| 017 | [The builder's standing rules have one home](017-constitution.md) |
