@@ -109,7 +109,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | --- | --- | --- | --- |
 | PF-01 | Every kind of paper has one format file stating its sections, attributes, size limit and path | `prayog checklist prd --all` lists every attribute of the PRD format, and a test fails if any attribute id appears in a skill | 1 |
 | PF-02 | Each attribute is a guarantee, a mechanical rule or a judgement. Only the first two have a rule in code | A format with a judgement that names a rule is refused when loaded | 1 |
-| PF-03 | A paper is Markdown with a TOML header naming its kind, format version, status, and its item. A standing paper, which belongs to no item, names its topic instead | A paper with no header makes `prayog check` exit 2 | 1 |
+| PF-03 | A paper is Markdown with a TOML header naming its kind, format version, status, and its item. A standing paper, which belongs to no item, names its topic instead. A paper written about another, such as a review, names that paper instead | A paper with no header makes `prayog check` exit 2 | 1 |
 | PF-04 | Every paper has a size limit in words | A PRD of 2,600 words fails with the size attribute’s code | 1 |
 | PF-05 | A paper’s path is declared once, in its format | `items/{id}/prd.md` appears in `formats/prd.toml` and a test fails if the code or a skill contains a paper path. From `next` on, with an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes | 1 |
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
@@ -128,7 +128,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | CM-05 | Every finding code has a test that triggers it | Removing a planted case makes the test suite fail and name the uncovered code | 1 |
 | CM-06 | The command accepts only commands of section 7, each added in the release that section 11 names. All eight exist by scratch.5 | A test fails if the command accepts a name that section 7 lacks, or if a command other than `mount` and `record` writes a file | 1, complete at 5 |
 | CM-07 | No command opens a network connection | A test fails if any module of the command imports a module that can open a network connection. The list of such modules is in the test | 1 |
-| CM-08 | `next` names the one next step for an item in this repo, with its inputs and where its output goes. It reads each paper's header status in this checkout, and the item record for papers kept in other repos | With an approved brief and no PRD, `prayog next INIT-PEL-002` names write-requirements, the brief, the context and `items/INIT-PEL-002/prd.md` | 1 |
+| CM-08 | `next` names the one next step for an item in this repo, or for a standing paper given by its path, with its inputs and where its output goes. It reads each paper's header status in this checkout, and the item record for papers kept in other repos | With an approved brief and no PRD, `prayog next INIT-PEL-002` names write-requirements, the brief, the context and `items/INIT-PEL-002/prd.md` | 1 |
 | CM-09 | `record` is the only writer of the item record and the run record | After a review, `runs/` has one new file. After write-requirements, the item record lists the PRD with its repo, path and status | 1 |
 | CM-10 | `board` computes what blocks what from the approved specs, and the exact content of each ticket and PR | With 3 of 5 specs approved, it lists their tasks and links, marks 2 repos “still specifying”, and prints the same text on two machines | 3 |
 | CM-11 | `board`, given a file of GitHub’s state, lists every difference | Editing a ticket title by hand makes it exit 1 and name that ticket. A ticket is known by the marker in its body (section 6.13), never by its title | 3 |
@@ -423,7 +423,7 @@ The reviewer judges seven things on a PRD: each example can be tested by a perso
 
 A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
 
-**Review.** At most 1,200 words. Header: `paper`, `format`, `id`, `of` (the paper reviewed), `round`, `verdict` (`pass` or `send-back`), `reviewer`.
+**Review.** At most 1,200 words. Header: `paper`, `format`, `of` (the file name of the paper reviewed, in the same folder), `round`, `verdict` (`pass` or `send-back`), `reviewer`. It has no `id` of its own: it is about a paper, and that paper says which item or topic it belongs to. So the same header serves the review of a PRD and of a context file.
 
 | Section | Required | Holds | Checked by the command |
 | --- | --- | --- | --- |
@@ -588,7 +588,7 @@ The commit and the approver are not copied here. Git and GitHub hold them, and a
 
 ### 6.4 A run record
 
-One JSON file per run, written by the command at `runs/<yyyy-mm>/<item>.<time>.<skill>.json` in the meta repo. The agent never writes it. It is a file per run for the same reason as above: no two runs ever write the same file.
+One JSON file per run, written by the command at `runs/<yyyy-mm>/<item>.<time>.<skill>.json` in the meta repo. For a run on a standing paper, which has no item, the topic stands in the file name, and the record's `item` is null with `topic` set. The agent never writes it. It is a file per run for the same reason as above: no two runs ever write the same file.
 
 ```json
 {"at": "2026-12-24T09:30:00Z", "skill": "review-paper", "release": "4.0.0-scratch.1",
@@ -794,7 +794,7 @@ A command exists only for a question whose answer must be identical whoever asks
 | Command | The one question | Reads | Writes | Never does |
 | --- | --- | --- | --- | --- |
 | `mount` | Is the harness in this repo, at which release, and intact? | A harness release, the target repo | Harness files in the repo, `.prayog/mount.json` | Commit, push, touch a paper, the context or `prayog.toml` once it exists |
-| `next` | What is the next step for this item here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout and the findings of its reviews, the item record, the run records for rounds and overrides, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
+| `next` | Given an item id, or the path of a standing paper: what is the next step for it here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout and the findings of its reviews, the item record, the run records for rounds and overrides, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
 | `check` | Is this paper well formed under its format? | One paper and the papers its header names | Nothing | Judge meaning, or fix the paper |
 | `checklist` | What must a reviewer judge for this kind of paper? With `--all`, what must the paper have altogether, for its writer | One format | Nothing | Check a paper |
 | `record` | What just happened? | The paper it is told about, and one JSON object on standard input with what only the skill knows | One file of the item record, one file in `runs/` | Decide a status. It copies the one in the paper's header |
