@@ -36,6 +36,7 @@ There are three parties, and they do not swap work.
 | Step | Who | Action | Why |
 | --- | --- | --- | --- |
 | 1 | Builder | Reads the phase, the requirements it lists in the PRD, and the evidence file of the phase before | The builder starts with no memory of earlier sessions |
+| 1a | Builder, then reviewer and person | From phase 2 on: the design step. The builder proposes answers to the open questions the PRD marks for this release (section 12), with the formats of the lane, as a PR to the PRD. The reviewer reads it, the person agrees it, and it merges before any code | Later lanes are outlined, not detailed. Their detail is decided when the walks before them have been done, not guessed today |
 | 2 | Builder | Creates branch `scratch.N/<short-name>` from `feature/v4-scratch` | One phase is one reviewable change set |
 | 3 | Builder | For each step of the phase, writes the failing test or planted case first, then the code or skill | The constitution requires it, and it keeps every finding code covered |
 | 4 | Builder | Runs test layers T1 to T3 (section 3), writes `docs/phases/scratch.N.md`, opens one PR into `feature/v4-scratch`, and stops | A phase is proved by its tests, not by the builder's opinion |
@@ -245,7 +246,7 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Outcome.** A raw intake becomes an approved brief and an approved PRD. The command says what is next and keeps the item and run records. The harness is mounted on a programme by hand.
 
-**Requirements.** The phase 1 parts of PF-01 and PF-05, CM-06, CM-08, CM-09, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
+**Requirements.** The phase 1 parts of PF-01 and PF-05, CM-06, CM-08, CM-09, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -294,7 +295,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** A tech lead, person or agent, turns an approved PRD into an impact map, a design and contracts in the solution design repo, using outside tools only through named capabilities. It works on a programme that has no service repo yet.
 
-**Requirements.** SK-08 (map-impact, write-design, write-contract, challenge-paper), FL-01 (solution), CX-07, TL-01 to TL-04, TL-06, PS-01, PS-02.
+**Requirements.** SK-08 (map-impact, write-design, write-contract, challenge-paper), FL-01 (impact, design, contracts), CX-07, TL-01 to TL-04, TL-06, PS-01, PS-02. Design step first: PRD Q-08.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -302,11 +303,11 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 2.2 | The workspace of PRD section 6.12: a command reads another repo from the folder beside it, and refuses when it is absent. Header links of the form `<repo>:<path>` | `tests/test_workspace.py`: a link into a present repo resolves, a link into an absent repo is refused |
 | 2.3 | Capabilities in `prayog.toml`: shape, allowed tools, write flag, roles, what to do when missing. `next` refuses a step whose capability is not declared | `tests/test_programme_file.py`: a bad file is refused with the line named |
 | 2.4 | Formats for impact, design, contract and challenge, each with planted cases | T2 for every attribute |
-| 2.5 | map-impact, one run per repo. A repo is "not impacted" only on a fresh, cross-repo-linked answer. It may name a repo that does not exist as proposed | Judgement cases, including a stale index and a repo the graph has never linked |
+| 2.5 | map-impact, one run per repo of the catalogue. A repo is "not impacted" only on a fresh, cross-repo-linked answer. It may name a repo that does not exist as proposed, and with no service repo in the catalogue the impact paper lists proposed repos only. The writing skills of this lane look up programme facts through "search programme facts" | Judgement cases, including a stale index and a repo the graph has never linked |
 | 2.6 | write-design and write-contract, one run per contract | Judgement cases, including a contract change that would break a reader |
-| 2.7 | challenge-paper: argues against a paper before it is approved, and writes a challenge paper | A design with a hidden flaw. The challenger never sees the review |
+| 2.7 | challenge-paper: argues against a paper before it is approved, and writes a challenge paper. It is advice: the writer answers each point in the paper, and review-paper checks that each was answered | A design with a hidden flaw. The challenger never sees the review |
 | 2.8 | review-paper is given the new checklists. No change to its text is expected | T3 on the new judgement cases |
-| 2.9 | `record` for a paper outside the meta repo writes into the meta repo's checkout in the workspace | A case in `tests/test_record.py` |
+| 2.9 | `record` for a paper outside the meta repo writes into the meta repo's checkout in the workspace. The PRs of this lane are opened by the person or the coding tool with its own means, because no capability reaches GitHub before phase 3 | A case in `tests/test_record.py` |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
@@ -336,14 +337,14 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** Each impacted repo has an approved spec, and anyone can follow the initiative on the GitHub board, which is written only from approved papers. Repos can join the programme.
 
-**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02.
+**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02, FL-01 (spec per repo, plan), outcome O-5. Design step first: PRD Q-09 and Q-10.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
 | 3.1 | Format for a spec and its tasks, with planted cases | T2, and judgement cases such as a task that needs something no contract offers |
 | 3.2 | write-spec, one run per repo. Its header links to the design and contracts in the solution design repo | T3 |
 | 3.3 | `board`: tickets, PR text and what blocks what, computed from approved papers | `tests/test_board.py`: a made-up programme of 5 repos at each stage of approval, with the expected output stored. Same output on every run |
-| 3.4 | `board` with a file of GitHub's state: every difference listed | Cases: edited title, missing ticket, extra ticket, wrong link, a task removed from a spec |
+| 3.4 | `board` with a file of GitHub's state: every difference listed | Cases: edited title, missing ticket, extra ticket, wrong link, a task removed from a spec, a ticket with no marker (ignored), a first run on an item whose brief and design are already approved (all their tickets listed as missing), and two unlinked tasks in different repos both Ready |
 | 3.5 | Repos that join and leave: a proposed repo gets a "create repo" ticket that blocks its spec, and open tickets in a retired repo are reported | Cases in `tests/test_board.py` for PS-03 to PS-05 |
 | 3.6 | The check workflow grows: it reads GitHub, checks out the workspace, passes the state to `board`, and names who may approve | Run on peela in the walk, results recorded |
 | 3.7 | The "write tickets" and "open PR" capabilities, used by the skills through GitHub's MCP server | T4 only. Nothing in T1 may reach the network |
@@ -362,7 +363,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 3.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
 | 3.A2 | write-spec catches at least 9 in 10 over 5 runs, clean 5 of 5 | The T3 table in the evidence file | Builder |
 | 3.A3 | For 16 repos approved in 20 random orders, `board` gives a valid "blocked by" set after every approval and the same final set each time | The T3 part of the evidence file | Builder |
-| 3.A4 | On peela, the board shows the initiative, its repos and its tasks with "blocked by" links, seeded after the brief, the design and each spec | The walk | Person |
+| 3.A4 | On peela, the first run of the board creates the tickets of the brief and design approved in phases 1 and 2. The board then shows the initiative, its repos and its tasks with "blocked by" links, seeded after each spec, with zero differences reported at the end (O-5) | The walk | Person |
 | 3.A5 | A ticket edited by hand is reported within one check run | The walk | Person |
 | 3.A6 | A service repo added during the walk gets its spec with no other file changed | The walk | Person |
 | 3.A7 | No `gh` call appears in any log | The walk | Person |
@@ -377,7 +378,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** Builders implement tasks, changes are reviewed, a wave is verified across repos, and one approval merges it everywhere.
 
-**Requirements.** SK-08 (build-task, review-change, verify-wave), CM-12, FL-07, FL-08, AP-03, AP-04.
+**Requirements.** SK-08 (build-task, review-change, verify-wave), CM-12, FL-01 (build, wave), FL-07, FL-08, AP-03, AP-04, outcome O-4. Design step first: PRD Q-11 to Q-14.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -415,7 +416,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** An initiative is released and closed with its learnings sorted, a blocked item can be freed, a small fix does not pay for the full path, and a repo can be retired.
 
-**Requirements.** SK-08 (write-release, close-item, unblock-item), FL-06, PS-06, CM-06 complete, and `learn` in PRD section 7.
+**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative. Design step first: PRD Q-01, Q-15 and Q-16.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -439,8 +440,9 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | --- | --- | --- | --- |
 | 5.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
 | 5.A2 | write-release, close-item and unblock-item each reach 9 in 10 over 5 runs, clean 5 of 5 | The T3 table in the evidence file | Builder |
-| 5.A3 | On peela, INIT-PEL-002 is released and closed, and each learning has exactly one home: skill, format, context or command | The walk | Person |
+| 5.A3 | On peela, every wave of INIT-PEL-002 is merged, and the initiative is released and closed. It changed at least three repos. Each learning has exactly one home: skill, format, context or command | The walk | Person |
 | 5.A4 | One small fix runs the short path only and is merged | The walk | Person |
+| 5.A10 | Over the whole initiative: no paper took more than 2 review rounds (O-2), every paper is within its size limit (O-6), the board check reports zero differences (O-5), and the questions answered from context are reported per paper (O-3) | `runs/` in peela-meta, `check` and `board` | Person |
 | 5.A5 | All 14 skills have been used at least once on peela | `runs/` in peela-meta | Person |
 | 5.A6 | `prayog` accepts exactly the eight commands of PRD section 7 | `tests/test_command.py` | Builder |
 | 5.A7 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
@@ -453,7 +455,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** The same skills and papers work whether a person or software starts each step, with the differences held in `prayog.toml`.
 
-**Requirements.** EX-01, EX-02, EX-03 (cost and builders at once), and outcome O-1 of the PRD.
+**Requirements.** EX-01, EX-02, EX-03 (cost and builders at once), and outcome O-1 of the PRD. Design step first: PRD Q-03, Q-17 and Q-18.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -490,7 +492,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** A programme part-way through an initiative moves to a new release with no approved paper changed, and the harness can be taken out cleanly.
 
-**Requirements.** VR-02 to VR-05, MT-07, and outcome O-7 of the PRD.
+**Requirements.** VR-02 to VR-05, MT-07, and outcome O-7 of the PRD. Design step first: PRD Q-19.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -528,4 +530,4 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 1 | Who runs T3 when the builder cannot start fresh agent sessions | The builder writes a script that prints the exact prompt per run, and the person or a second agent runs them. Results go in the evidence file either way |
 | 2 | Whether an agent may walk peela for the person | Yes from phase 2, on branches only, once the person has cleaned peela. The phase 1 walk is done by the person, because it proves the mounting document works without help |
 | 3 | The bar of 9 in 10 | Keep it through phase 1, then set it per skill from what phase 1 measured |
-| 4 | Phases 4 to 7 are less certain than 0 to 3 | Re-read each phase against the evidence of the one before, and change the plan by PR before starting it |
+| 4 | Phases 4 to 7 are outlines | Settled. Each phase from 2 on starts with a design step (section 1), which answers the open questions the PRD marks for it and changes this plan by PR before code |

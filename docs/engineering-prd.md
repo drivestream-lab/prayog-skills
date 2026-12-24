@@ -2,7 +2,7 @@
 
 24 December 2026
 
-This document states what to build for prayog-skills v4.0.0, in enough detail to build and test it. The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it.
+This document states what to build for prayog-skills v4.0.0. It is detailed enough to build and test scratch.1 to scratch.3. For scratch.4 to scratch.7 it is an outline: the requirements and the shapes are stated, and the points still to design are listed as open questions in section 12 with the release that needs each. Each of those releases starts with a design step that settles them (build plan, section 1). The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it.
 
 ## 1. Outcome and measures
 
@@ -128,8 +128,9 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | CM-08 | `next` names the one next step for an item in this repo, with its inputs and where its output goes. It reads each paper's header status in this checkout, and the item record for papers kept in other repos | With an approved brief and no PRD, `prayog next INIT-PEL-002` names write-requirements, the brief, the context and `items/INIT-PEL-002/prd.md` | 1 |
 | CM-09 | `record` is the only writer of the item record and the run record | After a review, `runs/` has one new line. After write-requirements, `item.json` lists the PRD with its repo, path and status | 1 |
 | CM-10 | `board` computes what blocks what from the approved specs, and the exact content of each ticket and PR | With 3 of 5 specs approved, it lists their tasks and links, marks 2 repos “still specifying”, and prints the same text on two machines | 3 |
-| CM-11 | `board`, given a file of GitHub’s state, lists every difference | Editing a ticket title by hand makes it exit 1 and name that ticket | 3 |
+| CM-11 | `board`, given a file of GitHub’s state, lists every difference | Editing a ticket title by hand makes it exit 1 and name that ticket. A ticket is known by the marker in its body (section 6.13), never by its title | 3 |
 | CM-12 | `wave` lists the PRs and commits of a wave and, given their state, what differs | A PR whose commit changed after approval is named | 4 |
+| CM-13 | `learn` reports what an item taught, by the five signals, from its run records | For stored run records of one item, it lists each signal with its count and the papers concerned, and prints the same on every run | 5 |
 
 ### Skills
 
@@ -148,11 +149,11 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
-| FL-01 | An item moves brief, PRD, solution (impact, design, contracts), spec per repo, plan, build, wave, release, close | The peela initiative has one approved paper for each stage that applies | 1 to 5 |
-| FL-02 | The board is seeded in steps as papers are approved | Approving the brief creates one initiative ticket. Approving the design adds one ticket per impacted repo and contract. Approving a spec adds its task tickets | 3 |
+| FL-01 | An item moves brief, PRD, solution (impact, design, contracts), spec per repo, plan, build, wave, release, close | The peela initiative has one approved paper for each stage that applies, and each approved paper has one review paper beside it | 1 to 5 |
+| FL-02 | The board is seeded in steps as papers are approved | Approving the brief creates one initiative ticket. Approving the design adds one ticket per impacted repo and contract. Approving a spec adds its task tickets. The first run of `board` on an item whose brief and design were approved before the board existed lists all of their tickets as missing | 3 |
 | FL-03 | The plan is recomputed each time a spec is approved, and is never approved itself | Approving the fourth spec adds “blocked by” links for its tasks within one check run, with no PR to approve | 3 |
 | FL-04 | The plan states what blocks what. It is not one numbered list | Two tasks in different repos with no link between them are both Ready at once | 3 |
-| FL-05 | When a spec changes during build, its tickets follow | Removing a task from an approved spec closes its ticket as “not planned” | 3 |
+| FL-05 | When a spec changes during build, its tickets follow | Removing a task from an approved spec makes `board` list its ticket as one to close as “not planned”. During build, from scratch.4, the check closes it within one run | 3 |
 | FL-06 | Work comes in three sizes, each with its own path | A small fix runs shape-item, build-task and review-change only | 5 |
 | FL-07 | Every merge leaves every repo working | A wave that changes a contract adds the new form first and removes the old one in a later wave | 4 |
 | FL-08 | A wave is one user journey across repos, and each wave merges when it is ready | Wave 1 of the peela initiative is live before wave 2 starts building | 4 |
@@ -167,7 +168,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | CX-04 | All questions for one paper are asked together, before drafting | One run of write-requirements leaves a draft PRD holding only its header and its Open questions, ends with `outcome: needs-input`, and asks nothing more in later runs | 1 |
 | CX-05 | A wording question is never put to a person | No question in the peela PRD is about wording alone | 1 |
 | CX-06 | An answer that holds beyond one item is proposed as a change to the context | After the sponsor answers a policy question, a PR to `context/` exists | 1 |
-| CX-07 | The company graph is a copy of the context files, loaded by the programme’s script. Agents only search it | No capability in the tools file allows a write to the company graph | 2 |
+| CX-07 | The company graph is a copy of the context files, loaded by the programme’s script. Agents only search it | The capability “search programme facts” has `write = false`, and no capability in `prayog.toml` allows a write to the company graph. With the capability missing, a writing skill still has the files in `context/`, which are the truth | 2 |
 
 ### Tools
 
@@ -175,7 +176,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | --- | --- | --- | --- |
 | TL-01 | A skill names a capability. `prayog.toml` maps it to an MCP server and the exact tools allowed | Pointing “find code impact” at a different server needs one edit to `prayog.toml` and none to any skill | 2 |
 | TL-02 | `next` lists the capabilities a step needs and refuses if one is not declared. The skill’s first call to each confirms it answers | With “find code impact” removed from `prayog.toml`, `next` refuses map-impact. With the server down, map-impact stops before reading anything | 2 |
-| TL-03 | Each capability declares what happens when it is missing: stop, or mark the answer “not known” | With no monitoring tool, close-item writes “not known” for production errors and continues | 2 |
+| TL-03 | Each capability declares what happens when it is missing: stop, or mark the answer “not known” | With the code graph's capability set to `not-known` and its server unreachable, map-impact writes “not known” for the repo and continues. Set to `stop`, it stops before reading anything | 2 |
 | TL-04 | Outside tools are read-only unless `prayog.toml` allows a write for that role | A builder’s connection to GitHub has no merge tool and no direct push | 2 |
 | TL-05 | GitHub is reached through GitHub’s MCP server in every environment | A full run on peela makes no call to `gh` | 3 |
 | TL-06 | A repo counts as “not impacted” only if the code graph reports it fresh and cross-repo linked | With cross-repo linking never run, map-impact answers “not known” for every repo | 2 |
@@ -222,7 +223,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | MT-04 | What ships is exactly what `release.json` lists | A test fails if a shipped folder holds a file the list lacks, or the list names a file from `tests`, `evals`, `docs` | 1 |
 | MT-05 | Prayog works on a programme mounted by hand | The peela run uses only `mount` and the steps of `docs/mounting.md`, typed by a person | 1 |
 | MT-06 | Nothing in the command, the skills or the formats names launchpad or any other installer | A test searches the shipped files and fails on the word | 1 |
-| MT-07 | `mount --remove` takes the harness out and leaves the papers | After removal, `items/`, `context/` and `runs/` are unchanged | 7 |
+| MT-07 | `mount --remove` takes the harness out and leaves the papers | After removal, `items/`, `context/`, `runs/`, `prayog.toml` and `services.toml` are unchanged | 7 |
 
 ### Programme shape
 
@@ -231,7 +232,7 @@ A programme can start with only its meta and solution design repos. Service repo
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
 | PS-01 | A programme with no service repo is complete. Everything up to an approved solution works in it | On a programme of two repos, an initiative reaches approved impact, design and contracts, and `next` then says which repos it is waiting for | 2 |
-| PS-02 | `services.toml` is the one list of the programme's repos. A repo joins by a PR that adds it, and by mounting the harness on it | After the PR merges and the repo is mounted, `next` offers write-spec for it, with no other file changed | 2 |
+| PS-02 | `services.toml` is the one list of the programme's repos. A repo joins by a PR that adds it, and by mounting the harness on it | After the PR merges and the repo is mounted, map-impact reads the repo as part of the programme and `mount --check` passes in it, with no other file changed. From scratch.3, `next` offers write-spec for it | 2 |
 | PS-03 | map-impact may conclude that an initiative needs a repo that does not exist. It names the repo as proposed, and never creates it | The impact paper lists a proposed repo. `board` gives it a ticket "create repo", and the spec for it is blocked by that ticket | 3 |
 | PS-04 | A repo is retired, never deleted from the catalogue. Its entry gets `status = "retired"` and its approved papers stay where they are | After retiring a repo, every approved paper that names it still passes `check`, and `next` offers no new work in it | 3 |
 | PS-05 | A repo with open work cannot be retired silently. `board` reports every open ticket in a retired repo, and each affected item returns to map-impact | Retiring a repo that holds an open task makes `board` exit 1 and name the item and the task | 3 |
@@ -439,6 +440,12 @@ tools = ["search_graph", "trace_path", "index_status", "check_index_coverage"]
 write = false
 if_missing = "not-known"       # or "stop"
 
+[capability."search programme facts"]
+server = "company-graph"
+tools = ["search"]
+write = false
+if_missing = "not-known"       # the files in context/ are the truth, and the skill reads them either way
+
 [capability."open PR"]
 server = "github"
 tools = ["create_pull_request"]
@@ -503,7 +510,8 @@ provides = "Ride requests and driver allocation."
 | --- | --- | --- |
 | Intake | Raw input from the sponsor, in any wording. It has no format and is never checked. shape-item turns it into a brief | `intake.md` in the item's folder, so the brief can be traced to it |
 | Output of unblock-item | No paper. The reason the item is stuck and who must act go into the run record through `record`, and onto the item's ticket from scratch.3 | `runs/` |
-| Output of challenge-paper | A paper of kind `challenge`, shaped like a review, with its own format | `items/{id}/{of}-challenge.md` |
+| Output of challenge-paper | A paper of kind `challenge`, shaped like a review, with its own format. It is advice: nobody approves it and it blocks nothing by itself. The writer answers each of its points in the paper, and review-paper checks that each was answered | `items/{id}/{of}-challenge.md` |
+| Review of a review | Does not exist. Every paper that gets approved has one review paper. A review and a challenge are not reviewed | |
 | Close | A paper of kind `close`, written by close-item | `items/{id}/close.md` |
 | The company graph's load script and the code graph's indexing | The programme's own. Prayog gives them no shape and never runs them | Outside this repo |
 
@@ -554,6 +562,18 @@ peela/
 
 A command finds the folder as the parent of the repo it runs in, or from the environment variable `PRAYOG_WORKSPACE`. If a repo it must read is not there, it refuses. In the GitHub check, the workflow checks out the repos it needs side by side first. Phase 1 needs only the meta repo, so the workspace first matters at scratch.2.
 
+### 6.13 A ticket's identity
+
+`board` puts one marker line at the end of every ticket body it computes, as an HTML comment so that people do not see it:
+
+```
+<!-- prayog: item=INIT-PEL-002 paper=spec repo=peela-rides task=T-01 -->
+```
+
+A ticket on GitHub is matched to a computed ticket by this marker and by nothing else. So a title edited by hand is a difference in the title, a computed ticket with no match is missing, and a ticket carrying a marker that matches nothing computed is extra. Tickets with no marker are not Prayog's and are ignored. It arrives at scratch.3.
+
+`board` always computes the full set from the approved papers. It keeps no memory of what was created before, so on its first run for an item that already has approved papers, every ticket of those papers is listed as missing and gets created.
+
 ## 7. Commands
 
 ### Why a command exists at all
@@ -588,6 +608,8 @@ Every command exits 0 for pass, 1 for findings and 2 for refused, and takes `--j
 From scratch.1 every skill starts by asking `next` and ends by calling `record`.
 
 Until scratch.2 no step needs a capability, and `prayog.toml` has no place to declare one. `next` then prints an empty list for capabilities and refuses nothing on their account. From scratch.2 it refuses a step whose capability is not declared (TL-02).
+
+Until scratch.3 no capability reaches GitHub. In the product and solution lanes the PR that carries a paper, and the one-file PR that carries `item.json` to the meta repo, are opened by the person or by the coding tool with its own means. From scratch.3 a skill opens them through the “open PR” capability.
 
 ### What was folded, and why
 
@@ -662,6 +684,8 @@ There is one copy of the skills, not one per tool. Claude Code reads `.claude/sk
 The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes, and fails a PR that would bring a paper to the default branch with a status other than `approved`. That is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
 
 The checksums in `mount.json` are ordinary file integrity, so a hand edit is noticed. They have nothing to do with approval, which stays a GitHub review.
+
+`mount` never writes `prayog.toml` or `services.toml` once they exist, and `--remove` leaves both. When a newer release reads a key the programme's `prayog.toml` lacks, the dry run lists the key with its default, the command uses the default until a person adds it, and the mount PR says so.
 
 ### What mount cannot set up
 
@@ -791,6 +815,25 @@ The order follows the flow of an item, so each release can be proved on real wor
 | --- | --- | --- | --- |
 | Q-01 | What are the three sizes of path, and what decides the size? Needed at scratch.5 | (a) fix, change, initiative, decided by repos touched and whether a contract changes. (b) decided by estimated effort. (c) chosen by the person | (a), because the command can decide it from the impact map and a person can only raise the size |
 | Q-03 | What is the runner built on? Needed at scratch.6 | (a) a GitHub Actions workflow that starts a coding agent. (b) a small service of our own. (c) an agent product's own scheduler | (a), because it needs no hosting and already has the events |
+
+### To design at the start of a later release
+
+These are known gaps, left open on purpose. Each is settled in the design step of the release that needs it, from what the earlier walks showed, and by a PR to this document before any code.
+
+| Id | To design | Needed at |
+| --- | --- | --- |
+| Q-08 | The sections and attributes of the impact, design, contract and challenge formats | scratch.2 |
+| Q-09 | The sections of a spec and the shape of a task | scratch.3 |
+| Q-10 | What a skill does on the walk when GitHub's MCP server cannot make a link across repos, beyond the fall-back of A-03 | scratch.3 |
+| Q-11 | Who draws the boundary of a wave, and where that is written before `wave` prints the record | scratch.4 |
+| Q-12 | The home of the rule "add the new form of a contract first, remove the old one in a later wave", and whether `wave` refuses a wave that breaks it | scratch.4 |
+| Q-13 | Whether one task is one PR | scratch.4 |
+| Q-14 | The shape of a planted case for a code change and for a journey, where such cases live, and how `score.py` scores them | scratch.4 |
+| Q-15 | Whether close waits for the programme's deployment, or only for the approved release paper | scratch.5 |
+| Q-16 | How the catalogue names the item that removed a retired repo's last reader | scratch.5 |
+| Q-17 | The rules an approving agent works under, and their shape in `prayog.toml` | scratch.6 |
+| Q-18 | The field names of the limits on cost and on builders at once, and how `next` learns how many builders are running without reading GitHub | scratch.6 |
+| Q-19 | Proof of reading the previous format, and of bringing a draft forward, for papers other than the PRD | scratch.7 |
 
 ### Working answers for scratch.1
 

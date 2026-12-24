@@ -32,3 +32,6 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 026 | [The first release holds a whole lane, with `next`, `record` and its three skills](026-first-release-is-a-whole-lane.md) |
 | 027 | [The review round limit is a programme setting from the first release](027-round-limit-from-the-first-release.md) |
 | 028 | [`checklist` serves the writer and the reviewer](028-checklist-for-writer-and-reviewer.md) |
+| 029 | [A ticket is known by a marker, and the board is always computed whole](029-board-identity-and-first-run.md) |
+| 030 | [A challenge is advice, and each approved paper has one review](030-challenge-is-advice.md) |
+| 031 | [Later lanes are outlined, and each starts with a design step](031-outline-then-design-step.md) |
