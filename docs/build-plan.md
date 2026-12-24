@@ -37,7 +37,7 @@ There are three parties, and they do not swap work. The person can overturn any 
 | --- | --- | --- | --- |
 | 1 | Builder | Reads `docs/architecture.md`, the phase, the requirements it lists in the PRD, and the evidence file of the phase before | The builder starts with no memory of earlier sessions |
 | 1a | Builder, then reviewer and person | From phase 2 on: the design step. The builder proposes answers to the open questions the PRD marks for this release (section 12), with the formats of the lane, as a PR to the PRD. The reviewer reads it, the person agrees it, and it merges before any code | Later lanes are outlined, not detailed. Their detail is decided when the walks before them have been done, not guessed today |
-| 2 | Builder | Creates branch `scratch.N/<short-name>` from `feature/v4-scratch` | One phase is one reviewable change set |
+| 2 | Builder | Creates the phase's branch, by the exact name in section 4, from the current head of `feature/v4-scratch` | One phase is one reviewable change set |
 | 3 | Builder | For each step of the phase, writes the failing test or planted case first, then the code or skill | The constitution requires it, and it keeps every finding code covered |
 | 4 | Builder | Runs test layers T1 to T3 (section 3), writes `docs/phases/scratch.N.md`, opens one PR into `feature/v4-scratch`, and stops | A phase is proved by its tests, not by the builder's opinion |
 | 5 | Reviewer | Reviews the PR (section 3) and posts findings, each marked must-fix or note | The person's time on peela is the most expensive test. A critical read first removes what a reader can find |
@@ -190,6 +190,21 @@ Phase 0 lays the foundation. Phases 1 to 5 are one lane of delivery each, and ea
 | 6 | scratch.6 | All lanes, agents running | A second initiative in each execution environment | Agents can run with a person only approving |
 | 7 | scratch.7 | All lanes, new release | Peela moves release mid-initiative | Approved papers survive untouched |
 
+The branch of each phase has a fixed name. The builder creates exactly this branch and no other, and its one PR goes into `feature/v4-scratch`.
+
+| Phase | Branch | Tag after the merge |
+| --- | --- | --- |
+| 0 | `scratch.0/foundation` | none |
+| 1 | `scratch.1/product-lane` | `v4.0.0-scratch.1` |
+| 2 | `scratch.2/solution-lane` | `v4.0.0-scratch.2` |
+| 3 | `scratch.3/spec-and-plan-lane` | `v4.0.0-scratch.3` |
+| 4 | `scratch.4/build-lane` | `v4.0.0-scratch.4` |
+| 5 | `scratch.5/release-lane` | `v4.0.0-scratch.5` |
+| 6 | `scratch.6/agents-running` | `v4.0.0-scratch.6` |
+| 7 | `scratch.7/new-release` | `v4.0.0-scratch.7` |
+
+A design step, from phase 2 on, is a PR of its own on `scratch.N/design`, merged before the phase's branch is cut. Fixes after a review go on the phase's branch, never on a new one. A branch is deleted once its PR is merged. No other branch whose name starts with `scratch.` is created.
+
 The commands arrive like this, and the command test of each phase uses this list:
 
 | Phase | Commands the program accepts at its exit |
@@ -205,7 +220,7 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Outcome.** A fresh coding agent can open the repo, load the constitution and find the PRD, the plan and a passing test suite. The repo holds a paper reader, a format reader, a general checker and the first formats, all matching the PRD.
 
-**Starts from.** The current head of `feature/v4-scratch`, which holds only the documents. A branch `scratch.0/foundation` was cut on 24 December 2026 from an earlier state of the documents and carries formats the PRD no longer describes, such as an Assumptions section. It is not a base. Phase 0 is cut again from the current head under a new branch name, and the old branch is kept only to compare. An earlier trial sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, a checker with ten rule types, `check`, `checklist`, `path`, `codes`, two skills that call `path`, 37 planted cases and 21 tests. It was written before the PRD was finished. It is a source to carry from, not a base, and only in this phase (constitution rule 24).
+**Starts from.** The current head of `feature/v4-scratch`, which holds only the documents. An earlier branch of the name `scratch.0/foundation`, cut from older documents, was deleted on 24 December 2026, so the name is free and the phase starts clean. An earlier trial sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, a checker with ten rule types, `check`, `checklist`, `path`, `codes`, two skills that call `path`, 37 planted cases and 21 tests. It was written before the PRD was finished. It is a source to carry from, not a base, and only in this phase (constitution rule 24).
 
 **Requirements.** PF-01 to PF-09, CM-01 to CM-05, CM-07, MS-01. Two of these have a part that needs `next` or a skill, and that part is proved in phase 1: the skill test of PF-01, the `next` example and skill test of PF-05, and the review example of PF-08. The evidence file marks them "done except the phase 1 part".
 
