@@ -689,7 +689,7 @@ The checksums in `mount.json` are ordinary file integrity, so a hand edit is not
 
 ### What mount cannot set up
 
-These live outside the repo’s files, so an installer or a person sets them up, and Prayog only lists them in `docs/programme-needs.md`: the project board, branch rules with the required check and automatic merge, each coding tool’s MCP settings made from `prayog.toml`, and credentials. The GitHub check reports the ones that are missing. It also confirms every repo of a programme is on the release that the meta repo’s `prayog.toml` names.
+These live outside the repo’s files, so an installer or a person sets them up, and Prayog only lists them in `docs/programme-needs.md`: the project board, branch rules with the required check and automatic merge, each coding tool’s MCP settings made from `prayog.toml`, and credentials. From scratch.3, when the GitHub check first reads GitHub, it reports a missing project board and a missing branch rule. MCP settings and credentials sit on people's machines and no check can see them: a skill finds out on its first call to a capability. The check also confirms the release: at scratch.1 that the meta repo's mount record names the release in its `prayog.toml`, and from scratch.3, when the check has the workspace, the same for every repo of the programme.
 
 ### The published interface
 
@@ -745,12 +745,16 @@ rc.9.2 is not in this branch. It stays readable at its tag, which is never moved
 
 ```
 peela-meta/               items/<id>/intake.md  brief.md  brief-review.md  prd.md  prd-review.md
-                                     close.md  item.json
+                                     close.md  close-review.md  item.json
                           context/   runs/   prayog.toml   services.toml   .prayog/
-peela-solution-design/    items/<id>/impact.md  design.md  design-challenge.md  contract-<name>.md
-                                     release.md  wave-<n>.json   .prayog/
+peela-solution-design/    items/<id>/impact.md  impact-review.md
+                                     design.md  design-challenge.md  design-review.md
+                                     contract-<name>.md  contract-<name>-review.md
+                                     release.md  release-review.md  wave-<n>.json   .prayog/
 peela-rides/ (a service)  items/<id>/spec.md  spec-review.md   src/ ...   .prayog/
 ```
+
+Every paper that gets approved has its review beside it, named from the paper's own file name. A challenge is written only where it is asked for, and the design is the example here.
 
 One folder per item in every repo, so everything about an initiative in a repo is in one place, and removing an old item is removing one folder.
 
@@ -829,6 +833,7 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 | Q-12 | The home of the rule "add the new form of a contract first, remove the old one in a later wave", and whether `wave` refuses a wave that breaks it | scratch.4 |
 | Q-13 | Whether one task is one PR | scratch.4 |
 | Q-14 | The shape of a planted case for a code change and for a journey, where such cases live, and how `score.py` scores them | scratch.4 |
+| Q-20 | The sections and attributes of the release and close formats | scratch.5 |
 | Q-15 | Whether close waits for the programme's deployment, or only for the approved release paper | scratch.5 |
 | Q-16 | How the catalogue names the item that removed a retired repo's last reader | scratch.5 |
 | Q-17 | The rules an approving agent works under, and their shape in `prayog.toml` | scratch.6 |

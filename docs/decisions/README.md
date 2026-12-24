@@ -1,6 +1,6 @@
 # Decisions
 
-One file per decision: the choice, the options tested and the evidence. A file is never edited once agreed. A changed decision gets a new file that names the one it replaces.
+One file per decision: the choice, the options tested and the evidence. A file is never edited once agreed. A changed decision gets a new file that names the one it replaces, and this index says so on the old one's line.
 
 | # | Decision |
 | --- | --- |
@@ -19,7 +19,7 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 013 | [Prayog works at arm's length from any installer](013-arms-length-from-installers.md) |
 | 014 | [The harness is mounted as plain files](014-mount-as-plain-files.md) |
 | 015 | [A skill is fixed on recorded signals](015-fix-on-signals.md) |
-| 016 | [One set of skills for four execution environments](016-four-environments.md) |
+| 016 | [One set of skills for four execution environments](016-four-environments.md). Its phase number is replaced by 031 |
 | 017 | [The builder's standing rules have one home](017-constitution.md) |
 | 018 | [A question and its answer live in the paper](018-questions-in-the-paper.md) |
 | 019 | [Mount places one copy of the skills](019-one-copy-of-skills.md) |

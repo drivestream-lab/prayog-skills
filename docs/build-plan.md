@@ -257,7 +257,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | 1.5 | Every skill starts by asking `next` and ends by calling `record` | `tests/test_skills.py`: every skill names both |
 | 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release` and `[limits]`, and the ship test | `tests/test_ship.py` |
 | 1.7 | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills and writes the mount record of PRD section 6.10 | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
-| 1.8 | The first check workflow, `workflows/prayog-check.yml`: `mount --check`, `check` on every paper a PR changes, and failure when a paper would reach the default branch with a status other than approved | Its steps are the same commands the suite already tests. The workflow itself is first run in the walk |
+| 1.8 | The first check workflow, `workflows/prayog-check.yml`: `mount --check`, `check` on every paper a PR changes, failure when a paper would reach the default branch with a status other than approved, and failure when the mount record's release differs from the one `prayog.toml` names | Its steps are the same commands the suite already tests. The workflow itself is first run in the walk |
 | 1.9 | This repo's test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` | The rule is a script the suite tests on made-up change lists |
 | 1.10 | The documentation set of PRD section 10, with the two generated documents. `docs/programme-needs.md` states the branch rule: one approving review required | `tests/test_docs.py`: generated copies are current, and every example in `docs/mounting.md` runs |
 | 1.11 | Run the Agent Skills validator on the three skills and fix what it reports | The validator's result is recorded. If it needs a package, it runs outside the suite |
@@ -346,7 +346,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 3.3 | `board`: tickets, PR text and what blocks what, computed from approved papers | `tests/test_board.py`: a made-up programme of 5 repos at each stage of approval, with the expected output stored. Same output on every run |
 | 3.4 | `board` with a file of GitHub's state: every difference listed | Cases: edited title, missing ticket, extra ticket, wrong link, a task removed from a spec, a ticket with no marker (ignored), a first run on an item whose brief and design are already approved (all their tickets listed as missing), and two unlinked tasks in different repos both Ready |
 | 3.5 | Repos that join and leave: a proposed repo gets a "create repo" ticket that blocks its spec, and open tickets in a retired repo are reported | Cases in `tests/test_board.py` for PS-03 to PS-05 |
-| 3.6 | The check workflow grows: it reads GitHub, checks out the workspace, passes the state to `board`, and names who may approve | Run on peela in the walk, results recorded |
+| 3.6 | The check workflow grows: it reads GitHub, checks out the workspace, passes the state to `board`, and names who may approve. It reports a missing project board or branch rule, and a repo whose mounted release differs from the meta repo's | Run on peela in the walk, results recorded |
 | 3.7 | The "write tickets" and "open PR" capabilities, used by the skills through GitHub's MCP server | T4 only. Nothing in T1 may reach the network |
 
 | Layer | Test | Pass |
@@ -416,7 +416,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** An initiative is released and closed with its learnings sorted, a blocked item can be freed, a small fix does not pay for the full path, and a repo can be retired.
 
-**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative. Design step first: PRD Q-01, Q-15 and Q-16.
+**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative, and O-5 proved again at the end of it. Design step first: PRD Q-01, Q-15, Q-16 and Q-20.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -499,7 +499,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 7.1 | A format change made on purpose: PRD format 2 | Cases for the new attribute |
 | 7.2 | The command reads the previous format version | `tests/test_formats.py`: a format 1 PRD still passes, a format 0 paper is refused |
 | 7.3 | `mount` of a newer release: the dry run lists files, format versions and draft papers on the old format | `tests/test_mount.py`: a made-up programme with one approved and one draft PRD |
-| 7.4 | `mount --remove` | Papers, context and records are unchanged after it |
+| 7.4 | `mount --remove` | `items/`, `context/`, `runs/`, `prayog.toml` and `services.toml` are unchanged after it |
 | 7.5 | `release.json` marks each change as no action, automatic, or needs a person | `tests/test_ship.py`: every changed format appears in the list |
 
 | Layer | Test | Pass |
@@ -516,7 +516,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 7.A2 | A format 1 PRD still passes `check` after format 2 ships, and a draft of format 1 is brought to format 2 by its writer | The suite and the T3 part of the evidence file | Builder |
 | 7.A3 | The dry run on peela lists every file, format version and draft paper affected, and changes nothing | The walk | Person |
 | 7.A4 | After mounting the new release in every repo mid-initiative, `git log` shows no change to any approved paper, and work continues from `next` | The walk | Person |
-| 7.A5 | `mount --remove` leaves papers, context and records unchanged | `tests/test_mount.py` | Builder |
+| 7.A5 | `mount --remove` leaves `items/`, `context/`, `runs/`, `prayog.toml` and `services.toml` unchanged | `tests/test_mount.py` | Builder |
 | 7.A6 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
 | 7.A7 | Nothing was built that the phase does not list | The review | Reviewer |
 | 7.A8 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
