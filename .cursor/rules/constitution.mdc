@@ -16,8 +16,8 @@ write the conflict in the phase's evidence file. Do not work around it.
 2. Build only what the current phase of docs/build-plan.md lists.
 
 ## One home for each rule
-3. A paper's sections, attributes, size limit and path are written only in its
-   file under formats/. Never repeat them in a skill, in code or in a document
+3. A paper's sections, attributes, size limit, path and place in the flow are
+   written only in its file under formats/. Never repeat them in a skill, in code or in a document
    that is not generated.
 4. A skill holds judgement guidance only. It never names a path, an attribute
    id, a server, a tool of a server, or `gh`. It asks the command or names a
@@ -29,7 +29,8 @@ write the conflict in the phase's evidence file. Do not work around it.
 7. Only commands of PRD section 7, each added in the phase the build plan
    names. A command that section 7 lacks needs the PRD changed first.
 8. One module per command. cli.py holds arguments and exit codes only.
-9. Only `mount` and `record` write files. No command opens a network connection.
+9. Only `mount` and `record` write files, and no two runs ever write the same
+   file. No command opens a network connection.
 10. Exit 0 pass, 1 findings, 2 refused. A check that cannot read its input
     refuses. It never passes by default.
 11. Report every finding, not the first.

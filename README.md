@@ -12,6 +12,7 @@ The documents below are the source. A change to any of them is a pull request.
 
 | Document | For |
 | --- | --- |
+| [docs/architecture.md](docs/architecture.md) | The whole system on one page: layers, where truth lives, who writes what, how a lane is added, people and agents as one organisation |
 | [docs/constitution.md](docs/constitution.md) | The rules that hold while building. Coding tools load it on every session |
 | [docs/engineering-prd.md](docs/engineering-prd.md) | What to build: requirements, file shapes, commands, mounting, structure |
 | [docs/build-plan.md](docs/build-plan.md) | The phases, the steps in each, and the tests that prove a phase is finished |

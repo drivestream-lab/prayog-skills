@@ -38,3 +38,6 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 032 | [Shaped means the brief passes its format, and the brief states an appetite](032-shaped-means-the-brief-passes.md) |
 | 033 | [Eleven ideas borrowed from rc.9.2, each placed in a format or a question](033-borrowed-from-rc92.md) |
 | 034 | [A field always belongs to an item, and `field-when` may watch the same item](034-fields-belong-to-items.md) |
+| 035 | [The flow is data in the formats, and a lane changes no command](035-flow-is-data.md) |
+| 036 | [No two runs ever write the same file](036-one-writer-per-file.md) |
+| 037 | [Roles, the person's override and the count of human attention exist from the first release](037-one-organisation.md) |

@@ -35,7 +35,7 @@ There are three parties, and they do not swap work.
 
 | Step | Who | Action | Why |
 | --- | --- | --- | --- |
-| 1 | Builder | Reads the phase, the requirements it lists in the PRD, and the evidence file of the phase before | The builder starts with no memory of earlier sessions |
+| 1 | Builder | Reads `docs/architecture.md`, the phase, the requirements it lists in the PRD, and the evidence file of the phase before | The builder starts with no memory of earlier sessions |
 | 1a | Builder, then reviewer and person | From phase 2 on: the design step. The builder proposes answers to the open questions the PRD marks for this release (section 12), with the formats of the lane, as a PR to the PRD. The reviewer reads it, the person agrees it, and it merges before any code | Later lanes are outlined, not detailed. Their detail is decided when the walks before them have been done, not guessed today |
 | 2 | Builder | Creates branch `scratch.N/<short-name>` from `feature/v4-scratch` | One phase is one reviewable change set |
 | 3 | Builder | For each step of the phase, writes the failing test or planted case first, then the code or skill | The constitution requires it, and it keeps every finding code covered |
@@ -79,6 +79,7 @@ Most rules are tests, so a builder cannot pass a phase while breaking them. Rule
 | --- | --- |
 | 3, 4, 20 | `tests/test_skills.py`, from phase 1: no path, attribute id, server name or `gh` in any skill, and the length limit |
 | 6, 9 | `tests/test_command.py`: only built-in modules are imported, and none from the test's list of modules that can open a network connection. This is also the proof of CM-07 |
+| 5 | `tests/test_command.py`, from phase 1: no module of the command contains the name of a paper or of a skill |
 | 7, 8 | `tests/test_command.py`: every command the program accepts is in PRD section 7, the set equals the list this plan gives for the phases built so far, and each has its own module |
 | 10, 11 | `tests/test_checker.py`: refusal cases, and all findings reported |
 | 13, 16 | `tests/test_checker.py`: every attribute has a case, and judgement cases pass the command clean |
@@ -215,7 +216,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | Step | Build | Files |
 | --- | --- | --- |
 | 0.1 | Carry the paper reader, the format reader and the general checker, with their tests. Add the two rule types the PRD has and the trial lacks, `field-count` and `field-when`, each with a planted case first | `prayog/paper.py`, `formats.py`, `checker.py`, `tests/test_checker.py` |
-| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the brief as the PRD's section "The brief" shows it field by field, the PRD's Risks section in place of the trial's Assumptions, and `field-when` able to watch a field of the same item. Every attribute of the three formats gets its planted case here, the judgement ones included, each passing `check` clean. A test for each refusal code, the test base's context as a `context/` folder | `formats/`, `evals/` |
+| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the brief as the PRD's section "The brief" shows it field by field, the PRD's Risks section in place of the trial's Assumptions, the five flow keys on every format (read by the format reader, used from phase 1), and `field-when` able to watch a field of the same item. Every attribute of the three formats gets its planted case here, the judgement ones included, each passing `check` clean. A test for each refusal code, the test base's context as a `context/` folder | `formats/`, `evals/` |
 | 0.3 | Carry `cli.py` with `check` and `checklist --all` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests. Write `checklist.py`, the module of `checklist`, which the trial did not have | `prayog/cli.py`, `prayog/checklist.py`, `bin/prayog` |
 | 0.4 | Add the constitution tests that can already pass: built-in modules only, no network module, the phase 0 command list from the table above, one module per command, the three doors | `tests/test_command.py` |
 | 0.5 | Add this repo's test workflow, `VERSION` reading `4.0.0-scratch.0`, and the licence, which is the MIT licence the repo had at the rc.9.2 tag | `.github/workflows/test.yml`, `VERSION`, `LICENSE` |
@@ -246,16 +247,16 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Outcome.** A raw intake becomes an approved brief and an approved PRD. The command says what is next and keeps the item and run records. The harness is mounted on a programme by hand.
 
-**Requirements.** The phase 1 parts of PF-01, PF-05 and PF-08, CM-06, CM-08, CM-09, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
+**Requirements.** The phase 1 parts of PF-01, PF-05 and PF-08, CM-06, CM-08, CM-09, CM-14, CM-15, FL-09, EX-04, EX-05, the first report of outcome O-8, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
 | 1.1 | The format for a context file, with planted cases | A fact with no source, an unreadable file |
-| 1.2 | `next`: from paper headers in this checkout and the item record, it names the skill, its inputs, where its output goes and the capabilities it needs. It prints an empty capability list, because none exists before phase 2. It honours `[limits] review_rounds` | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved with no PRD, PRD waiting for answers, PRD has findings, two rounds used) and the expected answer for each |
-| 1.3 | `record`: writes `item.json` and one line in `runs/` | `tests/test_record.py`: the shapes of PRD section 6, only this command writes them, it copies the status from the paper's header |
+| 1.2 | `next`: it works from the flow keys of the formats alone, and its module names no paper and no skill. From paper headers in this checkout and the item record, it names the skill, the role, its inputs, where its output goes and the capabilities it needs. It prints an empty capability list, because none exists before phase 2. It honours `[limits] review_rounds` | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved with no PRD, PRD waiting for answers, PRD has findings, two rounds used) and the expected answer for each |
+| 1.3 | `record`: writes one file of the item record and one file in `runs/`, never a shared file. `record --override` for a person | `tests/test_record.py`: the shapes of PRD section 6, only this command writes them, it copies the status from the paper's header, two runs in two branches merge with no conflict, and after an override `next` offers one more round |
 | 1.4 | The three skills, written from the PRD and the formats and not carried from the trial: shape-item turns `intake.md` into a brief, write-requirements writes the PRD, review-paper reviews either. The writers call `checklist --all` before writing. Every item is `full` until phase 5, so shape-item does not judge size | `tests/test_skills.py`: no path, attribute id, server name or `gh`, the length limit, and every command a skill names is one the program accepts. The judgement cases already exist from phase 0. This phase runs the skills on them: among others an appetite that does not fit the expectations, an expectation that cannot be measured, a problem stated as a solution, a problem with no evidence, and no reason for doing it now |
 | 1.5 | Every skill starts by asking `next` and ends by calling `record` | `tests/test_skills.py`: every skill names both |
-| 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release` and `[limits]`, and the ship test | `tests/test_ship.py` |
+| 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release`, `[roles]` and `[limits]`, and the ship test | `tests/test_ship.py`, and `tests/test_programme_file.py`: a roles table with one person as the only writer and the only approver is refused, a team of two passes |
 | 1.7 | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills and writes the mount record of PRD section 6.10 | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
 | 1.8 | The first check workflow, `workflows/prayog-check.yml`: `mount --check`, `check` on every paper a PR changes, failure when a paper would reach the default branch with a status other than approved, and failure when the mount record's release differs from the one `prayog.toml` names | Its steps are the same commands the suite already tests. The workflow itself is first run in the walk |
 | 1.9 | This repo's test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` | The rule is a script the suite tests on made-up change lists |
@@ -268,7 +269,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | T1, T2 | Suite | All pass |
 | T3 | review-paper on the PRD and brief judgement cases and the clean cases, 5 runs each, then the held-back cases once. One extra pass with a different model, reported beside it (PRD Q-05) | At least 9 in 10 caught, clean 5 of 5, no case at 0 of 5. Held-back: at least 3 in 4, clean passed |
 | T3 | shape-item on its judgement cases, 5 runs each | 9 in 10, clean 5 of 5 |
-| T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times | Each run ends with a PRD that passes `check`, a complete `item.json` and one run line per skill run, with no file edited by hand |
+| T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times | Each run ends with a PRD that passes `check`, a complete the item record and one run line per skill run, with no file edited by hand |
 | T3 | The same planted faults put to rc.9.2's readiness check, run from a separate checkout of the rc.9.2 tag (PRD Q-06) | Reported side by side. No pass mark |
 | T4 | The person mounts on peela-meta from a checkout of the phase's branch, using `docs/mounting.md` alone, sets the branch rule from `docs/programme-needs.md`, and walks INIT-PEL-002 from its intake to an approved PRD | Mounting needed no help beyond the document. Brief and PRD approved in at most 2 rounds each, within their size limits, with fewer than 14 questions to the owner and none that the context answers. One policy answer is proposed as a change to `context/`. Baseline: 5 rounds, 14 questions, 73 KB |
 
@@ -295,7 +296,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** A tech lead, person or agent, turns an approved PRD into an impact map, a design and contracts in the solution design repo, using outside tools only through named capabilities. It works on a programme that has no service repo yet.
 
-**Requirements.** SK-08 (map-impact, write-design, write-contract, challenge-paper), FL-01 (impact, design, contracts), CX-07, TL-01 to TL-04, TL-06, PS-01, PS-02. Design step first: PRD Q-08.
+**Requirements.** SK-08 (map-impact, write-design, write-contract, challenge-paper), FL-01 (impact, design, contracts), FL-10, CX-07, TL-01 to TL-04, TL-06, PS-01, PS-02. Design step first: PRD Q-08.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -323,7 +324,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 2.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
 | 2.A2 | Each new skill, and review-paper on the new kinds of paper, catches at least 9 in 10 planted faults over 5 runs, clean cases 5 of 5 | The T3 table in the evidence file | Builder |
 | 2.A3 | With the code graph stale or never linked, map-impact answers "not known". With it down, it stops. It never guesses | The T3 part of the evidence file | Builder |
-| 2.A4 | review-paper's text did not change, or the change is stated with its size | The diff, checked in the review | Reviewer |
+| 2.A4 | review-paper's text did not change, or the change is stated with its size. The modules of `next` and `check` did not change to add this lane, or the change is stated with its reason (FL-10) | The diff, checked in the review | Reviewer |
 | 2.A5 | On peela, impact, design and contracts for INIT-PEL-002 are approved in the solution design repo in at most 2 rounds per paper | The walk | Person |
 | 2.A6 | The impacted repos named by map-impact match the list the person wrote beforehand | The walk | Person |
 | 2.A7 | The lane completes with no service repo in the catalogue | A test, and the walk if peela allows it | Builder |
@@ -337,7 +338,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** Each impacted repo has an approved spec, and anyone can follow the initiative on the GitHub board, which is written only from approved papers. Repos can join the programme.
 
-**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02, FL-01 (spec per repo, plan), outcome O-5. Design step first: PRD Q-09, Q-10 and Q-22.
+**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02, FL-01 (spec per repo, plan), outcome O-5. Design step first: PRD Q-09, Q-10, Q-22 and Q-23.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -416,7 +417,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** An initiative is released and closed with its learnings sorted, a blocked item can be freed, a small fix does not pay for the full path, and a repo can be retired.
 
-**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative, and O-5 proved again at the end of it. Design step first: PRD Q-01, Q-15, Q-16, Q-20 and Q-21.
+**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative, and O-5 proved again at the end of it. Design step first: PRD Q-01, Q-15, Q-16, Q-20, Q-21, Q-24 and Q-25.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
