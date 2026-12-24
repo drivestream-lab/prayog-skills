@@ -2,7 +2,7 @@
 
 24 December 2026
 
-This document says how prayog-skills v4.0.0 gets built: the phases, what each must achieve, the steps in order, and the tests that prove a phase is finished. It is written to be handed to a coding agent such as Claude or Cursor, one phase at a time. What to build is in the engineering PRD. This document never restates a requirement, it points to its id.
+This document says how prayog-skills v4.0.0 gets built: the phases, what each must achieve, the steps in order, and the tests that prove a phase is finished. It is written to be handed to a coding agent such as Claude or Cursor, one phase at a time. What to build is in the engineering PRD. This document points to requirements by id and never restates one. Where the two disagree, the PRD wins on what to build and this plan wins on when.
 
 ## 1. How to hand this over
 
@@ -12,33 +12,48 @@ This document says how prayog-skills v4.0.0 gets built: the phases, what each mu
 | --- | --- | --- |
 | Engineering PRD | What to build: requirements with ids, file shapes, commands, mounting, structure | `docs/engineering-prd.md` |
 | This build plan | In what order, in which phase, and how each phase is proved | `docs/build-plan.md` |
-| Constitution | The rules that hold in every phase, loaded by the coding tool on every session | `docs/constitution.md`, section 2 here |
+| Constitution | The rules that hold in every phase, loaded by the coding tool on every session | `docs/constitution.md` |
+| Decisions | Why each choice was made, with the options tested and the evidence | `docs/decisions/` |
 
 ### The instruction to give
 
 One phase per session. The whole instruction is:
 
-> Build phase N of `docs/build-plan.md`. Follow `docs/constitution.md`. Stop at the phase’s exit and write its evidence file. Do not start phase N+1.
+> Build phase N of `docs/build-plan.md`. Follow `docs/constitution.md`. Your target is the phase's acceptance table. Stop when your lines of it are met, write the evidence file, and open the PR. Do not start phase N+1.
 
-### How a builder works a phase
+### Who does what in a phase
 
-| Step | Action | Why |
+There are three parties, and they do not swap work.
+
+| Party | Does | Never does |
 | --- | --- | --- |
-| 1 | Read the phase, the requirements it lists in the PRD, and the evidence file of the phase before | The builder starts with no memory of earlier sessions |
-| 2 | Create branch `scratch.N/<short-name>` from feature/v4-scratch, and open the phase’s PR back into it | One phase is one reviewable change set |
-| 3 | For each step of the phase, write the failing test or planted case first, then the code or skill | The constitution requires it, and it keeps every finding code covered |
-| 4 | Run the test layers the phase names (section 3) | A phase is proved by its tests, not by the builder’s opinion |
-| 5 | Write `docs/phases/scratch.N.md`, the evidence file | The next builder and the person approving read this, not the chat |
-| 6 | Open one PR for the phase and stop | A person approves the exit and creates the tag |
+| Builder: a coding agent | Builds the phase, runs test layers T1 to T3, writes the evidence file, fixes review findings | Reviews its own work, walks peela, merges, tags |
+| Reviewer: a second agent that did not build | Reads the phase's PR critically and writes findings | Writes or changes code, skills or formats |
+| Person | Walks the lane on peela, by hand or with an agent. Merges and tags | |
+
+### The order inside a phase
+
+| Step | Who | Action | Why |
+| --- | --- | --- | --- |
+| 1 | Builder | Reads the phase, the requirements it lists in the PRD, and the evidence file of the phase before | The builder starts with no memory of earlier sessions |
+| 2 | Builder | Creates branch `scratch.N/<short-name>` from `feature/v4-scratch` | One phase is one reviewable change set |
+| 3 | Builder | For each step of the phase, writes the failing test or planted case first, then the code or skill | The constitution requires it, and it keeps every finding code covered |
+| 4 | Builder | Runs test layers T1 to T3 (section 3), writes `docs/phases/scratch.N.md`, opens one PR into `feature/v4-scratch`, and stops | A phase is proved by its tests, not by the builder's opinion |
+| 5 | Reviewer | Reviews the PR (section 3) and posts findings, each marked must-fix or note | The person's time on peela is the most expensive test. A critical read first removes what a reader can find |
+| 6 | Builder | Fixes every must-fix finding, with a test first where the finding is a behaviour | A finding fixed without a test comes back |
+| 7 | Person | Walks the lane on peela (T4), from a checkout of the phase's branch | Only real work shows whether the lane holds |
+| 8 | Person | Merges the PR and tags `v4.0.0-scratch.N` on `feature/v4-scratch` | Mounting again from the tag must change no file, and `mount --check` shows it |
 
 ### What a builder must not do
 
 - Start the next phase, or build something a later phase owns, because a failed proof can change the design of what follows.
-- Change the PRD to fit the code. If a requirement looks wrong, write it under “Questions” in the evidence file with options and a recommendation, and continue with the rest.
-- Create a tag. The person tags after reading the evidence.
+- Change the PRD to fit the code. If a requirement looks wrong, write it under "Questions" in the evidence file with options and a recommendation, and continue with the rest.
+- Create a tag. The person tags after the walk.
 - Touch the `v3.0.0-rc.9.2` tag, or any repo of the peela programme without being asked.
 
 ## 2. Constitution
+
+The text is in `docs/constitution.md`, its only home. This plan does not repeat it.
 
 ### Why have one
 
@@ -46,65 +61,78 @@ A builder that starts fresh each session repeats the mistakes the design was mad
 
 ### One text, three doors
 
-The rules are written once, in `docs/constitution.md`. Each coding tool gets a small file that leads to it, so the rules cannot drift between tools. Claude Code inlines an imported file, so its file is a pointer. Cursor treats a file named in a rule as a place to look and does not inline it, so its rule file carries a generated copy of the text.
-
 | File | Read by | Content |
 | --- | --- | --- |
 | `docs/constitution.md` | People, and every tool through the files below | The rules |
-| `.cursor/rules/constitution.mdc` | Cursor | Header with `alwaysApply: true`, then a generated copy of the text. Never edited by hand |
-| `CLAUDE.md` | Claude Code | `@docs/constitution.md` |
+| `.cursor/rules/constitution.mdc` | Cursor | Header with `alwaysApply: true`, then a generated copy of the text. Never edited by hand. Cursor does not inline a file that a rule only names |
+| `CLAUDE.md` | Claude Code | `@docs/constitution.md`. Claude Code inlines an imported file |
 | `AGENTS.md` | Other coding agents | One line pointing to `docs/constitution.md` |
 
-These four files are for building prayog-skills. They never ship to a programme, and a test checks that the Cursor copy equals the text and that the other two hold nothing but the pointer.
-
-### The text
-
-The text is in `docs/constitution.md`, its only home. This plan does not repeat it.
+These files are for building prayog-skills and never ship to a programme.
 
 ### How the constitution is enforced
 
-Most rules are tests, so a builder cannot pass a phase while breaking them. Rules 21, 25 and 26 are judgement and are checked by the person who approves the phase’s PR.
+Most rules are tests, so a builder cannot pass a phase while breaking them. Rules 21, 25 and 26 are judgement, and the reviewer checks them.
 
 | Rules | Enforced by |
 | --- | --- |
 | 3, 4, 20 | `tests/test_skills.py`: no path, attribute id, server name or `gh` in any skill, and the length limit |
-| 6, 9 | `tests/test_command.py`: only built-in modules are imported, and the suite passes with the network off |
-| 7, 8 | `tests/test_command.py`: the list of commands and modules equals PRD section 7 |
+| 6, 9 | `tests/test_command.py`: only built-in modules are imported, and none that can open a network connection |
+| 7, 8 | `tests/test_command.py`: every command the program accepts is in PRD section 7, the set equals the list this plan gives for the phases built so far, and each has its own module |
 | 10, 11 | `tests/test_checker.py`: refusal cases, and all findings reported |
 | 13, 16 | `tests/test_checker.py`: every attribute has a case, and judgement cases pass the command clean |
-| 14 | The GitHub check: a PR that changes `skills/` or `formats/` must change `evals/` |
-| 18, 19 | `tests/test_ship.py`: shipped files equal `release.json`, and no shipped file names an installer |
+| 14 | This repo's own test workflow, `.github/workflows/test.yml`, from phase 1: a PR that changes `skills/` or `formats/` must change `evals/` |
+| 18, 19 | `tests/test_ship.py`, from phase 1: shipped files equal `release.json`, and no shipped file names an installer |
+| The three doors | `tests/test_command.py`: the Cursor copy equals the text, and the other two hold nothing but the pointer |
 
 ## 3. How a phase is proved
 
 ### Four layers of test
 
-Each phase’s test plan names which layers it needs. A lower layer must pass before the next is run, because each costs more than the one before.
+A lower layer must pass before the next is run, because each costs more than the one before.
 
-| Layer | What it proves | How it is run | Who can run it | Pass |
+| Layer | What it proves | How it is run | Who runs it | Pass |
 | --- | --- | --- | --- | --- |
-| T1 Unit | The command and the constitution rules hold | `python3 -m unittest discover -s tests -t .` | The builder | All pass, network off |
-| T2 Planted, command | Each guarantee and mechanical attribute is caught, and nothing else fires | Part of T1: every case in `evals/<paper>/cases/` is applied to the clean base and checked | The builder | Each case gives exactly its own code. The clean base gives none |
-| T3 Planted, agent | A skill’s judgement works | The skill is run by a coding agent on each judgement case and on the clean case, 5 runs each, in a fresh session with only the files the skill may read. `evals/score.py` scores the output | The builder, if it can start fresh agent sessions. Otherwise the person | At least 9 in 10 faults caught over all runs, clean case passed 5 of 5, no case caught 0 of 5 |
-| T4 Programme trial | The phase works on real work | The phase’s skills are used on peela’s INIT-PEL-002 through the mounted harness | The person, or a builder the person gives access to peela | The phase’s own numbers, stated in its exit |
+| T1 Unit | The command and the constitution rules hold | `python3 -m unittest discover -s tests -t .` | Builder | All pass |
+| T2 Planted, command | Each guarantee and mechanical attribute is caught, and nothing else fires | Part of T1: every case in `evals/<paper>/cases/` is applied to the clean base and checked | Builder | Each case gives exactly its own code. The clean base gives none |
+| T3 Planted, agent | A skill's judgement works | The skill is run by a coding agent on each judgement case and on the clean case, 5 runs each. `evals/score.py` scores the output | Builder, if it can start fresh agent sessions. Otherwise the person | At least 9 in 10 faults caught over all runs, clean case passed 5 of 5, no case caught 0 of 5 |
+| T4 Lane walk | The lane works on real work | The person walks the phase's lane on peela through the mounted harness | Person | The person's lines of the phase's acceptance table |
 
-### Rules for running the tests
+### Rules for the agent tests
 
 | Rule | Why |
 | --- | --- |
-| T3 runs use a fresh session per run, and the reviewing run never sees the case file or the fault’s description | A reviewer that has seen the answer proves nothing |
-| A review run is given a folder holding only the paper, the papers its header names, the context files, and the mounted harness | That is all a reviewing skill may read (SK-06). Until `record` exists, the set-up enforces it |
-| The model and coding tool used for T3 are written in the evidence file | A catch rate means nothing without them |
-| A failed T3 is fixed in the skill or the format, then all cases are run again, not only the failed one | A fix for one case often breaks another |
-| Held-back cases are run once, at the end of T3, and never looked at while fixing | They are the only check that the skill was not tuned to its own tests |
-| T4 results are compared with the baseline in the PRD, walk 2 on rc.9.2 | A number with no comparison says little |
+| A fresh session per run. A reviewing run never sees the case file or the fault's description | A reviewer that has seen the answer proves nothing |
+| A run is given a folder holding only what the skill may read: for a review, the paper, the papers its header names, the context files and the mounted harness | That is all a reviewing skill may read (SK-06) |
+| The model and coding tool are written in the evidence file | A catch rate means nothing without them |
+| A failed case is fixed in the skill or the format, then all cases are run again | A fix for one case often breaks another |
+| Held-back cases are run once, at the end of T3, and never read while fixing (MS-05) | They are the only check that the skill was not tuned to its own tests |
+
+### The review before the walk
+
+The reviewer reads the PR against the documents and looks for what the tests cannot show.
+
+| The reviewer checks | Example of a finding |
+| --- | --- |
+| Each requirement id of the phase against the code | "CM-02: the checker returns after the first header finding, `checker.py` line 61" |
+| Every constitution rule | "Rule 4: write-requirements names the folder of the PRD" |
+| Whether each test proves what it claims | "The mount test passes on an empty folder and never mounts over existing papers" |
+| Whether the planted faults are fair | "Case prd-states-solution is caught by the word 'database' alone. A real paper would not be so plain" |
+| Rules that have two homes | "The size limit is in the format and again in the skill" |
+| Anything built that the phase did not ask for | "`next` reads lane settings, which belong to phase 6" |
+| The evidence file against what was really run | "T3 is reported for 5 runs per case and the table shows 3" |
+
+Each finding gives the file and line, the reason, and must-fix or note. The reviewer posts them as a review on the PR and writes `docs/phases/scratch.N-review.md` with the same findings and their final state. The reviewer does not change any other file.
 
 ### The evidence file
 
-Every phase ends with `docs/phases/scratch.N.md`. The person reads this to approve the exit.
+Every phase ends with `docs/phases/scratch.N.md`, written by the builder.
 
 ```markdown
 # scratch.N evidence
+
+## Agreement
+What the person agreed before the phase, with the date.
 
 ## Built
 One line per requirement id of this phase: done, or not done and why.
@@ -113,13 +141,13 @@ One line per requirement id of this phase: done, or not done and why.
 T1: the command, and its last lines of output.
 T2: number of cases, number passing.
 T3: model, tool, a table of case by run (caught, missed, false alarm), totals.
-T4: what was run on peela, the numbers, and the baseline beside them.
 
 ## Not run
 Anything the phase asked for that was not run, and why.
 
 ## Exit
-Each exit line of the phase: met or not met.
+Each line of the phase's acceptance table, by its number: met or not met, and where the proof is.
+The person's lines are filled after the walk.
 
 ## Questions
 Each with options and a recommendation.
@@ -129,166 +157,222 @@ What the next phase should know. Each item sorted into skill, format,
 context or command.
 ```
 
-### When an exit is not met
+### How a delivery is accepted
 
-The phase is not tagged. The evidence file says which line failed, and the person chooses between fixing within the phase and changing the design. The PRD names the fall-back for each risky assumption, for example splitting review-paper by lane if one reviewer cannot reach the bar.
+Each phase carries an acceptance table. It is the whole of what "finished" means, and a coding agent can read it as its target before it writes a line.
+
+| Gate | Who | Accepts on | Result |
+| --- | --- | --- | --- |
+| 1. Built and tested | Builder | The builder's lines of the acceptance table, each with its proof in the evidence file | The PR is opened. A line the builder cannot meet is written as not met, never left out |
+| 2. Reviewed | Reviewer | The reviewer's lines, and no open must-fix finding | The PR is ready for the walk |
+| 3. Walked | Person | The person's lines, measured on peela | The PR is merged and the tag is made |
+
+Every line names what must be true, where the proof is, and who checks it. Nothing is accepted on a statement alone: a line with no proof in the place it names is not met.
+
+### When a line is not met
+
+The phase is not merged and not tagged. The evidence file says which line failed, and the person chooses between fixing within the phase and changing the design. The PRD names the fall-back for each risky assumption, for example splitting review-paper by lane if one reviewer cannot reach the bar.
 
 ## 4. The phases
 
-A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an item, so each phase is proved on the real output of the one before. Requirement ids refer to section 5 of the PRD.
+Phase 0 lays the foundation. Phases 1 to 5 are one lane of delivery each, and each ends with a tag that gives peela one more complete lane. Phases 6 and 7 add no lane: they run the lanes with agents, and on a new release.
 
-| Phase | Outcome in one line | Riskiest thing it proves |
-| --- | --- | --- |
-| 0 | The repo is ready to be built by a fresh agent | Nothing new. It removes drift before building |
-| 1 | A PRD can be written, checked and reviewed, on a programme mounted by hand | One reviewing skill is good enough |
-| 2 | A brief and PRD come from an intake with records kept by the command | Context files stop repeated questions |
-| 3 | An initiative is solutionised across repos | “Not known” instead of a guess when the code graph cannot answer |
-| 4 | The board shows the initiative from approved papers | GitHub over MCP can do everything the board needs |
-| 5 | A wave builds and merges after one approval | One wave record replaces a review per repo |
-| 6 | An item closes and a small fix takes a short path | Learnings can be sorted into four homes |
-| 7 | The same initiative runs in all four environments | Agents can run with a person only approving |
-| 8 | A programme moves to a new release mid-initiative | Approved papers survive untouched |
+| Phase | Tag | Lane | The walk on peela | Riskiest thing it proves |
+| --- | --- | --- | --- | --- |
+| 0 | none | Foundation | none | The documents alone are enough for a builder |
+| 1 | scratch.1 | Product | Intake to an approved brief and PRD | One reviewing skill is good enough, and context stops repeated questions |
+| 2 | scratch.2 | Solution | PRD to approved impact, design and contracts | "Not known" instead of a guess when the code graph cannot answer |
+| 3 | scratch.3 | Spec and plan | Specs per repo, the plan, the board seeded | GitHub over MCP can do everything the board needs |
+| 4 | scratch.4 | Build | A wave built, reviewed, verified and merged | One wave record replaces a review per repo |
+| 5 | scratch.5 | Release | Released, closed, learnings sorted. One small fix on the short path | Learnings can be sorted into four homes |
+| 6 | scratch.6 | All lanes, agents running | A second initiative in each execution environment | Agents can run with a person only approving |
+| 7 | scratch.7 | All lanes, new release | Peela moves release mid-initiative | Approved papers survive untouched |
 
-### Phase 0: make the repo ready
+The commands arrive like this, and the command test of each phase uses this list:
 
-**Outcome.** A fresh coding agent can open the repo, load the constitution and find the PRD, the plan and a passing test suite. The branch holds only what matches the PRD, and nothing of rc.9.2.
+| Phase | Commands the program accepts at its exit |
+| --- | --- |
+| 0 | `check`, `checklist` |
+| 1 | + `next`, `record`, `mount` |
+| 2 | no new command |
+| 3 | + `board` |
+| 4 | + `wave` |
+| 5 | + `learn` |
 
-**Starts from.** Branch `feature/v4-scratch`, cut from the rc.9.2 tag. Its first commit removes every file, so a builder cannot copy old patterns, and the tag keeps the old line readable. Its second commit holds only the instructions: the constitution, the PRD, this plan and the three door files. An earlier trial slice sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, the checker, `check`, `checklist`, two skills, 37 planted cases and 21 passing tests. It is a source to carry across, not a base.
+### Phase 0: foundation
+
+**Outcome.** A fresh coding agent can open the repo, load the constitution and find the PRD, the plan and a passing test suite. The repo holds a paper reader, a format reader, a general checker and the first formats, all matching the PRD.
+
+**Starts from.** Branch `feature/v4-scratch`, which holds only the documents. An earlier trial sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, a checker with ten rule types, `check`, `checklist`, `path`, `codes`, two skills, 37 planted cases and 21 tests. It was written before the PRD was finished. It is a source to carry from, not a base, and only in this phase (constitution rule 24).
+
+**Requirements.** PF-01 to PF-07, CM-01 to CM-05, CM-07, SK-02, SK-03, MS-01.
+
+**Which duty wins when carrying.** The PRD wins. Each carried file is read against the PRD first and changed where they differ. Where a format or a case had to change, the evidence file lists it. The test of the carry is not "the trial's results are unchanged". It is: every attribute of every format has a case, and every case gives exactly its own code.
 
 | Step | Build | Files |
 | --- | --- | --- |
-| 0.1 | Carry across the paper reader, the format reader and the general checker, each with its tests, reading every file against the PRD first | `prayog/paper.py`, `formats.py`, `checker.py`, `tests/test_checker.py` |
-| 0.2 | Carry across the three formats and the planted cases. Move the test base’s context from one file to a `context/` folder | `formats/`, `evals/` |
-| 0.3 | Carry across `cli.py` with `check` and `checklist` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests | `prayog/cli.py`, `bin/prayog` |
-| 0.4 | Carry across the two skills and their tests, and add the tests for no paper path and no server name | `skills/`, `tests/test_skills.py` |
-| 0.5 | Add the constitution tests that can already pass: built-in modules only, network off, the command list, and the Cursor rule equal to the constitution | `tests/test_command.py` |
-| 0.6 | Add the test workflow, `VERSION`, a short `README.md` and the licence, which is the MIT licence the repo already had | `.github/workflows/test.yml` |
-| 0.7 | Read the decision files already in `docs/decisions/` against the PRD. Add a file for any decision the PRD relies on that has none. Never edit an agreed file | `docs/decisions/` |
+| 0.1 | Carry the paper reader, the format reader and the general checker, with their tests. Add the two rule types the PRD has and the trial lacks, `field-count` and `field-when`, each with a planted case first | `prayog/paper.py`, `formats.py`, `checker.py`, `tests/test_checker.py` |
+| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the test base's context as a `context/` folder | `formats/`, `evals/` |
+| 0.3 | Carry `cli.py` with `check` and `checklist --all` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests. Write `checklist.py`, the module of `checklist`, which the trial did not have | `prayog/cli.py`, `prayog/checklist.py`, `bin/prayog` |
+| 0.4 | Carry the two skills as text only, and their tests. Add the tests for no paper path and no server name. The skills are not run in this phase, and they will name `next`, which phase 1 builds | `skills/`, `tests/test_skills.py` |
+| 0.5 | Add the constitution tests that can already pass: built-in modules only, no network module, the phase 0 command list from the table above, one module per command, the three doors | `tests/test_command.py` |
+| 0.6 | Add this repo's test workflow, `VERSION` reading `4.0.0-scratch.0`, and the licence, which is the MIT licence the repo had at the rc.9.2 tag | `.github/workflows/test.yml`, `VERSION`, `LICENSE` |
+| 0.7 | Read the decision files in `docs/decisions/` against the PRD. Add a file for any decision the PRD relies on that has none. Never edit an agreed file | `docs/decisions/` |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
-| T1 | Whole suite | All pass with the network off |
-| T2 | The 37 existing cases | Unchanged results |
+| T1 | Whole suite | All pass |
+| T2 | Every case of the three formats | Each gives exactly its own code. Judgement cases and the clean base give none |
 
-**Exit.** The suite passes. `prayog` accepts only `check` and `checklist`. Every file on the branch is named by the PRD’s project structure. A new session of Cursor and of Claude Code each shows the constitution loaded. The command does nothing the trial slice did not do. Tests, documents and the layout of the test base did change.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** Agreement to the PRD and this plan. The person gave it on 24 December 2026, and the builder copies this line into the evidence file. Nothing else.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 0.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 0.A2 | Every attribute of the three formats has a planted case, each case gives exactly its own code, and judgement cases and the clean base give none | Suite output and the case count in the evidence file | Builder |
+| 0.A3 | `prayog` accepts `check` and `checklist` and no other command | `tests/test_command.py` | Builder |
+| 0.A4 | Every file on the branch is named by the PRD's project structure | A file list in the evidence file, checked in the review | Reviewer |
+| 0.A5 | Each carried file was read against the PRD, and every change made to a carried format or case is listed | The "Built" part of the evidence file | Reviewer |
+| 0.A6 | A new session of Cursor and one of Claude Code each show the constitution loaded | The person opens each tool once | Person |
+| 0.A7 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 0.A8 | Nothing was built that the phase does not list | The review | Reviewer |
+| 0.A9 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 1: scratch.1, a reviewed PRD on a hand-mounted programme
+**Needs from the person.** Agreement to the PRD and this plan. The person gave it on 24 December 2026, and the builder copies this line into the evidence file. There is no walk on peela and no tag.
 
-**Outcome.** A product manager, person or agent, turns an approved brief into a PRD that passes the command and one independent review in at most two rounds.
+### Phase 1: scratch.1, the product lane
 
-**Requirements.** PF-01 to PF-07, CM-01 to CM-08 (first form), SK-01 to SK-05, SK-07, CX-02, CX-03, MS-01, MS-02, MT-01 to MT-06, VR-01.
+**Outcome.** A raw intake becomes an approved brief and an approved PRD. The command says what is next and keeps the item and run records. The harness is mounted on a programme by hand.
 
-| Step | Build | Test written first |
-| --- | --- | --- |
-| 1.1 | `release.json` and the ship test | `tests/test_ship.py`: shipped files equal the list, no installer named |
-| 1.2 | `next` in its first form: from the papers present in this repo it names the skill, its inputs and where its output goes. The two skills already ask it for the output path | `tests/test_next.py`: no brief, brief in review, brief approved with no PRD, PRD in review with no review |
-| 1.2a | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills. The first `prayog.toml` example holds only `programme` and `release` | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
-| 1.2b | The first check workflow, `workflows/prayog-check.yml`: runs `mount --check`, and `check` on every paper a PR changes. Nothing about the board yet | Run on a test repo, result recorded |
-| 1.2c | This repo’s test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` | Tried with one such PR, result recorded |
-| 1.3 | `docs/mounting.md` and `docs/programme-needs.md` | The examples in the document are run by `tests/test_docs.py` |
-| 1.4 | Run the Agent Skills validator on both skills and fix what it reports | The validator’s result is recorded. If it needs a package, it runs outside the suite |
-| 1.5 | Add held-back PRD cases: 4 judgement, 1 clean, on a second made-up item | T2 confirms they pass the command clean |
-| 1.6 | Run T3 on review-paper. Fix the skill or the PRD format until the bar is met | The 8 judgement cases and the clean case, 5 runs each |
-| 1.7 | Run T3 on write-requirements: from the base brief and context, 5 runs | Each PRD passes `check`, is within the size limit, and asks nothing the context answers |
-| 1.8 | Compare review-paper with rc.9.2’s readiness check on the same faults | The old check is run from a separate checkout of the rc.9.2 tag, outside this branch. It reads equivalent papers, and the results are put side by side |
-
-| Layer | Test | Pass |
-| --- | --- | --- |
-| T1, T2 | Suite, including mount and ship tests | All pass |
-| T3 | review-paper on 8 judgement cases and 1 clean, 5 runs each, then the held-back cases once | At least 36 of 40 caught, clean 5 of 5, no case at 0 of 5. Held-back: at least 3 of 4, clean passed |
-| T3 | write-requirements, 5 runs | 5 of 5 pass `check` with no question the context answers |
-| T4 | The person mounts from a checkout of the phase’s branch, at the commit named in the evidence file, on peela-meta, using `docs/mounting.md` alone, writes a brief for INIT-PEL-002 by hand, runs write-requirements then review-paper | PRD approved in at most 2 rounds, within the size limit of its format, fewer than 14 questions to the owner. Baseline: 5 rounds, 14 questions, 73 KB |
-
-**Exit.** All four rows pass, and the mounting document needed no help beyond its own text. If review-paper misses the bar after three fix cycles, stop and report: the fall-back is a reviewer per lane, which changes phases 3 to 5.
-
-**After the proof.** The person merges the phase’s PR and puts the tag on `feature/v4-scratch`. Mounting again from the tag must change no file, and `mount --check` shows it.
-
-**Needs from the person.** Peela cleaned, about an hour for T4, a decision on which model reviews (PRD Q-05), and a decision on how a question reaches a person (PRD Q-02). Until Q-02 is decided the builder uses the PRD’s recommendation: the coding tool’s chat when a person steers, with the answer written into the paper.
-
-### Phase 2: scratch.2, from intake to PRD with records
-
-**Outcome.** A raw intake becomes an approved brief and PRD. The command says what is next and keeps the item and run records, so nobody maintains state by hand.
-
-**Requirements.** CM-08, CM-09, SK-06, SK-08 (shape-item), FL-01 (brief, PRD), CX-01, CX-04 to CX-06, AP-01, AP-02, MS-03 to MS-05, DC-01 to DC-04.
+**Requirements.** CM-06, CM-08, CM-09, SK-01, SK-04 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 2.1 | Format for a context file, and planted cases for it | Cases: a fact with no source, an unreadable file |
-| 2.2 | `record`: writes `item.json` and a line in `runs/` | `tests/test_record.py`: shapes of PRD section 6, only this command writes them, a status it is not given is refused |
-| 2.3 | `next` reads the item record and the round limit | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved, PRD has findings, two rounds used) and the expected answer for each |
-| 2.4 | shape-item: turns an intake into a brief and sizes the item | Planted cases for the brief’s judgement attributes, then T3 |
-| 2.5 | Both existing skills start with `next` and end with `record` | `tests/test_skills.py`: every skill names both |
-| 2.6 | The approval check for paper PRs: approving review by an allowed person, not the author | `tests/test_approval.py` on recorded PR states passed in as files |
-| 2.7 | The documentation set, with the two generated documents | `tests/test_docs.py`: generated copies are current |
+| 1.1 | The format for a context file, with planted cases | A fact with no source, an unreadable file |
+| 1.2 | `next`: from paper headers in this checkout and the item record, it names the skill, its inputs, where its output goes and the capabilities it needs. It honours `[limits] review_rounds` | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved with no PRD, PRD waiting for answers, PRD has findings, two rounds used) and the expected answer for each |
+| 1.3 | `record`: writes `item.json` and one line in `runs/` | `tests/test_record.py`: the shapes of PRD section 6, only this command writes them, it copies the status from the paper's header |
+| 1.4 | shape-item: turns `intake.md` into a brief and sizes the item | Planted cases for the brief's judgement attributes |
+| 1.5 | Every skill starts by asking `next` and ends by calling `record` | `tests/test_skills.py`: every skill names both |
+| 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release` and `[limits]`, and the ship test | `tests/test_ship.py` |
+| 1.7 | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills and writes the mount record of PRD section 6.10 | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
+| 1.8 | The first check workflow, `workflows/prayog-check.yml`: `mount --check`, `check` on every paper a PR changes, and failure when a paper would reach the default branch with a status other than approved | Its steps are the same commands the suite already tests. The workflow itself is first run in the walk |
+| 1.9 | This repo's test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` | The rule is a script the suite tests on made-up change lists |
+| 1.10 | The documentation set of PRD section 10, with the two generated documents. `docs/programme-needs.md` states the branch rule: one approving review required | `tests/test_docs.py`: generated copies are current, and every example in `docs/mounting.md` runs |
+| 1.11 | Run the Agent Skills validator on the three skills and fix what it reports | The validator's result is recorded. If it needs a package, it runs outside the suite |
+| 1.12 | Held-back cases for the brief and the PRD on a second made-up item | T2 confirms they pass the command clean |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
+| T3 | review-paper on the PRD and brief judgement cases and the clean cases, 5 runs each, then the held-back cases once. One extra pass with a different model, reported beside it (PRD Q-05) | At least 9 in 10 caught, clean 5 of 5, no case at 0 of 5. Held-back: at least 3 in 4, clean passed |
 | T3 | shape-item on its judgement cases, 5 runs each | 9 in 10, clean 5 of 5 |
-| T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times | Each run ends with an approved-ready PRD, a complete `item.json` and one run line per skill run, with no file edited by hand |
-| T4 | On peela: the INIT-PEL-002 intake through to an approved PRD. One policy answer from the sponsor is proposed as a context change | No question that the context answers. At most 2 rounds. A PR to `context/` exists |
+| T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times | Each run ends with a PRD that passes `check`, a complete `item.json` and one run line per skill run, with no file edited by hand |
+| T3 | The same planted faults put to rc.9.2's readiness check, run from a separate checkout of the rc.9.2 tag (PRD Q-06) | Reported side by side. No pass mark |
+| T4 | The person mounts on peela-meta from a checkout of the phase's branch, using `docs/mounting.md` alone, sets the branch rule from `docs/programme-needs.md`, and walks INIT-PEL-002 from its intake to an approved PRD | Mounting needed no help beyond the document. Brief and PRD approved in at most 2 rounds each, within their size limits, with fewer than 14 questions to the owner and none that the context answers. One policy answer is proposed as a change to `context/`. Baseline: 5 rounds, 14 questions, 73 KB |
 
-**Exit.** All rows pass, and a person who was not involved can tell the state of INIT-PEL-002 from `next` alone.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** The intake and context text for peela placed in peela-meta, and answers to the sponsor’s questions during T4.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 1.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 1.A2 | review-paper and shape-item each catch at least 9 in 10 planted judgement faults over 5 runs per case, pass every clean case 5 of 5, and miss no case 5 times. Held-back cases: at least 3 in 4 | The T3 table in the evidence file, with model and tool named | Builder |
+| 1.A3 | The chain from intake to PRD runs 3 times on the made-up item, started only from `next`, with complete records and no file edited by hand | The T3 part of the evidence file | Builder |
+| 1.A4 | The harness mounts on peela-meta from `docs/mounting.md` with no other help, and `mount --check` passes | The walk | Person |
+| 1.A5 | On peela, the INIT-PEL-002 intake becomes an approved brief and PRD in at most 2 review rounds each, within their size limits | The walk, with round counts from `runs/` | Person |
+| 1.A6 | Fewer than 14 questions reach the owner, none of them answered by the context, and one policy answer is proposed as a change to `context/` | The walk, counted from the papers' Open questions | Person |
+| 1.A7 | A person who was not involved can tell the state of INIT-PEL-002 from `next` alone | The walk | Person |
+| 1.A8 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 1.A9 | Nothing was built that the phase does not list | The review | Reviewer |
+| 1.A10 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 3: scratch.3, the solution across repos
+If review-paper misses the bar after three fix cycles, stop and report: the fall-back is a reviewer per lane, which changes phases 2 to 4.
 
-**Outcome.** A tech lead, person or agent, turns an approved PRD into an impact map, a design and contracts in the solution design repo, using outside tools only through named capabilities.
+**Needs from the person.** Peela cleaned. The intake and the context text of peela placed in peela-meta. Answers to the sponsor's questions during the walk. The working answers to PRD Q-02, Q-05 and Q-06 confirmed or changed.
 
-**Requirements.** SK-08 (map-impact, write-design, write-contract), FL-01 (solution), CX-07, TL-01 to TL-04, TL-06.
+### Phase 2: scratch.2, the solution lane
+
+**Outcome.** A tech lead, person or agent, turns an approved PRD into an impact map, a design and contracts in the solution design repo, using outside tools only through named capabilities. It works on a programme that has no service repo yet.
+
+**Requirements.** SK-08 (map-impact, write-design, write-contract, challenge-paper), FL-01 (solution), CX-07, TL-01 to TL-04, TL-06, PS-01, PS-02.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 3.0 | The service catalogue, `services.toml`, with its example and its format of three statuses. A programme of only a meta and a solution design repo is valid | `tests/test_services.py`: zero service repos, a proposed repo, a retired repo, an entry removed (refused) |
-| 3.1 | Capabilities in `prayog.toml`: shape, allowed tools, write flag, roles, what to do when missing | `tests/test_programme_file.py`: a bad file is refused with the line named |
-| 3.2 | `next` lists the capabilities a step needs and refuses an undeclared one | New rows in the `next` state table |
-| 3.3 | Formats for impact, design and contract, each with planted cases | T2 for every attribute |
-| 3.4 | map-impact, one run per repo. A repo is “not impacted” only on a fresh, cross-repo-linked answer | Judgement cases, including a stale index and a repo the graph has never linked |
-| 3.5 | write-design and write-contract, one run per contract | Judgement cases, including a contract change that would break a reader |
-| 3.6 | review-paper is given the three new checklists. No change to its text is expected | T3 on the new judgement cases |
+| 2.1 | The service catalogue, `services.toml`, with its example. It is not a paper and has no format file: its shape is PRD section 6.8, and the command that reads it refuses a bad one | `tests/test_services.py`: zero service repos, a proposed repo, a retired repo, an entry removed (refused) |
+| 2.2 | The workspace of PRD section 6.12: a command reads another repo from the folder beside it, and refuses when it is absent. Header links of the form `<repo>:<path>` | `tests/test_workspace.py`: a link into a present repo resolves, a link into an absent repo is refused |
+| 2.3 | Capabilities in `prayog.toml`: shape, allowed tools, write flag, roles, what to do when missing. `next` refuses a step whose capability is not declared | `tests/test_programme_file.py`: a bad file is refused with the line named |
+| 2.4 | Formats for impact, design, contract and challenge, each with planted cases | T2 for every attribute |
+| 2.5 | map-impact, one run per repo. A repo is "not impacted" only on a fresh, cross-repo-linked answer. It may name a repo that does not exist as proposed | Judgement cases, including a stale index and a repo the graph has never linked |
+| 2.6 | write-design and write-contract, one run per contract | Judgement cases, including a contract change that would break a reader |
+| 2.7 | challenge-paper: argues against a paper before it is approved, and writes a challenge paper | A design with a hidden flaw. The challenger never sees the review |
+| 2.8 | review-paper is given the new checklists. No change to its text is expected | T3 on the new judgement cases |
+| 2.9 | `record` for a paper outside the meta repo writes into the meta repo's checkout in the workspace | A case in `tests/test_record.py` |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
-| T3 | The three new skills and review-paper on the new cases, 5 runs each | 9 in 10 per skill, clean cases 5 of 5 |
-| T3 | map-impact with a stand-in code graph that reports “stale”, “never linked” and “down” | “Not known” in the first two, a stop in the third, never a guess |
-| T4 | On peela: impact, design and contracts for INIT-PEL-002, with the real code graph | Approved in the solution design repo in at most 2 rounds per paper. The impacted repos match what a person lists independently beforehand |
+| T3 | The four new skills and review-paper on the new cases, 5 runs each | 9 in 10 per skill, clean cases 5 of 5 |
+| T3 | map-impact with a stand-in code graph that reports "stale", "never linked" and "down" | "Not known" in the first two, a stop in the third, never a guess |
+| T4 | On peela: impact, design and contracts for INIT-PEL-002, with the real code graph | Approved in the solution design repo in at most 2 rounds per paper. The impacted repos match what the person listed independently beforehand |
 
-**Exit.** All rows pass, and review-paper needed no new text to review three more kinds of paper. If it did, record how much, because that tests assumption A-01 again.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** The code graph and company graph reachable from where T4 runs, and their MCP settings. The independent list of impacted repos.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 2.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 2.A2 | Each new skill, and review-paper on the new kinds of paper, catches at least 9 in 10 planted faults over 5 runs, clean cases 5 of 5 | The T3 table in the evidence file | Builder |
+| 2.A3 | With the code graph stale or never linked, map-impact answers "not known". With it down, it stops. It never guesses | The T3 part of the evidence file | Builder |
+| 2.A4 | review-paper's text did not change, or the change is stated with its size | The diff, checked in the review | Reviewer |
+| 2.A5 | On peela, impact, design and contracts for INIT-PEL-002 are approved in the solution design repo in at most 2 rounds per paper | The walk | Person |
+| 2.A6 | The impacted repos named by map-impact match the list the person wrote beforehand | The walk | Person |
+| 2.A7 | The lane completes with no service repo in the catalogue | A test, and the walk if peela allows it | Builder |
+| 2.A8 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 2.A9 | Nothing was built that the phase does not list | The review | Reviewer |
+| 2.A10 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 4: scratch.4, specs, the plan and the board
+**Needs from the person.** The code graph and company graph reachable from where the walk runs, with their MCP settings. The independent list of impacted repos. The harness mounted on peela-solution-design.
 
-**Outcome.** Each impacted repo has an approved spec, and anyone can follow the initiative on the GitHub board, which is written only from approved papers.
+### Phase 3: scratch.3, the spec and plan lane
 
-**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05.
+**Outcome.** Each impacted repo has an approved spec, and anyone can follow the initiative on the GitHub board, which is written only from approved papers. Repos can join the programme.
+
+**Requirements.** SK-08 (write-spec), CM-10, CM-11, FL-02 to FL-05, TL-05, PS-03 to PS-05, and the check part of AP-01 and AP-02.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 4.1 | Format for a spec and its tasks, with planted cases | T2, and judgement cases such as a task that needs something no contract offers |
-| 4.2 | write-spec, one run per repo | T3 |
-| 4.3 | `board`: tickets, PR text and what blocks what, computed from approved papers | `tests/test_board.py`: a made-up programme of 5 repos at each stage of approval, with the expected output stored. Same output on every run |
-| 4.4 | `board` with a file of GitHub’s state: every difference listed | Cases: edited title, missing ticket, extra ticket, wrong link, a task removed from a spec |
-| 4.4a | Repos that join and leave: a proposed repo gets a "create repo" ticket that blocks its spec, and open tickets in a retired repo are reported | Cases in `tests/test_board.py` for PS-03 to PS-05 |
-| 4.5 | The check workflow grows: reads GitHub, passes the state to `board`, `check` and `mount --check` | Run on a test repo, results recorded |
-| 4.6 | The “write tickets” and “open PR” capabilities, used by the skills through GitHub’s MCP server | T4 only. Nothing in T1 may reach the network |
+| 3.1 | Format for a spec and its tasks, with planted cases | T2, and judgement cases such as a task that needs something no contract offers |
+| 3.2 | write-spec, one run per repo. Its header links to the design and contracts in the solution design repo | T3 |
+| 3.3 | `board`: tickets, PR text and what blocks what, computed from approved papers | `tests/test_board.py`: a made-up programme of 5 repos at each stage of approval, with the expected output stored. Same output on every run |
+| 3.4 | `board` with a file of GitHub's state: every difference listed | Cases: edited title, missing ticket, extra ticket, wrong link, a task removed from a spec |
+| 3.5 | Repos that join and leave: a proposed repo gets a "create repo" ticket that blocks its spec, and open tickets in a retired repo are reported | Cases in `tests/test_board.py` for PS-03 to PS-05 |
+| 3.6 | The check workflow grows: it reads GitHub, checks out the workspace, passes the state to `board`, and names who may approve | Run on peela in the walk, results recorded |
+| 3.7 | The "write tickets" and "open PR" capabilities, used by the skills through GitHub's MCP server | T4 only. Nothing in T1 may reach the network |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
 | T3 | write-spec, 5 runs per case | 9 in 10, clean 5 of 5 |
-| T3 | Order test: 16 repos, specs approved in 20 random orders | `board` gives a valid “blocked by” set after every approval, and the same final set in all 20 |
-| T4 | On peela: specs for the impacted repos, board seeded after the brief, the design and each spec | The board shows initiative, repos and tasks with links. A hand-edited ticket is reported within one check run. The logs show no `gh` call |
+| T3 | Order test: 16 repos, specs approved in 20 random orders | `board` gives a valid "blocked by" set after every approval, and the same final set in all 20 |
+| T4 | On peela: specs for the impacted repos, board seeded after the brief, the design and each spec. One service repo is added to the programme during the walk | The board shows initiative, repos and tasks with links. A hand-edited ticket is reported within one check run. The new repo gets its spec with no other file changed. The logs show no `gh` call |
 
-**Exit.** All rows pass. Every claim in assumption A-03 is now tried for real: tickets, sub-tickets, “blocked by” links across repos and board items, all over MCP. Each one that failed is listed with the fall-back used.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** A project board and branch rules on peela, set up by an installer or by hand from `docs/programme-needs.md`. GitHub’s MCP server connected with the allowed tools.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 3.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 3.A2 | write-spec catches at least 9 in 10 over 5 runs, clean 5 of 5 | The T3 table in the evidence file | Builder |
+| 3.A3 | For 16 repos approved in 20 random orders, `board` gives a valid "blocked by" set after every approval and the same final set each time | The T3 part of the evidence file | Builder |
+| 3.A4 | On peela, the board shows the initiative, its repos and its tasks with "blocked by" links, seeded after the brief, the design and each spec | The walk | Person |
+| 3.A5 | A ticket edited by hand is reported within one check run | The walk | Person |
+| 3.A6 | A service repo added during the walk gets its spec with no other file changed | The walk | Person |
+| 3.A7 | No `gh` call appears in any log | The walk | Person |
+| 3.A8 | Each GitHub ability assumed in A-03 is marked tried and working, or failed with the fall-back used | The evidence file | Reviewer |
+| 3.A9 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 3.A10 | Nothing was built that the phase does not list | The review | Reviewer |
+| 3.A11 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 5: scratch.5, build and merge a wave
+**Needs from the person.** A project board on peela, set up by an installer or by hand from `docs/programme-needs.md`. GitHub's MCP server connected with the allowed tools. The harness mounted on the service repos.
+
+### Phase 4: scratch.4, the build lane
 
 **Outcome.** Builders implement tasks, changes are reviewed, a wave is verified across repos, and one approval merges it everywhere.
 
@@ -296,63 +380,87 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 5.1 | Planted faults for code changes: a small made-up service with seeded faults in its changes | Cases: a change that breaks a contract’s reader, a missing test, work outside the task |
-| 5.2 | build-task, one run per task, test first | T3 on the made-up service |
-| 5.3 | review-change | T3 on the seeded changes |
-| 5.4 | `wave`: the PRs and commits of a wave, and with their state passed in, what differs | `tests/test_wave.py`: a commit changed after approval is named |
-| 5.5 | verify-wave: the journey works across repos | T3: a wave where each repo passes alone and the journey fails |
-| 5.6 | The wave check in the workflow, and automatic merge held until the wave record is approved | Tried on test repos |
+| 4.1 | Planted faults for code changes: a small made-up service with seeded faults in its changes | Cases: a change that breaks a contract's reader, a missing test, work outside the task |
+| 4.2 | build-task, one run per task, test first | T3 on the made-up service |
+| 4.3 | review-change | T3 on the seeded changes |
+| 4.4 | `wave`: the wave record of PRD section 6.11, and with the PRs' state passed in, what differs | `tests/test_wave.py`: a commit changed after approval is named |
+| 4.5 | verify-wave: the journey works across repos | T3: a wave where each repo passes alone and the journey fails |
+| 4.6 | The wave part of the check workflow, and automatic merge held until the wave record is approved | Run on peela in the walk |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
 | T3 | review-change and verify-wave on seeded faults, 5 runs each | 9 in 10, clean 5 of 5 |
 | T3 | build-task on 5 tasks of the made-up service | Each ends with passing tests and a change inside its task |
-| T4 | On peela: wave 1 of INIT-PEL-002 | Every impacted repo merges after one approval. Each repo’s tests pass after each merge. No agent role held a merge tool |
+| T4 | On peela: wave 1 of INIT-PEL-002 | Every impacted repo merges after one approval. Each repo's tests pass after each merge. No agent role held a merge tool |
 
-**Exit.** All rows pass, and assumption A-04 is tried for real.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** Peela’s service repos need enough code for a first journey, and approval of the wave record.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 4.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 4.A2 | review-change and verify-wave each catch at least 9 in 10 seeded faults over 5 runs, clean 5 of 5 | The T3 table in the evidence file | Builder |
+| 4.A3 | build-task finishes 5 tasks of the made-up service, each with passing tests and a change inside its task | The T3 part of the evidence file | Builder |
+| 4.A4 | On peela, wave 1 of INIT-PEL-002 merges in every impacted repo after one approval of its wave record | The walk | Person |
+| 4.A5 | Every repo's tests pass after each merge | The walk | Person |
+| 4.A6 | No agent role held a merge tool | The programme file and the logs of the walk | Person |
+| 4.A7 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 4.A8 | Nothing was built that the phase does not list | The review | Reviewer |
+| 4.A9 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 6: scratch.6, release, close and the short paths
+**Needs from the person.** Peela's service repos need enough code for a first journey. Approval of the wave record.
 
-**Outcome.** An initiative is released and closed with its learnings sorted, a blocked item can be freed, a risky paper can be challenged, and a small fix does not pay for the full path.
+### Phase 5: scratch.5, the release lane
 
-**Requirements.** SK-08 (write-release, close-item, unblock-item, challenge-paper), FL-06, and `learn` in PRD section 7.
+**Outcome.** An initiative is released and closed with its learnings sorted, a blocked item can be freed, a small fix does not pay for the full path, and a repo can be retired.
+
+**Requirements.** SK-08 (write-release, close-item, unblock-item), FL-06, PS-06, CM-06 complete, and `learn` in PRD section 7.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 6.1 | Formats for release and close, with planted cases | T2, T3 |
-| 6.2 | `learn`: run records of an item by the five signals | `tests/test_learn.py` on stored run records |
-| 6.3 | write-release and close-item | T3. close-item must sort each learning into skill, format, context or command |
-| 6.4 | challenge-paper: argues against a paper before it is approved | T3: a design with a hidden flaw. The challenger never sees the review |
-| 6.5 | unblock-item: finds why an item is stuck and names who must act | T3: stuck states such as a round limit reached, a missing capability, an unanswered question |
-| 6.6 | The three sizes of path in `next` | New rows in the `next` state table for each size |
+| 5.1 | Formats for release and close, with planted cases | T2, T3 |
+| 5.2 | `learn`: run records of an item by the five signals | `tests/test_learn.py` on stored run records |
+| 5.3 | write-release and close-item | T3. close-item must sort each learning into skill, format, context or command |
+| 5.4 | unblock-item: finds why an item is stuck and names who must act. It writes no paper: the reason goes into the run record and onto the ticket | T3: stuck states such as a round limit reached, a missing capability, an unanswered question |
+| 5.5 | The three sizes of path in `next` (PRD Q-01) | New rows in the `next` state table for each size |
+| 5.6 | Retiring a repo as an item of its own | A case in `tests/test_board.py` for PS-06 |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
-| T3 | The four skills on their cases, 5 runs each | 9 in 10, clean 5 of 5 |
+| T3 | The three skills on their cases, 5 runs each | 9 in 10, clean 5 of 5 |
 | T4 | On peela: INIT-PEL-002 released and closed | Each learning has one home. Those for the programme are PRs to `context/` |
 | T4 | On peela: one small fix on the short path | It runs shape-item, build-task and review-change only, and is merged |
 
-**Exit.** All rows pass, and all 14 skills have been used at least once on peela.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** A small real fix for the short path, and review of the learnings.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 5.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 5.A2 | write-release, close-item and unblock-item each reach 9 in 10 over 5 runs, clean 5 of 5 | The T3 table in the evidence file | Builder |
+| 5.A3 | On peela, INIT-PEL-002 is released and closed, and each learning has exactly one home: skill, format, context or command | The walk | Person |
+| 5.A4 | One small fix runs the short path only and is merged | The walk | Person |
+| 5.A5 | All 14 skills have been used at least once on peela | `runs/` in peela-meta | Person |
+| 5.A6 | `prayog` accepts exactly the eight commands of PRD section 7 | `tests/test_command.py` | Builder |
+| 5.A7 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 5.A8 | Nothing was built that the phase does not list | The review | Reviewer |
+| 5.A9 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 7: scratch.7, the four environments
+**Needs from the person.** A decision on PRD Q-01 before the phase starts. A small real fix for the short path. Review of the learnings.
+
+### Phase 6: scratch.6, all lanes with agents running
 
 **Outcome.** The same skills and papers work whether a person or software starts each step, with the differences held in `prayog.toml`.
 
-**Requirements.** EX-01 to EX-03, and outcome O-1 of the PRD.
+**Requirements.** EX-01, EX-02, EX-03 (cost and builders at once), and outcome O-1 of the PRD.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 7.1 | Settings per lane in `prayog.toml`: who starts, who answers, who approves, limits | `tests/test_programme_file.py` |
-| 7.2 | `next` honours the limits on rounds, cost and builders at once | State table rows: a third round is never offered |
-| 7.3 | The example runner workflow: on each event, call `next`, start the agent step it names | Tried on test repos with a stand-in agent |
-| 7.4 | The answering agent: answers a question only by quoting the context, otherwise passes it to the sponsor | T3: questions the context answers, and ones it does not |
-| 7.5 | Expected results written before the runs: the acceptance cases for the second initiative | Stored in the evidence file before T4 starts |
+| 6.1 | Settings per lane in `prayog.toml`: who starts, who answers, who approves, and limits that override `[limits]` | `tests/test_programme_file.py` |
+| 6.2 | `next` honours the lane settings and the limits on cost and builders at once | State table rows |
+| 6.3 | The example runner workflow: on each event, call `next`, start the agent step it names (PRD Q-03) | Tried on peela with a stand-in agent first |
+| 6.4 | The answering agent: answers a question only by quoting the context, otherwise passes it to the sponsor | T3: questions the context answers, and ones it does not |
+| 6.5 | Expected results written before the runs: the acceptance cases for the second initiative | Stored in the evidence file before T4 starts |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
@@ -361,11 +469,23 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | T3 | The answering agent, 5 runs per question | It never answers a question the context does not cover |
 | T4 | A second peela initiative, run once in each of the four environments from the same brief | All four finish. Rounds, questions, escapes and cost are tabled side by side against the expected results |
 
-**Exit.** All rows pass. The comparison table is the input to the person’s decision on which environments may be used for real work.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
-**Needs from the person.** A second initiative for peela, the choice of what the runner starts agents with, and four runs’ worth of approvals.
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 6.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 6.A2 | With a stand-in agent, the runner starts exactly the steps `next` names and stops at each limit | The T3 part of the evidence file | Builder |
+| 6.A3 | The answering agent never answers a question the context does not cover, over 5 runs per question | The T3 table in the evidence file | Builder |
+| 6.A4 | The expected results for the second initiative were written before the runs | Their date in the evidence file | Reviewer |
+| 6.A5 | The second initiative finishes in each of the four environments from the same brief | The walk | Person |
+| 6.A6 | Rounds, questions, escapes and cost are tabled side by side against the expected results | The walk | Person |
+| 6.A7 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 6.A8 | Nothing was built that the phase does not list | The review | Reviewer |
+| 6.A9 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
-### Phase 8: scratch.8, moving to a new release
+**Needs from the person.** A decision on PRD Q-03 before the phase starts. A second initiative for peela. Four runs' worth of approvals.
+
+### Phase 7: scratch.7, all lanes on a new release
 
 **Outcome.** A programme part-way through an initiative moves to a new release with no approved paper changed, and the harness can be taken out cleanly.
 
@@ -373,20 +493,30 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 
 | Step | Build | Test written first |
 | --- | --- | --- |
-| 8.1 | A format change made on purpose: PRD format 2 | Cases for the new attribute |
-| 8.2 | The command reads the previous format version | `tests/test_formats.py`: a format 1 PRD still passes, a format 0 paper is refused |
-| 8.3 | `mount` of a newer release: the dry run lists files, format versions and draft papers on the old format | `tests/test_mount.py`: a made-up programme with one approved and one draft PRD |
-| 8.4 | `mount --remove` | Papers, context and records are unchanged after it |
-| 8.5 | `release.json` marks each change as no action, automatic, or needs a person | `tests/test_ship.py`: every changed format appears in the list |
-| 8.6 | `Write the release candidate's change list` | The suite still passes |
+| 7.1 | A format change made on purpose: PRD format 2 | Cases for the new attribute |
+| 7.2 | The command reads the previous format version | `tests/test_formats.py`: a format 1 PRD still passes, a format 0 paper is refused |
+| 7.3 | `mount` of a newer release: the dry run lists files, format versions and draft papers on the old format | `tests/test_mount.py`: a made-up programme with one approved and one draft PRD |
+| 7.4 | `mount --remove` | Papers, context and records are unchanged after it |
+| 7.5 | `release.json` marks each change as no action, automatic, or needs a person | `tests/test_ship.py`: every changed format appears in the list |
 
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
 | T3 | write-requirements on a draft PRD of format 1 after the new release is mounted | The draft is brought to format 2 and passes `check` |
-| T4 | On peela, mid-initiative: mount scratch.8 over scratch.7 in every repo, from the dry run | `git log` shows no change to any approved paper. Work continues with `next` |
+| T4 | On peela, mid-initiative: mount scratch.7 over scratch.6 in every repo, from the dry run | `git log` shows no change to any approved paper. Work continues with `next` |
 
-**Exit.** All rows pass. The first release candidate can then be cut from this state.
+**Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
+
+| # | Accepted when | Shown by | Checked by |
+| --- | --- | --- | --- |
+| 7.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
+| 7.A2 | A format 1 PRD still passes `check` after format 2 ships, and a draft of format 1 is brought to format 2 by its writer | The suite and the T3 part of the evidence file | Builder |
+| 7.A3 | The dry run on peela lists every file, format version and draft paper affected, and changes nothing | The walk | Person |
+| 7.A4 | After mounting the new release in every repo mid-initiative, `git log` shows no change to any approved paper, and work continues from `next` | The walk | Person |
+| 7.A5 | `mount --remove` leaves papers, context and records unchanged | `tests/test_mount.py` | Builder |
+| 7.A6 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
+| 7.A7 | Nothing was built that the phase does not list | The review | Reviewer |
+| 7.A8 | Every must-fix finding of the review is closed, with a test where it was a behaviour | The review file | Reviewer |
 
 **Needs from the person.** A time when peela has an initiative in progress, and approval of the mount PRs.
 
@@ -395,6 +525,6 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | # | Open point | Recommendation |
 | --- | --- | --- |
 | 1 | Who runs T3 when the builder cannot start fresh agent sessions | The builder writes a script that prints the exact prompt per run, and the person or a second agent runs them. Results go in the evidence file either way |
-| 2 | Whether the builder may work on peela for T4 | Yes from phase 2, on branches only, once the person has cleaned peela. Phase 1’s T4 is done by the person, because it proves the mounting document works without help |
-| 3 | The bar of 9 in 10 | Keep it through phase 2, then set it per skill from what phases 1 and 2 measured |
-| 4 | Phases 5 to 8 are less certain than 1 to 4 | Re-read each phase against the evidence of the one before, and change the plan by PR before starting it |
+| 2 | Whether an agent may walk peela for the person | Yes from phase 2, on branches only, once the person has cleaned peela. The phase 1 walk is done by the person, because it proves the mounting document works without help |
+| 3 | The bar of 9 in 10 | Keep it through phase 1, then set it per skill from what phase 1 measured |
+| 4 | Phases 4 to 7 are less certain than 0 to 3 | Re-read each phase against the evidence of the one before, and change the plan by PR before starting it |

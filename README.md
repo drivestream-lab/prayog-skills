@@ -15,14 +15,18 @@ The documents below are the source. A change to any of them is a pull request.
 | [docs/constitution.md](docs/constitution.md) | The rules that hold while building. Coding tools load it on every session |
 | [docs/engineering-prd.md](docs/engineering-prd.md) | What to build: requirements, file shapes, commands, mounting, structure |
 | [docs/build-plan.md](docs/build-plan.md) | The phases, the steps in each, and the tests that prove a phase is finished |
-| [docs/phases/](docs/phases/) | The evidence file of each finished phase |
+| `docs/phases/` | The evidence file and the review file of each finished phase. The folder appears with phase 0 |
 | [docs/decisions/](docs/decisions/README.md) | Why each design decision was made |
 
 ## Building a phase
 
 Give a coding agent this instruction, one phase per session:
 
-> Build phase N of `docs/build-plan.md`. Follow `docs/constitution.md`. Stop at
-> the phase's exit and write its evidence file. Do not start phase N+1.
+> Build phase N of `docs/build-plan.md`. Follow `docs/constitution.md`. Your
+> target is the phase's acceptance table. Stop when your lines of it are met,
+> write the evidence file, and open the PR. Do not start phase N+1.
+
+A phase is then reviewed by a second agent, walked on a real programme by a
+person, merged and tagged. Phases 1 to 5 are one lane of delivery each.
 
 Nothing is built yet. Phase 0 is the first job.

@@ -21,3 +21,9 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 015 | [A skill is fixed on recorded signals](015-fix-on-signals.md) |
 | 016 | [One set of skills for four execution environments](016-four-environments.md) |
 | 017 | [The builder's standing rules have one home](017-constitution.md) |
+| 018 | [A question and its answer live in the paper](018-questions-in-the-paper.md) |
+| 019 | [Mount places one copy of the skills](019-one-copy-of-skills.md) |
+| 020 | [A programme can start with two repos, and repos join and retire](020-repos-join-and-retire.md) |
+| 021 | [A phase is one lane, reviewed before it is walked](021-a-phase-is-a-lane.md) |
+| 022 | [The writer sets a paper's status, and only approved papers reach the default branch](022-status-in-the-header.md) |
+| 023 | [A command reads other repos from disk, side by side](023-workspace-of-repos.md) |
