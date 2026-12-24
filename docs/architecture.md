@@ -42,7 +42,7 @@ Nothing is stored that can be computed, because a stored copy can disagree with 
 | Writer | May write | May never write |
 | --- | --- | --- |
 | A person or an agent in a skill | Papers, through a PR | A record, a ticket's content, a status on someone else's paper |
-| `record` | One file of the item record, one run record | A shared file. Two runs never write the same file |
+| `record` | One run record, and for a paper that has a status, its one file of the item record | A shared file. Two runs never write the same file |
 | `mount` | The harness files in a repo | A paper, the programme file, the catalogue |
 | The check workflow | Tickets and links, from what `board` computed | A paper |
 | An approver | An approving review | |

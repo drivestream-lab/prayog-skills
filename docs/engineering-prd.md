@@ -326,7 +326,7 @@ A question to a person is an item of the paper’s Open questions section. Its a
 | `in-review` | The writer, when handing over | Passes `check` and is ready for review-paper |
 | `approved` | The writer, after a review that passes, in the same PR | Proposed for approval. It is true once the PR is approved and merged |
 
-Only approved papers reach the default branch: the check fails a PR that would merge a paper with another status. So on the default branch, the header and GitHub cannot disagree. `next` trusts the header of the checkout it runs in.
+Only approved papers reach the default branch: the check fails a PR that would merge a paper whose header has a status other than `approved`. A paper with no status, which is a review or a challenge, is outside this rule: it carries a verdict, is checked every time it changes, and merges with the paper it is about. So on the default branch, the header and GitHub cannot disagree. `next` trusts the header of the checkout it runs in.
 
 A header field that a `ref-resolves` or `ref-covers` rule names holds the path of another paper. `check` reads that paper too, and refuses if it is missing. A field may hold a list of paths, for a paper that traces to several. A paper in the same repo is named by a path relative to this file. A paper in another repo is named as `<repo>:<path>`, such as `peela-solution-design:items/INIT-PEL-002/design.md`, and is found through the workspace (section 6.12).
 
@@ -423,7 +423,7 @@ The reviewer judges seven things on a PRD: each example can be tested by a perso
 
 A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
 
-**Review.** At most 1,200 words. Header: `paper`, `format`, `of` (the name of the paper reviewed, in the same folder, without `.md`: `prd` for `prd.md`, so its review is `prd-review.md`), `round`, `verdict` (`pass` or `send-back`), `reviewer`. It has no `id` of its own: it is about a paper, and that paper says which item or topic it belongs to. So the same header serves the review of a PRD and of a context file. It has no `status` either. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status.
+**Review.** At most 1,200 words. Header: `paper`, `format`, `of` (the name of the paper reviewed, in the same folder, without `.md`: `prd` for `prd.md`, so its review is `prd-review.md`), `round`, `verdict` (`pass` or `send-back`), `reviewer`. It has no `id` of its own: it is about a paper, and that paper says which item or topic it belongs to. So the same header serves the review of a PRD and of a context file. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. It has no `status` either. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status.
 
 | Section | Required | Holds | Checked by the command |
 | --- | --- | --- | --- |
@@ -799,7 +799,7 @@ A command exists only for a question whose answer must be identical whoever asks
 | `next` | Given an item id, or the path of a standing paper: what is the next step for it here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout and the findings of its reviews, the item record, the run records for rounds and overrides, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
 | `check` | Is this paper well formed under its format? | One paper and the papers its header names | Nothing | Judge meaning, or fix the paper |
 | `checklist` | What must a reviewer judge for this kind of paper? With `--all`, what must the paper have altogether, for its writer | One format | Nothing | Check a paper |
-| `record` | What just happened? | The paper it is told about, and one JSON object on standard input with what only the skill knows | One file of the item record, one file in `runs/` | Decide a status. It copies the one in the paper's header |
+| `record` | What just happened? | The paper it is told about, and one JSON object on standard input with what only the skill knows | One file in `runs/`, and for a paper that has a status, its file of the item record | Decide a status. It copies the one in the paper's header |
 | `board` | What should the tickets and PRs for this item say, and what blocks what? | Approved papers, and a file of GitHub’s current state when comparing | Nothing | Create or edit a ticket. The caller sends the content through the GitHub capability |
 | `wave` | Which PRs and commits make up this wave? | Approved specs, and a file of the PRs’ state | Nothing | Approve or merge |
 | `learn` | What did this item teach us, by the five signals? | Run records of one item | Nothing | Change a skill or a format |
@@ -905,7 +905,7 @@ Peela today mounts rc.9.2 as a git submodule plus three hand-kept copies of the 
 
 There is one copy of the skills, not one per tool. Claude Code reads `.claude/skills/`, and Cursor’s documentation says it reads that folder too, beside its own. A programme on another tool passes `--skills-dir`.
 
-The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes whose status is not `draft`, and fails a PR that would bring a paper to the default branch with a status other than `approved`. That is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
+The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes, except a paper whose status is `draft`. A review or a challenge has no status and is always checked. It fails a PR that would bring a paper to the default branch with a status other than `approved`, which by the same reading never fails a review. That is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
 
 The checksums in `mount.json` are ordinary file integrity, so a hand edit is noticed. They have nothing to do with approval, which stays a GitHub review.
 

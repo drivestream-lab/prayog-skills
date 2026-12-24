@@ -45,6 +45,17 @@ There are three parties, and they do not swap work. The person can overturn any 
 | 7 | Person | Walks the lane on peela (T4), from a checkout of the phase's branch | Only real work shows whether the lane holds |
 | 8 | Person | Merges the PR and tags `v4.0.0-scratch.N` on `feature/v4-scratch` | Mounting again from the tag must change no file, and `mount --check` shows it |
 
+### When two sentences disagree
+
+These documents were reviewed many times and a reader can still find two sentences that pull apart. That does not stop a phase. The order is:
+
+1. The more specific text wins over the more general. A field-by-field list, a key table or a JSON shape wins over a summary row, an overview table or a sentence elsewhere.
+2. The PRD wins over the plan on what to build, and the plan over the PRD on when.
+3. The builder follows the winner, writes the disagreement under "Questions" in the evidence file in one line, and carries on.
+4. The lead fixes the document while reviewing the phase's PR.
+
+A disagreement stops a phase only when no reading can be built and tested, or when it touches the constitution. From 24 December 2026 the documents for phases 0 and 1 are frozen: they change through this route, not through another read-through before code.
+
 ### What a builder must not do
 
 - Start the next phase, or build something a later phase owns, because a failed proof can change the design of what follows.
@@ -220,7 +231,7 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Outcome.** A fresh coding agent can open the repo, load the constitution and find the PRD, the plan and a passing test suite. The repo holds a paper reader, a format reader, a general checker and the first formats, all matching the PRD.
 
-**Starts from.** The current head of `feature/v4-scratch`, which holds only the documents. An earlier branch of the name `scratch.0/foundation`, cut from older documents, was deleted on 24 December 2026, so the name is free and the phase starts clean. An earlier trial sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, a checker with ten rule types, `check`, `checklist`, `path`, `codes`, two skills that call `path`, 37 planted cases and 21 tests. It was written before the PRD was finished. It is a source to carry from, not a base, and only in this phase (constitution rule 24).
+**Starts from.** The current head of `feature/v4-scratch`, which holds only the documents. An earlier branch of the name `scratch.0/foundation`, cut from older documents, was deleted from GitHub on 24 December 2026. A clone that still has a local branch of that name deletes it first with `git branch -D scratch.0/foundation`, then cuts the new one from the current head of `feature/v4-scratch`. An earlier trial sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, a checker with ten rule types, `check`, `checklist`, `path`, `codes`, two skills that call `path`, 37 planted cases and 21 tests. It was written before the PRD was finished. It is a source to carry from, not a base, and only in this phase (constitution rule 24).
 
 **Requirements.** PF-01 to PF-09, CM-01 to CM-05, CM-07, MS-01. Two of these have a part that needs `next` or a skill, and that part is proved in phase 1: the skill test of PF-01, the `next` example and skill test of PF-05, and the review example of PF-08. The evidence file marks them "done except the phase 1 part".
 
@@ -231,7 +242,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | Step | Build | Files |
 | --- | --- | --- |
 | 0.1 | Carry the paper reader, the format reader and the general checker, with their tests. Keep them general from the start: rule types in one table, no branch on a paper's name. Change what the PRD changed, such as `min-items` not firing on an absent section and the required keys of a format. Add the two rule types the PRD has and the trial lacks, `field-count` and `field-when`, each with a planted case first | `prayog/paper.py`, `formats.py`, `checker.py`, `tests/test_checker.py` |
-| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the brief as the PRD's section "The brief" shows it field by field, the PRD's Risks section in place of the trial's Assumptions, every format key of PRD section 6.2 on every format, `starts_from` on the brief included (read and validated by the format reader, used from phase 1), a test that no record format links to a working paper, and `field-when` able to watch a field of the same item. Every attribute of the three formats gets its planted case here, the judgement ones included, each passing `check` clean. A test for each refusal code that `check` and `checklist` can raise. `no-repo` and `bad-programme-file` get theirs in the phase that builds what raises them, the test base's context as a `context/` folder | `formats/`, `evals/` |
+| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule on the brief and the PRD, the verdict in place of a status on the review, `check` opening the paper a review names in `of`, lettered options counted, an answer required when approved, the brief as the PRD's section "The brief" shows it field by field, the PRD's Risks section in place of the trial's Assumptions, every format key of PRD section 6.2 on every format, `starts_from` on the brief included (read and validated by the format reader, used from phase 1), a test that no record format links to a working paper, and `field-when` able to watch a field of the same item. Every attribute of the three formats gets its planted case here, the judgement ones included, each passing `check` clean. A test for each refusal code that `check` and `checklist` can raise. `no-repo` and `bad-programme-file` get theirs in the phase that builds what raises them, the test base's context as a `context/` folder | `formats/`, `evals/` |
 | 0.3 | Carry `cli.py` with `check` and `checklist --all` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests. Write `checklist.py`, the module of `checklist`, which the trial did not have | `prayog/cli.py`, `prayog/checklist.py`, `bin/prayog` |
 | 0.4 | Add the constitution tests that can already pass: built-in modules only, no network module, the phase 0 command list from the table above, one module per command, the three doors | `tests/test_command.py` |
 | 0.5 | Add this repo's test workflow, `VERSION` reading `4.0.0-scratch.0`, and the licence, which is the MIT licence the repo had at the rc.9.2 tag | `.github/workflows/test.yml`, `VERSION`, `LICENSE` |
@@ -274,7 +285,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | 1.5 | Every skill starts by asking `next` and ends by calling `record` | `tests/test_skills.py`: every skill names both |
 | 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release`, `[roles]` and `[limits]`, and the ship test | `tests/test_ship.py`, and `tests/test_programme_file.py`: a roles table with one person as the only writer and the only approver is refused, a team of two passes |
 | 1.7 | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills and writes the mount record of PRD section 6.10 | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
-| 1.8 | The first check workflow, `workflows/prayog-check.yml`: `mount --check`, `check` on every paper a PR changes whose status is not `draft`, failure when a paper would reach the default branch with a status other than approved, and failure when the mount record's release differs from the one `prayog.toml` names | Its steps are the same commands the suite already tests. The workflow itself is first run in the walk |
+| 1.8 | The first check workflow, `workflows/prayog-check.yml`: `mount --check`, `check` on every paper a PR changes except a draft, a review always being checked because it has no status, failure when a paper that has a status would reach the default branch with one other than approved, and failure when the mount record's release differs from the one `prayog.toml` names | Its steps are the same commands the suite already tests. The workflow itself is first run in the walk |
 | 1.9 | This repo's test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` | The rule is a script the suite tests on made-up change lists |
 | 1.10 | The documentation set of PRD section 10, with the two generated documents. `docs/programme-needs.md` states the branch rule: one approving review required | `tests/test_docs.py`: generated copies are current, and every example in `docs/mounting.md` runs |
 | 1.11 | Run the Agent Skills validator on the three skills and fix what it reports | The validator's result is recorded. If it needs a package, it runs outside the suite |
@@ -306,7 +317,7 @@ The commands arrive like this, and the command test of each phase uses this list
 
 If review-paper misses the bar after three fix cycles, stop and report: the fall-back is a reviewer per lane, which changes phases 2 to 4.
 
-**Needs from the person.** Peela cleaned. The intake and the context text of peela placed in peela-meta. Answers to the sponsor's questions during the walk. The working answers to PRD Q-02, Q-05 and Q-06 confirmed or changed.
+**Needs from the person.** Peela cleaned. The intake and the context text of peela placed in peela-meta. Answers to the sponsor's questions during the walk. Nothing more on PRD Q-02, Q-05 and Q-06: the lead settled them (decision 040), and the person may overturn any of them.
 
 ### Phase 2: scratch.2, the solution lane
 

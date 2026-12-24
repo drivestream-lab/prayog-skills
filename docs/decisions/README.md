@@ -25,7 +25,7 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 019 | [Mount places one copy of the skills](019-one-copy-of-skills.md) |
 | 020 | [A programme can start with two repos, and repos join and retire](020-repos-join-and-retire.md) |
 | 021 | [A phase is one lane, reviewed before it is walked](021-a-phase-is-a-lane.md) |
-| 022 | [The writer sets a paper's status, and only approved papers reach the default branch](022-status-in-the-header.md) |
+| 022 | [The writer sets a paper's status, and only approved papers reach the default branch](022-status-in-the-header.md). Narrowed by 041 for reviews and challenges |
 | 023 | [A command reads other repos from disk, side by side](023-workspace-of-repos.md) |
 | 024 | [Twelve rule types](024-twelve-rule-types.md). What `field-when` watches is replaced by 034 |
 | 025 | [A context file is a paper from the first release](025-context-is-a-paper.md) |
@@ -44,3 +44,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 038 | [Three classes of paper, and one way for each thing to change](038-kept-and-changed.md) |
 | 039 | [The format keys are a closed list, and `record` is told what only the skill knows](039-closed-list-of-format-keys.md). Confirmed by 040 |
 | 040 | [The lead settles the open points for the first release](040-lead-settles-open-points.md) |
+| 041 | [A review carries a verdict, not a status](041-verdict-not-status.md) |
