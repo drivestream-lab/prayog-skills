@@ -45,3 +45,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 039 | [The format keys are a closed list, and `record` is told what only the skill knows](039-closed-list-of-format-keys.md). Confirmed by 040 |
 | 040 | [The lead settles the open points for the first release](040-lead-settles-open-points.md) |
 | 041 | [A review carries a verdict, not a status](041-verdict-not-status.md) |
+| 042 | [A section the format does not define is refused](042-unknown-section-refused.md) |

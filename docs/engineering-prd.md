@@ -513,17 +513,14 @@ keeps = "record"
 
 The review and the challenge formats carry `per = "paper"`, `home = "same"` and no `after`. `same` means the repo and folder of the paper they are about, so a PRD's review is in the meta repo and a spec's review is in its service repo. A review is written for a paper that is `in-review`, by the skill and role its format names. `next` works from these keys alone.
 
-The values for the formats of scratch.1, and for the challenge so that the pattern is clear:
+The values of the brief, the PRD and the review are in `formats/brief.toml`, `formats/prd.toml` and `formats/review.toml`, and are not repeated here (constitution rule 3). A format's values are listed below only until its file exists, and the row is deleted in the phase that writes the file:
 
 | Format | after | starts_from | skill | role | home | keeps | per | blocks |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| brief | none | `items/{id}/intake.md` | shape-item | product | meta | record | item | false |
-| prd | brief | absent | write-requirements | product | meta | record | item | false |
-| review | none | absent | review-paper | reviewer | same | working | paper | true |
-| context | none | absent | none | product | meta | standing | programme | false |
+| context, from scratch.1 | none | absent | none | product | meta | standing | programme | false |
 | challenge, from scratch.2 | none | absent | challenge-paper | challenger | same | working | paper | false |
 
-`needs` is empty in all five. `next` prints the capability list by reading `needs`, never as a fixed empty list.
+`needs` is empty in every format until scratch.2. `next` prints the capability list by reading `needs`, never as a fixed empty list.
 
 The brief comes after nothing: it is the first paper. Its format carries one more key, `starts_from = "items/{id}/intake.md"`, the raw input it is written from. A format with no `after` is offered when its `starts_from` file is there and its paper is not. So `next` learns where the intake is from the brief's format, and its own code names neither. Its writer's role is product, and the sponsor is its approver. A context file has no skill, because `next` never offers writing it as a step: a person, or a skill that has learnt a fact, proposes a change to it by PR. Its review is a step like any other: a context file that is `in-review` gets review-paper, asked for with `prayog next <path of the file>` because there is no item to ask about. The review sits beside it, as `home = "same"` says, and is overwritten by the review of the next change, so one context file never has more than one review. `per = "programme"` means the paper belongs to no item. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
 
@@ -561,13 +558,14 @@ A refusal means the command could not do its work, and it exits 2. The refusal c
 
 | Code | When |
 | --- | --- |
-| `no-file` | The paper, or a paper its header names, is not there |
+| `no-file` | The paper, or a paper its header names, is not there or cannot be read as UTF-8 text |
 | `no-header` | The file has no `+++` block |
 | `bad-header` | The header is not valid TOML |
 | `unknown-paper` | The header's `paper` has no format file |
 | `wrong-format` | The header's `format` is not a version this release reads |
-| `bad-format` | A format file cannot be read, or lacks a required key |
+| `bad-format` | A format file cannot be read, lacks a required key, or holds a value of the wrong type or a pattern that does not compile |
 | `unknown-rule` | A format names a rule type the checker does not have |
+| `unknown-section` | The paper has a `##` title its format does not define. The message names every such title. Without this a misspelt optional section passes and its rules never run (decision 042) |
 | `no-repo` | A link names a repo that is not in the workspace. From scratch.2 |
 | `bad-programme-file` | `prayog.toml` cannot be read, lacks a required key, or its roles break an independence rule |
 
@@ -943,6 +941,7 @@ prayog-skills/              # branch feature/v4-scratch, started empty
     checker.py              #   the module of `check`: the general checker and its rule types
     checklist.py            #   the module of `checklist`
     cli.py                  #   arguments and exit codes only
+    __init__.py  __main__.py  #   make `python3 -m prayog` work; no logic
     mount.py  next.py  record.py  board.py  wave.py  learn.py
   formats/<paper>.toml      # ships: one file per kind of paper
   skills/<name>/SKILL.md    # ships: one folder per skill, flat
@@ -952,7 +951,7 @@ prayog-skills/              # branch feature/v4-scratch, started empty
   evals/<paper>/cases/      # one planted fault per file
   evals/held/               # cases kept out of tuning
   evals/plant.py  run.py  score.py
-  tests/
+  tests/                    # test files, with __init__.py and codes.py, a helper that lists every finding code
   docs/                     # constitution, architecture, engineering PRD, build plan, phases/, decisions/
 ```
 
