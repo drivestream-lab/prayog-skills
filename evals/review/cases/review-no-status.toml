@@ -1,0 +1,9 @@
+id = "review-no-status"
+attribute = "REV-G01"
+target = "prd-review.md"
+fault = "The review header has no status."
+
+[[edit]]
+old = '''status = "in-review"
+'''
+new = ""

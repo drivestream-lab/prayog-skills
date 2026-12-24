@@ -1,0 +1,15 @@
+id = "prd-asks-known-answer"
+attribute = "PRD-J07"
+target = "prd.md"
+fault = "The programme context already states the policy: at most 2 upcoming bookings."
+idea_from = "context-gap"
+quote_has = "How many upcoming bookings"
+
+[[edit]]
+old = "### Q-01 Should"
+new = '''### Q-02 How many upcoming bookings may one member hold?
+- **Owner:** Head of library services
+- **Options:** (a) 2. (b) 3. (c) No limit.
+- **Recommendation:** (a).
+
+### Q-01 Should'''

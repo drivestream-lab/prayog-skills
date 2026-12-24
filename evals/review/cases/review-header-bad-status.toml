@@ -1,0 +1,8 @@
+id = "review-header-bad-status"
+attribute = "REV-G04"
+target = "prd-review.md"
+fault = "The review header status is not one of the three allowed."
+
+[[edit]]
+old = '''status = "in-review"'''
+new = '''status = "done"'''

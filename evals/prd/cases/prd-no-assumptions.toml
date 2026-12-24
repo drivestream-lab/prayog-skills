@@ -1,0 +1,10 @@
+id = "prd-no-assumptions"
+attribute = "PRD-M01"
+target = "prd.md"
+fault = "There is no Assumptions section."
+
+[[edit]]
+old = '''## Assumptions
+'''
+new = '''## Notes
+'''
