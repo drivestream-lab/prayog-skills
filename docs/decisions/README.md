@@ -35,3 +35,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 029 | [A ticket is known by a marker, and the board is always computed whole](029-board-identity-and-first-run.md) |
 | 030 | [A challenge is advice, and each approved paper has one review](030-challenge-is-advice.md) |
 | 031 | [Later lanes are outlined, and each starts with a design step](031-outline-then-design-step.md) |
+| 032 | [Shaped means the brief passes its format, and the brief states an appetite](032-shaped-means-the-brief-passes.md) |

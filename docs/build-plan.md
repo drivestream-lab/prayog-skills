@@ -206,7 +206,7 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Starts from.** Branch `feature/v4-scratch`, which holds only the documents. An earlier trial sits on branch `claude/project-thread-xk7sdb`: formats for brief, PRD and review, a checker with ten rule types, `check`, `checklist`, `path`, `codes`, two skills that call `path`, 37 planted cases and 21 tests. It was written before the PRD was finished. It is a source to carry from, not a base, and only in this phase (constitution rule 24).
 
-**Requirements.** PF-01 to PF-07, CM-01 to CM-05, CM-07, MS-01. Two of these have a part that needs `next` or a skill, and that part is proved in phase 1: the skill test of PF-01, and the `next` example and skill test of PF-05. The evidence file marks them "done except the phase 1 part".
+**Requirements.** PF-01 to PF-08, CM-01 to CM-05, CM-07, MS-01. Two of these have a part that needs `next` or a skill, and that part is proved in phase 1: the skill test of PF-01, the `next` example and skill test of PF-05, and the review example of PF-08. The evidence file marks them "done except the phase 1 part".
 
 **No skill in this phase.** The trial's two skills call `path`, which is not carried, and their replacement `next` is built in phase 1. A skill that names a command the program refuses is worse than no skill, so phase 0 carries none. Phase 1 writes its three skills from the PRD and the formats.
 
@@ -215,7 +215,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | Step | Build | Files |
 | --- | --- | --- |
 | 0.1 | Carry the paper reader, the format reader and the general checker, with their tests. Add the two rule types the PRD has and the trial lacks, `field-count` and `field-when`, each with a planted case first | `prayog/paper.py`, `formats.py`, `checker.py`, `tests/test_checker.py` |
-| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the test base's context as a `context/` folder | `formats/`, `evals/` |
+| 0.2 | Carry the three formats and the planted cases, and bring them to the PRD: the status values and their rule, lettered options counted, an answer required when approved, the brief's Appetite and Risks with a planted case each, the test base's context as a `context/` folder | `formats/`, `evals/` |
 | 0.3 | Carry `cli.py` with `check` and `checklist --all` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests. Write `checklist.py`, the module of `checklist`, which the trial did not have | `prayog/cli.py`, `prayog/checklist.py`, `bin/prayog` |
 | 0.4 | Add the constitution tests that can already pass: built-in modules only, no network module, the phase 0 command list from the table above, one module per command, the three doors | `tests/test_command.py` |
 | 0.5 | Add this repo's test workflow, `VERSION` reading `4.0.0-scratch.0`, and the licence, which is the MIT licence the repo had at the rc.9.2 tag | `.github/workflows/test.yml`, `VERSION`, `LICENSE` |
@@ -246,14 +246,14 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Outcome.** A raw intake becomes an approved brief and an approved PRD. The command says what is next and keeps the item and run records. The harness is mounted on a programme by hand.
 
-**Requirements.** The phase 1 parts of PF-01 and PF-05, CM-06, CM-08, CM-09, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
+**Requirements.** The phase 1 parts of PF-01, PF-05 and PF-08, CM-06, CM-08, CM-09, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
 | 1.1 | The format for a context file, with planted cases | A fact with no source, an unreadable file |
 | 1.2 | `next`: from paper headers in this checkout and the item record, it names the skill, its inputs, where its output goes and the capabilities it needs. It prints an empty capability list, because none exists before phase 2. It honours `[limits] review_rounds` | `tests/test_next.py`: a table of states (no brief, brief in review, brief approved with no PRD, PRD waiting for answers, PRD has findings, two rounds used) and the expected answer for each |
 | 1.3 | `record`: writes `item.json` and one line in `runs/` | `tests/test_record.py`: the shapes of PRD section 6, only this command writes them, it copies the status from the paper's header |
-| 1.4 | The three skills, written from the PRD and the formats and not carried from the trial: shape-item turns `intake.md` into a brief, write-requirements writes the PRD, review-paper reviews either. The writers call `checklist --all` before writing. Every item is `full` until phase 5, so shape-item does not judge size | `tests/test_skills.py`: no path, attribute id, server name or `gh`, the length limit, and every command a skill names is one the program accepts. Planted cases for the brief's judgement attributes |
+| 1.4 | The three skills, written from the PRD and the formats and not carried from the trial: shape-item turns `intake.md` into a brief, write-requirements writes the PRD, review-paper reviews either. The writers call `checklist --all` before writing. Every item is `full` until phase 5, so shape-item does not judge size | `tests/test_skills.py`: no path, attribute id, server name or `gh`, the length limit, and every command a skill names is one the program accepts. Planted cases for the brief's judgement attributes, among them an appetite that does not fit the expectations and an expectation that cannot be measured |
 | 1.5 | Every skill starts by asking `next` and ends by calling `record` | `tests/test_skills.py`: every skill names both |
 | 1.6 | `release.json`, the example `prayog.toml` holding `programme`, `release` and `[limits]`, and the ship test | `tests/test_ship.py` |
 | 1.7 | `mount`, with `--role`, `--skills-dir`, `--dry-run`, `--check` and `--json`, for the three roles. It places one copy of the skills and writes the mount record of PRD section 6.10 | `tests/test_mount.py`: layout by role, mounting twice changes nothing, a paper is never touched, a hand edit is caught, no commit is made |
@@ -416,7 +416,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 **Outcome.** An initiative is released and closed with its learnings sorted, a blocked item can be freed, a small fix does not pay for the full path, and a repo can be retired.
 
-**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative, and O-5 proved again at the end of it. Design step first: PRD Q-01, Q-15, Q-16 and Q-20.
+**Requirements.** SK-08 (write-release, close-item, unblock-item), CM-13, FL-01 (release, close), FL-06, PS-06, CM-06 complete, outcomes O-2, O-3 and O-6 over the whole initiative, and O-5 proved again at the end of it. Design step first: PRD Q-01, Q-15, Q-16, Q-20 and Q-21.
 
 | Step | Build | Test written first |
 | --- | --- | --- |

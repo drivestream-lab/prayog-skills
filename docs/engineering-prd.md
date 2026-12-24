@@ -113,6 +113,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | PF-05 | A paper’s path is declared once, in its format | `items/{id}/prd.md` appears in `formats/prd.toml` and a test fails if the code or a skill contains a paper path. From `next` on, with an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes | 1 |
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
 | PF-07 | A paper carries the version of the format it was written under | A paper with format 7 is refused when the release has rules only for format 1 | 1 |
+| PF-08 | An item is shaped when its brief passes its format, and by nothing else. The brief states the problem, the expectations each with a measure, the appetite, the limits, the known risks and what is out of scope | A brief with no appetite gives a finding from `check`. In the planted case where the appetite is two weeks and the expectations need a new service, review-paper raises a finding | 1 |
 
 ### Command
 
@@ -312,6 +313,21 @@ A question to a person is an item of the paper’s Open questions section. Its a
 Only approved papers reach the default branch: the check fails a PR that would merge a paper with another status. So on the default branch, the header and GitHub cannot disagree. `next` trusts the header of the checkout it runs in.
 
 A header field that a `ref-resolves` or `ref-covers` rule names holds the path of another paper. `check` reads that paper too, and refuses if it is missing. A field may hold a list of paths, for a paper that traces to several. A paper in the same repo is named by a path relative to this file. A paper in another repo is named as `<repo>:<path>`, such as `peela-solution-design:items/INIT-PEL-002/design.md`, and is found through the workspace (section 6.12).
+
+### The brief: what "shaped" means
+
+"Shaped" is not a state a skill declares. An item is shaped when its brief passes its format, and the format is the only place that lists what a brief holds. In plain words a brief answers six things:
+
+| Part | Answers | Checked by |
+| --- | --- | --- |
+| Problem | What is wrong today, for whom | Reviewer |
+| Expectations | What must be true afterwards, each with how it is measured | Command for the measure being present, reviewer for whether it can be measured |
+| Appetite | How much the sponsor says this is worth: a length of time, and a cost if they wish. It is the sponsor's statement of worth, not an estimate of the work | Command for presence, reviewer for whether it fits the expectations |
+| Limits | What the work must not break or exceed | Reviewer |
+| Risks | What is already known to be uncertain. Each becomes a question or an accepted risk in the PRD | Reviewer |
+| Out of scope | What will not be done, with why | Command for presence |
+
+Appetite and size are different things. Size is how large the work is, and the command will decide it. Appetite is what the sponsor will spend. At scratch.1 the appetite is recorded and reviewed only. What happens when work outgrows it is Q-21.
 
 ### 6.2 A format
 
@@ -834,6 +850,7 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 | Q-13 | Whether one task is one PR | scratch.4 |
 | Q-14 | The shape of a planted case for a code change and for a journey, where such cases live, and how `score.py` scores them | scratch.4 |
 | Q-20 | The sections and attributes of the release and close formats | scratch.5 |
+| Q-21 | What `next` does when an item outgrows its appetite, designed together with the three sizes of Q-01 | scratch.5 |
 | Q-15 | Whether close waits for the programme's deployment, or only for the approved release paper | scratch.5 |
 | Q-16 | How the catalogue names the item that removed a retired repo's last reader | scratch.5 |
 | Q-17 | The rules an approving agent works under, and their shape in `prayog.toml` | scratch.6 |
