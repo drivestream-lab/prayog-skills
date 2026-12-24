@@ -144,7 +144,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | SK-01 | Each skill is a folder with a `SKILL.md` that passes the Agent Skills validator | The validator reports no error for all skills | 1 |
 | SK-02 | A skill never names a path, an attribute, a server or `gh`. It asks the command or names a capability | A test fails if any `SKILL.md` contains `gh`, an attribute id or a paper path | 1 |
 | SK-03 | A skill is at most 120 lines | The test suite checks the length of every `SKILL.md` | 1 |
-| SK-04 | Every skill ends with one line: `outcome:` and pass, findings, needs-input or failed | The runner reads the last line of a run and finds one of the four words | 1 |
+| SK-04 | Every skill tells its user to end the run with one line: `outcome:` and pass, findings, needs-input or failed. The skill's own text does not end with a fixed outcome | The runner reads the last line of a run and finds one of the four words | 1 |
 | SK-05 | A writing skill runs `prayog check` on its paper before handing over | A PRD handed to review never has a command finding | 1 |
 | SK-06 | A reviewing skill reads only the paper, the papers its header names, the context and the checklist | `next` names exactly these as the inputs of a review, the run record stores that list, and the test run hands a review a folder holding nothing else | 1 |
 | SK-07 | review-paper catches planted judgement faults | On the judgement cases, at least 9 in 10 are caught across 5 runs each, and the clean case passes 5 of 5 | 1 |
@@ -196,7 +196,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | EX-02 | The runner is ordinary software. It starts the next step whose inputs are approved and whose output is missing | Given an approved brief and no PRD, the runner starts write-requirements and nothing else | 6 |
 | EX-03 | Limits on rounds, cost and builders at once are enforced by `next`, so they hold with or without a runner. The round limit is `[limits] review_rounds` in `prayog.toml` from scratch.1, and a lane may override it from scratch.6 | A third review round is not offered. The item waits for a person | 1 for rounds, 6 for the rest |
 | EX-04 | A person can always get an item moving again, and it is recorded. `record --override "<reason>"` writes a run record that names the person, the paper and the reason, and `next` then offers the stopped step once more | After two review rounds `next` offers nothing. After an override it offers one more round. The override is a run record, so outcome O-8 counts it from scratch.1 and `learn` reports it from scratch.5 | 1 |
-| EX-05 | `prayog.toml` says who may hold each role, person or agent. The independence rules are checked from it: a paper's author is not its reviewer, and neither is its approver | A roles table where the only approver is also the only person who may write makes `next` refuse with `bad-programme-file`. A programme of two people passes. `next` names the role of the step it offers | 1 |
+| EX-05 | `prayog.toml` says who may hold each role, person or agent. Independence is checked from the table alone, not paper by paper: there must be a way to choose a writer, a reviewer and an approver such that the approver is a person and is not the writer, and the reviewer is not the writer unless both are agents, which run in separate sessions | A table where one person is the only writer and the only approver makes `next` refuse with `bad-programme-file`. Two people with no agent pass: one writes, the other reviews and approves. `next` names the role of the step it offers | 1 |
 | AP-01 | “Approved” means an approving review by the allowed person on the paper's PR, then a merge. The header's `status = "approved"` is the writer's proposal inside that PR, and is true only once merged (section 6.1) | A PRD whose PR has only comments does not merge. The branch rule "one approving review required", set up from `docs/programme-needs.md`, enforces it. From scratch.3 the check also names who may approve | 1 by branch rule, 3 by the check |
 | AP-02 | An author cannot approve their own paper, and a person an agent worked for cannot approve that agent's paper | The branch rule in `docs/programme-needs.md` requires one approving review by someone other than the author and lets nobody bypass it, so a PR with only its author's review cannot merge. From scratch.3 the check also fails a PR approved by the person the agent worked for | 1 by GitHub and the branch rule, 3 by the check |
 | AP-03 | A wave is approved once, on its wave record, which lists each repo’s PR and commit | Six PRs of one wave merge after one approval, and a PR whose commit differs from the record does not | 4 |
@@ -484,15 +484,31 @@ must_fix = true                # false makes a finding a note
 statement = "Each requirement names every party it affects."
 ```
 
-A format also says where its paper sits in the flow. The first five keys are the whole of the flow: there is no other list of steps anywhere. The sixth says how long the paper is kept.
+A format also says where its paper sits in the flow. The keys below are a closed list. There is no other list of steps anywhere, and the format reader refuses a format that lacks a required one (`bad-format`).
+
+| Key | Required | Default | Says |
+| --- | --- | --- | --- |
+| `after` | No | none | The papers that must be approved before this one is written |
+| `starts_from` | No | absent | For a first paper: the raw input it is written from |
+| `skill` | Yes | | The skill that writes it. `"none"` when writing it is never a step |
+| `role` | Yes | | The role that writes it |
+| `home` | Yes | | `meta`, `solution-design`, `service`, or `same` for the folder of the paper it is about |
+| `per` | Yes | | One per `item`, `repo`, `contract`, `paper` or `programme` |
+| `keeps` | Yes | | `record`, `working` or `standing` |
+| `needs` | No | none | The capabilities the step needs. Empty in every format until scratch.2 |
+| `blocks` | No | `false` | For a paper written about another paper: whether an open must-fix finding in it sends that paper back. True for a review, false for a challenge |
+
+`needs` and `blocks` are named now, before any code, because without them the solution lane would have to teach `next` which skill wants the code graph and that a challenge is not a review, by name. That would break FL-10. Any later lane that seems to need a new key gets it by a change to this table first.
+
+Besides these, a format requires `paper`, `version`, `path` and `max_words`, at least one `[[section]]` unless the paper has none, and its `[[attribute]]` entries. A judgement attribute that names a `rule` is refused when the format is loaded.
 
 ```toml
-after = ["brief"]              # papers that must be approved before this one is written
-skill = "write-requirements"   # the skill that writes it, or "none" when the paper is never a step
-role = "product"               # the role that writes it
-home = "meta"                  # meta | solution-design | service | same
-keeps = "record"               # record | working | standing
-per = "item"                   # item | repo | contract | paper | programme
+after = ["brief"]
+skill = "write-requirements"
+role = "product"
+home = "meta"
+per = "item"
+keeps = "record"
 ```
 
 The review and the challenge formats carry `per = "paper"`, `home = "same"` and no `after`. `same` means the repo and folder of the paper they are about, so a PRD's review is in the meta repo and a spec's review is in its service repo. A review is written for a paper that is `in-review`, by the skill and role its format names. `next` works from these keys alone.
@@ -534,8 +550,8 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 | `field-pattern` | A field’s value has a required form |
 | `ref-resolves` | Ids in a field exist in a section of another paper |
 | `ref-covers` | Every item of another paper’s section is referred to, or named in a given section |
-| `min-items` | A section has at least a number of entries |
-| `max-words` | The paper is within its size limit |
+| `min-items` | A section that is present has at least a number of entries. If the section is absent the rule does not fire: whether it must be present is `section-required`'s business |
+| `max-words` | The paper is within its size limit. Words are counted in the body after the `+++` header, split on white space. The header is not counted |
 | `field-count` | A field holds between a least and a most number of lettered entries |
 | `field-when` | A field is present whenever another field has a given value. The other field is a header field, or a field of the same item |
 
@@ -778,10 +794,10 @@ A command exists only for a question whose answer must be identical whoever asks
 | Command | The one question | Reads | Writes | Never does |
 | --- | --- | --- | --- | --- |
 | `mount` | Is the harness in this repo, at which release, and intact? | A harness release, the target repo | Harness files in the repo, `.prayog/mount.json` | Commit, push, touch a paper, the context or `prayog.toml` once it exists |
-| `next` | What is the next step for this item here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout and the findings of its reviews, the item record, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
+| `next` | What is the next step for this item here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout and the findings of its reviews, the item record, the run records for rounds and overrides, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
 | `check` | Is this paper well formed under its format? | One paper and the papers its header names | Nothing | Judge meaning, or fix the paper |
 | `checklist` | What must a reviewer judge for this kind of paper? With `--all`, what must the paper have altogether, for its writer | One format | Nothing | Check a paper |
-| `record` | What just happened? | The paper or the run it is told about | One file of the item record, one file in `runs/` | Decide a status. It copies the one in the paper's header |
+| `record` | What just happened? | The paper it is told about, and one JSON object on standard input with what only the skill knows | One file of the item record, one file in `runs/` | Decide a status. It copies the one in the paper's header |
 | `board` | What should the tickets and PRs for this item say, and what blocks what? | Approved papers, and a file of GitHub’s current state when comparing | Nothing | Create or edit a ticket. The caller sends the content through the GitHub capability |
 | `wave` | Which PRs and commits make up this wave? | Approved specs, and a file of the PRs’ state | Nothing | Approve or merge |
 | `learn` | What did this item teach us, by the five signals? | Run records of one item | Nothing | Change a skill or a format |
@@ -799,6 +815,23 @@ Until scratch.3 no capability reaches GitHub. In the product and solution lanes 
 The command does not know who runs it. `record` fills `actor` from the name git is set up with in that checkout, and takes no word for it beyond that. So "only a person overrides" is not enforced by the command: an override is a file in a PR, where its author is visible, and from scratch.3 the GitHub check fails a PR whose override was not authored by a person the roles table lists.
 
 Outcome O-8 is computed from the records alone: questions put to a person and overrides from the run records, and approvals as the number of papers that reached `approved`, since each needed one.
+
+**What `next` prints.** With `--json`, one object, and the same facts as text without it:
+
+```json
+{"skill": "write-requirements", "role": "product", "paper": "prd",
+ "inputs": ["items/INIT-PEL-002/brief.md", "context/"],
+ "output": "items/INIT-PEL-002/prd.md",
+ "capabilities": [], "waiting_for_answers": false, "stopped": null}
+```
+
+`skill` is null when there is nothing to do. `stopped` names the limit that stopped the item, such as `review_rounds`. The inputs are computed from the format keys alone. For a writer: the `after` papers, and the context folder. For a paper written about another, such as a review: that paper, the papers its header names, and the context folder. The checklist is not an input file: the skill asks `checklist` for it. An argument that is a path names a standing paper, and anything else is an item id.
+
+**Rounds.** The round of a review is the `round` in its header, and each round overwrites the one review file. `next` does not trust the verdict alone. When the round limit is reached it offers nothing until a run record with an override exists, and then offers one more round.
+
+**What `record` is given.** `prayog record <paper>` reads one JSON object on standard input with the fields only the skill can know: `skill`, `model`, `outcome`, `must_fix`, `notes`, `questions`, `answered_from_context`, `seconds`, `cost`, `caused_by`. Standard input is not an option, so the list of options stays as it is. `record` itself fills `at`, `release`, `actor` from git, `role` and `inputs` from the formats, `item`, `repo`, `paper`, `round`, `recommendations_rejected` from the paper, and `environment`, which is 1 until scratch.6. A skill never writes a record file.
+
+**What `check` and `checklist` print with `--json`.** `check`: `{"findings": [{"code", "kind", "where", "detail", "statement"}]}`, or on a refusal `{"refused": {"code", "message"}}`. `checklist`: `{"attributes": [{"code", "kind", "must_fix", "statement"}]}`.
 
 ### What was folded, and why
 
