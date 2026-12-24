@@ -275,10 +275,18 @@ author = "Product manager"
 - **Expectation:** E-01
 - **Affects:** The rider; the allocated driver; drivers not chosen.
 
+## Risks
+
+### K-01 Drivers accept automatic offers
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 offers accepted in the first month shows it false.
+
 ## Out of scope
 
 - Fares, pricing and surge.
 ```
+
+A PRD has no Assumptions section. What is not yet known is a risk, with one of the three kinds of the brief, or a question in Open questions. Every risk of the brief appears in the PRD as a risk or as a question, and review-paper checks that.
 
 | Shape | Meaning |
 | --- | --- |
@@ -326,6 +334,68 @@ A header field that a `ref-resolves` or `ref-covers` rule names holds the path o
 | Limits | What the work must not break or exceed. A limit that can be counted is a guardrail: it names what is counted and the level it must not pass, and it is watched after release | Reviewer |
 | Risks | What is already known to be uncertain. Each is one of three kinds: a `fact` a person can check now, `code` that only the programme's code can show, or a `bet` that only real use settles. A bet names the measure that would show it false. Each becomes a question or an accepted risk in the PRD | Command for the kind and for a bet's measure, reviewer for the rest |
 | Out of scope | What will not be done, with why | Command for presence |
+
+A brief, field by field:
+
+```markdown
++++
+paper = "brief"
+format = 1
+id = "INIT-PEL-002"
+status = "draft"
+sponsor = "Head of operations"
++++
+
+## Problem
+
+At peak, dispatchers allocate by hand and one request in six waits over two minutes
+(operations log, November 2026). Two dispatchers leave in February.
+
+## Expectations
+
+### E-01 Allocation without a dispatcher
+- **Measure:** 9 in 10 peak requests have a driver within 30 seconds.
+- **Hold:** must
+
+### E-02 Drivers see why they were chosen
+- **Measure:** The reason is shown on every offer.
+- **Hold:** may flex
+
+## Appetite
+
+- **Time:** 6 weeks
+- **Cost:** not stated
+
+## Limits
+
+### L-01 Cancellations
+- **Guardrail:** Rider cancellations stay under 8 in 100 requests.
+
+- No change to fares.
+
+## Risks
+
+### K-01 Drivers accept automatic offers
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 offers accepted in the first month shows it false.
+
+## Out of scope
+
+- Fares, pricing and surge, because a pricing review is planned separately.
+```
+
+| Rule | Checked by |
+| --- | --- |
+| All six sections are present. Risks may hold no item | Command |
+| Each expectation has `Measure`, and `Hold` is `must` or `may flex` | Command |
+| Appetite has `Time`. `Cost` is optional | Command |
+| Each risk has `Kind`, one of `fact`, `code`, `bet`. A risk whose Kind is `bet` has `Measure`, by the `field-when` rule on the same item | Command |
+| A limit written as an item has `Guardrail`. Plain entries are allowed beside it | Command |
+| The problem states a job and not a solution, gives its evidence, and says why now | Reviewer |
+| A measure can really be counted. The appetite fits the must expectations | Reviewer |
+| Each out of scope entry says why | Reviewer |
+
+Phase 0 writes this format with every attribute above and a planted case for each, including the reviewer's ones, which must pass `check` clean. Phase 1 proves that review-paper catches them.
 
 Appetite and size are different things. Size is how large the work is, and the command will decide it. Appetite is what the sponsor will spend. At scratch.1 the appetite is recorded and reviewed only. What happens when work outgrows it is Q-21.
 
@@ -387,11 +457,24 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 | `min-items` | A section has at least a number of entries |
 | `max-words` | The paper is within its size limit |
 | `field-count` | A field holds between a least and a most number of lettered entries |
-| `field-when` | A field is present whenever a header field has a given value |
+| `field-when` | A field is present whenever another field has a given value. The other field is a header field, or a field of the same item |
+
+A refusal means the command could not do its work, and it exits 2. The refusal codes are fixed, and each has a test:
+
+| Code | When |
+| --- | --- |
+| `no-file` | The paper, or a paper its header names, is not there |
+| `no-header` | The file has no `+++` block |
+| `bad-header` | The header is not valid TOML |
+| `unknown-paper` | The header's `paper` has no format file |
+| `wrong-format` | The header's `format` is not a version this release reads |
+| `bad-format` | A format file cannot be read, or lacks a required key |
+| `unknown-rule` | A format names a rule type the checker does not have |
+| `no-repo` | A link names a repo that is not in the workspace. From scratch.2 |
 
 Attribute ids are `<PAPER>-<G, M or J><two digits>`. An id is never reused for a different rule.
 
-A finding code is the id of the attribute that failed, so the two words name the same thing: `check` prints the id, a planted case names the id it must trigger, and `checklist` lists ids. A refusal has its own short list of codes, each with a test.
+A finding code is the id of the attribute that failed, so the two words name the same thing: `check` prints the id, a planted case names the id it must trigger, and `checklist` lists ids. A refusal has its own fixed list of codes, in the table above.
 
 ### 6.3 The item record
 

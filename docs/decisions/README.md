@@ -1,2 +1,39 @@
+# Decisions
 
+One file per decision: the choice, the options tested and the evidence. A file is never edited once agreed. A changed decision gets a new file that names the one it replaces, and this index says so on the old one's line.
+
+| # | Decision |
+| --- | --- |
+| 001 | [v4 starts on an empty branch](001-start-empty.md) |
+| 002 | [A skill exists only for judgement](002-what-earns-a-skill.md) |
+| 003 | [Paper rules are data, read by one general checker](003-rules-as-data.md) |
+| 004 | [Guarantee, mechanical, judgement](004-three-kinds-of-rule.md) |
+| 005 | [A check that cannot read its input refuses](005-fail-closed.md) |
+| 006 | [Every attribute has a planted-fault test](006-planted-faults.md) |
+| 007 | [The command uses only Python's built-in library](007-built-in-library-only.md) |
+| 008 | [A paper's path is declared once](008-paths-declared-once.md) |
+| 009 | [Approved means a GitHub review and a merge](009-approval-is-a-review.md) |
+| 010 | [The board is written from approved papers](010-board-from-papers.md) |
+| 011 | [Skills name capabilities, not servers](011-tools-by-capability.md) |
+| 012 | [Eight commands, one question each](012-eight-focused-commands.md) |
+| 013 | [Prayog works at arm's length from any installer](013-arms-length-from-installers.md) |
+| 014 | [The harness is mounted as plain files](014-mount-as-plain-files.md) |
+| 015 | [A skill is fixed on recorded signals](015-fix-on-signals.md) |
+| 016 | [One set of skills for four execution environments](016-four-environments.md). Its phase number is replaced by 031 |
+| 017 | [The builder's standing rules have one home](017-constitution.md) |
+| 018 | [A question and its answer live in the paper](018-questions-in-the-paper.md) |
+| 019 | [Mount places one copy of the skills](019-one-copy-of-skills.md) |
+| 020 | [A programme can start with two repos, and repos join and retire](020-repos-join-and-retire.md) |
+| 021 | [A phase is one lane, reviewed before it is walked](021-a-phase-is-a-lane.md) |
+| 022 | [The writer sets a paper's status, and only approved papers reach the default branch](022-status-in-the-header.md) |
+| 023 | [A command reads other repos from disk, side by side](023-workspace-of-repos.md) |
+| 024 | [Twelve rule types](024-twelve-rule-types.md) |
+| 025 | [A context file is a paper from the first release](025-context-is-a-paper.md) |
+| 026 | [The first release holds a whole lane, with `next`, `record` and its three skills](026-first-release-is-a-whole-lane.md) |
+| 027 | [The review round limit is a programme setting from the first release](027-round-limit-from-the-first-release.md) |
+| 028 | [`checklist` serves the writer and the reviewer](028-checklist-for-writer-and-reviewer.md) |
+| 029 | [A ticket is known by a marker, and the board is always computed whole](029-board-identity-and-first-run.md) |
+| 030 | [A challenge is advice, and each approved paper has one review](030-challenge-is-advice.md) |
+| 031 | [Later lanes are outlined, and each starts with a design step](031-outline-then-design-step.md) |
+| 032 | [Shaped means the brief passes its format, and the brief states an appetite](032-shaped-means-the-brief-passes.md) |
 | 033 | [Eleven ideas borrowed from rc.9.2, each placed in a format or a question](033-borrowed-from-rc92.md) |
