@@ -160,7 +160,7 @@ A phase is one release, `v4.0.0-scratch.N`. The order follows the flow of an ite
 | 0.2 | Carry across the three formats and the planted cases. Move the test base’s context from one file to a `context/` folder | `formats/`, `evals/` |
 | 0.3 | Carry across `cli.py` with `check` and `checklist` only. `path` and `codes` are not carried. Listing codes becomes a helper for tests | `prayog/cli.py`, `bin/prayog` |
 | 0.4 | Carry across the two skills and their tests, and add the tests for no paper path and no server name | `skills/`, `tests/test_skills.py` |
-| 0.5 | Add the constitution tests that can already pass: built-in modules only, network off, the command list | `tests/test_command.py` |
+| 0.5 | Add the constitution tests that can already pass: built-in modules only, network off, the command list, and the Cursor rule equal to the constitution | `tests/test_command.py` |
 | 0.6 | Add the test workflow, `VERSION`, a short `README.md` and the licence | `.github/workflows/test.yml` |
 | 0.7 | Write one decision file per agreed decision, from the design document’s decision tables | `docs/decisions/` |
 
