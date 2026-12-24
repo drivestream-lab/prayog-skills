@@ -110,7 +110,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | PF-02 | Each attribute is a guarantee, a mechanical rule or a judgement. Only the first two have a rule in code | A format with a judgement that names a rule is refused when loaded | 1 |
 | PF-03 | A paper is Markdown with a TOML header naming its kind, format version, item and status | A paper with no header makes `prayog check` exit 2 | 1 |
 | PF-04 | Every paper has a size limit in words | A PRD of 2,600 words fails with the size attribute’s code | 1 |
-| PF-05 | A paper’s path is declared once, in its format | With an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes, and a test fails if a skill contains a path | 1 |
+| PF-05 | A paper’s path is declared once, in its format | `items/{id}/prd.md` appears in `formats/prd.toml` and a test fails if the code or a skill contains a paper path. From `next` on, with an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes | 1 |
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
 | PF-07 | A paper carries the version of the format it was written under | A paper with format 7 is refused when the release has rules only for format 1 | 1 |
 
@@ -124,7 +124,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | CM-04 | The command uses only Python’s built-in library, version 3.11 or newer | `python3 -m unittest` passes on a machine with no packages installed | 1 |
 | CM-05 | Every finding code has a test that triggers it | Removing a planted case makes the test suite fail and name the uncovered code | 1 |
 | CM-06 | The command accepts only commands of section 7, each added in the release that section 11 names. All eight exist by scratch.5 | A test fails if the command accepts a name that section 7 lacks, or if a command other than `mount` and `record` writes a file | 1, complete at 5 |
-| CM-07 | No command opens a network connection | The whole test suite passes with the network switched off | 1 |
+| CM-07 | No command opens a network connection | A test fails if any module of the command imports a module that can open a network connection. The list of such modules is in the test | 1 |
 | CM-08 | `next` names the one next step for an item in this repo, with its inputs and where its output goes. It reads each paper's header status in this checkout, and the item record for papers kept in other repos | With an approved brief and no PRD, `prayog next INIT-PEL-002` names write-requirements, the brief, the context and `items/INIT-PEL-002/prd.md` | 1 |
 | CM-09 | `record` is the only writer of the item record and the run record | After a review, `runs/` has one new line. After write-requirements, `item.json` lists the PRD with its repo, path and status | 1 |
 | CM-10 | `board` computes what blocks what from the approved specs, and the exact content of each ticket and PR | With 3 of 5 specs approved, it lists their tasks and links, marks 2 repos “still specifying”, and prints the same text on two machines | 3 |
@@ -140,7 +140,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | SK-03 | A skill is at most 120 lines | The test suite checks the length of every `SKILL.md` | 1 |
 | SK-04 | Every skill ends with one line: `outcome:` and pass, findings, needs-input or failed | The runner reads the last line of a run and finds one of the four words | 1 |
 | SK-05 | A writing skill runs `prayog check` on its paper before handing over | A PRD handed to review never has a command finding | 1 |
-| SK-06 | A reviewing skill reads only the paper, the papers its header names, the context and the checklist | The test run hands a review a folder with exactly these files. The run record of a review lists no other file read | 1 |
+| SK-06 | A reviewing skill reads only the paper, the papers its header names, the context and the checklist | `next` names exactly these as the inputs of a review, the run record stores that list, and the test run hands a review a folder holding nothing else | 1 |
 | SK-07 | review-paper catches planted judgement faults | On the judgement cases, at least 9 in 10 are caught across 5 runs each, and the clean case passes 5 of 5 | 1 |
 | SK-08 | The 14 skills exist: shape-item, write-requirements, map-impact, write-design, write-contract, write-spec, build-task, write-release, close-item, challenge-paper, review-paper, review-change, verify-wave, unblock-item | Each has planted cases, and each is used at least once in the peela run | 1 to 5 |
 
@@ -188,7 +188,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | EX-02 | The runner is ordinary software. It starts the next step whose inputs are approved and whose output is missing | Given an approved brief and no PRD, the runner starts write-requirements and nothing else | 6 |
 | EX-03 | Limits on rounds, cost and builders at once are enforced by `next`, so they hold with or without a runner. The round limit is `[limits] review_rounds` in `prayog.toml` from scratch.1, and a lane may override it from scratch.6 | A third review round is not offered. The item waits for a person | 1 for rounds, 6 for the rest |
 | AP-01 | “Approved” means an approving review by the allowed person on the paper's PR, then a merge. The header's `status = "approved"` is the writer's proposal inside that PR, and is true only once merged (section 6.1) | A PRD whose PR has only comments does not merge. The branch rule "one approving review required", set up from `docs/programme-needs.md`, enforces it. From scratch.3 the check also names who may approve | 1 by branch rule, 3 by the check |
-| AP-02 | An author cannot approve their own paper, and a person an agent worked for cannot approve that agent's paper | GitHub does not accept a PR author's approval of their own PR, and the branch rule makes an approval necessary. From scratch.3 the check also fails a PR approved by the person the agent worked for | 1 by GitHub and the branch rule, 3 by the check |
+| AP-02 | An author cannot approve their own paper, and a person an agent worked for cannot approve that agent's paper | The branch rule in `docs/programme-needs.md` requires one approving review by someone other than the author and lets nobody bypass it, so a PR with only its author's review cannot merge. From scratch.3 the check also fails a PR approved by the person the agent worked for | 1 by GitHub and the branch rule, 3 by the check |
 | AP-03 | A wave is approved once, on its wave record, which lists each repo’s PR and commit | Six PRs of one wave merge after one approval, and a PR whose commit differs from the record does not | 4 |
 | AP-04 | GitHub merges a PR by itself once approval and checks pass. Nobody presses merge | No agent role has a merge tool, and the wave still merges | 4 |
 
@@ -198,7 +198,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | --- | --- | --- | --- |
 | MS-01 | Every judgement attribute has at least one planted-fault case that the command passes clean | The test suite fails if a judgement case triggers any command finding | 1 |
 | MS-02 | A reviewer’s run on a planted case is scored by a script | `score.py` prints caught, missed, false-alarm or clean-pass | 1 |
-| MS-03 | The run record carries the five signals: later-found fault, rejected recommendation, rounds, question the context answered, cost | A send-back from build names the paper at fault, and that paper’s record gains an escape | 1 |
+| MS-03 | The run record carries the five signals: later-found fault, rejected recommendation, rounds, question the context answered, cost | Each signal has a field in section 6.4. A send-back from build names the paper at fault, and that paper’s record gains an escape | 1 |
 | MS-04 | A fix to a skill, format or check starts with a new planted case | In this repo, a PR that changes `skills/` or `formats/` without changing `evals/` fails this repo’s own test workflow, `.github/workflows/test.yml` | 1 |
 | MS-05 | Some cases are held back from tuning | Cases under `evals/held/` are run once, at the end of a phase’s agent tests and before its tag, and are never read while a skill is being fixed | 1 |
 
@@ -374,6 +374,8 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 
 Attribute ids are `<PAPER>-<G, M or J><two digits>`. An id is never reused for a different rule.
 
+A finding code is the id of the attribute that failed, so the two words name the same thing: `check` prints the id, a planted case names the id it must trigger, and `checklist` lists ids. A refusal has its own short list of codes, each with a test.
+
 ### 6.3 The item record
 
 Written by `record` at `items/<id>/item.json` in the meta repo. It says where every paper of the item is, so a paper is found even after a later release changes a path.
@@ -400,12 +402,23 @@ One JSON line per run, appended by the command to `runs/<yyyy-mm>.jsonl` in the 
 {"at": "2026-12-24T09:30:00Z", "skill": "review-paper", "release": "4.0.0-scratch.1",
  "model": "<model id>", "actor": "<GitHub login or agent name>", "environment": 1,
  "item": "INIT-PEL-002", "repo": "peela-meta", "paper": "prd", "round": 1,
+ "inputs": ["items/INIT-PEL-002/prd.md", "items/INIT-PEL-002/brief.md", "context/"],
  "outcome": "findings", "must_fix": 2, "notes": 1,
- "questions": 0, "answered_from_context": 3, "seconds": 240, "cost": null,
- "caused_by": null}
+ "questions": 0, "answered_from_context": 3, "recommendations_rejected": 0,
+ "seconds": 240, "cost": null, "caused_by": null}
 ```
 
-`caused_by` names the paper at fault when work is sent back from a later stage.
+`inputs` is the list `next` named for the step. The command cannot see what an agent opens, so the record states what the step was given, and the planted tests give a run a folder holding nothing else.
+
+The five signals and their fields:
+
+| Signal | Field | Filled by |
+| --- | --- | --- |
+| Later-found fault | `caused_by`: the paper at fault when work is sent back from a later stage | The skill that sends the work back |
+| Rejected recommendation | `recommendations_rejected`: questions of the paper whose answer is not the recommended option | The command, from the paper |
+| Rounds | `round` | The command, from earlier lines for the same paper |
+| Question the context answered | `answered_from_context` | The writing skill |
+| Cost | `seconds`, and `cost` where the coding tool reports it | The skill |
 
 ### 6.5 The programme file
 
@@ -574,6 +587,8 @@ Every command exits 0 for pass, 1 for findings and 2 for refused, and takes `--j
 
 From scratch.1 every skill starts by asking `next` and ends by calling `record`.
 
+Until scratch.2 no step needs a capability, and `prayog.toml` has no place to declare one. `next` then prints an empty list for capabilities and refuses nothing on their account. From scratch.2 it refuses a step whose capability is not declared (TL-02).
+
 ### What was folded, and why
 
 | Earlier idea | Now | Why |
@@ -594,7 +609,7 @@ From scratch.1 every skill starts by asking `next` and ends by calling `record`.
 | `mount` |  |  | on every PR, to confirm the harness is intact | at set-up and at each release |
 | `next` | sometimes | at the start of every skill |  |  |
 | `check` |  | before handing over | on every PR |  |
-| `checklist` |  | the reviewer only |  |  |
+| `checklist` |  | the writer with `--all`, before writing. The reviewer without it, before judging |  |  |
 | `record` |  | at the end of every skill | when a paper’s PR merges |  |
 | `board` |  | when seeding tickets | after every merge |  |
 | `wave` |  | once per wave | before a wave merges |  |
@@ -644,7 +659,7 @@ Peela today mounts rc.9.2 as a git submodule plus three hand-kept copies of the 
 
 There is one copy of the skills, not one per tool. Claude Code reads `.claude/skills/`, and Cursor’s documentation says it reads that folder too, beside its own. A programme on another tool passes `--skills-dir`.
 
-The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes, which is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
+The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes, and fails a PR that would bring a paper to the default branch with a status other than `approved`. That is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
 
 The checksums in `mount.json` are ordinary file integrity, so a hand edit is noticed. They have nothing to do with approval, which stays a GitHub review.
 
@@ -779,12 +794,13 @@ The order follows the flow of an item, so each release can be proved on real wor
 
 ### Working answers for scratch.1
 
-These three were put to the person with a recommendation on 24 December 2026 and are not yet answered. The builder uses the recommendation, and the evidence file of phase 1 says so. A different answer from the person changes the document by PR.
+These were put to the person with a recommendation on 24 December 2026 and are not yet answered. The builder uses the recommendation, and the evidence file of phase 1 says so. A different answer from the person changes the document by PR.
 
 | Id | Question | Working answer |
 | --- | --- | --- |
 | Q-02 | How does a question reach a person? | Through the coding tool's chat when a person steers, and on the paper's PR otherwise. Either way the answer is written into the paper (section 6.1) |
 | Q-05 | Does review-paper run on a different model from the writer? | The same model in a fresh session, and phase 1 also measures a different model once and reports both |
+| Q-01 | What size is an item before the three sizes exist? | Every item is `full` until scratch.5. shape-item does not judge size before then, and `record` writes `full` |
 | Q-06 | What is the bar for review-paper? | 9 in 10 planted judgement faults, and a comparison with rc.9.2's readiness check on equivalent faults |
 
 ### Settled since the first draft

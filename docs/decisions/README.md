@@ -27,3 +27,8 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 021 | [A phase is one lane, reviewed before it is walked](021-a-phase-is-a-lane.md) |
 | 022 | [The writer sets a paper's status, and only approved papers reach the default branch](022-status-in-the-header.md) |
 | 023 | [A command reads other repos from disk, side by side](023-workspace-of-repos.md) |
+| 024 | [Twelve rule types](024-twelve-rule-types.md) |
+| 025 | [A context file is a paper from the first release](025-context-is-a-paper.md) |
+| 026 | [The first release holds a whole lane, with `next`, `record` and its three skills](026-first-release-is-a-whole-lane.md) |
+| 027 | [The review round limit is a programme setting from the first release](027-round-limit-from-the-first-release.md) |
+| 028 | [`checklist` serves the writer and the reviewer](028-checklist-for-writer-and-reviewer.md) |
