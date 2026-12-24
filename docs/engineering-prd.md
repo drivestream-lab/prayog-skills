@@ -162,7 +162,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | FL-06 | Work comes in three sizes, each with its own path | A small fix runs shape-item, build-task and review-change only | 5 |
 | FL-07 | Every merge leaves every repo working | A wave that changes a contract adds the new form first and removes the old one in a later wave | 4 |
 | FL-08 | A wave is one user journey across repos, and each wave merges when it is ready | Wave 1 of the peela initiative is live before wave 2 starts building | 4 |
-| FL-09 | The flow is data. Each format declares what must be approved before its paper, which skill writes it, which role, in which kind of repo, and whether there is one per item, per repo or per contract. `next` offers the step whose earlier papers are approved and whose own paper is missing or not approved | Changing the PRD format to come after a new paper makes `next` offer that paper first, with no change to the command | 1 |
+| FL-09 | The flow is data. Each format declares what must be approved before its paper, which skill writes it, which role, in which kind of repo, and whether there is one per item, per repo, per contract, per paper or for the programme. A format may name no skill, when its paper is never a step. `next` offers the step whose earlier papers are approved and whose own paper is missing or not approved | Changing the PRD format to come after a new paper makes `next` offer that paper first, with no change to the command | 1 |
 | FL-10 | A new lane is formats, skills, planted cases and settings. It needs no change to any command | The solution lane of scratch.2 is added without changing the module of `next` or of `check`. The diff of the phase shows it | 2 |
 
 ### Context and questions
@@ -488,11 +488,11 @@ A format also says where its paper sits in the flow. The first five keys are the
 
 ```toml
 after = ["brief"]              # papers that must be approved before this one is written
-skill = "write-requirements"   # the skill that writes it
+skill = "write-requirements"   # the skill that writes it, or "none" when the paper is never a step
 role = "product"               # the role that writes it
 home = "meta"                  # meta | solution-design | service | same
 keeps = "record"               # record | working | standing
-per = "item"                   # item | repo | contract
+per = "item"                   # item | repo | contract | paper | programme
 ```
 
 The review and the challenge formats carry `per = "paper"`, `home = "same"` and no `after`. `same` means the repo and folder of the paper they are about, so a PRD's review is in the meta repo and a spec's review is in its service repo. A review is written for a paper that is `in-review`, by the skill and role its format names. `next` works from these keys alone.
@@ -507,9 +507,9 @@ The values for the formats of scratch.1, and for the challenge so that the patte
 | context | none | none | product | meta | standing | programme |
 | challenge, from scratch.2 | none | challenge-paper | challenger | same | working | paper |
 
-The brief comes after nothing: it is the first paper, and `next` offers shape-item when an item's folder holds an intake and no brief. Its writer's role is product, and the sponsor is its approver. A context file has no skill, because `next` never offers it as a step: a person, or a skill that has learnt a fact, proposes a change to it by PR. `per = "programme"` means the paper belongs to no item. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
+The brief comes after nothing: it is the first paper. Its format carries one more key, `starts_from = "items/{id}/intake.md"`, the raw input it is written from. A format with no `after` is offered when its `starts_from` file is there and its paper is not. So `next` learns where the intake is from the brief's format, and its own code names neither. Its writer's role is product, and the sponsor is its approver. A context file has no skill, because `next` never offers writing it as a step: a person, or a skill that has learnt a fact, proposes a change to it by PR. Its review is a step like any other: a context file that is `in-review` gets review-paper, asked for with `prayog next <path of the file>` because there is no item to ask about. The review sits beside it, as `home = "same"` says, and is overwritten by the review of the next change, so one context file never has more than one review. `per = "programme"` means the paper belongs to no item. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
 
-A path may use these placeholders, and no others: `{id}` the item, `{of}` the file name of the paper a review or a challenge is about, `{name}` the name of a paper that has one of its own: a contract, or the topic of a context file. So one review format serves every paper: `items/{id}/{of}-review.md` gives `prd-review.md` and `spec-review.md`.
+A path may use these placeholders, and no others: `{id}` the item, `{of}` the file name of the paper a review or a challenge is about, `{name}` the name of a paper that has one of its own: a contract, or the topic of a context file. So one review format serves every paper. Its path is `{of}-review.md` in the folder of the paper it is about, which in an item's folder gives `prd-review.md` and `spec-review.md`.
 
 A guarantee is written like a mechanical rule. The kind says what breaking it means: a guarantee protects honesty and provenance, a mechanical rule protects form.
 
