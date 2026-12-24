@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — `/run-delphi`, the Delphi panel before readiness on candidate 1
+
+- `/run-delphi` runs after `write-prd@candidate-1` and before `run-readiness@candidate-1`. Domain, technology
+  and business experts (a specialist only when the domain needs one), each a separate agent, assess the key
+  blockers independently, then share and discuss. A round is accepted above 80% of key blockers solved by
+  consensus; otherwise it repeats, at most 3 rounds, then escalates. After each round the items left for the PM
+  are asked one per turn; the panel never closes a PM-authority item.
+- Artifacts: `docs/delphi/{id}.md`, `docs/delphi/{id}/questions.md` and
+  `docs/delphi/{id}/rounds/{n}/` (blockers, one assessment per expert, discussion, report), registered in the
+  contract and dropped at the prd gate. `docs/delphi` joins the meta repo layout.
+- `prayog lint delphi` / `prayog check run-delphi` recompute the score and verdict and refuse a hand-on with a
+  PM question unasked or unanswered. A PRD decision with `source_stage: delphi` is the owner's only when it
+  names the PM's question.
+- The walk fixtures that already reached readiness carry a finished Delphi round, as an item walked past that
+  step does.
+
 ## [3.0.0-rc.9.2] — 2026-12-22
 
 ### Fixed — at the cap only the escalation question is the owner's; granted rounds run on

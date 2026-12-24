@@ -85,6 +85,40 @@ The step-by-step walk is in [docs/guide.md](docs/guide.md); the rules are in
 [`delivery-contract.yaml`](delivery-contract.yaml) and
 [`workflow.yaml`](workflow.yaml).
 
+## Delphi step
+
+`/run-delphi` reviews PRD candidate 1 with a panel of experts **after**
+`/write-prd` writes candidate 1 and **before** the first `/run-readiness`, so
+evidence-backed blockers are settled before the PM spends readiness rounds on
+them.
+
+| | |
+|---|---|
+| **Where** | pm lane: `/write-prd` candidate 1 → `/run-delphi` → `/run-readiness` candidate 1 (`workflow.yaml`) |
+| **Panel** | a **domain** expert (competitor products, domain conventions), a **technology** expert (tech stack, security, feasibility) and a **business** expert (operations, sales); a specialist only when the domain needs one. Each expert is a separate agent |
+| **A round** | each expert works independently: researches web and data sources and walks every key blocker (does an identical solution exist in the domain, is it practical, is it feasible). Then the assessments are shared, a discussion round follows, and the round report scores the key blockers solved by consensus |
+| **Accept** | more than 80% of key blockers solved by consensus. Otherwise the next round runs, at most 3 rounds; still at or below 80% after round 3, the step escalates and hands every open item to the PM |
+| **PM authority** | the panel never closes a kill assumption, the problem's evidence, scope appetite or the kill line; it may only benchmark them |
+| **PM questions** | after each round, every item the round leaves for the PM is asked one question per turn in the question-message format ([references/question-message.md](references/question-message.md)); the answers are folded into candidate 1 before readiness, and readiness then asks only what remains open |
+| **Check** | `prayog check run-delphi {id}` (`prayog lint delphi <report>`) recomputes the score and verdict and refuses a step that hands on with a PM question unasked or unanswered |
+
+Artifacts, under `docs/` like the other steps' papers (dropped at the prd gate):
+
+```text
+docs/delphi/{id}.md                                      summary of the initiative's Delphi run
+docs/delphi/{id}/questions.md                            the PM's answers after each round
+docs/delphi/{id}/rounds/{n}/blockers.md                  the key-blocker register of round n
+docs/delphi/{id}/rounds/{n}/expert-{role}-assessment.md  one per expert (domain, technology, business, specialist-<field>)
+docs/delphi/{id}/rounds/{n}/discussion.md                the discussion round
+docs/delphi/{id}/rounds/{n}/report.md                    the round report
+docs/prd/{id}/1.md                                       candidate 1, revised in place with source_stage: delphi
+```
+
+The protocol, scoring and templates are in
+[skills/run-delphi/references/protocol.md](skills/run-delphi/references/protocol.md);
+the panel and its brief in
+[skills/run-delphi/references/experts.md](skills/run-delphi/references/experts.md).
+
 ## Read next
 
 | You | Read |

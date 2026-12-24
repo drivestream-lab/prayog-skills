@@ -417,6 +417,7 @@
       "skills": [
         "write-outline",
         "write-prd",
+        "run-delphi",
         "write-prd-red",
         "run-readiness",
         "evaluate-prd",
@@ -822,6 +823,7 @@
       "readiness": "pm",
       "write-prd-red": "pm",
       "write-prd": "pm",
+      "delphi": "pm",
       "evaluate": "pm",
       "promote": "pm",
       "owner": "pm"
@@ -1109,6 +1111,7 @@
     "write-spec": "author",
     "write-tests": "author",
     "ground-solution": "judge",
+    "run-delphi": "author",
     "run-readiness": "judge",
     "resolve-decisions": "decide",
     "review-spec": "judge",
@@ -1418,6 +1421,23 @@
         "wave-questions"
       ]
     },
+    "run-delphi": {
+      "lane": "pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "needs-input": "run-delphi",
+        "failed": "stop"
+      },
+      "produces": [
+        "delphi-summary",
+        "delphi-questions",
+        "delphi-blockers",
+        "delphi-assessment",
+        "delphi-discussion",
+        "delphi-report",
+        "prd-candidate"
+      ]
+    },
     "run-readiness": {
       "lane": "pm",
       "outcomes": {
@@ -1575,6 +1595,42 @@
       "lifecycle": "walk-time",
       "drop-at": "prd",
       "n-max": 2
+    },
+    "delphi-summary": {
+      "role": "meta",
+      "path": "docs/delphi/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "delphi-questions": {
+      "role": "meta",
+      "path": "docs/delphi/{id}/questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "delphi-blockers": {
+      "role": "meta",
+      "path": "docs/delphi/{id}/rounds/{n}/blockers.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "delphi-assessment": {
+      "role": "meta",
+      "path": "docs/delphi/{id}/rounds/{n}/expert-{role}-assessment.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "delphi-discussion": {
+      "role": "meta",
+      "path": "docs/delphi/{id}/rounds/{n}/discussion.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "delphi-report": {
+      "role": "meta",
+      "path": "docs/delphi/{id}/rounds/{n}/report.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
     },
     "readiness-report": {
       "role": "meta",
@@ -2085,7 +2141,7 @@
       },
       "stages": {
         "candidate-1": {
-          "pass": "run-readiness",
+          "pass": "run-delphi",
           "findings": "write-prd"
         },
         "promote": {
@@ -2147,6 +2203,44 @@
         "commit_workspace": "required"
       }
     },
+    "run-delphi": {
+      "type": "skill",
+      "lane": "pm",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "needs-input": "run-delphi",
+        "failed": "stop"
+      },
+      "handoff_from": "delphi-report",
+      "validator": "papers.delphi",
+      "produces": [
+        "delphi-summary",
+        "delphi-questions",
+        "delphi-blockers",
+        "delphi-assessment",
+        "delphi-discussion",
+        "delphi-report",
+        "prd-candidate"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd-candidate",
+          "mandatory": true
+        },
+        {
+          "artifact": "outline",
+          "mandatory": false
+        },
+        {
+          "artifact": "intake",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
     "run-readiness": {
       "type": "skill",
       "lane": "pm",
@@ -2194,6 +2288,10 @@
         },
         {
           "artifact": "prd",
+          "mandatory": false
+        },
+        {
+          "artifact": "delphi-summary",
           "mandatory": false
         }
       ],
@@ -3882,6 +3980,7 @@
     "review-plan": "tech-lead",
     "review-spec": "tech-lead",
     "review-wave": "tech-lead",
+    "run-delphi": "product-manager",
     "run-readiness": "product-manager",
     "triage-item": "product-manager",
     "write-contract": "tech-lead",
@@ -4360,6 +4459,7 @@
       "folders": [
         "docs/outline",
         "docs/prd",
+        "docs/delphi",
         "docs/readiness"
       ],
       "files": []
@@ -4478,6 +4578,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {
@@ -4866,6 +4973,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {
@@ -5254,6 +5368,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {
@@ -5642,6 +5763,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {
@@ -6042,6 +6170,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {
@@ -6448,6 +6583,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {
@@ -6836,6 +6978,13 @@
         "skill": "write-prd",
         "stage": "candidate-1",
         "role": "product-manager",
+        "next": "run-delphi"
+      },
+      {
+        "block": "step",
+        "skill": "run-delphi",
+        "role": "product-manager",
+        "answers": "product-manager",
         "next": "run-readiness@candidate-1"
       },
       {

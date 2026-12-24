@@ -34,6 +34,13 @@ kinds:
         skill: write-prd
         stage: candidate-1
         role: product-manager
+        next: run-delphi
+      # the Delphi panel (domain, technology, business experts) settles evidence-backed blockers of candidate 1
+      # and puts what it leaves open to the PM, one question per turn; at most 3 rounds (skills/run-delphi)
+      - block: step
+        skill: run-delphi
+        role: product-manager
+        answers: product-manager
         next: run-readiness@candidate-1
       - block: review
         skill: run-readiness

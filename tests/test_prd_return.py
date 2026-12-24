@@ -103,7 +103,7 @@ class MajorReturnsAsCandidateOne(unittest.TestCase):
             # the earlier pass's papers stay and count for nothing: candidate 2, the evaluation, the judgement
             self.assertEqual(check.reached_nodes("initiative", ID, w.meta)[-1], "write-prd@candidate-1")
             self.assertTrue(prd.superseded(w.two) and evaluate.stale(w.evaluation) and readiness.stale(w.report))
-            self.assertIn(f"- Run /run-readiness {ID} in fx-meta", w.box())
+            self.assertIn(f"- Run /run-delphi {ID} in fx-meta", w.box())  # the panel runs again on the returned candidate 1
 
     def test_a_candidate_two_and_an_evaluation_of_the_earlier_pass_are_drafted_again(self):
         with tempfile.TemporaryDirectory() as d:

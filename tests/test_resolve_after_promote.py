@@ -222,9 +222,10 @@ class FrontierAfterMajor(unittest.TestCase):
             fr = frontier.Frontier(w.meta, ID, "initiative").run()
             loop = next(lp for lp in fr["loops"] if lp["node"] == "run-readiness")
             self.assertEqual((loop["stage"], loop["outcome"], loop["author"]), ("candidate-1", None, "write-prd"))
+            # the returned candidate 1 goes through the Delphi panel again before its readiness loop
             box = frontier.render(fr)
             self.assertIn("- Loop: /write-prd ↔ /run-readiness candidate-1", box)
-            run = next(ln for ln in box.splitlines() if ln.startswith("- Run /run-readiness"))
+            run = next(ln for ln in box.splitlines() if ln.startswith("- Run /run-delphi"))
             self.assertIn("Why: returned: the promoted PRD was judged major — candidate 1 again", run)
             self.assertNotIn("bad-stage", run)
             done = next(ln for ln in box.splitlines() if ln.startswith("- Done"))

@@ -352,7 +352,7 @@ board:
 # artifact of that role.
 repo_layout:
   meta:
-    folders: [docs/outline, docs/prd, docs/readiness]
+    folders: [docs/outline, docs/prd, docs/delphi, docs/readiness]
     files: []
   # the tech lead's design papers, before any service repo changes
   solution-design:
@@ -400,7 +400,7 @@ lanes:
   # /write-prd-red candidate 2; /run-readiness judges each alone; only /evaluate-prd compares them.
   pm:
     personas: [product-manager]
-    skills: [write-outline, write-prd, write-prd-red, run-readiness, evaluate-prd, resolve-decisions]
+    skills: [write-outline, write-prd, run-delphi, write-prd-red, run-readiness, evaluate-prd, resolve-decisions]
     judge: run-readiness
     # curated community skills the lane may use (skills/community/registry.yaml), not owned by the lane:
     # /write-prd-red attacks candidate 1 with strategy-red-team
@@ -550,6 +550,7 @@ manifest:
     readiness: pm
     write-prd-red: pm   # candidate 2, drafted from the red team's attack
     write-prd: pm
+    delphi: pm          # /run-delphi: a panel consensus, or the PM's answer to a question after a Delphi round
     evaluate: pm        # the comparison and the promote question (/evaluate-prd)
     promote: pm
     owner: pm      # the owner's answer in the decision packet (decision_packet), its q the packet's
@@ -1060,6 +1061,38 @@ artifacts:
     lifecycle: walk-time
     drop-at: prd
     n-max: 2
+  # /run-delphi, between candidate 1 and its first readiness: the initiative's summary, the PM's answers after
+  # each round, and per round the blocker register, one assessment per expert, the discussion and the report
+  delphi-summary:
+    role: meta
+    path: docs/delphi/{id}.md
+    lifecycle: walk-time
+    drop-at: prd
+  delphi-questions:
+    role: meta
+    path: docs/delphi/{id}/questions.md
+    lifecycle: walk-time
+    drop-at: prd
+  delphi-blockers:
+    role: meta
+    path: docs/delphi/{id}/rounds/{n}/blockers.md
+    lifecycle: walk-time
+    drop-at: prd
+  delphi-assessment:
+    role: meta
+    path: docs/delphi/{id}/rounds/{n}/expert-{role}-assessment.md
+    lifecycle: walk-time
+    drop-at: prd
+  delphi-discussion:
+    role: meta
+    path: docs/delphi/{id}/rounds/{n}/discussion.md
+    lifecycle: walk-time
+    drop-at: prd
+  delphi-report:
+    role: meta
+    path: docs/delphi/{id}/rounds/{n}/report.md
+    lifecycle: walk-time
+    drop-at: prd
   readiness-report:
     role: meta
     path: docs/readiness/{id}/report.md
@@ -1383,6 +1416,7 @@ stamp:
     write-spec: author
     write-tests: author
     ground-solution: judge
+    run-delphi: author
     run-readiness: judge
     resolve-decisions: decide
     review-spec: judge
@@ -1700,7 +1734,7 @@ steps:
     outcomes:
       failed: stop
     stages:   # each stage's own outcomes: the outcome a paper hands on names the stage that wrote it
-      candidate-1: { pass: run-readiness, findings: write-prd }
+      candidate-1: { pass: run-delphi, findings: write-prd }
       promote: { promoted: resolve-decisions }
       fold: { folded: prd-pr-action }
 
@@ -1726,11 +1760,30 @@ steps:
       no-rival: evaluate-prd
       failed: stop
 
+  # the Delphi panel on candidate 1 (at most 3 rounds), then the PM's questions after each round; its
+  # handoff is the latest round report. rounds: the most rounds before escalation
+  run-delphi:
+    type: skill
+    validator: papers.delphi   # check: bin/prayog check run-delphi <id>
+    handoff_from: delphi-report
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}, {artifact: intake, mandatory: false}]
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [delphi-summary, delphi-questions, delphi-blockers, delphi-assessment, delphi-discussion, delphi-report, prd-candidate]
+    rounds: { max: 3, accept-above-pct: 80 }
+    outcomes:
+      pass: run-readiness
+      needs-input: run-delphi
+      failed: stop
+
   run-readiness:
     type: skill
     validator: papers.readiness   # check: bin/prayog check run-readiness <id>
     handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}, {artifact: prd, mandatory: false}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}, {artifact: prd, mandatory: false}, {artifact: delphi-summary, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
     profile: meta-pm
     dispatch: manual

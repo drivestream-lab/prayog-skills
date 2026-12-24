@@ -391,7 +391,7 @@ class LanePlan(unittest.TestCase):
 
     def test_the_pm_lane_runs_both_candidates_through_promote_review_fold_and_pull_request(self):
         _, plan = self.plan()
-        self.assertEqual(plan["pm"], ["/write-outline", "/write-prd", "/run-readiness", "/write-prd-red",
+        self.assertEqual(plan["pm"], ["/write-outline", "/write-prd", "/run-delphi", "/run-readiness", "/write-prd-red",
                                       "/evaluate-prd", "/write-prd promote", "/resolve-decisions", "/write-prd fold",
                                       "/open-pr", "prd gate (intent-decider approves)"])
 

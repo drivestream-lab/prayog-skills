@@ -413,6 +413,10 @@ def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = No
         return True
     if answered_by is not None and answered_by.get(str(decision.get("q"))) not in (None, "", "owner"):
         return False
+    if decision.get("source_stage") == "delphi":
+        # /run-delphi: the PM's answer to a question after a Delphi round names that question; a panel consensus
+        # alone (no q) is a proposal, never the owner's decision
+        return isinstance(decision.get("q"), str) and bool(pm.QID.match(decision["q"]))
     return decision.get("source_stage") in ("outline", "readiness", "owner") \
         and isinstance(decision.get("q"), str) and bool(pm.QID.match(decision["q"]))
 

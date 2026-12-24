@@ -18,6 +18,7 @@ V3_SKILLS = {
     "triage-item",
     "write-outline",
     "write-prd",
+    "run-delphi",
     "write-prd-red",
     "run-readiness",
     "evaluate-prd",

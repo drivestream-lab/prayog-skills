@@ -94,6 +94,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | `prd-candidate` (`docs/prd/{id}/{n}.md`): the candidate of your stage | yes | this lane's branch |
 | `outline` (`docs/outline/{id}.md`) | no | this lane's branch |
 | `prd` (`docs/prd/{id}.md`): the promoted PRD, at the `promoted` stage | no | this lane's branch |
+| `delphi-summary` (`docs/delphi/{id}.md`): the Delphi panel's summary and the PM's answers after each round, at stage `candidate-1` when `/run-delphi` ran | no | this lane's branch |
 
 Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
 `prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
@@ -459,7 +460,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.9.2 |
+| skill-version | 3.0.0-rc.10 |
 | kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |

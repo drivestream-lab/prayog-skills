@@ -567,7 +567,12 @@ class Frontier:
             doc = pm.artifact_doc(path)
             fresh = bool(self.stale_why(node, path))
             if fresh:  # an earlier pass's judgement: the loop is the stage this pass is in, no round of it run yet
-                doc = {"stage": e.get("stage"), "history": doc.get("history")}
+                stage_now = e.get("stage")
+                if stage_now is None and e.get("state") == "waiting":
+                    # the loop's first run of this pass waits behind an earlier step (run-delphi on a returned
+                    # candidate 1): its stage is that first run's in the walk
+                    stage_now = next((b.get("stage") for b in self.blocks if b.get("skill") == node), None)
+                doc = {"stage": stage_now, "history": doc.get("history")}
             art = pm.node_packet(node)
             files = pm.artifact_files(art, self.iid, repo) if art else []
             status = ""

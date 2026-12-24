@@ -13,6 +13,8 @@ skills:
       - id: strategy-red-team
         version: phuryn/pm-skills v2.3.0
         url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
+  run-delphi:
+    job: Run the Delphi panel on PRD candidate 1 before readiness, ask the PM what it leaves open after each round, and revise candidate 1 with provenance
   run-readiness:
     job: Judge one PRD paper at its stage, one question per turn — PM quality on meta
   evaluate-prd:

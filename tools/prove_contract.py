@@ -142,6 +142,7 @@ EXPECTED_RECORD_FIELDS = {
 EXPECTED_SKILLS = {
     "write-outline",
     "write-prd",
+    "run-delphi",
     "write-prd-red",
     "run-readiness",
     "evaluate-prd",
