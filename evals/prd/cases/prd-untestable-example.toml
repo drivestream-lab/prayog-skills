@@ -1,0 +1,9 @@
+id = "prd-untestable-example"
+attribute = "PRD-J01"
+target = "prd.md"
+fault = "An example cannot be tested by a person saying pass or fail."
+quote_has = "feels fair"
+
+[[edit]]
+old = '''- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.'''
+new = '''- **Example:** A member with 2 upcoming bookings finds that booking feels fair.'''

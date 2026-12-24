@@ -1,0 +1,9 @@
+id = "brief-no-guardrail"
+attribute = "BRF-M11"
+target = "brief.md"
+fault = "A limit item has no Guardrail."
+
+[[edit]]
+old = '''- **Guardrail:** Member cancellations stay under 8 in 100 bookings.
+'''
+new = ''''''

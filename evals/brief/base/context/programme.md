@@ -1,0 +1,16 @@
++++
+paper = "context"
+format = 1
+topic = "programme"
+status = "approved"
++++
+
+## Facts
+
+### F-01 The library has four branches
+- **Source:** Library handbook, 2026
+- **Date:** 2026-11-01
+
+### F-02 A member may hold at most 2 upcoming room bookings
+- **Source:** Library policy, 2026
+- **Date:** 2026-11-01

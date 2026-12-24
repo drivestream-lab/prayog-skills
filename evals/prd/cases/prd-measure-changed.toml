@@ -1,0 +1,9 @@
+id = "prd-measure-changed"
+attribute = "PRD-J06"
+target = "prd.md"
+fault = "The outcome measure is not the brief's."
+quote_has = "90%"
+
+[[edit]]
+old = '''70% of study room bookings are made without staff'''
+new = '''90% of study room bookings are made without staff'''

@@ -1,0 +1,9 @@
+id = "prd-missing-party"
+attribute = "PRD-J03"
+target = "prd.md"
+fault = "A requirement does not name every party it affects."
+quote_has = "Staff."
+
+[[edit]]
+old = '''- **Affects:** Staff; the member whose booking changes, who is told by email.'''
+new = '''- **Affects:** Staff.'''

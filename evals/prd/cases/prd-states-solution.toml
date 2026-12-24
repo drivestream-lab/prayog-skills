@@ -1,0 +1,9 @@
+id = "prd-states-solution"
+attribute = "PRD-J02"
+target = "prd.md"
+fault = "A requirement says how the system is built."
+quote_has = "Redis"
+
+[[edit]]
+old = '''- **Can:** Book a free study room at Central for 1 or 2 hours, up to 7 days ahead.'''
+new = '''- **Can:** Book a free study room at Central for 1 or 2 hours, up to 7 days ahead. The booking service keeps each hold in a Redis table.'''

@@ -2,7 +2,7 @@
 
 24 December 2026
 
-This document states what to build for prayog-skills v4.0.0. It is detailed enough to build and test scratch.1 to scratch.3. For scratch.4 to scratch.7 it is an outline: the requirements and the shapes are stated, and the points still to design are listed as open questions in section 12 with the release that needs each. Each of those releases starts with a design step that settles them (build plan, section 1). The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it. One case is settled here: constitution rule 3 gives a paper's shape one home, its format file. Until phase 0 has written the brief, PRD and review formats, and phase 1 the context format, this document is the source of those shapes. The last step of each of those phases replaces the field-by-field text here with a pointer to the format, and from then on the format files and the generated `docs/formats.md` are the only homes.
+This document states what to build for prayog-skills v4.0.0. It is detailed enough to build and test scratch.1 to scratch.3. For scratch.4 to scratch.7 it is an outline: the requirements and the shapes are stated, and the points still to design are listed as open questions in section 12 with the release that needs each. Each of those releases starts with a design step that settles them (build plan, section 1). The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it. One case is settled here: constitution rule 3 gives a paper's shape one home, its format file. The brief, PRD and review shapes live in `formats/brief.toml`, `formats/prd.toml` and `formats/review.toml`. Until phase 1 has written the context format, this document is the source of that shape. The last step of phase 1 replaces the context field-by-field text here with a pointer to the format, and from then on the format files and the generated `docs/formats.md` are the only homes.
 
 ## 1. Outcome and measures
 
@@ -343,93 +343,13 @@ A header field that a `ref-resolves` or `ref-covers` rule names holds the path o
 | Risks | What is already known to be uncertain. Each is one of three kinds: a `fact` a person can check now, `code` that only the programme's code can show, or a `bet` that only real use settles. A bet names the measure that would show it false. Each becomes a question or an accepted risk in the PRD | Command for the kind and for a bet's measure, reviewer for the rest |
 | Out of scope | What will not be done, with why | Command for presence |
 
-A brief, field by field:
+The brief's sections, attributes, size limit, path and place in the flow are in `formats/brief.toml`. Phase 0 wrote that format with a planted case for every attribute, including the reviewer's ones, which must pass `check` clean. Phase 1 proves that review-paper catches them.
 
-```markdown
-+++
-paper = "brief"
-format = 1
-id = "INIT-PEL-002"
-status = "draft"
-sponsor = "Head of operations"
-+++
+### The PRD and the review
 
-## Problem
+The PRD's sections, attributes, size limit, path and place in the flow are in `formats/prd.toml`. A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
 
-At peak, dispatchers allocate by hand and one request in six waits over two minutes
-(operations log, November 2026). Two dispatchers leave in February.
-
-## Expectations
-
-### E-01 Allocation without a dispatcher
-- **Measure:** 9 in 10 peak requests have a driver within 30 seconds.
-- **Hold:** must
-
-### E-02 Drivers see why they were chosen
-- **Measure:** The reason is shown on every offer.
-- **Hold:** may flex
-
-## Appetite
-
-### A-01 Worth
-- **Time:** 6 weeks
-- **Cost:** not stated
-
-## Limits
-
-### L-01 Cancellations
-- **Guardrail:** Rider cancellations stay under 8 in 100 requests.
-
-- No change to fares.
-
-## Risks
-
-### K-01 Drivers accept automatic offers
-- **Kind:** bet
-- **Measure:** Fewer than 7 in 10 offers accepted in the first month shows it false.
-
-## Out of scope
-
-- Fares, pricing and surge, because a pricing review is planned separately.
-```
-
-| Rule | Checked by |
-| --- | --- |
-| Problem, Expectations, Appetite, Limits and Out of scope are present and not empty. Risks is optional: a brief with no known risk leaves the section out, and a Risks section that is present holds at least one item | Command |
-| Each expectation has `Measure`, and `Hold` is `must` or `may flex` | Command |
-| Appetite holds the item `A-01`, and it has `Time`. `Cost` is optional. It is an item because a field always belongs to an item (section 6.1). The section's id pattern allows only `A-01` and ids are unique, so the `item-id` rule already refuses a second item | Command |
-| The brief is at most 600 words | Command |
-| Each risk has `Kind`, one of `fact`, `code`, `bet`. A risk whose Kind is `bet` has `Measure`, by the `field-when` rule on the same item | Command |
-| A limit written as an item has `Guardrail`. Plain entries are allowed beside it | Command |
-| The problem states a job and not a solution, gives its evidence, and says why now | Reviewer |
-| A measure can really be counted. The appetite fits the must expectations | Reviewer |
-| Each out of scope entry says why | Reviewer |
-
-Phase 0 writes this format with every attribute above and a planted case for each, including the reviewer's ones, which must pass `check` clean. Phase 1 proves that review-paper catches them.
-
-### The PRD and the review, field by field
-
-**PRD.** At most 2,500 words. Header: `paper`, `format`, `id`, `status`, `brief`, `author`.
-
-| Section | Required | Holds | Checked by the command |
-| --- | --- | --- | --- |
-| Outcome | Yes | Prose: the outcome and its measure, taken from the brief | Present and not empty |
-| Requirements | Yes | Items `R-01`, `R-02`. Fields `Who`, `Can`, `Example`, `Expectation`, `Affects` | Every field present. `Example` carries a number. `Expectation` names an expectation that exists in the brief. Every expectation of the brief is met by a requirement or named under Out of scope |
-| Risks | No | Items `K-01`. Fields `Kind`, and `Measure` for a bet | The same checks as a risk of the brief |
-| Out of scope | Yes | Plain entries | At least one entry |
-| Open questions | No | Items `Q-01`. Fields `Owner`, `Options`, `Recommendation`, `Answer` | `Owner`, `Options` and `Recommendation` present. Two to four lettered options. `Answer` present when the status is `approved` |
-
-The reviewer judges seven things on a PRD: each example can be tested by a person who says pass or fail. It says what users can do and not how it is built. Each requirement names every party it affects. No requirement goes beyond the brief's scope and limits. Nothing unconfirmed is stated as fact. The outcome and its measure are the brief's, with the same numbers. Every risk of the brief appears as a risk or a question. An eighth is a note and not a must-fix: no question asks what the brief or the context already answers.
-
-A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
-
-**Review.** At most 1,200 words. Header: `paper`, `format`, `of` (the name of the paper reviewed, in the same folder, without `.md`: `prd` for `prd.md`, so its review is `prd-review.md`), `round`, `verdict` (`pass` or `send-back`), `reviewer`. It has no `id` of its own: it is about a paper, and that paper says which item or topic it belongs to. So the same header serves the review of a PRD and of a context file. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. It has no `status` either. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status.
-
-| Section | Required | Holds | Checked by the command |
-| --- | --- | --- | --- |
-| Findings | No. A review that passes with nothing to say has none | Items `F-01`. Fields `Attribute`, `Weight`, `Quote`, `Why`, `Status` | Every field present. `Weight` is `must fix` or `note`. `Status` is `open`, `fixed` or `accepted` |
-
-A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
+The review's sections, attributes, size limit, path and place in the flow are in `formats/review.toml`. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status. A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
 
 **Context file.** At most 1,500 words per file, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`, where status takes the same three values as any paper. It has no `id`, because it is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
 

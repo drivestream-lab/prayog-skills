@@ -1,0 +1,10 @@
+id = "brief-no-evidence"
+attribute = "BRF-J04"
+target = "brief.md"
+fault = "The problem gives no evidence."
+quote_has = "annoying"
+
+[[edit]]
+old = '''Members can book a study room only through staff, and 22% of booked rooms sit empty because
+nobody turned up (desk log, November 2026).'''
+new = '''Members find booking a study room annoying.'''

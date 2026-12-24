@@ -1,0 +1,9 @@
+id = "brief-no-why-now"
+attribute = "BRF-J03"
+target = "brief.md"
+fault = "The problem does not say why now."
+quote_has = "desk time"
+
+[[edit]]
+old = ''' Two desk staff leave in February.'''
+new = ''''''

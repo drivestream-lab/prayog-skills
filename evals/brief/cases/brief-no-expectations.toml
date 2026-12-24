@@ -1,0 +1,10 @@
+id = "brief-no-expectations"
+attribute = "BRF-M01"
+target = "brief.md"
+fault = "There is no Expectations section."
+
+[[edit]]
+old = '''## Expectations
+'''
+new = '''## Notes
+'''

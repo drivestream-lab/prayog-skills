@@ -1,0 +1,5 @@
+id = "brief-too-long"
+attribute = "BRF-M05"
+target = "brief.md"
+fault = "The brief is over its size limit."
+pad_words = 700

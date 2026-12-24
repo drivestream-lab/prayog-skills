@@ -1,0 +1,9 @@
+id = "brief-appetite-too-small"
+attribute = "BRF-J05"
+target = "brief.md"
+fault = "The appetite does not fit the must expectations."
+quote_has = "1 day"
+
+[[edit]]
+old = '''- **Time:** 6 weeks'''
+new = '''- **Time:** 1 day'''

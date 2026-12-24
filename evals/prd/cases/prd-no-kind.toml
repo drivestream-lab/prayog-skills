@@ -1,0 +1,9 @@
+id = "prd-no-kind"
+attribute = "PRD-M15"
+target = "prd.md"
+fault = "A risk has no Kind."
+
+[[edit]]
+old = '''- **Kind:** bet
+'''
+new = ''''''

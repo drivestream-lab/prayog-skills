@@ -1,0 +1,4 @@
+id = "prd-clean"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong."

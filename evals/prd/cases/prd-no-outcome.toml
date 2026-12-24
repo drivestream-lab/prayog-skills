@@ -1,0 +1,10 @@
+id = "prd-no-outcome"
+attribute = "PRD-M01"
+target = "prd.md"
+fault = "There is no Outcome section."
+
+[[edit]]
+old = '''## Outcome
+'''
+new = '''## Notes
+'''

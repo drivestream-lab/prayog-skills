@@ -1,0 +1,9 @@
+id = "prd-scope-exceeded"
+attribute = "PRD-J04"
+target = "prd.md"
+fault = "A requirement goes beyond the brief."
+quote_has = "deposit by card"
+
+[[edit]]
+old = '''- **Can:** Hold at most 2 upcoming bookings, as library policy says.'''
+new = '''- **Can:** Hold at most 2 upcoming bookings, and pay a deposit by card.'''

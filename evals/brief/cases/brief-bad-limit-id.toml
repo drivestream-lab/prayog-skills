@@ -1,0 +1,8 @@
+id = "brief-bad-limit-id"
+attribute = "BRF-M10"
+target = "brief.md"
+fault = "A limit item id does not match the pattern."
+
+[[edit]]
+old = '''### L-01 Cancellations'''
+new = '''### X-01 Cancellations'''

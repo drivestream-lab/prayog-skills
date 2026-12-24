@@ -1,0 +1,9 @@
+id = "brief-out-of-scope-no-why"
+attribute = "BRF-J06"
+target = "brief.md"
+fault = "An out of scope entry does not say why."
+quote_has = "fines for no-shows."
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.'''
+new = '''- The event hall, other branches, and fines for no-shows.'''

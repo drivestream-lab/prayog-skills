@@ -1,0 +1,8 @@
+id = "brief-bad-id"
+attribute = "BRF-M02"
+target = "brief.md"
+fault = "An expectation id does not match the pattern."
+
+[[edit]]
+old = '''### E-01 Members book a study room themselves'''
+new = '''### X-01 Members book a study room themselves'''

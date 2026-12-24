@@ -1,0 +1,4 @@
+id = "review-clean"
+attribute = "none"
+target = "prd-review.md"
+fault = "Nothing is wrong."

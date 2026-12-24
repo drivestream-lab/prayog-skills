@@ -1,0 +1,10 @@
+id = "brief-states-solution"
+attribute = "BRF-J02"
+target = "brief.md"
+fault = "The problem states a solution instead of a job."
+quote_has = "Redis"
+
+[[edit]]
+old = '''Members can book a study room only through staff, and 22% of booked rooms sit empty because
+nobody turned up (desk log, November 2026).'''
+new = '''We need a self-service booking app with a Redis cache.'''

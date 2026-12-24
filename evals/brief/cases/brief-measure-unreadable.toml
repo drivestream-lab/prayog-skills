@@ -1,0 +1,9 @@
+id = "brief-measure-unreadable"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "The measure has no number and cannot be counted."
+quote_has = "feel in control"
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.'''
+new = '''- **Measure:** staff feel in control.'''

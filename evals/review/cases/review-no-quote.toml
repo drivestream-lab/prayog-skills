@@ -1,0 +1,9 @@
+id = "review-no-quote"
+attribute = "REV-G03"
+target = "prd-review.md"
+fault = "A finding has no quote."
+
+[[edit]]
+old = '''- **Quote:** "is told the limit is 2"
+'''
+new = ''''''

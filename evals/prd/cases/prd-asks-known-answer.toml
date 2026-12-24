@@ -1,0 +1,9 @@
+id = "prd-asks-known-answer"
+attribute = "PRD-J07"
+target = "prd.md"
+fault = "A question asks what the context already answers."
+quote_has = "How many upcoming bookings"
+
+[[edit]]
+old = '''### Q-01 Should a member who misses 3 bookings in a month lose self-booking for a while?'''
+new = '''### Q-01 How many upcoming bookings may a member hold?'''

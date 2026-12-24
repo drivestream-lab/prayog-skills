@@ -1,0 +1,8 @@
+id = "prd-question-one-option"
+attribute = "PRD-M12"
+target = "prd.md"
+fault = "An open question has a single option."
+
+[[edit]]
+old = '''- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.'''
+new = '''- **Options:** (a) No limit in the first release.'''

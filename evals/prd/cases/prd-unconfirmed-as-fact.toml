@@ -1,0 +1,10 @@
+id = "prd-unconfirmed-as-fact"
+attribute = "PRD-J05"
+target = "prd.md"
+fault = "Something unconfirmed is stated as fact."
+quote_has = "already agreed"
+
+[[edit]]
+old = '''Members book study rooms at the Central branch themselves, and rooms nobody uses go back to
+other members.'''
+new = '''Members book study rooms at the Central branch themselves. Members have already agreed that a 15-minute wait is acceptable.'''

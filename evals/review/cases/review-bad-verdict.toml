@@ -1,0 +1,8 @@
+id = "review-bad-verdict"
+attribute = "REV-G02"
+target = "prd-review.md"
+fault = "The verdict is not pass or send-back."
+
+[[edit]]
+old = '''verdict = "send-back"'''
+new = '''verdict = "maybe"'''
