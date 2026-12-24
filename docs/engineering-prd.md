@@ -951,7 +951,7 @@ prayog-skills/              # branch feature/v4-scratch, started empty
   evals/<paper>/base/       # a clean made-up item
   evals/<paper>/cases/      # one planted fault per file
   evals/held/               # cases kept out of tuning
-  evals/plant.py  score.py
+  evals/plant.py  run.py  score.py
   tests/
   docs/                     # constitution, architecture, engineering PRD, build plan, phases/, decisions/
 ```
@@ -1070,11 +1070,11 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 | Q-18 | The field names of the limits on cost and on builders at once, and how `next` learns how many builders are running without reading GitHub | scratch.6 |
 | Q-19 | Proof of reading the previous format, and of bringing a draft forward, for papers other than the PRD | scratch.7 |
 
-### Working answers for scratch.1
+### Settled for scratch.1
 
-These were put to the person with a recommendation on 24 December 2026 and are not yet answered. The builder uses the recommendation, and the evidence file of phase 1 says so. A different answer from the person changes the document by PR.
+These were settled on 24 December 2026 by the lead who oversees the build, at the person's direction (decision 040). Each is tried by the phase 1 evidence and changed by PR if the evidence says otherwise.
 
-| Id | Question | Working answer |
+| Id | Question | Answer |
 | --- | --- | --- |
 | Q-02 | How does a question reach a person? | Through the coding tool's chat when a person steers, and on the paper's PR otherwise. Either way the answer is written into the paper (section 6.1) |
 | Q-05 | Does review-paper run on a different model from the writer? | The same model in a fresh session, and phase 1 also measures a different model once and reports both |

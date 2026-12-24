@@ -42,4 +42,5 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 036 | [No two runs ever write the same file](036-one-writer-per-file.md) |
 | 037 | [Roles, the person's override and the count of human attention exist from the first release](037-one-organisation.md) |
 | 038 | [Three classes of paper, and one way for each thing to change](038-kept-and-changed.md) |
-| 039 | [The format keys are a closed list, and `record` is told what only the skill knows](039-closed-list-of-format-keys.md) |
+| 039 | [The format keys are a closed list, and `record` is told what only the skill knows](039-closed-list-of-format-keys.md). Confirmed by 040 |
+| 040 | [The lead settles the open points for the first release](040-lead-settles-open-points.md) |

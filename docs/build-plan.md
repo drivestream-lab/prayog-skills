@@ -23,12 +23,12 @@ One phase per session. The whole instruction is:
 
 ### Who does what in a phase
 
-There are three parties, and they do not swap work.
+There are three parties, and they do not swap work. The person can overturn any decision of the lead.
 
 | Party | Does | Never does |
 | --- | --- | --- |
 | Builder: a coding agent | Builds the phase, runs test layers T1 to T3, writes the evidence file, fixes review findings | Reviews its own work, walks peela, merges, tags |
-| Reviewer: a second agent that did not build | Reads the phase's PR critically and writes findings | Writes or changes code, skills or formats |
+| Lead and reviewer: a second agent that did not build | Oversees the whole build. Keeps the documents true, settles a design question the builder raises when it stays inside what the person has agreed, and records each as a decision file. Reads every phase's PR critically and writes findings | Writes or changes code, skills or formats. Decides anything that changes the person's goal, or that cannot be undone |
 | Person | Walks the lane on peela, by hand or with an agent. Merges and tags | |
 
 ### The order inside a phase
@@ -97,7 +97,7 @@ A lower layer must pass before the next is run, because each costs more than the
 | --- | --- | --- | --- | --- |
 | T1 Unit | The command and the constitution rules hold | `python3 -m unittest discover -s tests -t .` | Builder | All pass |
 | T2 Planted, command | Each guarantee and mechanical attribute is caught, and nothing else fires | Part of T1: every case in `evals/<paper>/cases/` is applied to the clean base and checked | Builder | Each case gives exactly its own code. The clean base gives none |
-| T3 Planted, agent | A skill's judgement works | The skill is run by a coding agent on each judgement case and on the clean case, 5 runs each. `evals/score.py` scores the output | Builder, if it can start fresh agent sessions. Otherwise the person | At least 9 in 10 faults caught over all runs, clean case passed 5 of 5, no case caught 0 of 5 |
+| T3 Planted, agent | A skill's judgement works | The skill is run by a coding agent on each judgement case and on the clean case, 5 runs each, from the folders and prompts `evals/run.py` makes. `evals/score.py` scores the output | Fresh sessions started outside the builder's own session, never the session that built or tuned the skill | At least 9 in 10 faults caught over all runs, clean case passed 5 of 5, no case caught 0 of 5 |
 | T4 Lane walk | The lane works on real work | The person walks the phase's lane on peela through the mounted harness | Person | The person's lines of the phase's acceptance table |
 
 ### Rules for the agent tests
@@ -529,7 +529,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 | # | Open point | Recommendation |
 | --- | --- | --- |
-| 1 | Who runs T3 when the builder cannot start fresh agent sessions | The builder writes a script that prints the exact prompt per run, and the person or a second agent runs them. Results go in the evidence file either way |
+| 1 | Who runs T3 | Settled. Never the session that built or tuned the skill, because it has read the cases. The builder writes `evals/run.py`, which makes one clean folder and one exact prompt per run. The runs are started outside the builder's session, each a fresh session of a coding agent with no memory of the others: by one command where the coding tool can run without a person at the keyboard, and by the person otherwise. `evals/score.py` scores the outputs. The lead checks the scoring against the raw outputs for a sample of runs and says so in the review file |
 | 2 | Whether an agent may walk peela for the person | Yes from phase 2, on branches only, once the person has cleaned peela. The phase 1 walk is done by the person, because it proves the mounting document works without help |
-| 3 | The bar of 9 in 10 | Keep it through phase 1, then set it per skill from what phase 1 measured |
+| 3 | The bar of 9 in 10 | Settled for phase 1. After it, the lead proposes a bar per skill from what phase 1 measured |
 | 4 | Phases 4 to 7 are outlines | Settled. Each phase from 2 on starts with a design step (section 1), which answers the open questions the PRD marks for it and changes this plan by PR before code |
