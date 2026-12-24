@@ -1,0 +1,62 @@
+# Constitution of prayog-skills
+
+These rules hold in every phase. If a task seems to need breaking one, stop and
+write the conflict in the phase's evidence file. Do not work around it.
+
+## What this repo is
+1. A software delivery harness: formats, one command, skills, planted-fault tests.
+   The requirements are in docs/engineering-prd.md and are referred to by id.
+2. Build only what the current phase of docs/build-plan.md lists.
+
+## One home for each rule
+3. A paper's sections, attributes, size limit and path are written only in its
+   file under formats/. Never repeat them in a skill, in code or in a document
+   that is not generated.
+4. A skill holds judgement guidance only. It never names a path, an attribute
+   id, a server, a tool of a server, or `gh`. It asks the command or names a
+   capability.
+5. The command decides what a script can decide. It never judges meaning.
+
+## The command
+6. Python 3.11 or newer, built-in library only. No package is installed, ever.
+7. Exactly the commands of PRD section 7. A new one needs the PRD changed first.
+8. One module per command. cli.py holds arguments and exit codes only.
+9. Only `mount` and `record` write files. No command opens a network connection.
+10. Exit 0 pass, 1 findings, 2 refused. A check that cannot read its input
+    refuses. It never passes by default.
+11. Report every finding, not the first.
+12. Files people write are TOML or Markdown. Files tools write are JSON. A skill
+    header is YAML because the Agent Skills standard requires it.
+
+## Tests come first
+13. Every attribute has a planted-fault case before its rule or its guidance is
+    written. Every finding code has a test that triggers it.
+14. A change to a skill or a format adds or changes a planted case in the same PR.
+15. Never weaken, skip or delete a test to make a run pass.
+16. A judgement case must pass the command clean, or it is not a judgement case.
+17. Cases under evals/held/ are never read while tuning a skill.
+
+## Independence
+18. Nothing that ships names launchpad or any other installer. An installer
+    depends only on release.json, `prayog mount` and docs/programme-needs.md.
+19. What ships is exactly what release.json lists. tests, evals and docs never
+    ship.
+
+## Size
+20. A skill is at most 120 lines. A format's paper has a word limit.
+21. Prefer deleting to adding. Do not add an option, a field or a layer that no
+    requirement asks for.
+
+## Git
+22. The line of work is the branch feature/v4-scratch. Each phase is a branch
+    cut from it and one PR back into it. Never force-push. Never move, delete
+    or recreate the tag v3.0.0-rc.9.2. Do not create release tags.
+23. Commit messages: `<type>(scratch.N): <what changed>`.
+24. This branch started empty on purpose. rc.9.2 is not here. Read an old file
+    only deliberately, with `git show v3.0.0-rc.9.2:<path>`, to learn what
+    went wrong. Never copy code or skill text from it.
+
+## Writing
+25. Plain words. Say why, with the evidence, for every decision recorded in
+    docs/decisions/.
+26. Report what was run and what it printed. Say plainly what was not run.
