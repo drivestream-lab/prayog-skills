@@ -109,7 +109,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | --- | --- | --- | --- |
 | PF-01 | Every kind of paper has one format file stating its sections, attributes, size limit and path | `prayog checklist prd --all` lists every attribute of the PRD format, and a test fails if any attribute id appears in a skill | 1 |
 | PF-02 | Each attribute is a guarantee, a mechanical rule or a judgement. Only the first two have a rule in code | A format with a judgement that names a rule is refused when loaded | 1 |
-| PF-03 | A paper is Markdown with a TOML header naming its kind, format version, item and status | A paper with no header makes `prayog check` exit 2 | 1 |
+| PF-03 | A paper is Markdown with a TOML header naming its kind, format version, status, and its item. A standing paper, which belongs to no item, names its topic instead | A paper with no header makes `prayog check` exit 2 | 1 |
 | PF-04 | Every paper has a size limit in words | A PRD of 2,600 words fails with the size attribute’s code | 1 |
 | PF-05 | A paper’s path is declared once, in its format | `items/{id}/prd.md` appears in `formats/prd.toml` and a test fails if the code or a skill contains a paper path. From `next` on, with an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes | 1 |
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
@@ -431,7 +431,7 @@ A draft PRD need not pass `check`. A writer that must ask first leaves a draft h
 
 A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
 
-**Context file.** At most 1,500 words per file, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`. It is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
+**Context file.** At most 1,500 words per file, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`, where status takes the same three values as any paper. It has no `id`, because it is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
 
 | Section | Required | Holds | Checked by the command |
 | --- | --- | --- | --- |
@@ -495,9 +495,21 @@ keeps = "record"               # record | working | standing
 per = "item"                   # item | repo | contract
 ```
 
-The review and the challenge formats carry `per = "paper"`, `home = "same"` and no `after`. `same` means the repo and folder of the paper they are about, so a PRD's review is in the meta repo and a spec's review is in its service repo. In them one is written for a paper that is `in-review`, by the skill and role their format names. `next` works from these keys alone. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
+The review and the challenge formats carry `per = "paper"`, `home = "same"` and no `after`. `same` means the repo and folder of the paper they are about, so a PRD's review is in the meta repo and a spec's review is in its service repo. A review is written for a paper that is `in-review`, by the skill and role its format names. `next` works from these keys alone.
 
-A path may use these placeholders, and no others: `{id}` the item, `{of}` the file name of the paper a review or a challenge is about, `{name}` a contract’s name. So one review format serves every paper: `items/{id}/{of}-review.md` gives `prd-review.md` and `spec-review.md`.
+The values for the formats of scratch.1, and for the challenge so that the pattern is clear:
+
+| Format | after | skill | role | home | keeps | per |
+| --- | --- | --- | --- | --- | --- | --- |
+| brief | none | shape-item | product | meta | record | item |
+| prd | brief | write-requirements | product | meta | record | item |
+| review | none | review-paper | reviewer | same | working | paper |
+| context | none | none | product | meta | standing | programme |
+| challenge, from scratch.2 | none | challenge-paper | challenger | same | working | paper |
+
+The brief comes after nothing: it is the first paper, and `next` offers shape-item when an item's folder holds an intake and no brief. Its writer's role is product, and the sponsor is its approver. A context file has no skill, because `next` never offers it as a step: a person, or a skill that has learnt a fact, proposes a change to it by PR. `per = "programme"` means the paper belongs to no item. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
+
+A path may use these placeholders, and no others: `{id}` the item, `{of}` the file name of the paper a review or a challenge is about, `{name}` the name of a paper that has one of its own: a contract, or the topic of a context file. So one review format serves every paper: `items/{id}/{of}-review.md` gives `prd-review.md` and `spec-review.md`.
 
 A guarantee is written like a mechanical rule. The kind says what breaking it means: a guarantee protects honesty and provenance, a mechanical rule protects form.
 
