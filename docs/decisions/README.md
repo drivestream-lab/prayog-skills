@@ -41,3 +41,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 035 | [The flow is data in the formats, and a lane changes no command](035-flow-is-data.md) |
 | 036 | [No two runs ever write the same file](036-one-writer-per-file.md) |
 | 037 | [Roles, the person's override and the count of human attention exist from the first release](037-one-organisation.md) |
+| 038 | [Three classes of paper, and one way for each thing to change](038-kept-and-changed.md) |

@@ -79,6 +79,33 @@ A lane is a set of formats, the skills that write them, their planted cases and 
 
 The four execution environments are four settings of the same table, not four designs.
 
-## 9. What the design does not yet cover
+## 9. What is kept
+
+Papers are of three classes, and each format says which it is.
+
+| Class | What it is | Kept |
+| --- | --- | --- |
+| Standing | What the programme knows and has agreed between its parts: context, and contracts once designed | For the life of the programme. Changed by PR, earlier versions in git |
+| Record | What was decided for one item: intake, brief, PRD, impact, design, spec, release, close, wave record | For ever, frozen when approved |
+| Working | What helped reach a decision: reviews and challenges | Until the item closes, then removed by PR |
+
+A record never depends on a working paper. That is what makes it safe to remove working papers, and safe to read an old item years later with nothing missing.
+
+## 10. How things change
+
+Change is part of the design, not an exception to it. Six things change, and each has one way to change.
+
+| What changes | How | What never happens |
+| --- | --- | --- |
+| The harness | A new release, mounted on every repo of a programme at once. The dry run lists every file and draft affected | An approved paper is rewritten or moved |
+| A format | A new version number, with its planted cases changed in the same PR. The command reads the previous version too. A draft moves to the new version by its writer. An approved paper keeps the version it was approved on | A format changes with no version |
+| An approved record paper | A reviewed PR that sets it back to in review. Later papers approved before the change are flagged | A silent edit |
+| A standing paper | A PR with an approver. For a contract: the new form is added first and the old one removed in a later wave | An entry or an earlier version is deleted |
+| The programme's settings and catalogue | A PR in the meta repo. A repo is retired, never removed from the list | A command writes them |
+| The design itself | A PR to the PRD, with a new decision file that names the one it replaces. The constitution changes the same way | An agreed decision file is edited |
+
+Every paper carries the version of its format, every mount record the release, and every run record both, so any old paper or run can be read against the rules that held when it was made.
+
+## 11. What the design does not yet cover
 
 These are known and dated in section 12 of the PRD: several items touching one repo, kinds of item beyond an initiative including what comes back from production, amending an approved paper, programmes adding their own formats and skills, the rules for an approving agent, and counting builders at once.

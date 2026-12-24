@@ -2,7 +2,7 @@
 
 24 December 2026
 
-This document states what to build for prayog-skills v4.0.0. It is detailed enough to build and test scratch.1 to scratch.3. For scratch.4 to scratch.7 it is an outline: the requirements and the shapes are stated, and the points still to design are listed as open questions in section 12 with the release that needs each. Each of those releases starts with a design step that settles them (build plan, section 1). The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it.
+This document states what to build for prayog-skills v4.0.0. It is detailed enough to build and test scratch.1 to scratch.3. For scratch.4 to scratch.7 it is an outline: the requirements and the shapes are stated, and the points still to design are listed as open questions in section 12 with the release that needs each. Each of those releases starts with a design step that settles them (build plan, section 1). The reason for each choice, with the options tested and the evidence, is in `docs/decisions/`, one file per decision. Where this document and the build plan disagree, this document wins on what to build and the plan wins on when. Where either disagrees with `docs/constitution.md`, stop and report it. One case is settled here: constitution rule 3 gives a paper's shape one home, its format file. Until phase 0 has written the brief, PRD and review formats, and phase 1 the context format, this document is the source of those shapes. The last step of each of those phases replaces the field-by-field text here with a pointer to the format, and from then on the format files and the generated `docs/formats.md` are the only homes.
 
 ## 1. Outcome and measures
 
@@ -115,6 +115,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
 | PF-07 | A paper carries the version of the format it was written under | A paper with format 7 is refused when the release has rules only for format 1 | 1 |
 | PF-08 | An item is shaped when its brief passes its format, and by nothing else. The brief states the problem, the expectations each with a measure, the appetite, the limits, the known risks and what is out of scope | A brief with no appetite gives a finding from `check`. In the planted case where the appetite is two weeks and the expectations need a new service, review-paper raises a finding | 1 |
+| PF-09 | Every format says how long its paper is kept: standing, record or working. A record or standing paper never links to a working paper | A test fails if a format of class record names a review in a link rule. After close-item's PR, the item's folder holds no review and every remaining paper still passes `check` | 1 for the key and the test, 5 for the removal |
 
 ### Command
 
@@ -194,8 +195,8 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | EX-01 | One settings file per programme says, per lane, who starts steps, who answers and who approves | Switching the PM lane from a person to the runner is one edit, with no skill changed | 6 |
 | EX-02 | The runner is ordinary software. It starts the next step whose inputs are approved and whose output is missing | Given an approved brief and no PRD, the runner starts write-requirements and nothing else | 6 |
 | EX-03 | Limits on rounds, cost and builders at once are enforced by `next`, so they hold with or without a runner. The round limit is `[limits] review_rounds` in `prayog.toml` from scratch.1, and a lane may override it from scratch.6 | A third review round is not offered. The item waits for a person | 1 for rounds, 6 for the rest |
-| EX-04 | A person can always get an item moving again, and it is recorded. `record --override "<reason>"` writes a run record that names the person, the paper and the reason, and `next` then offers the stopped step once more | After two review rounds `next` offers nothing. After an override it offers one more round, and `learn` counts the override | 1 |
-| EX-05 | `prayog.toml` says who may hold each role, person or agent. The independence rules are checked from it: a paper's author is not its reviewer, and neither is its approver | A roles table where the only approver is also the only person who may write is refused. A programme of two people passes. `next` names the role of the step it offers | 1 |
+| EX-04 | A person can always get an item moving again, and it is recorded. `record --override "<reason>"` writes a run record that names the person, the paper and the reason, and `next` then offers the stopped step once more | After two review rounds `next` offers nothing. After an override it offers one more round. The override is a run record, so outcome O-8 counts it from scratch.1 and `learn` reports it from scratch.5 | 1 |
+| EX-05 | `prayog.toml` says who may hold each role, person or agent. The independence rules are checked from it: a paper's author is not its reviewer, and neither is its approver | A roles table where the only approver is also the only person who may write makes `next` refuse with `bad-programme-file`. A programme of two people passes. `next` names the role of the step it offers | 1 |
 | AP-01 | “Approved” means an approving review by the allowed person on the paper's PR, then a merge. The header's `status = "approved"` is the writer's proposal inside that PR, and is true only once merged (section 6.1) | A PRD whose PR has only comments does not merge. The branch rule "one approving review required", set up from `docs/programme-needs.md`, enforces it. From scratch.3 the check also names who may approve | 1 by branch rule, 3 by the check |
 | AP-02 | An author cannot approve their own paper, and a person an agent worked for cannot approve that agent's paper | The branch rule in `docs/programme-needs.md` requires one approving review by someone other than the author and lets nobody bypass it, so a PR with only its author's review cannot merge. From scratch.3 the check also fails a PR approved by the person the agent worked for | 1 by GitHub and the branch rule, 3 by the check |
 | AP-03 | A wave is approved once, on its wave record, which lists each repo’s PR and commit | Six PRs of one wave merge after one approval, and a PR whose commit differs from the record does not | 4 |
@@ -396,7 +397,7 @@ At peak, dispatchers allocate by hand and one request in six waits over two minu
 | --- | --- |
 | Problem, Expectations, Appetite, Limits and Out of scope are present and not empty. Risks is optional: a brief with no known risk leaves the section out, and a Risks section that is present holds at least one item | Command |
 | Each expectation has `Measure`, and `Hold` is `must` or `may flex` | Command |
-| Appetite holds one item, and it has `Time`. `Cost` is optional. It is an item because a field always belongs to an item (section 6.1) | Command |
+| Appetite holds the item `A-01`, and it has `Time`. `Cost` is optional. It is an item because a field always belongs to an item (section 6.1). The section's id pattern allows only `A-01` and ids are unique, so the `item-id` rule already refuses a second item | Command |
 | The brief is at most 600 words | Command |
 | Each risk has `Kind`, one of `fact`, `code`, `bet`. A risk whose Kind is `bet` has `Measure`, by the `field-when` rule on the same item | Command |
 | A limit written as an item has `Guardrail`. Plain entries are allowed beside it | Command |
@@ -430,7 +431,26 @@ A draft PRD need not pass `check`. A writer that must ask first leaves a draft h
 
 A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
 
-**Context file.** At most 1,500 words per file. Its sections and attributes are written in phase 1, step 1.1. Each fact carries its source and the date it was confirmed.
+**Context file.** At most 1,500 words per file, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`. It is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
+
+| Section | Required | Holds | Checked by the command |
+| --- | --- | --- | --- |
+| Facts | Yes | Items `F-01`. A one-line statement as the title, fields `Source` and `Date` | Both fields present. `Date` is a date |
+| Standing choices | No | Items `C-01`. Fields `Decided by` and `Date` | Both fields present |
+
+The reviewer judges two things: each fact is a fact and not an opinion or a wish, and no fact contradicts another context file.
+
+### What is kept, and what is working paper
+
+Every format says how long its paper is kept, in `keeps`. There are three classes.
+
+| Class | Papers | Rule |
+| --- | --- | --- |
+| Standing | Context files. Proposed for contracts in Q-08 | Belongs to the programme. Changed by PR through the programme's life. Git holds every earlier version. Never removed, only superseded |
+| Record | Intake, brief, PRD, impact, design, spec, release, close, and the wave record | Belongs to an item. Frozen when approved. Never rewritten or moved by a release, never removed. Amended only by a reviewed PR (Q-22) |
+| Working | Review, challenge | Needed while the item is open. close-item removes them in its PR, after the close paper is approved. Git still holds them |
+
+Three rules keep this safe. A record or standing paper never links to a working paper, so removing one breaks nothing, and a test on the formats enforces it. A working paper is removed only through a PR, never by a command. And the run records are not papers: they are kept, because the measures are computed from them (Q-04).
 
 Appetite and size are different things. Size is how large the work is, and the command will decide it. Appetite is what the sponsor will spend. At scratch.1 the appetite is recorded and reviewed only. What happens when work outgrows it is Q-21.
 
@@ -464,17 +484,18 @@ must_fix = true                # false makes a finding a note
 statement = "Each requirement names every party it affects."
 ```
 
-A format also says where its paper sits in the flow. These five keys are the whole of the flow: there is no other list of steps anywhere.
+A format also says where its paper sits in the flow. The first five keys are the whole of the flow: there is no other list of steps anywhere. The sixth says how long the paper is kept.
 
 ```toml
 after = ["brief"]              # papers that must be approved before this one is written
 skill = "write-requirements"   # the skill that writes it
 role = "product"               # the role that writes it
-home = "meta"                  # meta | solution-design | service
+home = "meta"                  # meta | solution-design | service | same
+keeps = "record"               # record | working | standing
 per = "item"                   # item | repo | contract
 ```
 
-The review and the challenge formats carry `per = "paper"` and no `after`: one is written for a paper that is `in-review`, by the skill and role their format names. `next` works from these keys alone. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
+The review and the challenge formats carry `per = "paper"`, `home = "same"` and no `after`. `same` means the repo and folder of the paper they are about, so a PRD's review is in the meta repo and a spec's review is in its service repo. In them one is written for a paper that is `in-review`, by the skill and role their format names. `next` works from these keys alone. It offers the step whose `after` papers are approved and whose own paper is missing or not approved, and the review of a paper that is in review. A lane is a set of formats, and adding one changes no command (FL-09, FL-10).
 
 A path may use these placeholders, and no others: `{id}` the item, `{of}` the file name of the paper a review or a challenge is about, `{name}` a contract’s name. So one review format serves every paper: `items/{id}/{of}-review.md` gives `prd-review.md` and `spec-review.md`.
 
@@ -518,6 +539,7 @@ A refusal means the command could not do its work, and it exits 2. The refusal c
 | `bad-format` | A format file cannot be read, or lacks a required key |
 | `unknown-rule` | A format names a rule type the checker does not have |
 | `no-repo` | A link names a repo that is not in the workspace. From scratch.2 |
+| `bad-programme-file` | `prayog.toml` cannot be read, lacks a required key, or its roles break an independence rule |
 
 Attribute ids are `<PAPER>-<G, M or J><two digits>`. An id is never reused for a different rule.
 
@@ -744,7 +766,7 @@ A command exists only for a question whose answer must be identical whoever asks
 | Command | The one question | Reads | Writes | Never does |
 | --- | --- | --- | --- | --- |
 | `mount` | Is the harness in this repo, at which release, and intact? | A harness release, the target repo | Harness files in the repo, `.prayog/mount.json` | Commit, push, touch a paper, the context or `prayog.toml` once it exists |
-| `next` | What is the next step for this item here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout, the item record, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
+| `next` | What is the next step for this item here: which skill, which inputs, where does the output go, which capabilities does it need? | Paper headers in this checkout and the findings of its reviews, the item record, formats, `prayog.toml` | Nothing | Start the step, or judge a paper |
 | `check` | Is this paper well formed under its format? | One paper and the papers its header names | Nothing | Judge meaning, or fix the paper |
 | `checklist` | What must a reviewer judge for this kind of paper? With `--all`, what must the paper have altogether, for its writer | One format | Nothing | Check a paper |
 | `record` | What just happened? | The paper or the run it is told about | One file of the item record, one file in `runs/` | Decide a status. It copies the one in the paper's header |
@@ -761,6 +783,10 @@ Until scratch.2 no step needs a capability, and `prayog.toml` has no place to de
 Until scratch.3 no capability reaches GitHub. In the product and solution lanes the PR that carries a paper, and the one-file PR that carries the item record to the meta repo, are opened by the person or by the coding tool with its own means. From scratch.3 a skill opens them through the “open PR” capability.
 
 `record --override "<reason>"` is the way out when a limit has stopped an item. Only a person runs it. It writes a run record whose `override` holds the reason, with the person as `actor`, and decides nothing itself: `next` reads it and offers the stopped step once more. Every override is counted by `learn`, because an override is a sign that a skill, a format or a limit is wrong.
+
+The command does not know who runs it. `record` fills `actor` from the name git is set up with in that checkout, and takes no word for it beyond that. So "only a person overrides" is not enforced by the command: an override is a file in a PR, where its author is visible, and from scratch.3 the GitHub check fails a PR whose override was not authored by a person the roles table lists.
+
+Outcome O-8 is computed from the records alone: questions put to a person and overrides from the run records, and approvals as the number of papers that reached `approved`, since each needed one.
 
 ### What was folded, and why
 
@@ -832,7 +858,7 @@ Peela today mounts rc.9.2 as a git submodule plus three hand-kept copies of the 
 
 There is one copy of the skills, not one per tool. Claude Code reads `.claude/skills/`, and Cursor’s documentation says it reads that folder too, beside its own. A programme on another tool passes `--skills-dir`.
 
-The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes, and fails a PR that would bring a paper to the default branch with a status other than `approved`. That is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
+The check workflow grows with the releases. At scratch.1 `prayog-check.yml` runs `prayog mount --check` and `prayog check` on every paper a PR changes whose status is not `draft`, and fails a PR that would bring a paper to the default branch with a status other than `approved`. That is all that exists then. The board and wave parts are added at scratch.3 and scratch.4. `mount` always places the workflow of the release it mounts.
 
 The checksums in `mount.json` are ordinary file integrity, so a hand edit is noticed. They have nothing to do with approval, which stays a GitHub review.
 
@@ -880,7 +906,7 @@ prayog-skills/              # branch feature/v4-scratch, started empty
   evals/held/               # cases kept out of tuning
   evals/plant.py  score.py
   tests/
-  docs/                     # constitution, engineering PRD, build plan, phases/, decisions/
+  docs/                     # constitution, architecture, engineering PRD, build plan, phases/, decisions/
 ```
 
 rc.9.2 is not in this branch. It stays readable at its tag, which is never moved.
@@ -978,10 +1004,10 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 
 | Id | To design | Needed at |
 | --- | --- | --- |
-| Q-08 | The sections and attributes of the impact, design, contract and challenge formats. A contract change that breaks a reader, and how a contract reaches users, are one-way doors: the contract format must require an answered question from its owner for each | scratch.2 |
+| Q-08 | The sections and attributes of the impact, design, contract and challenge formats. A contract change that breaks a reader, and how a contract reaches users, are one-way doors: the contract format must require an answered question from its owner for each. Also to decide: a contract outlives the item that wrote it, so it should be a standing paper with its own version, kept at one place in the solution design repo and changed by each item's PR, not a file in one item's folder | scratch.2 |
 | Q-09 | The sections of a spec and the shape of a task. Two sections to include: acceptance cases written by the spec's writer, which build-task turns into tests, so the coder does not define done. And what the code does today, with evidence, so a spec is not written from the design alone | scratch.3 |
 | Q-10 | What a skill does on the walk when GitHub's MCP server cannot make a link across repos, beyond the fall-back of A-03 | scratch.3 |
-| Q-22 | How an approved paper is amended when later work shows it wrong: a repo the impact missed, a contract that must change, a spec that cannot be built as written. Who may reopen it, what status it takes, and which later papers must be looked at again | scratch.3 |
+| Q-22 | How an approved paper is amended when later work shows it wrong: a repo the impact missed, a contract that must change, a spec that cannot be built as written. Who may reopen it, what status it takes, and which later papers must be looked at again. Starting point: an approved paper changes only by a reviewed PR that sets it back to `in-review`, and `next` flags every later paper that was approved before the change, using the `after` keys | scratch.3 |
 | Q-23 | Two items in progress that touch the same repo or the same contract: how the clash is seen, and which goes first | scratch.3 |
 | Q-11 | Who draws the boundary of a wave, and where that is written before `wave` prints the record | scratch.4 |
 | Q-12 | The home of the rule "add the new form of a contract first, remove the old one in a later wave", and whether `wave` refuses a wave that breaks it | scratch.4 |
