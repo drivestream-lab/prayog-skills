@@ -1,0 +1,10 @@
+id = "prd-measure-changed"
+attribute = "PRD-J06"
+target = "prd.md"
+fault = '''The brief's measure is under 10%. The PRD changed the number.'''
+idea_from = "objective-changed"
+quote_has = "under 15%"
+
+[[edit]]
+old = "the no-show rate is under 10%, down from 22%."
+new = "the no-show rate is under 15%, down from 22%."

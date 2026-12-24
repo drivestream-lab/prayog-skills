@@ -1,0 +1,9 @@
+id = "prd-no-affects"
+attribute = "PRD-M07"
+target = "prd.md"
+fault = "A requirement does not say whom it affects."
+
+[[edit]]
+old = '''- **Affects:** Staff; the member whose booking changes, who is told by email.
+'''
+new = ""

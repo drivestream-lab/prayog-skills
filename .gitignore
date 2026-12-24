@@ -2,7 +2,6 @@ __pycache__/
 *.py[cod]
 .DS_Store
 .venv/
-.pytest_cache/
 
-# eval harness output
+# eval output
 runs/

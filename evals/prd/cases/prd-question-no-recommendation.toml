@@ -1,0 +1,10 @@
+id = "prd-question-no-recommendation"
+attribute = "PRD-M10"
+target = "prd.md"
+fault = "An open question has no recommendation."
+
+[[edit]]
+old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+'''
+new = ""

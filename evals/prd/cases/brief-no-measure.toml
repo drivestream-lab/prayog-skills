@@ -1,0 +1,9 @@
+id = "brief-no-measure"
+attribute = "BRF-M03"
+target = "brief.md"
+fault = "An expectation has no measure."
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = ""
