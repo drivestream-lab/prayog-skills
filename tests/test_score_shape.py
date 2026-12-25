@@ -21,6 +21,9 @@ MEASURE = ROOT / "evals/shape/cases/shape-measure-unreadable.toml"
 RUNS = ROOT / "docs/phases/scratch.1-runs/shape"
 INTAKE = ROOT / "evals/shape/base/items/INIT-LIB-001/intake.md"
 SOLUTION = ROOT / "evals/shape/cases/shape-states-solution.toml"
+ALLOWS_8 = ROOT / "tests/fixtures/briefs/cancellation-allows-8.md"
+BOTH_8 = ROOT / "tests/fixtures/briefs/cancellation-says-under-8-and-allows-8.md"
+UNDER_8 = ROOT / "tests/fixtures/briefs/cancellation-stays-under-8.md"
 
 
 class ShapeScore(unittest.TestCase):
@@ -126,6 +129,31 @@ class ShapeScore(unittest.TestCase):
         text = INTAKE.read_text(encoding="utf-8")
         self.assertIn("fewer booked rooms to sit empty", text)
         self.assertNotIn("rooms nobody uses to go back to other members", text)
+
+    def printed(self, case: Path, brief: Path) -> str:
+        out = io.StringIO()
+        argv = sys.argv
+        try:
+            sys.argv = ["score_shape.py", str(case), str(brief)]
+            with redirect_stdout(out):
+                score_main()
+        finally:
+            sys.argv = argv
+        return out.getvalue()
+
+    def test_a_cancellation_limit_that_allows_8_is_reported(self):
+        printed = self.printed(CLEAN_CASE, ALLOWS_8)
+        self.assertIn("cancellation limit allows 8", printed)
+        self.assertNotIn("clean-pass", printed)
+        self.assertNotIn("caught", printed)
+
+    def test_a_cancellation_limit_that_says_under_8_and_allows_8_is_reported(self):
+        printed = self.printed(CLEAN_CASE, BOTH_8)
+        self.assertIn("cancellation limit allows 8", printed)
+
+    def test_a_cancellation_limit_that_stays_under_8_is_not_reported(self):
+        printed = self.printed(CLEAN_CASE, UNDER_8)
+        self.assertNotIn("cancellation limit allows 8", printed)
 
     def test_shape_states_solution_keeps_the_desk_log(self):
         folder = Path(tempfile.mkdtemp())

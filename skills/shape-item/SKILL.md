@@ -20,7 +20,7 @@ Write a brief that answers six things:
 - The problem: the job to be done, for whom, how often and at what cost, with the source of that evidence, and why now. State the job, not a product, a screen or a tool.
 - Expectations: what must be true afterwards. Each has a measure a person could count, and is marked must or may flex.
 - Appetite: how much time the sponsor says this is worth, and a cost if they named one. The appetite must fit the must expectations. A new service in two weeks does not fit.
-- Limits: what the work must not break. A limit that can be counted names what is counted and the level it must not pass.
+- Limits: what the work must not break. A limit that can be counted names what is counted and the level as the sponsor gave it, so under 8 stays under 8.
 - Risks: what is already uncertain. Each is a fact a person can check now, code only the programme can show, or a bet only real use settles. A bet names the measure that would show it false.
 - Out of scope: what will not be done, and why.
 

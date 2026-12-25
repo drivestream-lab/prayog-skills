@@ -98,6 +98,12 @@ class SkillRules(unittest.TestCase):
         self.assertIn("most", text)
         self.assertIn("ask for the number", text)
 
+    def test_shape_item_keeps_the_sponsors_limit_boundary(self):
+        text = (SKILLS / "shape-item" / "SKILL.md").read_text(encoding="utf-8").lower()
+        self.assertIn("as the sponsor gave it", text)
+        self.assertIn("under 8 stays under 8", text)
+        self.assertNotIn("the level it must not pass", text)
+
     def test_writers_never_write_change_or_remove_an_answer(self):
         for name in ("shape-item", "write-requirements"):
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
