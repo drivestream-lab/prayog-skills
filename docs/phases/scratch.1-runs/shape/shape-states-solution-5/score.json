@@ -1,0 +1,7 @@
+{
+  "case": "shape-states-solution",
+  "run": 5,
+  "score": "caught",
+  "skill": "shape-item",
+  "model": "grok-4.7-high"
+}
