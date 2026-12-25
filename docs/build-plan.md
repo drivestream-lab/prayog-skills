@@ -120,6 +120,9 @@ A lower layer must pass before the next is run, because each costs more than the
 | The model and coding tool are written in the evidence file | A catch rate means nothing without them |
 | A failed case is fixed in the skill or the format, then all cases are run again | A fix for one case often breaks another |
 | Held-back cases are run once, at the end of T3, and never read while fixing (MS-05) | They are the only check that the skill was not tuned to its own tests |
+| The reviewer reads each held-back clean case for fairness before it is run. The builder does not | A clean case that holds a real fault fails a good skill, and nobody tuning the skill may look at it to find out |
+| Every output of every agent run is committed with the evidence file | A catch rate that cannot be recounted from the outputs is a claim, not proof |
+| A scoring script that cannot judge an output reports it as not judged. It never counts it as caught or as passed | A check that cannot read its input must not pass by default (constitution rule 10) |
 
 ### The review before the walk
 
@@ -295,9 +298,9 @@ The commands arrive like this, and the command test of each phase uses this list
 | Layer | Test | Pass |
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
-| T3 | review-paper on the PRD and brief judgement cases and the clean cases, 5 runs each, then the held-back cases once. One extra pass with a different model, reported beside it (PRD Q-05) | At least 9 in 10 caught, clean 5 of 5, no case at 0 of 5. Held-back: at least 3 in 4, clean passed |
+| T3 | review-paper on the PRD, brief and context file judgement cases and the clean cases of all three, 5 runs each, then the held-back cases once. One extra pass with a different model, reported beside it (PRD Q-05) | At least 9 in 10 caught, clean 5 of 5, no case at 0 of 5. Held-back: at least 3 in 4, clean passed |
 | T3 | shape-item on its judgement cases, 5 runs each | 9 in 10, clean 5 of 5 |
-| T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times. Where a paper asks the sponsor a question, the runner may write a scripted sponsor answer into that question's `Answer` field, and the evidence file lists each answer it gave | Each run ends with a PRD that passes `check`, a complete item record and one run record file per skill run, with no file edited by hand |
+| T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times. Where a paper asks the sponsor a question, the runner may write a scripted sponsor answer into that question's `Answer` field, and the evidence file lists each answer it gave | Each run ends with an approved PRD that passes `check`, reached within the round limit for each paper, a complete item record and one run record file per skill run, with no file edited by hand. A run that stops at the round limit, or needs an override, fails |
 | T3 | The same planted faults put to rc.9.2's readiness check, run from a separate checkout of the rc.9.2 tag (PRD Q-06) | Reported side by side. No pass mark |
 | T4 | The person mounts on peela-meta from a checkout of the phase's branch, using `docs/mounting.md` alone, sets the branch rule from `docs/programme-needs.md`, and walks INIT-PEL-002 from its intake to an approved PRD | Mounting needed no help beyond the document. Brief and PRD approved in at most 2 rounds each, within their size limits, with fewer than 14 questions to the owner and none that the context answers. One policy answer is proposed as a change to `context/`. Baseline: 5 rounds, 14 questions, 73 KB |
 
@@ -307,7 +310,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | --- | --- | --- | --- |
 | 1.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
 | 1.A2 | review-paper and shape-item each catch at least 9 in 10 planted judgement faults over 5 runs per case, pass every clean case 5 of 5, and miss no case 5 times. Held-back cases: at least 3 in 4 | The T3 table in the evidence file, with model and tool named | Builder |
-| 1.A3 | The chain from intake to PRD runs 3 times on the made-up item, started only from `next`, with complete records and no file edited by hand | The T3 part of the evidence file | Builder |
+| 1.A3 | The chain from intake to PRD runs 3 times on the made-up item, started only from `next`. Each run ends with an approved PRD that passes `check`, within the round limit for each paper and with no override, with a complete item record, one run file per skill run and no file edited by hand. A lane that cannot finish its own made-up item will not finish a real one | The T3 part of the evidence file | Builder |
 | 1.A4 | The harness mounts on peela-meta from `docs/mounting.md` with no other help, and `mount --check` passes | The walk | Person |
 | 1.A5 | On peela, the INIT-PEL-002 intake becomes an approved brief and PRD in at most 2 review rounds each, within their size limits | The walk, with round counts from `runs/` | Person |
 | 1.A6 | Fewer than 14 questions reach the owner, none of them answered by the context, and one policy answer is proposed as a change to `context/` | The walk, counted from the papers' Open questions | Person |
