@@ -519,7 +519,7 @@ One JSON file per run, written by the command at `runs/<yyyy-mm>/<item>.<time>.<
  "inputs": ["items/INIT-PEL-002/prd.md", "items/INIT-PEL-002/brief.md", "context/"],
  "outcome": "findings", "must_fix": 2, "notes": 1,
  "questions": 0, "answered_from_context": 3, "recommendations_rejected": 0,
- "seconds": 240, "cost": null, "caused_by": null, "role": "reviewer", "override": null}
+ "seconds": null, "cost": null, "caused_by": null, "role": "reviewer", "override": null}
 ```
 
 `inputs` is the list `next` named for the step. The command cannot see what an agent opens, so the record states what the step was given, and the planted tests give a run a folder holding nothing else.
@@ -530,9 +530,13 @@ The five signals and their fields:
 | --- | --- | --- |
 | Later-found fault | `caused_by`: the paper at fault when work is sent back from a later stage | The skill that sends the work back |
 | Rejected recommendation | `recommendations_rejected`: questions of the paper whose answer is not the recommended option | The command, from the paper |
-| Rounds | `round` | The command, from earlier lines for the same paper |
+| Rounds | `round` | The command. See below |
 | Question the context answered | `answered_from_context` | The writing skill |
-| Cost | `seconds`, and `cost` where the coding tool reports it | The skill |
+| Cost | `seconds` and `cost`, each only where the coding tool reports it | The skill |
+
+**What `round` means.** It counts reviews of one paper, not runs. On a review's run it is the `round` in the review's header. On a writer's run it is the round of the review that run leads to: 1 for the first draft, 2 for the fix after a first send-back. On the run that only sets `status = "approved"` it is the round that passed. So a paper approved after one passing review has the rounds 1, 1, 1 on its three runs, and never 3. Counting every run would make O-2, rounds per paper, read higher than what happened.
+
+**`seconds` and `cost` are never estimated.** Both are null unless the coding tool reports the figure to the skill. A skill does not guess how long it ran. In the first chain runs of scratch.1, 16 of 17 records that could be checked claimed more time than had passed on the clock, and a made-up number is worse than none because `learn` would report cost drift from it.
 
 ### 6.5 The programme file
 
