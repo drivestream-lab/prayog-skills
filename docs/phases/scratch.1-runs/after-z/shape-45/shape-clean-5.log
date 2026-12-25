@@ -1,0 +1,3 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I wrote that brief from the intake and programme context. The first check reported 630 words, then 614; after cutting, check printed `pass: no findings from the command's checks`. Status is in-review. Record completed with exit 0.
+
+outcome: pass

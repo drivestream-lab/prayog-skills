@@ -1,0 +1,3 @@
+`prayog next INIT-LIB-001` named write-requirements. Inputs were the brief, the PRD, the PRD review, and programme context. The review verdict was pass, so the only change was PRD status from in-review to approved. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` wrote the run record.
+
+outcome: pass

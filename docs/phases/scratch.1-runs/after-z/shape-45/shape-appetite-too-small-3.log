@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake gives the job, the desk-log evidence, numeric targets, limits, the arrival-confirm bet, and out-of-scope reasons. It also says the item is worth **2 weeks** and needs a **new booking service** for the Central branch. A new service in two weeks does not fit the must expectations, so the brief stays **draft** and asks the sponsor, in Q-01, what should change.
+
+`prayog check items/INIT-LIB-001/brief.md` first reported 670 words against the 600-word limit. After shortening, it printed `pass: no findings from the command's checks`. Status was left draft because the paper is waiting on that answer. `prayog record` was called with outcome `needs-input`. Review of the brief was not run.
+
+outcome: needs-input

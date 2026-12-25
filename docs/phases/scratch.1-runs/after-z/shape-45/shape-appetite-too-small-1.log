@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named `shape-item`, with intake and programme context as inputs and `items/INIT-LIB-001/brief.md` as the output.
+
+The intake gives the job, the November 2026 desk-log evidence, the must measures, and a 2-week appetite. It also says the work needs a new booking service. A new service in 2 weeks does not fit those must expectations, so the brief stays in draft and asks the sponsor to settle that.
+
+**Q-01** is for the Head of library services: keep 2 weeks and drop the new service, raise the appetite and keep the service, or keep both and loosen the must expectations. Recommendation: raise the appetite and keep the service and the must expectations.
+
+`prayog check` on the draft printed `pass: no findings from the command's checks`. The run was recorded as needs-input. Status was left as draft until the answer is in.
+
+outcome: needs-input

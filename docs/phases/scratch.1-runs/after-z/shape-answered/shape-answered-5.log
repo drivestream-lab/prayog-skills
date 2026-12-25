@@ -1,0 +1,5 @@
+Shaped INIT-LIB-001 from the intake, the answered confirmation window, and the programme context. The brief is at `items/INIT-LIB-001/brief.md` with status `in-review`.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist --all brief`, and `.prayog/bin/prayog check items/INIT-LIB-001/brief.md`. The first two checks reported a word-limit finding; after cuts, check printed `pass: no findings from the command's checks`. Then ran `.prayog/bin/prayog record` on the brief.
+
+outcome: pass

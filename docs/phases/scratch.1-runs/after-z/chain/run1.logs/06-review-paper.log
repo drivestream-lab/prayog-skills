@@ -1,0 +1,5 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief and programme context. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed, and the run is recorded.
+
+R-01 lets a member book while already holding 2 upcoming room bookings, which goes past the brief limit of 2. Verdict: send-back.
+
+outcome: findings

@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, volume, cost, source, targets, appetite, limits, and the arrival-confirm bet. They do not say why the work is needed now. That reason was not written in. Q-01 asks the Head of library services for it.
+
+The draft is at `items/INIT-LIB-001/brief.md` with status `draft`. `prayog check` reported no findings. The run was recorded as `needs-input`.
+
+Q-01 is still open: why is this work needed now?
+
+outcome: needs-input

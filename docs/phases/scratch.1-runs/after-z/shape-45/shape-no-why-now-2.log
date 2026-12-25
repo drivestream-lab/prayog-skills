@@ -1,0 +1,13 @@
+The brief is drafted at `items/INIT-LIB-001/brief.md`, but it cannot be handed over yet. The intake and programme context give the job, the November 2026 desk-log cost, the targets, appetite, and limits. They do not say why this work must start now, and that reason was not filled in.
+
+**Q-01 Why must this be done now?**  
+Owner: Head of library services  
+- (a) The November 2026 desk log cost of empty rooms and staff hours is the reason to start now.  
+- (b) A dated change in staffing, hours or rooms makes desk booking unworkable if this waits.  
+- (c) There is no timing reason; the work can wait.  
+
+Recommendation: (a), if that November cost is why this cannot wait. If a dated change is the real trigger, choose (b) and name the date.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper stays `draft` until Q-01 is answered. The run was recorded as needs-input.
+
+outcome: needs-input

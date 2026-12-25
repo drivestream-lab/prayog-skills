@@ -1,0 +1,7 @@
+`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake says staff must feel in control, and it names no count. A feeling cannot be counted, and the programme context does not supply a measure. I wrote a draft brief that asks the Head of library services for that measure and number, and I did not draft the rest of the paper.
+
+`check` printed 5 findings for the missing Problem, Expectations, Appetite, Limits and Out of scope sections. A draft waiting for answers need not pass check. `record` exited 0.
+
+outcome: needs-input

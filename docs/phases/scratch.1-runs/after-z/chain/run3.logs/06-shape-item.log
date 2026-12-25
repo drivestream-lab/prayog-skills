@@ -1,0 +1,5 @@
+`prayog next INIT-LIB-001` named shape-item and listed the intake, brief, brief-review, and `context/`. The review verdict was pass, so the only change was setting the brief status from `in-review` to `approved`.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `prayog record` on that paper then completed with exit 0.
+
+outcome: pass

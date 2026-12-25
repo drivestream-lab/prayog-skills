@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context do not give how often study-room booking is a problem, what it costs, or a source for those facts. The intake also gives no source for the 22% no-show rate or for two desk staff leaving in February. Those were not written in. The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft` and five open questions for the Head of library services.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` exited 1 with four findings: Expectations, Appetite, Limits, and Out of scope are missing. The rest of the brief waits on the answers. The run was recorded.
+
+outcome: needs-input

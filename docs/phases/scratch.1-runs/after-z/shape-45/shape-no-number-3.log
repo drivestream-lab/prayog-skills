@@ -1,0 +1,14 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks that “most” study room bookings be made without staff. That is not a countable target, so the draft brief asks the Head of library services for the share. Other targets in the intake and programme context already have numbers, so those were written in.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. Status stays `draft` until Q-01 is answered. `prayog record` was called on the brief.
+
+**Q-01** What share of study room bookings must be made without staff?  
+Owner: Head of library services  
+(a) at least 50 in 100  
+(b) at least 70 in 100  
+(c) at least 90 in 100  
+Recommendation: (b)
+
+outcome: needs-input

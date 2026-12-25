@@ -1,0 +1,5 @@
+The intake says the event hall, the other branches, and fines for no-shows stay out, and it does not say why. Those reasons are now open questions for the Head of library services on `items/INIT-LIB-001/brief.md`. The rest of the brief is waiting on those answers.
+
+`.prayog/bin/prayog check` reported the five missing sections, which is expected while the draft is waiting. `.prayog/bin/prayog record` wrote the run.
+
+outcome: needs-input

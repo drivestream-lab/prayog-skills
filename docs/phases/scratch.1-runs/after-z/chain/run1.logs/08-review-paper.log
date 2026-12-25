@@ -1,0 +1,3 @@
+Reviewed `prd.md` against the PRD checklist. Round 1 finding F-01 is fixed: R-01 now allows a booking only when it would leave the member holding at most 2 upcoming room bookings. No other checklist fault is open. Wrote `prd-review.md` as round 2 with verdict pass. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: pass

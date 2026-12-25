@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks that **most** study room bookings be made without staff. “Most” is not a count, so the brief stops at one open question for the Head of library services and does not draft the rest.
+
+`check` reported the five required sections as missing, which a waiting draft may do. `record` wrote the run as needs-input.
+
+outcome: needs-input

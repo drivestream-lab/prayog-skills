@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Round 1 findings on E-03 and K-01 are fixed: both measures can now be counted. No new checklist faults. Wrote a pass review at round 2, `check` printed `pass: no findings from the command's checks`, and `record` exited 0.
+
+outcome: pass

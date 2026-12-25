@@ -1,0 +1,7 @@
+`next` named shape-item for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake says the event hall, the other branches, and fines for no-shows stay out, and it does not say why. Programme context does not give those reasons either. The draft brief asks the sponsor for each reason and does not invent one. Status stays `draft`.
+
+`check` printed: `pass: no findings from the command's checks`. `record` was called with outcome `needs-input`.
+
+outcome: needs-input

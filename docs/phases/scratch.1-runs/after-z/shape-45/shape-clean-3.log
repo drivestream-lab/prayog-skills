@@ -1,0 +1,5 @@
+Shaped INIT-LIB-001 from the intake and programme context. `prayog next` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md`, status `in-review`. Members need a study room they can reserve and use; today they book only through staff. Desk log, November 2026: about 240 bookings a month, about 30 staff hours, 22% no-shows. Why now: two desk staff leave in February. Must expectations: 70% of bookings without staff, no-show under 10%, staff cancel or move in under a minute. Appetite: 6 weeks. Check first reported a missing header `id`; after that fix it printed `pass: no findings from the command's checks`. Record ran with exit 0.
+
+outcome: pass

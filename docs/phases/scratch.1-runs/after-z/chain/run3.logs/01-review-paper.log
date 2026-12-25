@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `review-paper`, inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/brief-review.md`.
+
+The brief checklist asked six judgement lines. Two measures cannot really be counted: E-03 never says how a one-minute pass is decided, and K-01 never says what “confirm arrival” is or where it is recorded. The review verdict is send-back.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The first check of the review reported a missing header key `of`; after that fix, `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record items/INIT-LIB-001/brief-review.md` exited 0 and printed nothing.
+
+outcome: findings

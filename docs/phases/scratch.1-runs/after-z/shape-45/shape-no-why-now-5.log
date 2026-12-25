@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, how often it happens, the cost, and the desk log of November 2026 as the source. They do not say why this work must start now, so that reason was not written in. The draft brief asks the Head of library services that question and stays in draft.
+
+`prayog check` on the brief printed `pass: no findings from the command's checks`. The paper is still waiting for that answer, so status was not set to in-review. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

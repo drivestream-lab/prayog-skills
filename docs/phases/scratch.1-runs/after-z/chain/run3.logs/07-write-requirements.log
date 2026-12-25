@@ -1,0 +1,5 @@
+Asked `.prayog/bin/prayog next INIT-LIB-001`. It named write-requirements, inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/prd.md`.
+
+Read those inputs and `.prayog/bin/prayog checklist --all prd`. Wrote the requirements paper. First check refused a bad brief header; after that, check reported missing Who, Can, Expectation, and Affects fields. After the fix, `.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. Then `.prayog/bin/prayog record` on that paper exited 0.
+
+outcome: pass

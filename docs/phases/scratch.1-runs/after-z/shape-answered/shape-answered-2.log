@@ -1,0 +1,11 @@
+Shaped INIT-LIB-001 from the intake, the existing brief, and programme context. The sponsor’s answer on Q-01 (15 minutes after the booking starts) is kept and used in the no-show measure and the arrival-confirmation bet.
+
+The brief is at `items/INIT-LIB-001/brief.md` with status `in-review`.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, `context/`, and output `items/INIT-LIB-001/brief.md`.
+- `.prayog/bin/prayog checklist --all brief` printed the brief checklist.
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported `BRF-M05` (701 words, limit 600). After cutting, it printed `pass: no findings from the command's checks`. A second check after setting status to `in-review` printed the same pass.
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` exited 0 and printed nothing.
+
+outcome: pass

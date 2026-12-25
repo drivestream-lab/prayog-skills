@@ -1,0 +1,3 @@
+`.prayog/bin/prayog next INIT-LIB-001` named write-requirements and listed the brief, the PRD, the PRD review, and programme context. The review verdict was pass, so the only change was setting the PRD status to approved. `.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record items/INIT-LIB-001/prd.md` exited 0.
+
+outcome: pass

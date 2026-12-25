@@ -1,0 +1,10 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is written as a draft. Two answers are still missing, so it is not in review:
+
+- **Q-01** asks the Head of library services for a count that stands for “staff must feel in control.”
+- **Q-02** asks for a source that two desk staff leave in February.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `prayog record` wrote the run as needs-input.
+
+outcome: needs-input

@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context do not give how often members need a study room, what that costs, or a source for those figures. They also give no source for the 22% no-show rate or for two desk staff leaving in February. Those gaps are asked as Q-01 to Q-04. No numbers or sources were invented.
+
+The draft is at `items/INIT-LIB-001/brief.md` with status `draft`. `prayog check` printed `pass: no findings from the command's checks`. The brief is not handed over, because it still has no source. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input
