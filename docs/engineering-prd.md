@@ -463,7 +463,7 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 
 | Rule type | Checks |
 | --- | --- |
-| `header-field` | Named header fields are present, and the header holds no key the format does not define. A key is defined when any rule of the format names it. Each extra key is one finding of this rule's attribute, so a review that carries a `status` or an `id` is reported (decision 045) |
+| `header-field` | Named header fields are present, and the header holds no key the format does not define. A key is defined when the format's `header-field` attribute lists it, and by nothing else: a rule such as `field-when` may name a field of an item, which says nothing about the header. Each extra key is one finding of this rule's attribute, so a review that carries a `status` or an `id` is reported (decision 045) |
 | `header-vocab` | A header field holds one of the listed values |
 | `section-required` | Named sections exist and are not empty. A section the rule does not name is optional |
 | `item-id` | Item ids match the section’s pattern and are not repeated |
