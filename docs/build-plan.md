@@ -119,7 +119,7 @@ A lower layer must pass before the next is run, because each costs more than the
 | A fresh session per run. A reviewing run never sees the case file or the fault's description | A reviewer that has seen the answer proves nothing |
 | A run is given a folder holding only what the skill may read: for a review, the paper, the papers its header names, the context files and the mounted harness | That is all a reviewing skill may read (SK-06) |
 | The model and coding tool are written in the evidence file | A catch rate means nothing without them |
-| A failed case is fixed in the skill or the format, then all cases are run again | A fix for one case often breaks another |
+| A failed case is fixed in the skill or the format, then all cases are run again. While a paper's shape is still changing, short rounds come first: few runs, and a person or the reviewer reads the papers. The full set is run once the papers read well | A fix for one case often breaks another. But a full set run on a paper that is about to change proves nothing about the paper that replaces it |
 | Held-back cases are run once, at the end of T3, and never read while fixing (MS-05) | They are the only check that the skill was not tuned to its own tests |
 | The reviewer reads each held-back clean case for fairness before it is run. The builder does not | A clean case that holds a real fault fails a good skill, and nobody tuning the skill may look at it to find out |
 | Every output of every agent run is committed with the evidence file | A catch rate that cannot be recounted from the outputs is a claim, not proof |
@@ -278,7 +278,7 @@ The commands arrive like this, and the command test of each phase uses this list
 
 **Outcome.** A raw intake becomes an approved brief and an approved PRD. The command says what is next and keeps the item and run records. The harness is mounted on a programme by hand.
 
-**Requirements.** The phase 1 parts of PF-01, PF-05 and PF-08, CM-06, CM-08, CM-09, CM-14, CM-15, FL-09, EX-04, EX-05, the first report of outcome O-8, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
+**Requirements.** The phase 1 parts of PF-01, PF-05 and PF-08, PF-10, CM-06, CM-08, CM-09, CM-14, CM-15, FL-09, EX-04, EX-05, the first report of outcome O-8, SK-01 to SK-07, SK-08 (shape-item, write-requirements, review-paper), FL-01 (brief, PRD), the first measure of outcomes O-2, O-3, O-4 and O-6, CX-01 to CX-06, EX-03 (rounds), AP-01, AP-02, MS-02 to MS-05, MT-01 to MT-06, VR-01, DC-01 to DC-04.
 
 | Step | Build | Test written first |
 | --- | --- | --- |
@@ -295,6 +295,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | 1.10 | The documentation set of PRD section 10, with the two generated documents. `docs/programme-needs.md` states the branch rule: one approving review required | `tests/test_docs.py`: generated copies are current, and every example in `docs/mounting.md` runs |
 | 1.11 | Run the Agent Skills validator on the three skills and fix what it reports | The validator's result is recorded. If it needs a package, it runs outside the suite |
 | 1.12 | Held-back cases for the brief and the PRD on a second made-up item | T2 confirms they pass the command clean |
+| 1.13 | The complete PRD of PF-10, built in short rounds so that people read papers instead of counting runs. The PRD format gains the required field `Otherwise` on a requirement and the judgement attributes the phase 1 review names for PF-10, each with a planted case first, and its size limit becomes 4,000 words. A round is: the new judgement cases once each, two clean PRD cases once each, the chain 3 times, then the reviewer reads the three PRDs as a downstream reader and names what is still silent. The builder fixes the format or the skill and runs the next round. The full sets and the held-back cases run once, at the end, when a round's papers read complete, and the pass marks of 1.A2 and 1.A3 do not change | T2 for each new attribute. The rounds are listed in the evidence file, each with its runs and what the reviewer found |
 
 | Layer | Test | Pass |
 | --- | --- | --- |

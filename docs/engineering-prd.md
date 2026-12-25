@@ -116,6 +116,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | PF-07 | A paper carries the version of the format it was written under | A paper with format 7 is refused when the release has rules only for format 1 | 1 |
 | PF-08 | An item is shaped when its brief passes its format, and by nothing else. The brief states the problem, the expectations each with a measure, the appetite, the limits, the known risks and what is out of scope | A brief with no appetite gives a finding from `check`. In the planted case where the appetite is two weeks and the expectations need a new service, review-paper raises a finding | 1 |
 | PF-09 | Every format says how long its paper is kept: standing, record or working. A record or standing paper never links to a working paper | A test fails if a format of class record names a review in a link rule. After close-item's PR, the item's folder holds no review and every remaining paper still passes `check` | 1 for the key and the test, 5 for the removal |
+| PF-10 | A PRD is complete when nobody downstream has to make a product decision: each point where the product must decide how it behaves is decided in the paper, or named in it as a risk or a question with an owner. Every requirement says what happens otherwise | A PRD whose requirement is silent on what a person sees when its condition does not hold fails `check` when the field is absent, and is sent back by review-paper when the field is empty of meaning. The count of product questions that come back from a later lane is reported per item from scratch.3 | 1 |
 
 ### Command
 
@@ -280,6 +281,7 @@ author = "Product manager"
 - **Who:** A rider who has requested a ride.
 - **Can:** Get a driver allocated without a dispatcher.
 - **Example:** At peak, a request made at 18:05:00 has a driver by 18:05:30.
+- **Otherwise:** With no driver free nearby, the rider is told so and may wait or cancel. With allocation down, a dispatcher assigns by hand.
 - **Expectation:** E-01
 - **Affects:** The rider; the allocated driver; drivers not chosen.
 
@@ -349,6 +351,26 @@ The brief's sections, attributes, size limit, path and place in the flow are in 
 
 ### The PRD and the review
 
+**When a PRD is complete (PF-10).** A PRD is complete when nobody downstream has to make a product decision. Every point where the product must decide how it behaves is either decided in the paper, or named in it as a risk or an open question with an owner. Complete does not mean that everything is known. It means there is no silent gap. What turns up later comes back as a question against one requirement, or becomes a follow-up item.
+
+| A PRD must hold | Because this reader cannot work without it |
+| --- | --- |
+| The outcome with the brief's own numbers, and for each measure the record it is counted from | The sponsor confirming it, and whoever closes the item measuring it |
+| Requirements that together are enough to reach each target | The sponsor: a target no requirement serves is a wish |
+| For each requirement: who, what they can do, an example a person can call pass or fail, and what happens otherwise | The spec writer, who writes acceptance cases without guessing, and the tester |
+| Every decision a user would notice: the states a thing can be in and who moves it, who may see what, what is kept and for how long | The tech lead finding the repos and contracts, and the builder, who must never decide what a user experiences |
+| Every limit of the brief, kept | The sponsor and the reviewer |
+| What is not known, as a risk with its kind or a question with an owner | Every later lane, which then knows the gap is known |
+
+| A PRD must not hold | It belongs to |
+| --- | --- |
+| Repos, services, tables, technologies, contracts between services | The impact, design and contract papers of the solution lane |
+| How the work is split, ordered or estimated | The specs and the plan |
+| The exact wording of a screen or message, unless the sponsor decided it | The spec |
+| The history of how each decision was reached, or a copy of itself in another form | Nowhere. The answers stay in Open questions, and git holds the history |
+
+`Otherwise` is the field that carries most of this. The reviewer reads it as a spec writer would, against a fixed list of situations: the condition is not met, the person is not allowed, it is done twice or by two people at once, something it depends on is not there, it is undone. Each is decided, does not apply, or is named as a risk. Which attributes check this is in the format, and nowhere else (decision 048).
+
 The PRD's sections, attributes, size limit, path and place in the flow are in `formats/prd.toml`. A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
 
 The review's sections, attributes, size limit, path and place in the flow are in `formats/review.toml`. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status. A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
@@ -382,7 +404,7 @@ Appetite and size are different things. Size is how large the work is, and the c
 paper = "prd"
 version = 1
 path = "items/{id}/prd.md"
-max_words = 2500
+max_words = 4000
 
 [[section]]
 key = "requirements"
