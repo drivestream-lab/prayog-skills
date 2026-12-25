@@ -115,6 +115,7 @@ A lower layer must pass before the next is run, because each costs more than the
 
 | Rule | Why |
 | --- | --- |
+| Every agent run works in a folder where the harness was placed by `mount`, and the runner puts no `prayog` on `PATH`. The run's log must show the mounted command's release | On peela nobody sets `PATH`. A test that does hides whether a skill can reach the command at all, and lets an agent run some other copy |
 | A fresh session per run. A reviewing run never sees the case file or the fault's description | A reviewer that has seen the answer proves nothing |
 | A run is given a folder holding only what the skill may read: for a review, the paper, the papers its header names, the context files and the mounted harness | That is all a reviewing skill may read (SK-06) |
 | The model and coding tool are written in the evidence file | A catch rate means nothing without them |

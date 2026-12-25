@@ -142,7 +142,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
 | SK-01 | Each skill is a folder with a `SKILL.md` that passes the Agent Skills validator | The validator reports no error for all skills | 1 |
-| SK-02 | A skill never names a path, an attribute, a server or `gh`. It asks the command or names a capability | A test fails if any `SKILL.md` contains `gh`, an attribute id or a paper path | 1 |
+| SK-02 | A skill never names the path of a paper, an attribute, a server or `gh`. It asks the command or names a capability. It calls the command as `.prayog/bin/prayog`, the one path a skill may hold | A test fails if any `SKILL.md` contains `gh`, an attribute id, a paper path, or the word `prayog` used as a command in any form other than `.prayog/bin/prayog` | 1 |
 | SK-03 | A skill is at most 120 lines | The test suite checks the length of every `SKILL.md` | 1 |
 | SK-04 | Every skill tells its user to end the run with one line: `outcome:` and pass, findings, needs-input or failed. The skill's own text does not end with a fixed outcome | The runner reads the last line of a run and finds one of the four words | 1 |
 | SK-05 | A writing skill runs `prayog check` on its paper before handing over | A PRD handed to review never has a command finding | 1 |
@@ -456,7 +456,7 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 
 | Rule type | Checks |
 | --- | --- |
-| `header-field` | Named header fields are present, and the header holds no key the format does not define. A key is defined when any rule of the format names it. Each extra key is one finding of this rule's attribute, so a review that carries a `status` or an `id` is reported (decision 045) |
+| `header-field` | Named header fields are present, and the header holds no key the format does not define. A key is defined when the format's `header-field` attribute lists it, and by nothing else: a rule such as `field-when` may name a field of an item, which says nothing about the header. Each extra key is one finding of this rule's attribute, so a review that carries a `status` or an `id` is reported (decision 045) |
 | `header-vocab` | A header field holds one of the listed values |
 | `section-required` | Named sections exist and are not empty. A section the rule does not name is optional |
 | `item-id` | Item ids match the section’s pattern and are not repeated |
@@ -821,6 +821,8 @@ Peela today mounts rc.9.2 as a git submodule plus three hand-kept copies of the 
   context/                # created empty if absent
   runs/                   # created empty if absent
 ```
+
+**How a skill reaches the command.** Every skill calls the command by its mounted path from the root of the repo, `.prayog/bin/prayog next`, never by the plain name `prayog`. `mount` places it at that path in every repo and for every role, so the line is true wherever a skill runs: a person's shell, a coding tool's shell, a cloud agent and GitHub Actions. Nothing is put on `PATH`, nothing is installed on the machine, and `mount` writes no line into a file the programme owns. The plain name is unsafe, not only missing: in the agent tests of scratch.1 the agents found an older `prayog` and reported that `check` passed on reviews the mounted command rejects. This document and the other documents still write `prayog next` for short when they describe a command. A skill, a workflow and the mounting guide write the full path (decision 046).
 
 There is one copy of the skills, not one per tool. Claude Code reads `.claude/skills/`, and Cursor’s documentation says it reads that folder too, beside its own. A programme on another tool passes `--skills-dir`.
 
