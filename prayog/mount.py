@@ -79,6 +79,11 @@ def place(repo: Path, role: str, skills_dir: str, dry: bool, as_json: bool) -> i
             raise Unreadable("no-file", f"{src} is not in this release")
         state = "add" if not target.exists() else ("keep" if target.read_bytes() == source.read_bytes() else "change")
         actions.append({"path": dest, "action": state})
+    new_paths = {dest for _, dest in planned}
+    old_paths = _old_paths(repo)
+    dropped = [path for path in old_paths if path not in new_paths]
+    for path in dropped:
+        actions.append({"path": path, "action": "remove"})
     extras = _folders(role)
     if role == "meta" and not (repo / "prayog.toml").exists():
         actions.append({"path": "prayog.toml", "action": "add"})
@@ -90,6 +95,10 @@ def place(repo: Path, role: str, skills_dir: str, dry: bool, as_json: bool) -> i
             for row in actions:
                 print(f"{row['action']} {row['path']}")
         return 0
+    for path in dropped:
+        target = repo / path
+        if target.is_file():
+            target.unlink()
     for src, dest in planned:
         _write(repo / dest, (ROOT / src).read_bytes())
         if dest.endswith("bin/prayog"):
@@ -119,12 +128,28 @@ def place(repo: Path, role: str, skills_dir: str, dry: bool, as_json: bool) -> i
     return 0
 
 
+def _old_paths(repo: Path) -> list[str]:
+    path = repo / ".prayog" / "mount.json"
+    if not path.is_file():
+        return []
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    rows = record.get("files") if isinstance(record, dict) else None
+    if not isinstance(rows, list):
+        return []
+    return [row["path"] for row in rows if isinstance(row, dict) and "path" in row]
+
+
 def check(repo: Path, as_json: bool) -> int:
     path = repo / ".prayog" / "mount.json"
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as err:
         raise Unreadable("no-file", f"cannot read the mount record: {err}") from err
+    if not isinstance(record, dict) or not isinstance(record.get("files"), list) or "release" not in record:
+        raise Unreadable("bad-header", "the mount record is not a complete record")
     findings = []
     for row in record.get("files", []):
         target = repo / row["path"]

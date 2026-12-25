@@ -7,6 +7,10 @@ description: Write the requirements paper from an approved brief. Use when next 
 
 Start by asking `prayog next` for the item. Do only the step it names. Read only the inputs it lists.
 
+If the inputs include a review of this paper and a must-fix finding is still open, fix the paper from those findings. Set Status to fixed on each finding you dealt with, and change nothing else in the review.
+
+If the inputs include a review whose verdict is pass, change only the status to approved, run `prayog check`, and call `prayog record`.
+
 Ask `prayog checklist` with `--all` for the kind of paper next named.
 
 If a question only a person can answer is still open, write a draft that holds the header and the open questions, and stop. Each question has an owner, two to four options and a recommendation. Ask every question together. Do not ask what the brief or the programme context already answers. A wording question is never put to a person. A draft need not pass check. End with needs-input.

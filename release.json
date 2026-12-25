@@ -32,6 +32,7 @@
     "skills/write-requirements/SKILL.md",
     "skills/review-paper/SKILL.md",
     "workflows/prayog-check.yml",
+    "workflows/pr_check.py",
     "examples/prayog.toml"
   ]
 }

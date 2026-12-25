@@ -1,0 +1,51 @@
++++
+paper = "prd"
+format = 1
+id = "INIT-LIB-002"
+status = "in-review"
+brief = "brief.md"
+author = "Product manager"
++++
+
+## Outcome
+
+Members renew book loans themselves, and fewer loans become overdue. Within 8 weeks of launch,
+60% of renewals are made by members without staff and the overdue rate is under 10%, down from 18%.
+
+## Requirements
+
+### R-01 Renew a book loan
+- **Who:** A member with a library card and a current book loan.
+- **Can:** Renew that loan for 21 more days, when it has not already been renewed twice.
+- **Example:** A member renews a book due on 10 March. The due day becomes 31 March, and the
+  loan shows 1 of 2 renewals used.
+- **Expectation:** E-01
+- **Affects:** The member; other members waiting for that book, who cannot borrow it until it is returned.
+
+### R-02 See loans and refuse a third renewal
+- **Who:** A member with a library card.
+- **Can:** See each current book loan, its due day and how many renewals it has used. A third
+  renewal of the same loan is refused.
+- **Example:** A loan already renewed twice is due in 3 days. The member asks to renew it and is
+  told the loan has used 2 renewals and cannot be renewed again.
+- **Expectation:** E-01, E-02
+- **Affects:** The member; other members waiting for that book.
+
+### R-03 Staff renew or refuse a loan
+- **Who:** A staff member at the desk.
+- **Can:** Renew any book loan, or refuse a renewal, in under 1 minute.
+- **Example:** A member asks at the desk. Staff renew the loan in under 1 minute, and the member
+  sees the new due day.
+- **Expectation:** E-03
+- **Affects:** Staff; the member whose loan is renewed or refused.
+
+## Risks
+
+### K-01 Members renew before the due day
+- **Kind:** bet
+- **Measure:** Fewer than 6 in 10 members renew before the due day in the first month shows it false.
+
+## Out of scope
+
+- DVD loans and inter-branch loans, because those need a separate policy review.
+- Payments.

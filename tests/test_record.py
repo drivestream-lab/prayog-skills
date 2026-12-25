@@ -117,7 +117,177 @@ class RecordWrites(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(code, 0)
         data = json.loads(out.getvalue())
-        self.assertEqual(data["skill"], "review-paper")
+        self.assertEqual(data["skill"], "write-requirements")
+
+    def test_an_override_on_the_brief_does_not_reopen_the_prd(self):
+        brief = self.prd.parent / "brief.md"
+        (self.prd.parent / "brief-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 2\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Appetite\n- **Attribute:** BRF-J05\n"
+            "- **Weight:** must fix\n- **Quote:** \"6 weeks\"\n- **Why:** Too small.\n"
+            "- **Status:** open\n",
+            encoding="utf-8",
+        )
+        text = brief.read_text().replace('status = "approved"', 'status = "in-review"')
+        brief.write_text(text, encoding="utf-8")
+        (self.prd.parent / "prd.md").unlink()
+        code, err = self.run_record(["record", str(brief), "--override", "one more brief round"])
+        self.assertEqual(code, 0, err)
+        (self.prd.parent / "prd.md").write_text(
+            (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(), encoding="utf-8",
+        )
+        (self.prd.parent / "prd-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
+            "- **Status:** open\n",
+            encoding="utf-8",
+        )
+        brief.write_text(
+            brief.read_text().replace('status = "in-review"', 'status = "approved"'),
+            encoding="utf-8",
+        )
+        out = io.StringIO()
+        cwd = Path.cwd()
+        try:
+            os.chdir(self.root)
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                code = main(["next", "INIT-LIB-001", "--json"])
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0)
+        data = json.loads(out.getvalue())
+        self.assertEqual(data["stopped"], "review_rounds")
+
+    def test_the_first_run_of_a_second_item_is_round_one(self):
+        other = self.root / "items" / "INIT-LIB-002"
+        other.mkdir()
+        shutil.copy(self.prd.parent / "brief.md", other / "brief.md")
+        text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text()
+        text = text.replace("INIT-LIB-001", "INIT-LIB-002")
+        (other / "prd.md").write_text(text, encoding="utf-8")
+        self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        code, err = self.run_record(["record", str(other / "prd.md")], json.dumps(STDIN))
+        self.assertEqual(code, 0, err)
+        rounds = []
+        for path in (self.root / "runs").rglob("*.json"):
+            data = json.loads(path.read_text())
+            if data.get("item") == "INIT-LIB-002":
+                rounds.append(data["round"])
+        self.assertEqual(rounds, [1])
+
+    def test_an_unknown_outcome_is_refused(self):
+        bad = dict(STDIN)
+        bad["outcome"] = "banana"
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_empty_override_is_refused(self):
+        code, err = self.run_record(["record", str(self.prd), "--override", ""])
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_stdin_that_is_not_an_object_is_refused(self):
+        code, err = self.run_record(["record", str(self.prd)], "3")
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_a_paper_outside_the_repo_is_refused(self):
+        outside = Path(self.tmp.name).parent / "outside-prd.md"
+        try:
+            outside.write_text(self.prd.read_text(), encoding="utf-8")
+            code, err = self.run_record(["record", str(outside)], json.dumps(STDIN))
+            self.assertEqual(code, 2)
+            self.assertIn("refused", err)
+        finally:
+            if outside.exists():
+                outside.unlink()
+
+    def test_record_json_prints_the_run_path(self):
+        out, err = io.StringIO(), io.StringIO()
+        cwd = Path.cwd()
+        try:
+            os.chdir(self.root)
+            with redirect_stdout(out), redirect_stderr(err):
+                sys.stdin = io.StringIO(json.dumps(STDIN))
+                try:
+                    code = main(["record", str(self.prd), "--json"])
+                finally:
+                    sys.stdin = sys.__stdin__
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0, err.getvalue())
+        data = json.loads(out.getvalue())
+        self.assertIn("path", data)
+
+    def test_a_rejected_recommendation_is_counted_by_option_letter(self):
+        text = self.prd.read_text()
+        if "## Open questions" not in text:
+            text += (
+                "\n## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+                "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a) Two.\n"
+                "- **Answer:** (b) Three.\n"
+            )
+        else:
+            text = text.replace("- **Answer:**", "- **Answer:** (b) other. Old:")
+        self.prd.write_text(text, encoding="utf-8")
+        # Use a draft-like paper that check need not pass; record only reads.
+        paper = self.prd.parent / "prd.md"
+        paper.write_text(
+            '+++\npaper = "prd"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
+            'brief = "brief.md"\nauthor = "Product manager"\n+++\n\n'
+            "## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+            "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a) Two.\n"
+            "- **Answer:** (b) Three.\n",
+            encoding="utf-8",
+        )
+        code, err = self.run_record(["record", str(paper)], json.dumps(STDIN))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertEqual(data["recommendations_rejected"], 1)
+
+    def test_the_run_record_holds_the_prd_shape(self):
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        for key in (
+            "at", "skill", "release", "model", "actor", "environment", "item", "repo",
+            "paper", "round", "inputs", "outcome", "must_fix", "notes", "questions",
+            "answered_from_context", "recommendations_rejected", "seconds", "cost",
+            "caused_by", "role", "override",
+        ):
+            self.assertIn(key, data)
+        self.assertEqual(data["role"], "product")
+        self.assertEqual(data["release"], "4.0.0-scratch.1")
+        self.assertEqual(data["round"], 1)
+        self.assertTrue(any("brief.md" in p for p in data["inputs"]))
+        item = json.loads((self.root / "items" / "INIT-LIB-001" / "record" / "item.json").read_text())
+        self.assertEqual(item["id"], "INIT-LIB-001")
+        self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        again = json.loads((self.root / "items" / "INIT-LIB-001" / "record" / "item.json").read_text())
+        self.assertEqual(again, item)
+
+    def test_a_review_writes_no_item_record_file(self):
+        review = self.prd.parent / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        payload = dict(STDIN)
+        payload["skill"] = "review-paper"
+        code, err = self.run_record(["record", str(review)], json.dumps(payload))
+        self.assertEqual(code, 0, err)
+        rec = self.root / "items" / "INIT-LIB-001" / "record"
+        if rec.exists():
+            names = {p.name for p in rec.glob("*.json")}
+            self.assertFalse(any("review" in n for n in names))
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertEqual(data["role"], "reviewer")
+        self.assertTrue(any("brief.md" in p for p in data["inputs"]))
 
 
 if __name__ == "__main__":

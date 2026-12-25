@@ -7,6 +7,10 @@ description: Turn a raw intake into a brief. Use when next names this skill. Nev
 
 Start by asking `prayog next` for the item. Do only the step it names. Read only the inputs it lists.
 
+If the inputs include a review of this paper and a must-fix finding is still open, fix the paper from those findings. Set Status to fixed on each finding you dealt with, and change nothing else in the review.
+
+If the inputs include a review whose verdict is pass, change only the status to approved, run `prayog check`, and call `prayog record`.
+
 Every item is full until a later release says otherwise. Do not judge size.
 
 Ask `prayog checklist` with `--all` for the kind of paper next named. Write the paper so that every line of that list can pass.

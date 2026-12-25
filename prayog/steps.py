@@ -47,19 +47,31 @@ def standing_folder(all_fmts: list[dict]) -> str:
     return ""
 
 
+def review_path(paper: Path, about: dict) -> Path:
+    return paper.parent / fill(about["path"], of=paper.stem)
+
+
 def inputs_for(fmt: dict, root: Path, item: str | None, paper: Path | None, all_fmts: list[dict]) -> list[str]:
     found: list[str] = []
     by_name = {f["paper"]: f for f in all_fmts}
+    root = root.resolve()
     if fmt.get("per") == "paper" and paper is not None:
-        found.append(str(paper.resolve().relative_to(root.resolve())))
+        found.append(str(paper.resolve().relative_to(root)))
         header = header_of(paper) or {}
-        for key, value in header.items():
-            if key in ("paper", "format", "id", "status", "topic", "of", "round", "verdict", "author", "reviewer", "sponsor"):
-                continue
+        for value in header.values():
             if isinstance(value, str) and value.endswith(".md"):
                 linked = (paper.parent / value).resolve()
                 if linked.is_file():
-                    found.append(str(linked.relative_to(root.resolve())))
+                    found.append(str(linked.relative_to(root)))
+        reviewed = formats.load(header.get("paper") or "")
+        for name in reviewed.get("after") or []:
+            other = by_name.get(name)
+            item_id = header.get("id")
+            if other and item_id:
+                linked = root / paper_path(other, item=item_id)
+                rel = paper_path(other, item=item_id)
+                if linked.is_file() and rel not in found:
+                    found.append(rel)
         folder = standing_folder(all_fmts)
         if folder:
             found.append(folder)
@@ -70,6 +82,15 @@ def inputs_for(fmt: dict, root: Path, item: str | None, paper: Path | None, all_
             found.append(paper_path(other, item=item))
     if fmt.get("starts_from") and item:
         found.append(fill(fmt["starts_from"], id=item))
+    if item:
+        own = root / paper_path(fmt, item=item)
+        if own.is_file():
+            found.append(paper_path(fmt, item=item))
+            about = about_format(all_fmts)
+            if about:
+                written = review_path(own, about)
+                if written.is_file():
+                    found.append(str(written.resolve().relative_to(root)))
     folder = standing_folder(all_fmts)
     if folder:
         found.append(folder)

@@ -47,12 +47,23 @@ def _people(roles: dict, name: str) -> list[str]:
 
 
 def _independence(roles: dict, path: Path) -> None:
+    from prayog import steps
+
+    all_fmts = steps.load_all()
+    writer_roles = []
+    for fmt in steps.writer_formats(all_fmts):
+        role = fmt.get("role")
+        if role and role not in writer_roles:
+            writer_roles.append(role)
     writers = []
-    for name in ROLE_KEYS:
-        if name in ("approver", "sponsor"):
-            continue
-        writers.extend(_people(roles, name))
-    reviewers = _people(roles, "reviewer")
+    for name in writer_roles:
+        people = _people(roles, name)
+        if not people:
+            raise Unreadable("bad-programme-file", f"{path}: roles.{name} has no writer")
+        writers.extend(people)
+    about = steps.about_format(all_fmts)
+    reviewer_role = about["role"] if about else "reviewer"
+    reviewers = _people(roles, reviewer_role)
     approvers = [a for a in _people(roles, "approver") if a != "agent"]
     if not writers or not reviewers or not approvers:
         raise Unreadable("bad-programme-file", f"{path}: roles cannot fill writer, reviewer and approver")

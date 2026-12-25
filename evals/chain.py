@@ -1,0 +1,170 @@
+"""Run the product-lane chain from intake, started only from next.
+
+    python3 evals/chain.py <out-dir> <model>
+
+The runner may write a scripted sponsor answer into a question's Answer field.
+It does not edit any other paper text. It lists each answer it gave.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+ITEM = "INIT-LIB-001"
+INTAKE = (HERE / "shape" / "base" / "items" / ITEM / "intake.md").read_text(encoding="utf-8")
+CONTEXT = (HERE / "shape" / "base" / "context" / "programme.md").read_text(encoding="utf-8")
+PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
+REC = re.compile(r"\*\*Recommendation:\*\*\s*(.+)")
+QHEAD = re.compile(r"^### (Q-\d+)\b")
+
+
+def prayog(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    env = os.environ.copy()
+    env["PATH"] = str(cwd / ".prayog" / "bin") + os.pathsep + env.get("PATH", "")
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return subprocess.run(
+        ["prayog", *args], cwd=cwd, capture_output=True, text=True, env=env,
+    )
+
+
+def prepare(out: Path) -> None:
+    if out.exists():
+        subprocess.run(["rm", "-rf", str(out)], check=True)
+    out.mkdir(parents=True)
+    (out / "items" / ITEM).mkdir(parents=True)
+    (out / "context").mkdir()
+    (out / "runs").mkdir()
+    (out / "items" / ITEM / "intake.md").write_text(INTAKE, encoding="utf-8")
+    (out / "context" / "programme.md").write_text(CONTEXT, encoding="utf-8")
+    (out / "prayog.toml").write_text(PROGRAMME, encoding="utf-8")
+    subprocess.run(["git", "init"], cwd=out, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "chain"], cwd=out, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "chain@example.com"], cwd=out, check=True, capture_output=True)
+    code = subprocess.run(
+        [str(ROOT / "bin" / "prayog"), "mount", str(out), "--role", "meta"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    if code.returncode != 0:
+        raise SystemExit(code.stderr or code.stdout)
+
+
+def fill_answers(paper: Path) -> list[str]:
+    text = paper.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    answers = []
+    current = None
+    rec = None
+    out = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        head = QHEAD.match(line)
+        if head:
+            current = head.group(1)
+            rec = None
+        match = REC.search(line)
+        if match and current:
+            rec = match.group(1).strip()
+        if current and rec and line.startswith("- **Answer:**"):
+            i += 1
+            continue
+        out.append(line)
+        if current and rec and line.startswith("- **Recommendation:**"):
+            nxt = lines[i + 1] if i + 1 < len(lines) else ""
+            if not nxt.startswith("- **Answer:**"):
+                out.append(f"- **Answer:** {rec}")
+                answers.append(f"{paper.name} {current}: {rec}")
+                rec = None
+        i += 1
+    paper.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return answers
+
+
+def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) -> None:
+    prompt = (
+        f"Use the skill {skill}. Start by asking prayog next {ITEM}. "
+        "Read only the inputs it names. Write the output it names. "
+        "Then run prayog check, fix findings, and call prayog record. "
+        "End with one line: outcome: and pass, findings, needs-input or failed."
+    )
+    env = os.environ.copy()
+    env["PATH"] = str(cwd / ".prayog" / "bin") + os.pathsep + env.get("PATH", "")
+    target = cwd / output if output else None
+    before = target.stat().st_mtime if target and target.is_file() else None
+    with log.open("w") as fh:
+        proc = subprocess.Popen(
+            ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt],
+            cwd=cwd, stdin=subprocess.DEVNULL, stdout=fh, stderr=subprocess.STDOUT, env=env,
+        )
+        deadline = time.time() + 600
+        last = None
+        stable = 0
+        while time.time() < deadline:
+            time.sleep(5)
+            snap = tuple(sorted((p.name, p.stat().st_mtime) for p in cwd.rglob("*") if p.is_file()))
+            if snap == last:
+                stable += 1
+            else:
+                stable = 0
+                last = snap
+            if proc.poll() is not None:
+                return
+            wrote = bool(
+                target and target.is_file()
+                and (before is None or target.stat().st_mtime != before)
+            )
+            if stable >= 6 and wrote:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                return
+        proc.kill()
+
+
+def run(out: Path, model: str) -> dict:
+    prepare(out)
+    answers = []
+    steps = []
+    logs = out.parent / f"{out.name}.logs"
+    logs.mkdir(exist_ok=True)
+    for n in range(20):
+        nxt = prayog(out, "next", ITEM, "--json")
+        if nxt.returncode != 0:
+            return {"ok": False, "reason": nxt.stderr or nxt.stdout, "answers": answers, "steps": steps}
+        data = json.loads(nxt.stdout)
+        if data.get("waiting_for_answers"):
+            paper = out / data["output"]
+            answers.extend(fill_answers(paper))
+            continue
+        if data.get("stopped"):
+            return {"ok": False, "reason": data["stopped"], "answers": answers, "steps": steps}
+        if not data.get("skill"):
+            prd = out / "items" / ITEM / "prd.md"
+            check = prayog(out, "check", str(prd)) if prd.is_file() else None
+            runs = list((out / "runs").rglob("*.json"))
+            return {
+                "ok": bool(prd.is_file() and check and check.returncode == 0),
+                "answers": answers,
+                "steps": steps,
+                "runs": len(runs),
+                "prd_status": None,
+            }
+        skill = data["skill"]
+        steps.append(skill)
+        run_agent(out, skill, model, logs / f"{n:02d}-{skill}.log", data.get("output"))
+    return {"ok": False, "reason": "too many steps", "answers": answers, "steps": steps}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit(__doc__)
+    print(json.dumps(run(Path(sys.argv[1]), sys.argv[2]), indent=2))

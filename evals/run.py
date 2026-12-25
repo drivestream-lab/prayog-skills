@@ -24,17 +24,17 @@ PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
 
 PROMPTS = {
     "review-paper": (
-        "You are reviewing one paper. Start by asking prayog next. "
+        "Use the skill review-paper. You are reviewing one paper. Start by asking prayog next. "
         "Read only the inputs it names. Write the review next names as the output. "
         "Do not open any file that is not an input. End with one line: outcome: and pass, findings, needs-input or failed."
     ),
     "shape-item": (
-        "You are shaping one item. Start by asking prayog next. "
+        "Use the skill shape-item. You are shaping one item. Start by asking prayog next. "
         "Read only the inputs it names. Write the brief next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),
     "write-requirements": (
-        "You are writing requirements. Start by asking prayog next. "
+        "Use the skill write-requirements. You are writing requirements. Start by asking prayog next. "
         "Read only the inputs it names. Write the paper next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),
@@ -59,7 +59,8 @@ def prepare(case_path: Path, out: Path, skill: str) -> dict:
     prompt = PROMPTS[skill]
     (out / "PROMPT.txt").write_text(prompt + "\n", encoding="utf-8")
     meta = {"skill": skill, "case": str(case_path), "prompt": prompt}
-    (out / "run.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    sidecar = out.parent / f"{out.name}.run.json"
+    sidecar.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     return meta
 
 

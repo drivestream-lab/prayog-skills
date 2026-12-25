@@ -37,12 +37,32 @@ approver = ["ravi"]
 review_rounds = 2
 '''
 
+REVIEWER_LIST = '''
+programme = "LIB"
+release = "4.0.0-scratch.1"
+[roles]
+sponsor = ["asha"]
+product = ["ravi"]
+reviewer = ["agent"]
+approver = ["ravi"]
+[limits]
+review_rounds = 2
+'''
+
 
 class ProgrammeFile(unittest.TestCase):
     def test_one_person_as_only_writer_and_approver_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "prayog.toml").write_text(ONE, encoding="utf-8")
+            with self.assertRaises(Unreadable) as caught:
+                programme.load(root)
+            self.assertEqual(caught.exception.code, "bad-programme-file")
+
+    def test_reviewer_agent_does_not_make_the_approver_a_writer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(REVIEWER_LIST, encoding="utf-8")
             with self.assertRaises(Unreadable) as caught:
                 programme.load(root)
             self.assertEqual(caught.exception.code, "bad-programme-file")

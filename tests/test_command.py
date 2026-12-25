@@ -122,7 +122,7 @@ class CommandList(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fake = Path(tmp) / "python3"
             fake.write_text(
-                "#!/usr/bin/env python3\n"
+                f"#!{sys.executable}\n"
                 "import os, sys\n"
                 "if sys.argv[1:2] == ['-c'] and 'version_info' in sys.argv[2]:\n"
                 "    raise SystemExit(1)\n"

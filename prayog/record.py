@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -14,6 +15,8 @@ NEEDED = (
     "skill", "model", "outcome", "must_fix", "notes", "questions",
     "answered_from_context", "seconds", "cost", "caused_by",
 )
+OUTCOMES = ("pass", "findings", "needs-input", "failed")
+LETTER = re.compile(r"\(([a-z])\)", re.I)
 
 
 def _actor(root: Path) -> str:
@@ -50,13 +53,21 @@ def _item_and_topic(paper, root: Path) -> tuple[str | None, str | None, Path]:
     return header.get("id"), header.get("topic"), paper.path
 
 
+def _letter(text: str) -> str | None:
+    match = LETTER.search(text or "")
+    return match.group(1).lower() if match else None
+
+
 def _recommendations_rejected(paper) -> int:
     count = 0
     for section in paper.sections.values():
         for item in section.items:
             answer = item.fields.get("Answer", "")
             rec = item.fields.get("Recommendation", "")
-            if answer and rec and not answer.startswith(rec[:3]):
+            if not answer or not rec:
+                continue
+            left, right = _letter(answer), _letter(rec)
+            if left and right and left != right:
                 count += 1
     return count
 
@@ -66,13 +77,16 @@ def _round_for(root: Path, paper_name: str, item: str | None, topic: str | None)
     if not runs.is_dir():
         return 1
     seen = 0
-    key = item or topic
     for path in runs.rglob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if data.get("paper") == paper_name and (data.get("item") == item or data.get("topic") == topic):
+        if data.get("paper") != paper_name:
+            continue
+        if item is not None and data.get("item") == item:
+            seen += 1
+        elif item is None and topic is not None and data.get("topic") == topic:
             seen += 1
     return seen + 1
 
@@ -141,27 +155,44 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     return path
 
 
-def run(paper: str, override: str | None) -> int:
+def run(paper: str, override: str | None, as_json: bool = False) -> int:
     try:
-        root = programme.find_root()
+        root = programme.find_root().resolve()
         path = Path(paper)
         if not path.is_file():
             path = root / paper
         path = path.resolve()
-        root = root.resolve()
-        if override:
-            write(root, path, None, override)
-            return 0
-        raw = sys.stdin.read()
         try:
-            given = json.loads(raw)
-        except json.JSONDecodeError as err:
-            raise Unreadable("bad-header", f"standard input is not JSON ({err})") from err
-        for key in NEEDED:
-            if key not in given:
-                raise Unreadable("bad-header", f"standard input has no {key!r}")
-        write(root, path, given, None)
+            path.relative_to(root)
+        except ValueError as err:
+            raise Unreadable("no-file", f"{paper} is outside this repo") from err
+        if not path.is_file():
+            raise Unreadable("no-file", f"{paper} is not there")
+        if override is not None:
+            if not str(override).strip():
+                raise Unreadable("bad-header", "an override needs a reason")
+            written = write(root, path, None, override)
+        else:
+            raw = sys.stdin.read()
+            try:
+                given = json.loads(raw)
+            except json.JSONDecodeError as err:
+                raise Unreadable("bad-header", f"standard input is not JSON ({err})") from err
+            if not isinstance(given, dict):
+                raise Unreadable("bad-header", "standard input is not a JSON object")
+            for key in NEEDED:
+                if key not in given:
+                    raise Unreadable("bad-header", f"standard input has no {key!r}")
+            if given.get("outcome") not in OUTCOMES:
+                raise Unreadable("bad-header", "outcome must be pass, findings, needs-input or failed")
+            written = write(root, path, given, None)
+        rel = str(written.relative_to(root))
+        if as_json:
+            print(json.dumps({"path": rel}))
         return 0
     except Unreadable as err:
-        print(f"refused: {err.code}: {err.message}", file=sys.stderr)
+        if as_json:
+            print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
+        else:
+            print(f"refused: {err.code}: {err.message}", file=sys.stderr)
         return 2

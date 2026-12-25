@@ -131,6 +131,75 @@ class MountByRole(unittest.TestCase):
             self.assertTrue((repo / "skills" / "shape-item" / "SKILL.md").is_file())
             self.assertFalse((repo / ".claude" / "skills").exists())
 
+    def test_an_empty_mount_record_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lib-meta"
+            repo.mkdir()
+            self.assertEqual(run_mount(["mount", str(repo), "--role", "meta"])[0], 0)
+            (repo / ".prayog" / "mount.json").write_text("{}\n", encoding="utf-8")
+            cwd = Path.cwd()
+            try:
+                os.chdir(repo)
+                code, out, err = run_mount(["mount", "--check"])
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(code, 2)
+            self.assertIn("refused", err + out)
+
+    def test_a_missing_mounted_file_fails_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lib-meta"
+            repo.mkdir()
+            self.assertEqual(run_mount(["mount", str(repo), "--role", "meta"])[0], 0)
+            (repo / ".prayog" / "formats" / "brief.toml").unlink()
+            cwd = Path.cwd()
+            try:
+                os.chdir(repo)
+                code, out, err = run_mount(["mount", "--check"])
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(code, 1)
+            self.assertIn("brief.toml", out + err)
+
+    def test_a_later_mount_removes_a_file_the_release_dropped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lib-meta"
+            repo.mkdir()
+            self.assertEqual(run_mount(["mount", str(repo), "--role", "meta"])[0], 0)
+            leftover = repo / ".claude" / "skills" / "shape-item" / "SKILL.md"
+            self.assertTrue(leftover.is_file())
+            record = json.loads((repo / ".prayog" / "mount.json").read_text())
+            record["files"] = [row for row in record["files"] if "shape-item" not in row["path"]]
+            # Pretend the previous release listed a file this release does not.
+            ghost = repo / ".prayog" / "old-skill.md"
+            ghost.write_text("gone\n", encoding="utf-8")
+            record["files"].append({"path": ".prayog/old-skill.md", "sha256": "00"})
+            (repo / ".prayog" / "mount.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            code, out, err = run_mount(["mount", str(repo), "--role", "meta", "--dry-run"])
+            self.assertEqual(code, 0, err)
+            self.assertIn("remove", out)
+            self.assertIn("old-skill.md", out)
+            self.assertEqual(run_mount(["mount", str(repo), "--role", "meta"])[0], 0)
+            self.assertFalse(ghost.exists())
+
+    def test_changing_the_skills_dir_removes_the_old_skill_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lib-meta"
+            repo.mkdir()
+            self.assertEqual(run_mount(["mount", str(repo), "--role", "meta"])[0], 0)
+            old = repo / ".claude" / "skills" / "shape-item" / "SKILL.md"
+            self.assertTrue(old.is_file())
+            code, out, err = run_mount([
+                "mount", str(repo), "--role", "meta", "--skills-dir", "skills", "--dry-run",
+            ])
+            self.assertEqual(code, 0, err)
+            self.assertIn("remove", out)
+            self.assertEqual(run_mount([
+                "mount", str(repo), "--role", "meta", "--skills-dir", "skills",
+            ])[0], 0)
+            self.assertFalse(old.exists())
+            self.assertTrue((repo / "skills" / "shape-item" / "SKILL.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

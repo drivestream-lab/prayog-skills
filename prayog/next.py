@@ -17,8 +17,8 @@ def _about(all_fmts):
     return steps.about_format(all_fmts)
 
 
-def _about_path(root: Path, paper: Path, about: dict) -> Path:
-    return paper.parent / steps.fill(about["path"], of=paper.stem)
+def _about_path(paper: Path, about: dict) -> Path:
+    return steps.review_path(paper, about)
 
 
 def _open_findings(path: Path) -> bool:
@@ -37,6 +37,10 @@ def _open_findings(path: Path) -> bool:
     return False
 
 
+def _passed(path: Path) -> bool:
+    return path.is_file() and read(path).header.get("verdict") == "pass" and not _open_findings(path)
+
+
 def _rounds_used(path: Path) -> int:
     if not path.is_file():
         return 0
@@ -44,7 +48,7 @@ def _rounds_used(path: Path) -> int:
     return int(value) if isinstance(value, int) else 0
 
 
-def _overrides(root: Path, item: str | None, topic: str | None) -> int:
+def _overrides(root: Path, item: str | None, topic: str | None, paper: str | None) -> int:
     runs = root / "runs"
     if not runs.is_dir():
         return 0
@@ -56,6 +60,8 @@ def _overrides(root: Path, item: str | None, topic: str | None) -> int:
             continue
         if not data.get("override"):
             continue
+        if paper and data.get("paper") != paper:
+            continue
         if item and data.get("item") == item:
             count += 1
         elif topic and data.get("topic") == topic:
@@ -63,18 +69,19 @@ def _overrides(root: Path, item: str | None, topic: str | None) -> int:
     return count
 
 
-def _waiting(path: Path) -> bool:
+def _questions(path: Path) -> list[dict]:
     paper = read(path)
     if paper.header.get("status") != "draft":
-        return False
+        return []
+    rows = []
     for section in paper.sections.values():
         for item in section.items:
             if item.id.startswith("Q-") and not item.fields.get("Answer"):
-                return True
-    return False
+                rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
+    return rows
 
 
-def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None) -> dict:
+def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None, questions=None) -> dict:
     return {
         "skill": skill,
         "role": role,
@@ -84,14 +91,9 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "capabilities": list(capabilities or []),
         "waiting_for_answers": waiting,
         "stopped": stopped,
+        "questions": list(questions or []),
+        "override": "record --override" if stopped else None,
     }
-
-
-def _standing_folder(all_fmts) -> str:
-    for fmt in all_fmts:
-        if fmt.get("per") == "programme":
-            return fmt["path"].split("/")[0] + "/"
-    return ""
 
 
 def _ids(path: Path) -> tuple[str | None, str | None]:
@@ -104,15 +106,16 @@ def _allowed(prog: dict, extra: int) -> int:
 
 
 def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts) -> dict:
-    written = _about_path(root, paper_path, about)
+    written = _about_path(paper_path, about)
     used = _rounds_used(written)
     item, topic = _ids(paper_path)
-    extra = _overrides(root, item, topic)
+    header = steps.header_of(paper_path) or {}
+    extra = _overrides(root, item, topic, header.get("paper"))
     allowed = _allowed(prog, extra)
     if used >= allowed and written.is_file() and read(written).header.get("verdict") != "pass":
         return _answer(None, None, about["paper"], [], None, stopped="review_rounds")
     inputs = steps.inputs_for(about, root, None, paper_path, all_fmts)
-    folder = _standing_folder(all_fmts)
+    folder = steps.standing_folder(all_fmts)
     if folder and folder not in inputs:
         inputs.append(folder)
     return _answer(
@@ -121,23 +124,46 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts) -> d
     )
 
 
+def _offer_writer(fmt, root, item, all_fmts) -> dict:
+    inputs = steps.inputs_for(fmt, root, item, None, all_fmts)
+    return _answer(
+        fmt["skill"], fmt["role"], fmt["paper"], inputs,
+        steps.paper_path(fmt, item=item), capabilities=fmt.get("needs"),
+    )
+
+
+def _item_known(root: Path, item: str, writers: list[dict]) -> bool:
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if path.is_file() or path.parent.is_dir():
+            return True
+        start = fmt.get("starts_from")
+        if start and (root / steps.fill(start, id=item)).is_file():
+            return True
+    return False
+
+
 def decide(root: Path, arg: str) -> dict:
     root = root.resolve()
     prog = programme.load(root)
     all_fmts = _fmts()
     about = _about(all_fmts)
     if "/" in arg:
-        root = root.resolve()
         path = (root / arg).resolve()
         if not path.is_file():
             raise Unreadable("no-file", f"{arg} is not there")
         header = read(path).header
         if header.get("status") == "in-review" and about:
+            written = _about_path(path, about)
+            if _passed(written):
+                return _answer(None, None, header.get("paper"), [], None)
             return _offer_about(root, path, about, prog, all_fmts)
         return _answer(None, None, header.get("paper"), [], None)
 
     item = arg
     writers = steps.writer_formats(all_fmts)
+    if not _item_known(root, item, writers):
+        raise Unreadable("no-file", f"{item} is not there")
     by_name = {fmt["paper"]: fmt for fmt in all_fmts}
 
     def approved(name: str) -> bool:
@@ -157,48 +183,31 @@ def decide(root: Path, arg: str) -> dict:
                 started = root / steps.fill(start, id=item)
                 if not started.is_file():
                     continue
-            elif not all(approved(name) for name in fmt.get("after") or []):
-                continue
             elif fmt.get("after") and not all(approved(name) for name in fmt.get("after") or []):
                 continue
-            inputs = steps.inputs_for(fmt, root, item, None, all_fmts)
-            return _answer(
-                fmt["skill"], fmt["role"], fmt["paper"], inputs,
-                steps.paper_path(fmt, item=item), capabilities=fmt.get("needs"),
-            )
+            return _offer_writer(fmt, root, item, all_fmts)
         status = header.get("status")
         if status == "draft":
-            waiting = _waiting(path)
-            inputs = steps.inputs_for(fmt, root, item, None, all_fmts)
-            return _answer(
-                fmt["skill"], fmt["role"], fmt["paper"], inputs,
-                steps.paper_path(fmt, item=item), waiting=waiting, capabilities=fmt.get("needs"),
-            )
+            questions = _questions(path)
+            answer = _offer_writer(fmt, root, item, all_fmts)
+            answer["waiting_for_answers"] = bool(questions)
+            answer["questions"] = questions
+            return answer
         if status == "in-review" and about:
-            written = _about_path(root, path, about)
+            written = _about_path(path, about)
             used = _rounds_used(written)
             item_id, topic = _ids(path)
-            extra = _overrides(root, item_id or item, topic)
+            extra = _overrides(root, item_id or item, topic, fmt["paper"])
             allowed = _allowed(prog, extra)
             if _open_findings(written):
                 if used >= allowed:
                     return _answer(None, None, fmt["paper"], [], None, stopped="review_rounds")
-                if extra and used >= prog["limits"]["review_rounds"]:
-                    return _offer_about(root, path, about, prog, all_fmts)
-                inputs = steps.inputs_for(fmt, root, item, None, all_fmts)
-                return _answer(
-                    fmt["skill"], fmt["role"], fmt["paper"], inputs,
-                    steps.paper_path(fmt, item=item), capabilities=fmt.get("needs"),
-                )
+                return _offer_writer(fmt, root, item, all_fmts)
             if not written.is_file() or read(written).header.get("verdict") != "pass":
                 return _offer_about(root, path, about, prog, all_fmts)
-            return _answer(None, None, fmt["paper"], [], None)
+            return _offer_writer(fmt, root, item, all_fmts)
         if status != "approved":
-            inputs = steps.inputs_for(fmt, root, item, None, all_fmts)
-            return _answer(
-                fmt["skill"], fmt["role"], fmt["paper"], inputs,
-                steps.paper_path(fmt, item=item), capabilities=fmt.get("needs"),
-            )
+            return _offer_writer(fmt, root, item, all_fmts)
     return _answer(None, None, None, [], None)
 
 
@@ -217,9 +226,17 @@ def run(arg: str, as_json: bool) -> int:
         return 0
     if answer["stopped"]:
         print(f"stopped: {answer['stopped']}")
+        if answer.get("paper"):
+            print(f"paper: {answer['paper']}")
+        if answer.get("override"):
+            print(f"override: {answer['override']}")
         return 0
     if answer["waiting_for_answers"]:
         print("waiting for answers")
+        if answer.get("paper"):
+            print(f"paper: {answer['paper']}")
+        for row in answer.get("questions") or []:
+            print(f"{row['id']} owner: {row['owner']}")
         return 0
     if not answer["skill"]:
         print("nothing to do")

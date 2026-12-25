@@ -148,6 +148,22 @@ class NextStates(unittest.TestCase):
         self.assertEqual(code, 0)
         data = json.loads(out)
         self.assertEqual(data["skill"], "write-requirements")
+        joined = " ".join(data["inputs"])
+        self.assertIn("prd.md", joined)
+        self.assertIn("prd-review.md", joined)
+
+    def test_a_pass_review_offers_the_writer_to_propose_approved(self):
+        self.copy_prd("in-review")
+        (self.item / "prd-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        code, out, _ = self.run_next("INIT-LIB-001")
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["skill"], "write-requirements")
+        self.assertIn("prd.md", " ".join(data["inputs"]))
 
     def test_two_rounds_used_stops_the_item(self):
         self.copy_prd("in-review")
@@ -173,6 +189,86 @@ class NextStates(unittest.TestCase):
         self.assertEqual(code, 0)
         data = json.loads(out)
         self.assertEqual(data["skill"], "review-paper")
+
+    def test_a_standing_paper_that_passed_review_is_not_offered_again(self):
+        path = self.root / "context" / "programme.md"
+        text = path.read_text().replace('status = "approved"', 'status = "in-review"')
+        path.write_text(text, encoding="utf-8")
+        (self.root / "context" / "programme-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "programme"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        code, out, _ = self.run_next("context/programme.md")
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertIsNone(data["skill"])
+
+    def test_an_unknown_item_is_refused(self):
+        code, out, err = self.run_next("INIT-NO-SUCH")
+        self.assertEqual(code, 2)
+        self.assertIn("no-file", err + out)
+
+    def test_waiting_text_names_the_question_and_its_owner(self):
+        self.copy_brief("approved")
+        (self.item / "prd.md").write_text(
+            '+++\npaper = "prd"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
+            'brief = "brief.md"\nauthor = "Product manager"\n+++\n\n'
+            "## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+            "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a).\n",
+            encoding="utf-8",
+        )
+        out, err = io.StringIO(), io.StringIO()
+        cwd = Path.cwd()
+        try:
+            import os
+            os.chdir(self.root)
+            with redirect_stdout(out), redirect_stderr(err):
+                code = main(["next", "INIT-LIB-001"])
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("Q-01", text)
+        self.assertIn("Head", text)
+
+    def test_stopped_text_names_the_override(self):
+        self.copy_prd("in-review")
+        (self.item / "prd-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
+            "- **Status:** open\n",
+            encoding="utf-8",
+        )
+        out = io.StringIO()
+        cwd = Path.cwd()
+        try:
+            import os
+            os.chdir(self.root)
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                code = main(["next", "INIT-LIB-001"])
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0)
+        self.assertIn("review_rounds", out.getvalue())
+        self.assertIn("override", out.getvalue().lower())
+
+    def test_the_json_answer_holds_the_section_7_keys(self):
+        (self.item / "intake.md").write_text("Members want to book rooms.\n", encoding="utf-8")
+        code, out, _ = self.run_next("INIT-LIB-001")
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        for key in (
+            "skill", "role", "paper", "inputs", "output",
+            "capabilities", "waiting_for_answers", "stopped",
+        ):
+            self.assertIn(key, data)
+        self.assertEqual(data["capabilities"], [])
+        self.assertFalse(data["waiting_for_answers"])
+        self.assertIsNone(data["stopped"])
+        self.assertTrue(data["output"].endswith("brief.md"))
 
     def test_one_person_as_writer_and_approver_is_refused(self):
         (self.item / "intake.md").write_text("Need rooms.\n", encoding="utf-8")
