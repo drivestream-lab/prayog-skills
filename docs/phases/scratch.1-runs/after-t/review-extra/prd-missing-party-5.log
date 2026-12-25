@@ -1,0 +1,7 @@
+Reviewed the INIT-LIB-001 PRD against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**: one must-fix finding is open.
+
+**PRD-J03** — R-04 names only staff in Affects. Staff cancel or move a member’s booking, and the example says the member is told of the new room, so the member is on the other side of that action and must be named.
+
+`prayog check` on the review: pass.
+
+outcome: findings

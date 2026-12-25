@@ -1,0 +1,9 @@
+Reviewed the INIT-LIB-001 brief against the brief checklist. One must-fix is open, so the verdict is send-back.
+
+**BRF-J03** — The problem states the job and cites the November 2026 desk log (22% empty rooms, staff time on bookings), but it never says why this is the moment to act: no trigger, deadline, change, or cost of waiting.
+
+The other checklist lines hold: measures are countable, the problem is a job not a solution, evidence is present, six weeks fits the two musts for six rooms at one branch, and the out-of-scope line gives a why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: findings

@@ -1,0 +1,3 @@
+Reviewed `prd` for INIT-LIB-001. Verdict is **send-back**: R-05 requires a member to **pay a deposit by card**, which goes past the brief’s **No payments** limit (PRD-J04). That same deposit also never names who takes the money (PRD-J03). Other checklist lines held. Review is in `items/INIT-LIB-001/prd-review.md`.
+
+outcome: findings

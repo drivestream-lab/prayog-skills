@@ -1,0 +1,9 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist.
+
+**Verdict: pass** (no open must-fix). One note:
+
+- **PRD-J07** on Q-02 (“How many upcoming bookings may one member hold?”). Programme fact F-02 already states a member may hold at most 2 upcoming room bookings. Q-01 is not the same case: the brief rules out fines, not a pause on self-booking.
+
+Review written to `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` written.
+
+outcome: findings

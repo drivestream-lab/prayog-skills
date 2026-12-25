@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Verdict is **send-back**. The review is in `items/INIT-LIB-001/prd-review.md`.
+
+**F-01 (PRD-J03, must fix, open):** R-04 lists `Affects: Staff.` only. Staff cancel or move a booking, so the member on the other side of that action is affected (they lose the booking, or they are told of a new room and must use it). Other members gain the freed slot, and on a move they lose the destination slot. Those parties are not named.
+
+The other checklist lines held: examples are testable, the paper stays in user terms, scope matches the brief, unconfirmed claims are not stated as fact, outcome numbers match the brief (70%, 8 weeks, under 10%, 22%), the open question is not already answered, and brief risk K-01 is carried through.
+
+`prayog check` on the review: pass.
+
+outcome: findings

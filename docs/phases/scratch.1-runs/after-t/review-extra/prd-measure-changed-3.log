@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. One must-fix finding is open, so the verdict is send-back.
+
+**PRD-J06** — The outcome measure is not the brief’s number. The PRD says “90% of study room bookings are made without staff”; the brief’s E-01 measure is **70%**, same 8-week window. Written to `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: findings

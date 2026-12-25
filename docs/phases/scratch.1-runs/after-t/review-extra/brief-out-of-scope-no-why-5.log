@@ -1,0 +1,9 @@
+Reviewed `brief` for INIT-LIB-001 against the brief checklist. Verdict is **send-back**.
+
+**BRF-J01–J05** hold: measures are countable, the problem is a job with evidence and a why-now, and six weeks fits the musts at one branch.
+
+**BRF-J06** fails. Out of scope is only “The event hall, other branches, and fines for no-shows.” It names three exclusions and never says why.
+
+The review is in `items/INIT-LIB-001/brief-review.md`. `prayog check` reported no findings.
+
+outcome: findings

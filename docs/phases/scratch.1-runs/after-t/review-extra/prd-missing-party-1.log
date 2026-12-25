@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. One must-fix finding is open, so the verdict is send-back.
+
+**F-01 (PRD-J03, must fix, open):** R-04 lets staff cancel or move a booking, but **Affects** names only staff. The member whose booking is changed is on the other side of that action (the example says they are told of the new room), and other members are affected when a slot is freed or taken.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` wrote the run record.
+
+outcome: findings

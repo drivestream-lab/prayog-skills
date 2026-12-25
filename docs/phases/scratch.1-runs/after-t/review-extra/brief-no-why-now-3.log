@@ -1,0 +1,3 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. One open must-fix finding: **BRF-J03** — the problem reports the booking pain and a November 2026 desk-log rate, but it does not say why this is the moment to act. Verdict is send-back. Written to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

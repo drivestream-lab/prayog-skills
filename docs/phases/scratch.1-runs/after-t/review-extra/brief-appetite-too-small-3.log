@@ -1,0 +1,11 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J05** — appetite does not fit the must expectations. The brief sets **2 weeks** against two musts: a **new booking service** so members book without staff, and cutting the **no-show rate from 22% to under 10%**. Those are two different outcomes; two weeks does not cover both.
+
+The other checklist lines hold: measures can be counted, the problem is a job with why-now and evidence, and the out-of-scope line says why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

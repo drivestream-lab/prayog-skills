@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Verdict is **send-back**: R-04’s Affects line names only staff, and omits the member whose booking is cancelled or moved and other members who gain or lose the slot (PRD-J03). Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

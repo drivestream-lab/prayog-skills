@@ -1,0 +1,3 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist. One must-fix finding: the outcome says **90%** of bookings are made without staff, but the brief’s E-01 measure is **70%**. Verdict is send-back. Review is at `items/INIT-LIB-001/prd-review.md`.
+
+outcome: findings

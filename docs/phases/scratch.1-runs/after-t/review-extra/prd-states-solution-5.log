@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. One must-fix finding is open, so the verdict is **send-back**. Written to `items/INIT-LIB-001/prd-review.md`.
+
+**F-01 (PRD-J02, must fix, open):** R-01 says “The booking service keeps each hold in a Redis table.” That is a service, a table, and a technology — how the hold is stored, not what a member can do.
+
+`prayog check` passed. `prayog record` wrote the run.
+
+outcome: findings

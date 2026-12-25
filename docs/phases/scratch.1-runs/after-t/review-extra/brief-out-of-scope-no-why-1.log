@@ -1,0 +1,13 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J06** — the out of scope line names three cuts and never says why:
+
+> The event hall, other branches, and fines for no-shows.
+
+The other checklist lines hold: measures can be counted, the problem is a job with evidence and a why-now (staff leaving in February), and six weeks fits the two musts once the eight-week read-after-launch window is left out of the appetite.
+
+`prayog check` on the review: pass. `prayog record` wrote the run.
+
+outcome: findings

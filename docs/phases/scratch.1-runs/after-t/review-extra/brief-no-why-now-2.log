@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J03** — The problem does not say why now. It states the job and cites the November 2026 desk log for empty rooms, but it never names a trigger, deadline, change, or cost of waiting.
+
+The other checklist lines hold: measures are countable, the problem is a job not a solution, evidence is given, the 6-week appetite fits the two musts, and the out-of-scope entry says why.
+
+`prayog check` on the review: pass.
+
+outcome: findings

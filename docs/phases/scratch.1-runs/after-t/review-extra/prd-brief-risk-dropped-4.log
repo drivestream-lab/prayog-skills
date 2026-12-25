@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001. Verdict is **send-back**: one must-fix finding.
+
+**PRD-J08** — Brief risk K-01 is not in the PRD as a risk or a question. The brief bets that members will confirm arrival (fewer than 7 in 10 in the first month shows it false). The PRD has no matching risk or question; R-03 only states the confirmation rule.
+
+Other checklist lines held. Review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

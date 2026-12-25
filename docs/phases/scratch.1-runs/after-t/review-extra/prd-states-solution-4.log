@@ -1,0 +1,11 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**.
+
+One must-fix finding is open:
+
+- **PRD-J02** — R-01 says “The booking service keeps each hold in a Redis table.” That names a service, a table, and a technology. The PRD must say what users can do, not how it is built.
+
+The other checklist lines hold: examples are testable, parties are named, scope matches the brief, outcome numbers match (70%, under 10% from 22%, 8 weeks), and brief risk K-01 is carried forward. “Told by email” is a message, not a build technology.
+
+Wrote the review to `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: findings

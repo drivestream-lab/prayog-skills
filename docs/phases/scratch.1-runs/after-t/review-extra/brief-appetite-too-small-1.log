@@ -1,0 +1,9 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. Verdict is **send-back**.
+
+One must-fix finding:
+
+- **BRF-J05** — Appetite is 2 weeks. The musts are a new self-serve booking service (E-01) and cutting no-shows from 22% to under 10% (E-02). Those are two jobs; two weeks does not fit both.
+
+The other checklist lines hold. Review written to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` was written.
+
+outcome: findings

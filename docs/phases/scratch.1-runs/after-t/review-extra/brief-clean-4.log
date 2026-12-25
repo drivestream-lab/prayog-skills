@@ -1,0 +1,5 @@
+Reviewed `INIT-LIB-001` against the brief checklist. Every measure is countable, the problem is a job with evidence and a why-now, the 6-week appetite fits the two musts, and out of scope gives a reason. Verdict is pass with no findings.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: pass

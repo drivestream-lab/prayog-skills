@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**: one must-fix finding is open.
+
+**F-01 (PRD-J05, must fix):** The outcome states “Members have already agreed that a 15-minute wait is acceptable.” The brief and programme context do not confirm that agreement. The brief only has K-01 as a bet that members will confirm arrival. Unconfirmed claims belong as a risk or an open question, not as fact.
+
+The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

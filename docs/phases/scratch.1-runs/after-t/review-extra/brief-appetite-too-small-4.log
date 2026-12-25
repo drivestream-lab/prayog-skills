@@ -1,0 +1,9 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. Verdict is **send-back**.
+
+**BRF-J05 (must fix, open):** Appetite is **2 weeks**. That does not fit the two musts: a new self-service booking service (E-01) and cutting no-shows from 22% to under 10% (E-02).
+
+The other checklist lines hold: measures can be counted, the problem is a job with why-now and evidence, and the out-of-scope line gives a why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` ran.
+
+outcome: findings

@@ -1,0 +1,9 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. One must-fix is open, so the verdict is **send-back**.
+
+**BRF-J02** — The problem names a product, not a job. Quote: “We need a self-service booking app for study rooms.” An app is one way to do the work; the job is empty rooms and desk time on bookings.
+
+The other checklist lines hold: measures can be counted, the problem says why now and gives evidence, the appetite fits the must expectations, and the out-of-scope line says why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` ran.
+
+outcome: findings

@@ -1,0 +1,5 @@
+Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict **send-back**).
+
+**F-01 (PRD-J06, must fix, open):** the brief’s self-booking measure is 70% of bookings without staff at 8 weeks; the PRD outcome says 90%. `prayog check` passed; the review is recorded.
+
+outcome: findings

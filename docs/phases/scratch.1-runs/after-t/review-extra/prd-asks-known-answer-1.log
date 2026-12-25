@@ -1,0 +1,9 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed.
+
+**Verdict: pass** (no open must-fix). One note:
+
+**PRD-J07** — Q-02 asks how many upcoming bookings a member may hold. Programme context already answers that: a member may hold at most 2 (library policy, 2026).
+
+Other checklist lines held: examples are testable, the PRD stays on user behaviour, parties are named, scope matches the brief, unconfirmed claims are not treated as fact, outcome numbers match the brief, and brief risk K-01 is carried forward.
+
+outcome: findings

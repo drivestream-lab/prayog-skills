@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`. Verdict is **send-back**.
+
+One must-fix finding is open: **BRF-J04**. The problem claims members find booking annoying, staff spend desk time on bookings and on releasing rooms by hand, and two desk staff leave in February, and it gives no evidence for those claims.
+
+`prayog check` on the review: pass.
+
+outcome: findings

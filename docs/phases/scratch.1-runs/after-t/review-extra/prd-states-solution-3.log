@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`.
+
+**Verdict: send-back.** One must-fix is open.
+
+**PRD-J02** — R-01 says how the hold is stored instead of only what the member can do: “The booking service keeps each hold in a Redis table.” That names a service, a table, and a technology.
+
+The other checklist lines held: examples are testable, parties are named, scope matches the brief, outcome numbers match (70%, 8 weeks, under 10% from 22%), brief risk K-01 is carried, and Q-01 is not already answered. Email as a way of telling someone was not treated as a build technology.
+
+`prayog check` passed. `prayog record` wrote the run.
+
+outcome: findings
