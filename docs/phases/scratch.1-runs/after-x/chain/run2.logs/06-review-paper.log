@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. The brief and programme context never set how long a member may confirm arrival, yet R-03, R-04, and Q-01 treat 15 minutes as decided. Wrote `items/INIT-LIB-001/prd-review.md` with verdict send-back and three open must-fix findings. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+outcome: findings

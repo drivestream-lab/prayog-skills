@@ -1,0 +1,5 @@
+Shaped INIT-LIB-001 from the intake and programme context. `prayog next` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md` with status `in-review`. It states the study-room job, the November 2026 desk-log evidence, the sponsor’s 6-week appetite, countable must expectations, limits, the arrival-confirmation bet, and out-of-scope items with reasons. `prayog check` first reported 657 words against the 600-word limit; after shortening, check passed. `prayog record` wrote the run.
+
+outcome: pass

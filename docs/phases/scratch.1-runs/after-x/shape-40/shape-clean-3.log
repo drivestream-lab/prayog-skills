@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is written from the intake and the programme context. It states the member’s job (a study room held for a planned session), the desk-log evidence, and why February staffing matters. Must expectations are 70% of bookings without staff, no-shows under 10%, and staff cancel or move in under a minute. Appetite is 6 weeks. Limits cover Central’s 6 rooms, booking length and horizon, no payments, cancellations under 8 in 100, and at most 2 upcoming bookings per member. The arrival-confirmation bet and the three out-of-scope items are included.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. Status is `in-review`. The run was recorded.
+
+outcome: pass

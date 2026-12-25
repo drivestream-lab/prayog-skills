@@ -1,0 +1,5 @@
+`next` named write-requirements. The inputs were the approved brief, the PRD, its review, and programme context. The review verdict was pass with no findings, so the PRD status was set to approved and nothing else in the paper was changed.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks` and exited 0. `.prayog/bin/prayog record items/INIT-LIB-001/prd.md` exited 0.
+
+outcome: pass

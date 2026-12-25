@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with `items/INIT-LIB-001/intake.md` and `context/` as inputs and `items/INIT-LIB-001/brief.md` as the output.
+
+The brief is written from those inputs: members can get a study room only through staff; 240 bookings a month, 30 staff hours, and 22% no-shows from the November 2026 desk log; two desk staff leave in February. Expectations, the 6-week appetite, limits, the arrival-confirm bet, and the three out-of-scope items come from the intake. The 2-booking cap and whole-hour bookings come from programme context.
+
+First `prayog check` reported three findings: header needed `id`, `item` was not a header key, and the bet needed a `Measure`. After those fixes, check printed `pass: no findings from the command's checks`. Status is `in-review`. `prayog record` exited 0.
+
+outcome: pass

@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. The brief is written from the desk log of November 2026, the sponsor’s targets, and the programme facts on branches, booking limits, and whole hours. Status is in-review.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — shape-item, those inputs, that output
+- `.prayog/bin/prayog checklist --all brief` — brief format 1, at most 600 words
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — first run: `BRF-M05` 633 words, limit 600; after shortening: `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — exit 0
+
+What was not run: review, requirements, or any later paper.
+
+outcome: pass

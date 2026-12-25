@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-25T10:15:19Z",
+  "skill": "shape-item",
+  "release": "4.0.0-scratch.1",
+  "model": "Grok 4.7",
+  "actor": "KD",
+  "environment": 1,
+  "item": "INIT-LIB-001",
+  "topic": null,
+  "repo": "shape-no-evidence-2",
+  "paper": "brief",
+  "round": 1,
+  "inputs": [
+    "items/INIT-LIB-001/intake.md",
+    "items/INIT-LIB-001/brief.md",
+    "context/"
+  ],
+  "outcome": "needs-input",
+  "must_fix": 0,
+  "notes": 0,
+  "questions": 2,
+  "answered_from_context": 2,
+  "recommendations_rejected": 0,
+  "seconds": null,
+  "cost": null,
+  "caused_by": null,
+  "role": "product",
+  "override": null
+}

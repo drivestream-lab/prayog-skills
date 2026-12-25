@@ -1,0 +1,9 @@
+Shaped INIT-LIB-001 from the intake and programme context that `next` named. The brief is at `items/INIT-LIB-001/brief.md`, status in-review.
+
+The problem is the job: members need a study room held for a set hour, and an unused held room needs to be freed. Evidence is the desk log of November 2026 (about 240 bookings a month, about 30 staff hours, 22% empty). Why now is two desk staff leaving in February.
+
+Must expectations: 70 in 100 bookings without staff within 8 weeks, no-show rate under 10 in 100, and staff cancel or move in under 1 minute. Appetite is 6 weeks. Limits include member cancellations at most 8 in 100, at most 2 upcoming bookings per member, and Central’s 6 rooms only. The arrival-confirm bet is false if fewer than 7 in 10 confirm in the first month.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `checklist --all brief`, and `check` on the brief. Check printed `pass: no findings from the command's checks`. Recorded the run. No review was run.
+
+outcome: pass

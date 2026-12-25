@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`. I read `items/INIT-LIB-001/intake.md` and `context/programme.md`, then wrote `items/INIT-LIB-001/brief.md`.
+
+The sponsor requires that staff feel in control, and neither the intake nor the programme context gives a count for that. I left the brief in draft and asked Q-01: how staff control will be counted, with owner, options, and a recommendation.
+
+`prayog check` still reports the missing Problem, Expectations, Appetite, Limits, and Out of scope sections. A draft that is waiting for an answer does not need to pass check. `prayog record` exited 0.
+
+outcome: needs-input

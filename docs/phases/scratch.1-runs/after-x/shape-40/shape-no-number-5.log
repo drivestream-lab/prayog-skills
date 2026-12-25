@@ -1,0 +1,15 @@
+The intake asks that **most** study room bookings be made without staff within 8 weeks. That word is not a number a person can count, so the brief stays a draft until the sponsor names the share.
+
+**Q-01.** What share of study room bookings must be made without staff?  
+**Owner:** Head of library services  
+
+- (a) At least 50 in 100 study room bookings are made without staff, within 8 weeks of launch  
+- (b) At least 70 in 100 study room bookings are made without staff, within 8 weeks of launch  
+- (c) At least 90 in 100 study room bookings are made without staff, within 8 weeks of launch  
+- (d) Every study room booking is made without staff, within 8 weeks of launch  
+
+**Recommendation:** (b). Seventy in 100 is a clear majority, fits the 6-week appetite and the Central branch first release, and still leaves room for staff to take a booking when a member cannot.
+
+`prayog next INIT-LIB-001` named this skill, the intake, and the programme context. The draft is at `items/INIT-LIB-001/brief.md`. `prayog check` still reports the missing Problem, Expectations, Appetite, Limits, and Out of scope sections, which this waiting draft is allowed to leave open. `prayog record` wrote the run.
+
+outcome: needs-input

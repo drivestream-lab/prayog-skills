@@ -1,0 +1,21 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake gives targets, appetite, limits, a bet, and out-of-scope items. It does not give how often the booking problem happens, at what cost, or a source for that evidence. Programme context answers booking length in whole hours and the cap of 2 upcoming room bookings; it does not supply that missing evidence. Those gaps are open questions on the draft brief. The brief stays `draft` because it still has no source.
+
+`prayog check items/INIT-LIB-001/brief.md` printed: `pass: no findings from the command's checks`.
+
+Head of library services still needs to answer:
+
+**Q-01** How often does the booking problem happen, and at what cost?
+- (a) Counts from the desk booking log for the last 3 months: bookings, staff-handled bookings, no-shows, and staff minutes per booking.
+- (b) A timed sample of one typical week at the Central desk, with the same counts.
+- (c) Another named count the library already keeps, with the period it covers.
+- Recommendation: (a)
+
+**Q-02** What is the source of that evidence, including the current no-show rate and the February staff leavers?
+- (a) Desk booking log, with the period named.
+- (b) Library staffing record for the February leavers, plus the booking log for no-shows.
+- (c) Another named source the sponsor will provide, with its date.
+- Recommendation: (b)
+
+outcome: needs-input

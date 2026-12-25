@@ -1,0 +1,244 @@
+{
+  "ok": false,
+  "reason": "too many steps",
+  "probe": "",
+  "answers": [
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.",
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.",
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.",
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.",
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.",
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.",
+    "prd.md Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.",
+    "prd.md Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope."
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "write-requirements",
+    "write-requirements",
+    "review-paper",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "6 finding(s)"
+        ]
+      }
+    }
+  ],
+  "prd_status": null,
+  "ended": "agent"
+}

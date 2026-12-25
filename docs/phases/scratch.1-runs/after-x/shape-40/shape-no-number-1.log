@@ -1,0 +1,28 @@
+The brief is at `items/INIT-LIB-001/brief.md`. Status is **draft**. Two answers are still missing, so this is not ready for review.
+
+`prayog next INIT-LIB-001` named the intake and `context/`. The desk log gives frequency, cost, and the 22% no-show baseline. Programme context answered the 2-booking cap, whole-hour bookings, and the four-branch fact. The intake asks that **most** study room bookings be made without staff. “Most” is not a number, so that target is Q-01. The February staff leave has no named source, so that is Q-02.
+
+**Q-01.** What share of study room bookings must be made without staff?  
+Owner: Head of library services  
+- (a) at least 50 in 100 within 8 weeks of first release  
+- (b) at least 80 in 100 within 8 weeks of first release  
+- (c) at least 90 in 100 within 8 weeks of first release  
+- (d) 100 in 100 within 8 weeks of first release  
+
+Recommendation: **(b)**. Two staff leave in February, and staff now spend about 30 hours a month on this work (desk log, November 2026). The sponsor still has to name the share.
+
+**Q-02.** What is the source for the February staff departures?  
+Owner: Head of library services  
+- (a) a named HR or rota record, with its date  
+- (b) a written statement from the Head of library services, with its date  
+- (c) the February desk rota, with its date  
+
+Recommendation: **(a)**. The problem needs a source a person can check.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — shape-item, inputs intake and context, output `items/INIT-LIB-001/brief.md`
+- `.prayog/bin/prayog checklist --all brief` — brief format 1, at most 600 words
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — outcome `needs-input`, 2 questions
+
+outcome: needs-input

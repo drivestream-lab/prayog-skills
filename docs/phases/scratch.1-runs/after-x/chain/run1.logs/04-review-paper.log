@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using the brief and programme context. The outcome measures match the brief, the requirements stay inside the brief’s limits, both brief risks are present, and each example has a clear pass or fail. Wrote a pass review to `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings, and the run was recorded.
+
+outcome: pass

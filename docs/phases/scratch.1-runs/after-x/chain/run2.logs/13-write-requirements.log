@@ -1,0 +1,18 @@
+`.prayog/bin/prayog next INIT-LIB-001` named write-requirements. I read the brief, the current PRD, the PRD review, and the programme context, then wrote `items/INIT-LIB-001/prd.md`.
+
+The review is a send-back. Its three must-fix findings are already marked fixed. The paper still had an Answer on Q-01 that only copied the recommendation. The brief and the programme context never set how long after a booking starts a member may confirm arrival, so that choice is still open.
+
+I restored the PRD to a draft: header and Q-01, with the unconfirmed Answer removed.
+
+**Q-01.** How long after a study room booking starts may the member confirm arrival before the room is released?  
+Owner: Head of library services  
+- (a) 10 minutes after the booking starts  
+- (b) 15 minutes after the booking starts  
+- (c) 20 minutes after the booking starts  
+- (d) 30 minutes after the booking starts  
+
+Recommendation: (b) 15 minutes after the booking starts, so a member who is a little late can still confirm, and most of a 1 hour booking can be used by someone else if nobody confirms.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed 6 findings: Outcome, Requirements, and Out of scope are missing, and E-01, E-02, and E-03 are not yet answered. A needs-input draft is left incomplete until Q-01 is answered. I then called `.prayog/bin/prayog record` on the paper.
+
+outcome: needs-input

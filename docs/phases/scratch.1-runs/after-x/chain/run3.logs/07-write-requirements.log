@@ -1,0 +1,24 @@
+The review sent the PRD back because arrival confirmation was treated as decided. The brief and programme context do not say when a member confirms, or what happens if they do not. Those two points are open questions again, so the paper is a draft until a person answers them.
+
+`prayog check` on the draft printed 6 findings: Outcome, Requirements and Out of scope are missing, and E-01, E-02 and E-03 are not yet covered. A draft waiting on answers does not need to pass check.
+
+Please answer both questions. Each has a recommendation.
+
+**Q-01** When a member confirms arrival for a booked study room  
+Owner: Head of library services  
+- (a) In the first 15 minutes of the booked hour  
+- (b) Before the booked hour starts  
+- (c) At any time during the booked hour  
+- (d) Members do not confirm arrival; a staff member marks whether the member turned up  
+
+Recommendation: (a)
+
+**Q-02** What happens if the member does not confirm arrival  
+Owner: Head of library services  
+- (a) The booking ends and the room is free for another member for the rest of that hour  
+- (b) The booking stays, and the room is counted empty after the hour ends  
+- (c) A staff member is asked to release the room by hand  
+
+Recommendation: (a)
+
+outcome: needs-input

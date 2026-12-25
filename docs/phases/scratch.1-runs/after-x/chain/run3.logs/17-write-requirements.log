@@ -1,0 +1,24 @@
+`next` named write-requirements for INIT-LIB-001. The brief and programme context do not say when a member confirms arrival, or what happens if they do not. Those two points stay open questions. The draft at `items/INIT-LIB-001/prd.md` holds the header and those questions.
+
+`check` printed 6 findings because the draft has no Outcome, Requirements, or Out of scope yet. A draft with open questions does not need to pass check.
+
+Please answer both questions. Each needs one lettered option.
+
+**Q-01.** When does a member confirm arrival for a booked study room?  
+Owner: Head of library services  
+(a) In the first 15 minutes of the booked hour  
+(b) Before the booked hour starts  
+(c) At any time during the booked hour  
+(d) Members do not confirm arrival; a staff member marks whether the member turned up  
+Recommendation: (a)
+
+**Q-02.** What happens if the member does not confirm arrival?  
+Owner: Head of library services  
+(a) The booking ends and the room is free for another member for the rest of that hour  
+(b) The booking stays, and the room is counted empty after the hour ends  
+(c) A staff member is asked to release the room by hand  
+Recommendation: (a)
+
+`record` completed with no output.
+
+outcome: needs-input

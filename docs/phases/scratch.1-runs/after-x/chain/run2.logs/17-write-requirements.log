@@ -1,0 +1,13 @@
+`prayog next INIT-LIB-001` named write-requirements. I read the brief, the current PRD, the PRD review, and programme context.
+
+The review is a send-back. Its three must-fix findings are already marked fixed. Q-01 is still open: neither the brief nor the programme context says how long after a booking starts a member may confirm arrival, and the earlier Answer only repeated the recommendation.
+
+I wrote a draft at `items/INIT-LIB-001/prd.md` with the header and Q-01. The question was skipped, so the full paper is not written.
+
+`prayog check` printed 6 findings: Outcome, Requirements, and Out of scope are missing, and E-01, E-02, and E-03 are not covered. Those stay until Q-01 is answered. A draft with an open question need not pass check.
+
+`prayog record` wrote the run as needs-input.
+
+Q-01, for the Head of library services: how long after a study room booking starts may the member confirm arrival before the room is released? Options are 10, 15, 20, or 30 minutes. Recommendation: 15 minutes.
+
+outcome: needs-input

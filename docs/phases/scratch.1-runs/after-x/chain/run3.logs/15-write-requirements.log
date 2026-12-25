@@ -1,0 +1,22 @@
+Two points are still open. The brief bets that members confirm arrival, but it does not say when they confirm or what happens if they do not. Programme context does not settle either point. The full requirements paper waits on those answers.
+
+**Q-01. When a member confirms arrival for a booked study room**  
+Owner: Head of library services  
+- (a) In the first 15 minutes of the booked hour  
+- (b) Before the booked hour starts  
+- (c) At any time during the booked hour  
+- (d) Members do not confirm arrival; a staff member marks whether the member turned up  
+
+Recommendation: (a). Confirming in the first minutes of the hour lets an unused room still be used in that hour.
+
+**Q-02. What happens if the member does not confirm arrival**  
+Owner: Head of library services  
+- (a) The booking ends and the room is free for another member for the rest of that hour  
+- (b) The booking stays, and the room is counted empty after the hour ends  
+- (c) A staff member is asked to release the room by hand  
+
+Recommendation: (a). The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.
+
+`prayog check` on the draft printed 6 findings: Outcome, Requirements and Out of scope are missing, and E-01, E-02 and E-03 are not yet met. A draft that is waiting on answers is not required to pass check. `prayog record` wrote the run.
+
+outcome: needs-input

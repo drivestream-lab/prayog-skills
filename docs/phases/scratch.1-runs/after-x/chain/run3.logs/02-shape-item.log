@@ -1,0 +1,5 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`. The inputs were the intake, the brief, the brief review, and `context/`. The output was `items/INIT-LIB-001/brief.md`.
+
+The review verdict was pass, so the only change was the brief status, from `in-review` to `approved`. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` wrote the run record and updated the item record. After that, `next` named `write-requirements`.
+
+outcome: pass

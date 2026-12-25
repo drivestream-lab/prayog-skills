@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist, using `context/` as the other named input. Each measure can be counted, the problem is a job with why-now and sourced frequency and cost, the six-week appetite fits the must expectations, and every out-of-scope entry says why. Verdict is pass, with an empty findings list.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that review exited 0.
+
+outcome: pass

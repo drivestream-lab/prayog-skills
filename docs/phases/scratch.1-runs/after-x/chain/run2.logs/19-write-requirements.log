@@ -1,0 +1,11 @@
+`next` named write-requirements for INIT-LIB-001. I read the brief, the current PRD, the PRD review, and the programme context. The brief and context never set how long after a booking starts a member may confirm arrival. The review already found that treating 15 minutes as decided, and filling Q-01 with the recommendation, states an unconfirmed choice as fact. That answer is still missing, so the paper stays a draft with the header and the open question.
+
+`check` printed 6 findings: Outcome, Requirements, and Out of scope are missing, and E-01, E-02, and E-03 are unanswered. A draft waiting on a person need not pass check, so those stay until the answer is in. `record` exited 0.
+
+**Q-01.** How long after a study room booking starts may the member confirm arrival before the room is released?
+
+- **Owner:** Head of library services
+- **Options:** (a) 10 minutes after the booking starts (b) 15 minutes after the booking starts (c) 20 minutes after the booking starts (d) 30 minutes after the booking starts
+- **Recommendation:** (b) 15 minutes after the booking starts, so a member who is a little late can still confirm, and most of a 1 hour booking can be used by someone else if nobody confirms.
+
+outcome: needs-input

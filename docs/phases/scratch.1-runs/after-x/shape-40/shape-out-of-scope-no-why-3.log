@@ -1,0 +1,28 @@
+The brief is at `items/INIT-LIB-001/brief.md`. Status is draft. The intake says the event hall, the other branches, and fines for no-shows stay out, and it gives no reason for any of them. Those reasons have to come from the sponsor before this brief can be handed over.
+
+Please answer these three questions:
+
+**Q-01 Why is the event hall out of scope?**  
+Owner: Head of library services  
+(a) The event hall is a different booking job from study rooms  
+(b) Include the event hall in this item  
+(c) Leave the event hall out until study-room booking is in use at Central  
+Recommendation: (a)
+
+**Q-02 Why are the other branches out of scope?**  
+Owner: Head of library services  
+(a) This release is limited to Central as the first site  
+(b) Include all four branches in this item  
+(c) Include Central and one other branch  
+Recommendation: (a)
+
+**Q-03 Why are fines for no-shows out of scope?**  
+Owner: Head of library services  
+(a) This item changes booking and no-shows without adding charges; fines are a later policy  
+(b) Add fines for no-shows in this item  
+(c) Decide fines after the first month of arrival confirmation  
+Recommendation: (a)
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The missing reasons are a judgement gap, so the brief is not in review.
+
+outcome: needs-input

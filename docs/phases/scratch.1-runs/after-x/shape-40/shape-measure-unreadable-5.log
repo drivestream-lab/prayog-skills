@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give countable targets for self-booking, no-shows, appetite, and limits. They do not give a count for “Staff must feel in control.” That is now **Q-01** for the Head of library services. The brief stays **draft** until that measure is named.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `prayog record` wrote the run as `needs-input`.
+
+outcome: needs-input

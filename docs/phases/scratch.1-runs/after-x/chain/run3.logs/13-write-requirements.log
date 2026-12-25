@@ -1,0 +1,20 @@
+`next` named write-requirements for INIT-LIB-001. I read the brief, the current PRD, the PRD review, and programme context. The review is a send-back. Arrival timing and what happens when a member does not confirm are still unconfirmed, so the PRD stays a draft with those two open questions and no invented answers.
+
+`check` printed 6 findings: Outcome, Requirements and Out of scope are missing, and E-01, E-02 and E-03 are not yet answered. A draft waiting on a person need not pass check. `record` completed.
+
+Two questions for the Head of library services:
+
+**Q-01 When a member confirms arrival for a booked study room**
+- (a) In the first 15 minutes of the booked hour
+- (b) Before the booked hour starts
+- (c) At any time during the booked hour
+- (d) Members do not confirm arrival; a staff member marks whether the member turned up
+- Recommendation: (a)
+
+**Q-02 What happens if the member does not confirm arrival**
+- (a) The booking ends and the room is free for another member for the rest of that hour
+- (b) The booking stays, and the room is counted empty after the hour ends
+- (c) A staff member is asked to release the room by hand
+- Recommendation: (a)
+
+outcome: needs-input

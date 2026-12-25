@@ -1,0 +1,22 @@
+`prayog next INIT-LIB-001` named write-requirements, with inputs `items/INIT-LIB-001/brief.md`, `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/prd-review.md`, and `context/`, and output `items/INIT-LIB-001/prd.md`.
+
+The brief bets that members confirm arrival. Neither the brief nor the programme context says when that confirmation happens, or what happens if the member does not confirm. Those two points are still open, so the paper stays a draft with the header and the questions. The earlier Answer lines were removed because they treated those points as decided.
+
+Two questions for the Head of library services:
+
+**Q-01 When a member confirms arrival for a booked study room**
+- (a) In the first 15 minutes of the booked hour
+- (b) Before the booked hour starts
+- (c) At any time during the booked hour
+- (d) Members do not confirm arrival; a staff member marks whether the member turned up
+- Recommendation: (a)
+
+**Q-02 What happens if the member does not confirm arrival**
+- (a) The booking ends and the room is free for another member for the rest of that hour
+- (b) The booking stays, and the room is counted empty after the hour ends
+- (c) A staff member is asked to release the room by hand
+- Recommendation: (a)
+
+`prayog check items/INIT-LIB-001/prd.md` printed 6 findings: missing Outcome, Requirements, and Out of scope, and E-01, E-02, and E-03 not yet answered. A draft with open questions need not pass check, so those findings were left. `prayog record` wrote the run.
+
+outcome: needs-input

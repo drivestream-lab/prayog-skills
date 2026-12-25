@@ -1,0 +1,5 @@
+Shaped INIT-LIB-001 from the intake and programme context. `.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md` with status `in-review`. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that paper exited 0.
+
+outcome: pass

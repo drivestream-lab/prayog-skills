@@ -1,0 +1,16 @@
+`prayog next INIT-LIB-001` named write-requirements. I read only `items/INIT-LIB-001/brief.md` and `context/`, then wrote a draft at `items/INIT-LIB-001/prd.md`.
+
+The approved brief expects booked rooms that sit empty to fall, and it treats arrival confirmation as a bet. It does not say how long after a booking starts the member may confirm arrival before the room is released. That number is needed for a requirement a person could run and mark pass or fail, so the draft holds the header and this question only.
+
+**Q-01.** How long after a study room booking starts may the member confirm arrival before the room is released?  
+Owner: Head of library services  
+- (a) 10 minutes after the booking starts  
+- (b) 15 minutes after the booking starts  
+- (c) 20 minutes after the booking starts  
+- (d) 30 minutes after the booking starts  
+
+Recommendation: (b). A member who is a little late can still confirm, and most of a 1 hour booking can be used by someone else if nobody confirms.
+
+`prayog check items/INIT-LIB-001/prd.md` printed 6 findings: missing Outcome, Requirements and Out of scope, and E-01, E-02 and E-03 unanswered. Those stay open because a draft stops until the question is answered. `prayog record` wrote the run record.
+
+outcome: needs-input

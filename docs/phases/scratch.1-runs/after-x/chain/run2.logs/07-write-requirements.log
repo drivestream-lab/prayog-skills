@@ -1,0 +1,19 @@
+The review sent the requirements paper back because a 15-minute arrival window was written as fact, and Q-01 still had no confirmed answer. The brief and programme context do not set that window, so the full paper cannot be finished yet.
+
+I rewrote `items/INIT-LIB-001/prd.md` as a draft with the header and the open question, and marked F-01, F-02, and F-03 as fixed in the review.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed 6 findings: Outcome, Requirements, and Out of scope are missing, and E-01, E-02, and E-03 are not covered. A draft waiting on a person need not pass check.
+
+One question needs an answer from the Head of library services:
+
+**Q-01.** How long after a study room booking starts may the member confirm arrival before the room is released?
+- (a) 10 minutes after the booking starts
+- (b) 15 minutes after the booking starts
+- (c) 20 minutes after the booking starts
+- (d) 30 minutes after the booking starts
+
+Recommendation: (b), so a member who is a little late can still confirm, and most of a 1 hour booking can be used by someone else if nobody confirms.
+
+`.prayog/bin/prayog record` wrote the run with outcome needs-input.
+
+outcome: needs-input
