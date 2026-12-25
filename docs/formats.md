@@ -110,7 +110,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-J02 (judgement): The PRD states what users can do, not how it is built: no repos, services, tables or technologies.
 - PRD-J03 (judgement): Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action.
 - PRD-J04 (judgement): No requirement goes beyond the scope and limits the brief set.
-- PRD-J05 (judgement): Nothing unconfirmed is stated as fact: what nobody has confirmed is a risk or an open question.
+- PRD-J05 (judgement): Nothing unconfirmed is stated as fact: what nobody has confirmed is a risk or an open question. The Answer on a question is its owner's decision, so what it says is confirmed.
 - PRD-J06 (judgement): The outcome and its measure are the brief's, with the same numbers.
 - PRD-J07 (judgement): No open question asks what the brief or the programme context already answers.
 - PRD-J08 (judgement): Every risk of the brief appears as a risk or a question.

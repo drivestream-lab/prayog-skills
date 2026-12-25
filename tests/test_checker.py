@@ -98,6 +98,14 @@ class Formats(unittest.TestCase):
     def test_the_brief_starts_from_intake(self):
         self.assertEqual(formats.load("brief")["starts_from"], "items/{id}/intake.md")
 
+    def test_prd_j05_says_an_answer_is_the_owners_decision(self):
+        statement = next(
+            a["statement"] for a in formats.load("prd")["attribute"] if a["id"] == "PRD-J05"
+        )
+        self.assertIn("Answer", statement)
+        self.assertIn("owner", statement.lower())
+        self.assertIn("confirmed", statement.lower())
+
     def test_the_brief_path_and_the_review_blocks_flag(self):
         self.assertEqual(formats.load("brief")["path"], "items/{id}/brief.md")
         self.assertIs(formats.load("review")["blocks"], True)

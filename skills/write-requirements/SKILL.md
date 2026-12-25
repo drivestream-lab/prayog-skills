@@ -15,6 +15,8 @@ Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named
 
 If a question only a person can answer is still open, write a draft that holds the header and the open questions, and stop. Each question has an owner, two to four options and a recommendation. Ask every question together. Do not ask what the brief or the programme context already answers. A wording question is never put to a person. A draft need not pass check. End with needs-input.
 
+Never write, change or remove an Answer. It belongs to the question's owner.
+
 When the answers are in, write the full paper:
 
 - The outcome and its measure are the brief's, with the same numbers.

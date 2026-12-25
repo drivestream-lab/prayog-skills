@@ -26,6 +26,8 @@ Write a brief that answers six things:
 
 When the intake and the context do not give a target, a reason or a source, ask for it. Never write one in. A word such as most, fewer or quickly is not a target. Ask for the number, even when the word seems clear. Never cite the intake as its own evidence. Do not ask a person what the intake or the programme context already answers. If a policy answer is still missing, write it as a question with an owner, two to four options and a recommendation. Ask every such question together, before drafting the rest. A draft that is waiting for answers need not pass check. End with needs-input. Do not hand over a brief that still has no source.
 
+Never write, change or remove an Answer. It belongs to the question's owner. When the answers are in, keep each Answer, use it, and write the brief.
+
 When the paper is written, run `.prayog/bin/prayog check` on it. Fix every finding the command reports. Hand over only when check passes. Set the status to in-review in the same change.
 
 End by calling `.prayog/bin/prayog record` on the paper, with one JSON object on standard input holding skill, model, outcome, must_fix, notes, questions, answered_from_context, seconds, cost and caused_by. `must_fix`, `notes`, `questions` and `answered_from_context` are whole numbers. Never estimate seconds or cost: both are null unless the coding tool reports them.

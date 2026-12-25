@@ -40,6 +40,12 @@ def plant(case_path: Path, out: Path) -> Path:
     if case.get("pad_words"):
         text += "\n" + " ".join(["filler"] * case["pad_words"]) + "\n"
     target.write_text(text, encoding="utf-8")
+    for place in case.get("place") or []:
+        dest = out / place["path"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(place["text"], encoding="utf-8")
+        if not dest.read_text(encoding="utf-8").endswith("\n"):
+            dest.write_text(dest.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     return target
 
 

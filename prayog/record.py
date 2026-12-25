@@ -62,6 +62,29 @@ def _letter(text: str) -> str | None:
     return match.group(1).lower() if match else None
 
 
+def _question_count(paper) -> int:
+    count = 0
+    for section in paper.sections.values():
+        for item in section.items:
+            if item.id.startswith("Q-"):
+                count += 1
+    return count
+
+
+def _finding_counts(paper) -> tuple[int, int]:
+    must_fix = 0
+    notes = 0
+    findings = paper.sections.get("findings")
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        if weight == "must fix" and status == "open":
+            must_fix += 1
+        if weight == "note":
+            notes += 1
+    return must_fix, notes
+
+
 def _recommendations_rejected(paper) -> int:
     count = 0
     for section in paper.sections.values():
@@ -146,9 +169,10 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "round": _round_for(paper, about, kind),
         "inputs": steps.inputs_for(fmt, root, item, about if fmt.get("per") == "paper" else None, steps.load_all()),
         "outcome": (given or {}).get("outcome"),
-        "must_fix": (given or {}).get("must_fix"),
-        "notes": (given or {}).get("notes"),
-        "questions": (given or {}).get("questions"),
+        "must_fix": None,
+        "notes": None,
+        "questions": None,
+
         "answered_from_context": (given or {}).get("answered_from_context"),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
@@ -157,6 +181,13 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "role": fmt.get("role"),
         "override": override,
     }
+    if paper.header.get("of"):
+        run["must_fix"], run["notes"] = _finding_counts(paper)
+        run["questions"] = None
+    else:
+        run["must_fix"] = None
+        run["notes"] = None
+        run["questions"] = _question_count(paper)
     folder = root / "runs" / month
     folder.mkdir(parents=True, exist_ok=True)
     name = f"{who}.{now.strftime('%H%M%S%f')}.{skill}.json"

@@ -279,7 +279,9 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(data["role"], "product")
         self.assertEqual(data["release"], "4.0.0-scratch.1")
         self.assertEqual(data["round"], 1)
-        self.assertEqual(data["must_fix"], STDIN["must_fix"])
+        self.assertIsNone(data["must_fix"])
+        self.assertIsNone(data["notes"])
+        self.assertEqual(data["questions"], 1)
         self.assertEqual(data["environment"], 1)
         self.assertTrue(any("brief.md" in p for p in data["inputs"]))
         item_path = self.root / "items" / "INIT-LIB-001" / "record" / "item.json"
@@ -377,6 +379,46 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(code, 0, err)
         data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
         self.assertEqual(data["round"], 1)
+
+    def test_record_ignores_the_counts_a_writer_sends(self):
+        sent = dict(STDIN)
+        sent["must_fix"] = 6
+        sent["notes"] = 4
+        sent["questions"] = 9
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(sent))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertIsNone(data["must_fix"])
+        self.assertIsNone(data["notes"])
+        self.assertEqual(data["questions"], 1)
+
+    def test_record_counts_open_must_fix_and_notes_on_a_review(self):
+        review = self.prd.parent / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Open must fix\n- **Attribute:** PRD-J03\n"
+            "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** Missing party.\n"
+            "- **Status:** open\n\n"
+            "### F-02 Fixed must fix\n- **Attribute:** PRD-J05\n"
+            "- **Weight:** must fix\n- **Quote:** \"15 minutes\"\n- **Why:** Was open.\n"
+            "- **Status:** fixed\n\n"
+            "### F-03 A note\n- **Attribute:** PRD-J07\n"
+            "- **Weight:** note\n- **Quote:** \"How many\"\n- **Why:** Context already answers.\n"
+            "- **Status:** open\n",
+            encoding="utf-8",
+        )
+        sent = dict(STDIN)
+        sent["skill"] = "review-paper"
+        sent["must_fix"] = 0
+        sent["notes"] = 0
+        sent["questions"] = 3
+        code, err = self.run_record(["record", str(review)], json.dumps(sent))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertEqual(data["must_fix"], 1)
+        self.assertEqual(data["notes"], 1)
+        self.assertIsNone(data["questions"])
 
     def test_must_fix_as_text_is_refused(self):
         bad = dict(STDIN)

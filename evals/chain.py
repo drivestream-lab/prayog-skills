@@ -7,6 +7,7 @@ It does not edit any other paper text. It lists each answer it gave.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import re
@@ -30,7 +31,9 @@ INTAKE = (HERE / "shape" / "base" / "items" / ITEM / "intake.md").read_text(enco
 CONTEXT = (HERE / "shape" / "base" / "context" / "programme.md").read_text(encoding="utf-8")
 PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
 REC = re.compile(r"\*\*Recommendation:\*\*\s*(.+)")
+OWNER = re.compile(r"\*\*Owner:\*\*\s*(.+)")
 QHEAD = re.compile(r"^### (Q-\d+)\b")
+OPTION = re.compile(r"\(([a-d])\)", re.I)
 
 
 def prayog(cwd: Path, *args: str) -> subprocess.CompletedProcess:
@@ -64,36 +67,87 @@ def prepare(out: Path) -> None:
         raise SystemExit(code.stderr or code.stdout)
 
 
+def _option(text: str) -> str:
+    match = OPTION.search(text or "")
+    return f"({match.group(1).lower()})" if match else text.strip()
+
+
 def fill_answers(paper: Path) -> list[str]:
     text = paper.read_text(encoding="utf-8")
     lines = text.splitlines()
     answers = []
     current = None
     rec = None
+    owner = None
     out = []
     i = 0
+    today = datetime.date.today().isoformat()
     while i < len(lines):
         line = lines[i]
         head = QHEAD.match(line)
         if head:
             current = head.group(1)
             rec = None
+            owner = None
+        own = OWNER.search(line)
+        if own and current:
+            owner = own.group(1).strip()
         match = REC.search(line)
         if match and current:
             rec = match.group(1).strip()
-        if current and rec and line.startswith("- **Answer:**"):
-            i += 1
-            continue
         out.append(line)
         if current and rec and line.startswith("- **Recommendation:**"):
             nxt = lines[i + 1] if i + 1 < len(lines) else ""
             if not nxt.startswith("- **Answer:**"):
-                out.append(f"- **Answer:** {rec}")
-                answers.append(f"{paper.name} {current}: {rec}")
+                written = (
+                    f"{_option(rec)}. Answered by {owner or 'the owner'} on {today}."
+                )
+                out.append(f"- **Answer:** {written}")
+                answers.append(f"{paper.name} {current}: {written}")
                 rec = None
         i += 1
     paper.write_text("\n".join(out) + "\n", encoding="utf-8")
     return answers
+
+
+def unanswered(paper: Path) -> list[str]:
+    if not paper.is_file():
+        return []
+    try:
+        parsed = read(paper)
+    except Exception:
+        return []
+    found = []
+    for section in parsed.sections.values():
+        for item in section.items:
+            if item.id.startswith("Q-") and not item.fields.get("Answer"):
+                found.append(item.id)
+    return found
+
+
+def answered_ids(paper: Path) -> list[str]:
+    if not paper.is_file():
+        return []
+    try:
+        parsed = read(paper)
+    except Exception:
+        return []
+    found = []
+    for section in parsed.sections.values():
+        for item in section.items:
+            if item.id.startswith("Q-") and item.fields.get("Answer"):
+                found.append(item.id)
+    return found
+
+
+def prd_status(out: Path) -> str | None:
+    prd = out / "items" / ITEM / "prd.md"
+    if not prd.is_file():
+        return None
+    try:
+        return read(prd).header.get("status")
+    except Exception:
+        return None
 
 
 def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) -> str:
@@ -146,7 +200,8 @@ def run(out: Path, model: str) -> dict:
     answers = []
     steps = []
     checks = []
-    ended = None
+    ended = []
+    filled = {}
     logs = out.parent / f"{out.name}.logs"
     logs.mkdir(exist_ok=True)
     found = command_v(out, model, logs / "probe.log")
@@ -154,7 +209,8 @@ def run(out: Path, model: str) -> dict:
         return {
             "ok": False, "reason": f"prayog is on the agent's PATH: {found}",
             "probe": found, "answers": answers, "steps": steps, "checks": checks,
-            "prd_status": None,
+            "prd_status": prd_status(out) if out.exists() else None,
+            "ended": ended,
         }
     for n in range(20):
         nxt = prayog(out, "next", ITEM, "--json")
@@ -162,26 +218,27 @@ def run(out: Path, model: str) -> dict:
             keep_mount_only(out)
             return {
                 "ok": False, "reason": nxt.stderr or nxt.stdout, "probe": found,
-                "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+                "answers": answers, "steps": steps, "checks": checks,
+                "prd_status": prd_status(out), "ended": ended,
             }
         data = json.loads(nxt.stdout)
         if data.get("waiting_for_answers"):
             paper = out / data["output"]
             answers.extend(fill_answers(paper))
+            filled[str(paper)] = answered_ids(paper)
             continue
         if data.get("stopped"):
             keep_mount_only(out)
             return {
                 "ok": False, "reason": data["stopped"], "probe": found,
-                "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+                "answers": answers, "steps": steps, "checks": checks,
+                "prd_status": prd_status(out), "ended": ended,
             }
         if not data.get("skill"):
             prd = out / "items" / ITEM / "prd.md"
             check = prayog(out, "check", str(prd)) if prd.is_file() else None
             runs = list((out / "runs").rglob("*.json"))
-            status = None
-            if prd.is_file():
-                status = read(prd).header.get("status")
+            status = prd_status(out)
             keep_mount_only(out)
             return {
                 "ok": bool(
@@ -199,17 +256,30 @@ def run(out: Path, model: str) -> dict:
         steps.append(skill)
         started = time.time()
         log = logs / f"{n:02d}-{skill}.log"
-        ended = run_agent(out, skill, model, log, data.get("output"))
+        ended.append(run_agent(out, skill, model, log, data.get("output")))
         if usage_error(log):
             keep_mount_only(out)
             return {
                 "ok": False, "reason": "usage or sign-in error", "probe": found,
-                "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+                "answers": answers, "steps": steps, "checks": checks,
+                "prd_status": prd_status(out),
                 "stop_batch": True, "ended": ended,
             }
         written = out / data["output"] if data.get("output") else None
         if written and written.is_file():
             checks.append({"step": skill, "paper": data["output"], "check": mounted_check(out, written)})
+            held = filled.get(str(written)) or []
+            missing = [qid for qid in held if qid in unanswered(written) or qid not in answered_ids(written)]
+            if missing:
+                keep_mount_only(out)
+                return {
+                    "ok": False,
+                    "reason": f"answered question came back unanswered: {', '.join(missing)}",
+                    "probe": found,
+                    "answers": answers, "steps": steps, "checks": checks,
+                    "prd_status": prd_status(out), "ended": ended,
+                }
+            filled[str(written)] = answered_ids(written)
         kept = out / "rounds" / f"{n:02d}-{skill}"
         kept.mkdir(parents=True, exist_ok=True)
         for paper in (out / "items" / ITEM).glob("*.md"):
@@ -218,7 +288,8 @@ def run(out: Path, model: str) -> dict:
     keep_mount_only(out)
     return {
         "ok": False, "reason": "too many steps", "probe": found,
-        "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+        "answers": answers, "steps": steps, "checks": checks,
+        "prd_status": prd_status(out),
         "ended": ended,
     }
 

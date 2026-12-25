@@ -215,6 +215,7 @@ class T3Batch(unittest.TestCase):
         self.assertNotIn("plain_prayog", batch)
         drive = DRIVE.read_text(encoding="utf-8")
         self.assertIn("brief-no-target", drive)
+        self.assertIn("prd-answered-question", drive)
 
 
 class DriveAndProbe(unittest.TestCase):

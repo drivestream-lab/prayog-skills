@@ -90,6 +90,8 @@ The check of `f20d20db` closed U-01 to U-07 and V-01 to V-03, then asked for W-0
 
 The check of `a7c16b76` read all 40 briefs. The mark was met exactly: 32 of 35 faults and 5 of 5 clean. All three misses were `shape-no-number`. X-01 to X-04 were then closed, tests first. shape-item now says a word such as most, fewer or quickly is not a target, and asks for the number. Planted case `brief-no-target` holds run 5's measure, `the share made without staff is most of those bookings`. The format was not changed. The runner stops an agent only when the files are quiet and a new run file exists; otherwise it waits for the time limit. `chain.py` does the same. Each result stores `ended`: `agent`, `runner` or `time limit`. Kept runs keep `.prayog/mount.json` and drop the rest of the mounted harness. The after-w sets were stripped in this commit. After that push, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, then the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper and the held-back cases were not started.
 
+The check of `1929f457` read all 40 after-x briefs: 35 of 35 faults and 5 of 5 clean. That set counts. The chain was 1 of 3. Runs 2 and 3 failed because nothing said that the sponsor's answer settles a question. `feature/v4-scratch` was merged into this branch first, without a rebase, so decision 047 and the PRD lines on an answer and on the counts were here before the fixes. Z-01 to Z-06 were then closed, tests first. `PRD-J05` now says the Answer on a question is its owner's decision, so what it says is confirmed. Both writers never write, change or remove an Answer. The chain runner writes an answer as the option, who answered, and the date, and it leaves an answer already on the paper. `prd-answered-question` and `shape-answered` are the new clean cases. `chain.py` stops when a question it answered comes back unanswered, names the question, stores `ended` for each step, and stores the PRD status on every stop. `record` counts `must_fix`, `notes` and `questions` from the papers and ignores the values a skill sends. The skills were not changed for those counts. `shape-answered` and the chain start after this push. The 40 shape-item runs are not repeated. review-paper, the extra model and the held-back cases wait.
+
 ## Tests
 
 T1: `python3 -m unittest discover -s tests -t . -v`
@@ -326,7 +328,9 @@ The first shape-item batch after that push wrote four briefs, then each run cras
 
 After X-01 to X-04, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 225 tests in 167.384s` and `OK`. The X tests were run first and failed as intended. After the fixes they passed.
 
-T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new case on this push is `brief-no-target`.
+After Z-01 to Z-06, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 234 tests in 173.808s` and `OK`. The Z tests were run first and failed as intended. After the fixes they passed. Python 3.11 and 3.13 were not run on this machine.
+
+T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new cases on this push are `prd-answered-question` and `shape-answered`.
 
 T3 used Cursor unattended: `cursor-agent -p --trust --force`. The primary model was `grok-4.7-high`. The extra pass used `cursor-grok-4.6-high`. Each run was a fresh session. The prompt named the skill. `run.json` was written beside the agent folder, not inside it. `cursor-agent` often wrote the paper and then did not exit; the runner scored when the output file was stable and then stopped the process. The session that built and tuned the skills did not run T3.
 
@@ -497,15 +501,15 @@ Agent Skills validator, step 1.11, was run again after the round 1 skill edits. 
 
 ## Not run
 
-T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test. After the W fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-w/shape-40/`. The chain, review-paper, the extra model, the context cases and the held-back cases were not run. The reviewer asked to read the 40 briefs first. After the X fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper, the extra model, the context cases and the held-back cases were not run. The suite was not run again after those agent tests; the last suite run is the 225 tests after the X fixes.
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test. After the W fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-w/shape-40/`. The chain, review-paper, the extra model, the context cases and the held-back cases were not run. The reviewer asked to read the 40 briefs first. After the X fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper, the extra model, the context cases and the held-back cases were not run. After the Z fixes, `shape-answered` and the chain start after this push. The 40 shape-item runs are not repeated. review-paper, the extra model and the held-back cases wait.
 
 ## Exit
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 225 tests OK after the X fixes |
-| 1.A2 | Awaiting the reviewer's reading | Shape-item after X wrote 40 briefs. The script printed `not-judged` 40 times. The reviewer has not read that set. 1.A2 stays open |
-| 1.A3 | Not met | After X, chain run 1 ended with an approved PRD that passed `check`. Runs 2 and 3 stopped at 20 `next` calls with the PRD still draft |
+| 1.A1 | Met | Suite output above: 234 tests OK after the Z fixes |
+| 1.A2 | Awaiting the reviewer's reading | The reviewer read the after-x shape-item set: 35 of 35 faults and 5 of 5 clean. review-paper and the held-back cases are not done. 1.A2 stays open |
+| 1.A3 | Not met | After X, chain run 1 ended with an approved PRD. Runs 2 and 3 stopped with the PRD still draft. The chain is run again after this push |
 | 1.A4 | Not met yet | Person walks peela |
 | 1.A5 | Not met yet | Person walks peela |
 | 1.A6 | Not met yet | Person walks peela |

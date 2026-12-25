@@ -51,6 +51,7 @@ class ChainRunner(unittest.TestCase):
         self.assertLess(len(data.get("steps") or []), 20, data)
         self.assertIn("probe", data)
         self.assertEqual(data["probe"], "")
+        self.assertIn("prd_status", data)
 
     def test_the_probe_stops_the_chain_when_prayog_is_on_path(self):
         tmp = Path(tempfile.mkdtemp())
@@ -104,7 +105,79 @@ class ChainRunner(unittest.TestCase):
         data = json.loads(proc.stdout)
         self.assertEqual(data.get("reason"), "usage or sign-in error", data)
         self.assertTrue((out / "runs" / "2026-12" / "stand-in.json").is_file())
-        self.assertIn(data.get("ended"), ("agent", "runner", "time limit"))
+        ended = data.get("ended")
+        self.assertIsInstance(ended, list, data)
+        self.assertTrue(ended)
+        for value in ended:
+            self.assertIn(value, ("agent", "runner", "time limit"))
+        self.assertIn("prd_status", data)
+
+    def test_the_chain_stops_when_an_answered_question_comes_back_unanswered(self):
+        tmp = Path(tempfile.mkdtemp())
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        agent = bindir / "cursor-agent"
+        agent.write_text(
+            STANDIN.replace(
+                "echo 'Additional usage is off for your team'\nexit 1\n",
+                "mkdir -p items/INIT-LIB-001 runs/2026-12\n"
+                "if grep -q '**Answer:**' items/INIT-LIB-001/brief.md 2>/dev/null; then\n"
+                "  cat > items/INIT-LIB-001/brief.md <<'EOF'\n"
+                "+++\n"
+                "paper = \"brief\"\n"
+                "format = 1\n"
+                "id = \"INIT-LIB-001\"\n"
+                "status = \"draft\"\n"
+                "sponsor = \"Head of library services\"\n"
+                "+++\n"
+                "\n"
+                "## Open questions\n"
+                "\n"
+                "### Q-01 When to confirm arrival\n"
+                "- **Owner:** Head of library services\n"
+                "- **Options:** (a) 10 minutes (b) 15 minutes\n"
+                "- **Recommendation:** (b) 15 minutes after the booking starts.\n"
+                "EOF\n"
+                "else\n"
+                "  cat > items/INIT-LIB-001/brief.md <<'EOF'\n"
+                "+++\n"
+                "paper = \"brief\"\n"
+                "format = 1\n"
+                "id = \"INIT-LIB-001\"\n"
+                "status = \"draft\"\n"
+                "sponsor = \"Head of library services\"\n"
+                "+++\n"
+                "\n"
+                "## Open questions\n"
+                "\n"
+                "### Q-01 When to confirm arrival\n"
+                "- **Owner:** Head of library services\n"
+                "- **Options:** (a) 10 minutes (b) 15 minutes\n"
+                "- **Recommendation:** (b) 15 minutes after the booking starts.\n"
+                "EOF\n"
+                "fi\n"
+                "echo '{}' > runs/2026-12/stand-in-$(date +%s).json\n"
+                "echo 'outcome: needs-input'\n",
+            ),
+            encoding="utf-8",
+        )
+        agent.chmod(agent.stat().st_mode | stat.S_IEXEC)
+        out = tmp / "chain"
+        env = os.environ.copy()
+        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
+        env["PROBE_PRAYOG"] = ""
+        proc = subprocess.run(
+            [sys.executable, str(CHAIN), str(out), "stand-in"],
+            cwd=ROOT, capture_output=True, text=True, env=env, timeout=60,
+        )
+        data = json.loads(proc.stdout)
+        self.assertFalse(data.get("ok"), data)
+        self.assertIn("Q-01", data.get("reason", ""), data)
+        self.assertNotEqual(data.get("reason"), "too many steps", data)
+        self.assertIn("prd_status", data)
+        ended = data.get("ended")
+        self.assertIsInstance(ended, list, data)
+        self.assertGreaterEqual(len(ended), 2, data)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,30 @@
+id = "prd-answered-question"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong. Q-01 is answered, and R-06 uses that answer."
+
+[[edit]]
+old = '''- **Affects:** The member; other members, who get a fairer share of rooms.
+
+## Risks
+'''
+new = '''- **Affects:** The member; other members, who get a fairer share of rooms.
+
+### R-06 Keep booking after a missed visit
+- **Who:** A member with a library card.
+- **Can:** Book a study room after missing an earlier booking, in the first release.
+- **Example:** A member who missed 1 booking on Monday books Room 2 on Tuesday and sees it listed.
+- **Expectation:** E-01
+- **Affects:** The member; other members, who compete for the same rooms.
+
+## Risks
+'''
+
+[[edit]]
+old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+'''
+new = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+- **Answer:** (a). Answered by the Head of library services on 2026-12-25.
+'''

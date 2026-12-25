@@ -27,7 +27,7 @@ REVIEW = (
         "prd-asks-known-answer", "prd-brief-risk-dropped", "prd-measure-changed",
         "prd-missing-party", "prd-scope-exceeded", "prd-states-solution",
         "prd-unconfirmed-as-fact", "prd-untestable-example", "prd-missing-party-three",
-        "prd-clean",
+        "prd-answered-question", "prd-clean",
     )]
     + [HERE / "context" / "cases" / f"{name}.toml" for name in (
         "context-opinion-as-fact", "context-facts-contradict", "context-clean",

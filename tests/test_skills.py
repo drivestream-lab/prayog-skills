@@ -98,6 +98,13 @@ class SkillRules(unittest.TestCase):
         self.assertIn("most", text)
         self.assertIn("ask for the number", text)
 
+    def test_writers_never_write_change_or_remove_an_answer(self):
+        for name in ("shape-item", "write-requirements"):
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
+            with self.subTest(skill=name):
+                self.assertIn("never write, change or remove an answer", text)
+                self.assertIn("owner", text)
+
     def test_each_skill_says_how_to_end_and_holds_no_fixed_outcome(self):
         for path in skill_files():
             text = path.read_text(encoding="utf-8")
