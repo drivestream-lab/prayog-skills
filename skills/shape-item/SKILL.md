@@ -5,15 +5,15 @@ description: Turn a raw intake into a brief. Use when next names this skill. Nev
 
 # Shape an item
 
-Start by asking `prayog next` for the item. Do only the step it names. Read only the inputs it lists.
+Start by asking `.prayog/bin/prayog next` for the item. Do only the step it names. Read only the inputs it lists.
 
 If the inputs include a review of this paper and a must-fix finding is still open, fix the paper from those findings. Set Status to fixed on each finding you dealt with, and change nothing else in the review.
 
-If the inputs include a review whose verdict is pass, change only the status to approved, run `prayog check`, and call `prayog record`.
+If the inputs include a review whose verdict is pass, change only the status to approved, run `.prayog/bin/prayog check`, and call `.prayog/bin/prayog record`.
 
 Every item is full until a later release says otherwise. Do not judge size.
 
-Ask `prayog checklist` with `--all` for the kind of paper next named. Write the paper so that every line of that list can pass.
+Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named. Write the paper so that every line of that list can pass.
 
 Write a brief that answers six things:
 
@@ -26,8 +26,8 @@ Write a brief that answers six things:
 
 When the intake and the context do not give a target, a reason or a source, ask for it. Never write one in. Never cite the intake as its own evidence. Do not ask a person what the intake or the programme context already answers. If a policy answer is still missing, write it as a question with an owner, two to four options and a recommendation. Ask every such question together, before drafting the rest. A draft that is waiting for answers need not pass check. End with needs-input. Do not hand over a brief that still has no source.
 
-When the paper is written, run `prayog check` on it. Fix every finding the command reports. Hand over only when check passes. Set the status to in-review in the same change.
+When the paper is written, run `.prayog/bin/prayog check` on it. Fix every finding the command reports. Hand over only when check passes. Set the status to in-review in the same change.
 
-End by calling `prayog record` on the paper, with one JSON object on standard input holding skill, model, outcome, must_fix, notes, questions, answered_from_context, seconds, cost and caused_by. `must_fix`, `notes`, `questions` and `answered_from_context` are whole numbers. Never estimate seconds or cost: both are null unless the coding tool reports them.
+End by calling `.prayog/bin/prayog record` on the paper, with one JSON object on standard input holding skill, model, outcome, must_fix, notes, questions, answered_from_context, seconds, cost and caused_by. `must_fix`, `notes`, `questions` and `answered_from_context` are whole numbers. Never estimate seconds or cost: both are null unless the coding tool reports them.
 
 End the run with one line: `outcome:` and one of pass, findings, needs-input, failed.

@@ -16,7 +16,8 @@ ROOT = HERE.parent
 REVIEW = (
     [HERE / "brief" / "cases" / f"{name}.toml" for name in (
         "brief-appetite-too-small", "brief-measure-unreadable", "brief-no-evidence",
-        "brief-no-why-now", "brief-out-of-scope-no-why", "brief-states-solution", "brief-clean",
+        "brief-no-how-often", "brief-no-why-now", "brief-out-of-scope-no-why",
+        "brief-states-solution", "brief-clean",
     )]
     + [HERE / "prd" / "cases" / f"{name}.toml" for name in (
         "prd-asks-known-answer", "prd-brief-risk-dropped", "prd-measure-changed",
@@ -45,6 +46,14 @@ def one(case: Path, skill: str, model: str, out: Path) -> dict:
         cwd=ROOT, capture_output=True, text=True,
     )
     line = (proc.stdout or "").strip().splitlines()
+    if line:
+        try:
+            row = json.loads(line[-1])
+        except json.JSONDecodeError:
+            row = None
+        else:
+            if row.get("stop_batch") or proc.returncode == 0:
+                return row
     if proc.returncode != 0 or not line:
         return {"case": case.stem, "skill": skill, "model": model, "score": "failed", "error": proc.stderr}
     return json.loads(line[-1])
@@ -74,6 +83,10 @@ def main() -> None:
             row = fut.result()
             results.append(row)
             print(json.dumps(row), flush=True)
+            if row.get("stop_batch"):
+                pool.shutdown(wait=False, cancel_futures=True)
+                (work / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+                raise SystemExit(2)
     (work / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 

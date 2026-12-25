@@ -1,4 +1,4 @@
-"""Skills hold judgement only: no path, attribute id, server or gh, and a length limit."""
+"""Skills hold judgement only: no paper path, attribute id, server or gh, and a length limit."""
 import re
 import sys
 import unittest
@@ -41,6 +41,8 @@ class SkillRules(unittest.TestCase):
                 self.assertIsNone(PATHISH.search(text), text)
                 self.assertNotIn("code-graph", text)
                 self.assertNotIn("company-graph", text)
+                self.assertIsNone(re.search(r"(?<![\w./])prayog\b", text), path.parent.name)
+                self.assertIn(".prayog/bin/prayog", text)
 
     def test_each_skill_is_at_most_120_lines(self):
         for path in skill_files():
@@ -64,8 +66,8 @@ class SkillRules(unittest.TestCase):
     def test_every_skill_asks_next_and_calls_record(self):
         for path in skill_files():
             text = path.read_text(encoding="utf-8")
-            self.assertIn("prayog next", text, path.parent.name)
-            self.assertIn("prayog record", text, path.parent.name)
+            self.assertIn(".prayog/bin/prayog next", text, path.parent.name)
+            self.assertIn(".prayog/bin/prayog record", text, path.parent.name)
 
     def test_writers_ask_the_full_checklist(self):
         for name in ("shape-item", "write-requirements"):

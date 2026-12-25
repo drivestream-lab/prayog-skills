@@ -44,7 +44,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-J01 (judgement): Each measure can really be counted.
 - BRF-J02 (judgement): The problem states a job and not a solution.
 - BRF-J03 (judgement): The problem says why now.
-- BRF-J04 (judgement): The problem gives its evidence.
+- BRF-J04 (judgement): The problem says how often it happens and at what cost, and gives the source of that evidence.
 - BRF-J05 (judgement): The appetite fits the must expectations. Time to read a measure after launch is not part of the appetite.
 - BRF-J06 (judgement): Each out of scope entry says why.
 

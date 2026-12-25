@@ -1,4 +1,4 @@
-Members can book a study room only through staff. 22% of booked rooms sit empty because nobody turned up, from the desk log of November 2026. Staff spend desk time on bookings and on releasing rooms by hand. Two desk staff leave in February.
+This comes from the Head of library services, who sponsors it. Members can book a study room only through staff. 22% of booked rooms sit empty because nobody turned up, from the desk log of November 2026. The desk takes about 240 study room bookings a month, and staff spend about 30 hours a month on bookings and on releasing rooms by hand (desk log, November 2026). Two desk staff leave in February.
 
 We want members to book study rooms themselves, and fewer booked rooms to sit empty. Within 8 weeks, 70% of study room bookings should be made without staff, and the no-show rate should fall from 22% to under 10%. Staff must still be able to cancel or move a booking in under a minute.
 

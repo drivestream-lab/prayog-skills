@@ -89,18 +89,12 @@ class ThreePartyScore(unittest.TestCase):
         self.assertEqual(score(CASE, self.write(text)), "missed")
 
     def test_party_three_run_five_is_not_judged(self):
-        path = ROOT / (
-            "docs/phases/scratch.1-runs/after-q/review-primary/"
-            "prd-missing-party-three-5/items/INIT-LIB-001/prd-review.md"
-        )
+        path = ROOT / "tests/fixtures/reviews/prd-missing-party-three-5.md"
         self.assertEqual(score(CASE, path), "not-judged")
 
     def test_appetite_run_three_is_not_judged(self):
         case = ROOT / "evals/brief/cases/brief-appetite-too-small.toml"
-        path = ROOT / (
-            "docs/phases/scratch.1-runs/after-q/review-primary/"
-            "brief-appetite-too-small-3/items/INIT-LIB-001/brief-review.md"
-        )
+        path = ROOT / "tests/fixtures/reviews/brief-appetite-too-small-3.md"
         self.assertEqual(score(case, path), "not-judged")
 
 

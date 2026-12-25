@@ -259,7 +259,7 @@ statement = "The problem says why now."
 [[attribute]]
 id = "BRF-J04"
 kind = "judgement"
-statement = "The problem gives its evidence."
+statement = "The problem says how often it happens and at what cost, and gives the source of that evidence."
 
 [[attribute]]
 id = "BRF-J05"

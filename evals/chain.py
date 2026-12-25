@@ -27,10 +27,10 @@ QHEAD = re.compile(r"^### (Q-\d+)\b")
 
 def prayog(cwd: Path, *args: str) -> subprocess.CompletedProcess:
     env = os.environ.copy()
-    env["PATH"] = str(cwd / ".prayog" / "bin") + os.pathsep + env.get("PATH", "")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     return subprocess.run(
-        ["prayog", *args], cwd=cwd, capture_output=True, text=True, env=env,
+        [str(cwd / ".prayog" / "bin" / "prayog"), *args],
+        cwd=cwd, capture_output=True, text=True, env=env,
     )
 
 
@@ -89,13 +89,12 @@ def fill_answers(paper: Path) -> list[str]:
 
 def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) -> None:
     prompt = (
-        f"Use the skill {skill}. Start by asking prayog next {ITEM}. "
+        f"Use the skill {skill}. Start by asking .prayog/bin/prayog next {ITEM}. "
         "Read only the inputs it names. Write the output it names. "
-        "Then run prayog check, fix findings, and call prayog record. "
+        "Then run .prayog/bin/prayog check, fix findings, and call .prayog/bin/prayog record. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     )
     env = os.environ.copy()
-    env["PATH"] = str(cwd / ".prayog" / "bin") + os.pathsep + env.get("PATH", "")
     target = cwd / output if output else None
     before = target.stat().st_mtime if target and target.is_file() else None
     with log.open("w") as fh:

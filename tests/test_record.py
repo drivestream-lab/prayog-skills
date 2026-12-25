@@ -53,6 +53,7 @@ class RecordWrites(unittest.TestCase):
         item.mkdir(parents=True)
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", item / "brief.md")
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", item / "prd.md")
+        shutil.copy(ROOT / "evals/context/base/context/programme.md", self.root / "context" / "programme.md")
         self.prd = item / "prd.md"
 
     def tearDown(self):
@@ -326,6 +327,16 @@ class RecordWrites(unittest.TestCase):
         if rec.exists():
             names = {p.name for p in rec.glob("*.json")}
             self.assertFalse(any("review" in n for n in names))
+
+    def test_record_on_a_context_file_writes_only_a_run_file(self):
+        context = self.root / "context" / "programme.md"
+        payload = dict(STDIN)
+        payload["skill"] = "review-paper"
+        code, err = self.run_record(["record", str(context)], json.dumps(payload))
+        self.assertEqual(code, 0, err)
+        runs = list((self.root / "runs").rglob("*.json"))
+        self.assertEqual(len(runs), 1)
+        self.assertFalse((self.root / "items" / "INIT-LIB-001" / "record").exists())
 
     def test_a_second_writer_run_before_any_review_is_still_round_one(self):
         self.run_record(["record", str(self.prd)], json.dumps(STDIN))

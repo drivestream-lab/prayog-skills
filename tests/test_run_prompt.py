@@ -18,15 +18,15 @@ class RunPrompt(unittest.TestCase):
 
     def test_a_context_case_asks_next_about_the_programme_file(self):
         text = self.prompt_for(ROOT / "evals/context/cases/context-clean.toml", "review-paper")
-        self.assertIn("prayog next context/programme.md", text)
+        self.assertIn(".prayog/bin/prayog next context/programme.md", text)
 
     def test_an_item_case_asks_next_about_the_item(self):
         text = self.prompt_for(ROOT / "evals/prd/cases/prd-clean.toml", "review-paper")
-        self.assertIn("prayog next INIT-LIB-001", text)
+        self.assertIn(".prayog/bin/prayog next INIT-LIB-001", text)
 
     def test_a_shape_case_asks_next_about_the_item(self):
         text = self.prompt_for(ROOT / "evals/shape/cases/shape-clean.toml", "shape-item")
-        self.assertIn("prayog next INIT-LIB-001", text)
+        self.assertIn(".prayog/bin/prayog next INIT-LIB-001", text)
 
 
 if __name__ == "__main__":

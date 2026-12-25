@@ -24,17 +24,17 @@ PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
 
 PROMPTS = {
     "review-paper": (
-        "Use the skill review-paper. You are reviewing one paper. Start by asking prayog next {arg}. "
+        "Use the skill review-paper. You are reviewing one paper. Start by asking .prayog/bin/prayog next {arg}. "
         "Read only the inputs it names. Write the review next names as the output. "
         "Do not open any file that is not an input. End with one line: outcome: and pass, findings, needs-input or failed."
     ),
     "shape-item": (
-        "Use the skill shape-item. You are shaping one item. Start by asking prayog next {arg}. "
+        "Use the skill shape-item. You are shaping one item. Start by asking .prayog/bin/prayog next {arg}. "
         "Read only the inputs it names. Write the brief next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),
     "write-requirements": (
-        "Use the skill write-requirements. You are writing requirements. Start by asking prayog next {arg}. "
+        "Use the skill write-requirements. You are writing requirements. Start by asking .prayog/bin/prayog next {arg}. "
         "Read only the inputs it names. Write the paper next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),

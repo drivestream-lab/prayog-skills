@@ -23,12 +23,12 @@ The three skills were written from the PRD and the formats. rc.9.2 was read only
 | EX-05 | Done: writing roles come from the formats; `product = ["ravi"]`, `reviewer = ["agent"]`, `approver = ["ravi"]` is refused |
 | O-8 | First report: run records hold questions, answered-from-context and overrides. Chain runs 1 and 3 wrote one run file per skill run |
 | SK-01 | Done: `skills-ref` 0.1.1, run from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper. It was run again after the round 1 skill edits and printed Valid for all three |
-| SK-02 | Done: a test fails if a skill names a path, an attribute id, a server or `gh` |
+| SK-02 | Done: a test fails if a skill names a paper path, an attribute id, a server or `gh`, or calls `prayog` other than as `.prayog/bin/prayog` |
 | SK-03 | Done: each skill is at most 120 lines |
 | SK-04 | Done: each skill tells the run to end with `outcome:` and one of the four words |
 | SK-05 | Done in the skill text: a writer runs `check` before handing over. T3 chain writers did hand over papers that passed `check` |
 | SK-06 | Done: `next` names the paper, the papers its header names, and the context as the inputs of a review |
-| SK-07 | Not met. The earlier T3 tables below are from skills that have since changed. The reviewer's reading of the kept shape briefs is 24 of 30 faults and 3 of 5 clean. Agent tests were not run again on this push |
+| SK-07 | Not met. 1.A2 is awaiting the reviewer's reading. The later review-paper and shape-item sets below do not count |
 | SK-08 | Done for this phase: shape-item, write-requirements and review-paper exist, with planted cases |
 | FL-01 | Done for brief and PRD: the formats place those two papers first. Later papers wait for later phases |
 | O-2 | First measure: review rounds are in the review header and the run record. The walk measures the peela item |
@@ -78,6 +78,14 @@ Run 2 of the earlier chain stopped because three things combined. The reviewer n
 
 The check of the round 3 fixes asked for P-01 to P-11 before any agent test. Those items were closed on this branch, with a test first where the finding is a behaviour. The three-party score now looks for each requirement id in a finding's title, Quote and Why. The clean shape intake now gives a count for empty rooms. `shape-states-solution` keeps the desk-log sentence. The shape scorer prints `missed` only when the paper cannot be read or a brief that is not a draft fails `check`; an unknown number is `not-judged` and the numbers are listed. A T3 prompt names `context/programme.md` or the item id. Each command's question, reads and writes sit on the parser in `cli.py` and `docs/commands.md` is generated from them. Constitution rule 8 says `cli.py` holds arguments and exit codes only. The reviewer asked for those three lines beside each command in `cli.py`, so they are there and this conflict is recorded here. A root file named `security-review.md` is not treated as a paper. `docs/extending.md` says to run `tests/generate_docs.py` after a format change. A stop now prints the review path in the override line. Agent tests were still not run: the reviewer asked to check this push first.
 
+Q-01 to Q-03 were then closed on this branch. Both clean PRDs name staff on the first requirements. Each command's question, reads and writes sit in that command's module. Tests cover the reviewer-step override path and a clean brief that fails `check`. After those fixes the first review-paper sets were run. Those sets are kept under `docs/phases/scratch.1-runs/after-q/`. They do not count: T-01 later showed that `check` accepted a review with a `status` or an `id`.
+
+T-01 to T-05 were closed next, tests first. `check` reports every header key the format does not define. `record` writes an item-record file only from the format. `score.py` prints `not-judged` when the attribute is right and the quote words do not match. `brief-states-solution` keeps the desk-log evidence. review-paper tests the same checklist line against every other item. The kept runs lost the mounted harness copies. The second primary review-paper set is under `docs/phases/scratch.1-runs/after-t/review-primary/`. The extra-model rerun was stopped before it finished; the finished runs are under `docs/phases/scratch.1-runs/after-t/review-extra/` and are marked does not count. The shape-item batch wrote 11 briefs: 9 finished, 2 cut off after writing a brief, and 29 wrote nothing because Cursor stopped the agents when the team's included usage ran out. None of those 40 runs can be counted. The clean intake was incomplete, so a run that followed the skill could fail the clean case.
+
+The check of `98c56c73` and of `1cceae79` asked for U-01 to U-07 and V-01 to V-03 before any further agent test. `feature/v4-scratch` was merged into this branch first, without a rebase, so decision 045's narrower header-key rule, decision 046 and the reworded constitution rule 4 were here before the fixes. Tests were written first. Then: the clean intake names the sponsor and the how-often cost; the clean study-room briefs and the held-back loan briefs gained the matching sentence; every no-evidence case removes that sentence; BRF-J04 asks for how often, cost and source, with planted case `brief-no-how-often`; the runner prints `not-run` when no paper is written and stops the batch on a usage or sign-in error; a header key is defined only by the `header-field` list; `record` on a context file is tested; the two score reviews live under `tests/fixtures/reviews/`; the three skills, the workflow and `docs/mounting.md` call `.prayog/bin/prayog`; the runners no longer put the command on `PATH`; a stand-in `prayog` marks a plain-name call; the mounted `check` is stored after each run. Agent tests were not started after this push. The reviewer asked to check it first.
+
+**V-01. Which `prayog` the agents ran.** The after-T primary batch was started from this repo with `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-t/review-primary grok-4.7-high review`. A prepared folder was mounted with `evals/run.py` at `/tmp/v01-probe`. `cursor-agent -p --trust --force --model grok-4.7-high` was then asked to run `command -v prayog` in that folder. It printed `/tmp/t3-smoke-missing/.prayog/bin/prayog`. The agent's `PATH` held `/tmp/t3-smoke-missing/.prayog/bin` and `/tmp/t3-smoke-prd-clean/.prayog/bin`, and did not hold `/tmp/v01-probe/.prayog/bin`. Those leftover launchers are dated 25 December 2026, 07:24 and 07:20. Their `checker.py` has no unknown-header-key rule. Run from `/tmp`, that leftover `prayog check` on the kept `brief-clean-1` review printed `pass: no findings from the command's checks`. The same review, checked with this branch's command, reports `id` and `status`. The leftover copies under `/tmp/t3-scratch1/review-47/` also lack the unknown-key rule. The agents called the plain name `prayog` and found an older command on `PATH`. The runner had put each run's `.prayog/bin` first on `PATH`, and the agent's shell did not keep that.
+
 ## Tests
 
 T1: `python3 -m unittest discover -s tests -t . -v`
@@ -113,12 +121,14 @@ test_review_opens_the_paper_named_in_of (tests.test_checker.RefusesWhenBlind.tes
 test_unknown_kind_of_paper (tests.test_checker.RefusesWhenBlind.test_unknown_kind_of_paper) ... ok
 test_unknown_rule_type_in_a_format (tests.test_checker.RefusesWhenBlind.test_unknown_rule_type_in_a_format) ... ok
 test_unreadable_context_file_is_refused (tests.test_checker.RefusesWhenBlind.test_unreadable_context_file_is_refused) ... ok
+test_a_brief_header_kind_is_a_finding (tests.test_checker.ReviewFindings.test_a_brief_header_kind_is_a_finding) ... ok
 test_a_field_that_belongs_to_no_item_is_refused (tests.test_checker.ReviewFindings.test_a_field_that_belongs_to_no_item_is_refused) ... ok
 test_a_format_with_a_broken_pattern_is_refused (tests.test_checker.ReviewFindings.test_a_format_with_a_broken_pattern_is_refused) ... ok
 test_a_format_with_max_words_as_text_is_refused (tests.test_checker.ReviewFindings.test_a_format_with_max_words_as_text_is_refused) ... ok
 test_a_linked_brief_of_the_wrong_format_is_refused (tests.test_checker.ReviewFindings.test_a_linked_brief_of_the_wrong_format_is_refused) ... ok
 test_a_missing_required_key_after_version_is_refused (tests.test_checker.ReviewFindings.test_a_missing_required_key_after_version_is_refused) ... ok
 test_a_paper_that_is_not_utf8_is_refused (tests.test_checker.ReviewFindings.test_a_paper_that_is_not_utf8_is_refused) ... ok
+test_a_prd_unknown_header_key_is_named (tests.test_checker.ReviewFindings.test_a_prd_unknown_header_key_is_named) ... ok
 test_a_repeated_field_does_not_hide_the_first (tests.test_checker.ReviewFindings.test_a_repeated_field_does_not_hide_the_first) ... ok
 test_a_repeated_section_keeps_the_first_faults (tests.test_checker.ReviewFindings.test_a_repeated_section_keeps_the_first_faults) ... ok
 test_a_review_of_a_paper_with_the_wrong_format_is_refused (tests.test_checker.ReviewFindings.test_a_review_of_a_paper_with_the_wrong_format_is_refused) ... ok
@@ -130,6 +140,7 @@ test_an_unknown_format_key_is_refused (tests.test_checker.ReviewFindings.test_an
 test_an_unknown_section_is_refused_and_names_every_title (tests.test_checker.ReviewFindings.test_an_unknown_section_is_refused_and_names_every_title) ... ok
 test_appetite_without_an_item_is_a_finding (tests.test_checker.ReviewFindings.test_appetite_without_an_item_is_a_finding) ... ok
 test_approved_question_as_prose_is_a_finding (tests.test_checker.ReviewFindings.test_approved_question_as_prose_is_a_finding) ... ok
+test_brief_states_solution_keeps_the_desk_log (tests.test_checker.ReviewFindings.test_brief_states_solution_keeps_the_desk_log) ... ok
 test_each_brief_header_field_is_required (tests.test_checker.ReviewFindings.test_each_brief_header_field_is_required) ... ok
 test_each_prd_header_field_is_required (tests.test_checker.ReviewFindings.test_each_prd_header_field_is_required) ... ok
 test_each_review_header_field_is_required (tests.test_checker.ReviewFindings.test_each_review_header_field_is_required) ... ok
@@ -137,12 +148,16 @@ test_expectations_as_a_plain_bullet_is_a_finding (tests.test_checker.ReviewFindi
 test_header_vocab_values_must_be_a_list (tests.test_checker.ReviewFindings.test_header_vocab_values_must_be_a_list) ... ok
 test_home_per_and_keeps_must_be_allowed_values (tests.test_checker.ReviewFindings.test_home_per_and_keeps_must_be_allowed_values) ... ok
 test_more_than_four_options_is_a_finding (tests.test_checker.ReviewFindings.test_more_than_four_options_is_a_finding) ... ok
+test_no_evidence_cases_remove_the_how_often_sentence (tests.test_checker.ReviewFindings.test_no_evidence_cases_remove_the_how_often_sentence) ... ok
 test_out_of_scope_matches_whole_ids (tests.test_checker.ReviewFindings.test_out_of_scope_matches_whole_ids) ... ok
 test_repeated_item_ids_are_a_finding (tests.test_checker.ReviewFindings.test_repeated_item_ids_are_a_finding) ... ok
 test_requirements_as_prose_is_a_finding (tests.test_checker.ReviewFindings.test_requirements_as_prose_is_a_finding) ... ok
 test_risks_as_a_plain_bullet_is_a_finding (tests.test_checker.ReviewFindings.test_risks_as_a_plain_bullet_is_a_finding) ... ok
 test_section_fields_as_text_are_refused (tests.test_checker.ReviewFindings.test_section_fields_as_text_are_refused) ... ok
 test_the_appetite_case_keeps_the_central_limit (tests.test_checker.ReviewFindings.test_the_appetite_case_keeps_the_central_limit) ... ok
+test_the_clean_shape_intake_names_the_sponsor_and_the_cost (tests.test_checker.ReviewFindings.test_the_clean_shape_intake_names_the_sponsor_and_the_cost) ... ok
+test_the_how_often_case_passes_the_command_clean (tests.test_checker.ReviewFindings.test_the_how_often_case_passes_the_command_clean) ... ok
+test_unknown_header_keys_are_each_a_finding (tests.test_checker.ReviewFindings.test_unknown_header_keys_are_each_a_finding) ... ok
 test_word_count_does_not_include_the_header (tests.test_checker.ReviewFindings.test_word_count_does_not_include_the_header) ... ok
 test_no_network_module_is_imported (tests.test_command.BuiltInOnly.test_no_network_module_is_imported) ... ok
 test_only_built_in_modules_are_imported (tests.test_command.BuiltInOnly.test_only_built_in_modules_are_imported) ... ok
@@ -162,6 +177,7 @@ test_every_command_lists_its_question_reads_and_writes (tests.test_docs.Generate
 test_formats_copy_is_current (tests.test_docs.GeneratedDocs.test_formats_copy_is_current) ... ok
 test_every_example_in_mounting_runs (tests.test_docs.MountingExamples.test_every_example_in_mounting_runs) ... ok
 test_extending_has_a_worked_example (tests.test_docs.NeededDocs.test_extending_has_a_worked_example) ... ok
+test_mounting_and_the_workflow_call_the_mounted_command (tests.test_docs.NeededDocs.test_mounting_and_the_workflow_call_the_mounted_command) ... ok
 test_programme_needs_states_the_branch_rule (tests.test_docs.NeededDocs.test_programme_needs_states_the_branch_rule) ... ok
 test_readme_lists_the_documents_and_how_to_build_a_phase (tests.test_docs.NeededDocs.test_readme_lists_the_documents_and_how_to_build_a_phase) ... ok
 test_the_phase_1_documents_exist (tests.test_docs.NeededDocs.test_the_phase_1_documents_exist) ... ok
@@ -196,19 +212,17 @@ test_findings_offer_the_writer_again (tests.test_next.NextStates.test_findings_o
 test_fixed_findings_offer_the_review_again (tests.test_next.NextStates.test_fixed_findings_offer_the_review_again) ... ok
 test_intake_without_a_brief_offers_the_first_writer (tests.test_next.NextStates.test_intake_without_a_brief_offers_the_first_writer) ... ok
 test_one_person_as_writer_and_approver_is_refused (tests.test_next.NextStates.test_one_person_as_writer_and_approver_is_refused) ... ok
+test_stopped_text_at_the_reviewer_step_names_the_review_path (tests.test_next.NextStates.test_stopped_text_at_the_reviewer_step_names_the_review_path) ... ok
 test_stopped_text_names_the_override (tests.test_next.NextStates.test_stopped_text_names_the_override) ... ok
 test_the_json_answer_holds_the_section_7_keys (tests.test_next.NextStates.test_the_json_answer_holds_the_section_7_keys) ... ok
 test_two_rounds_used_stops_the_item (tests.test_next.NextStates.test_two_rounds_used_stops_the_item) ... ok
 test_waiting_text_names_the_question_and_its_owner (tests.test_next.NextStates.test_waiting_text_names_the_question_and_its_owner) ... ok
-test_a_draft_prd_fails (tests.test_pr_check.PullRequestCheck.test_a_draft_prd_fails) ... pass: no findings from the command's checks
-ok
+test_a_draft_prd_fails (tests.test_pr_check.PullRequestCheck.test_a_draft_prd_fails) ... ok
 test_a_missing_base_fails (tests.test_pr_check.PullRequestCheck.test_a_missing_base_fails) ... fatal: ambiguous argument 'origin/does-not-exist...HEAD': unknown revision or path not in the working tree.
 Use '--' to separate paths from revisions, like this:
 'git <command> [<revision>...] -- [<file>...]'
 ok
-test_an_in_review_prd_fails (tests.test_pr_check.PullRequestCheck.test_an_in_review_prd_fails) ... pass: no findings from the command's checks
-pass: no findings from the command's checks
-ok
+test_an_in_review_prd_fails (tests.test_pr_check.PullRequestCheck.test_an_in_review_prd_fails) ... ok
 test_an_unrelated_review_named_file_at_the_root_is_not_a_paper (tests.test_pr_check.PullRequestCheck.test_an_unrelated_review_named_file_at_the_root_is_not_a_paper) ... ok
 test_an_unrelated_review_named_file_is_not_a_paper (tests.test_pr_check.PullRequestCheck.test_an_unrelated_review_named_file_is_not_a_paper) ... ok
 test_intake_and_readme_are_not_papers (tests.test_pr_check.PullRequestCheck.test_intake_and_readme_are_not_papers) ... ok
@@ -223,6 +237,7 @@ test_one_person_as_only_writer_and_approver_is_refused (tests.test_programme_fil
 test_reviewer_agent_does_not_make_the_approver_a_writer (tests.test_programme_file.ProgrammeFile.test_reviewer_agent_does_not_make_the_approver_a_writer) ... ok
 test_a_paper_outside_the_repo_is_refused (tests.test_record.RecordWrites.test_a_paper_outside_the_repo_is_refused) ... ok
 test_a_rejected_recommendation_is_counted_by_option_letter (tests.test_record.RecordWrites.test_a_rejected_recommendation_is_counted_by_option_letter) ... ok
+test_a_review_with_a_status_still_writes_no_item_record_file (tests.test_record.RecordWrites.test_a_review_with_a_status_still_writes_no_item_record_file) ... ok
 test_a_review_writes_no_item_record_file (tests.test_record.RecordWrites.test_a_review_writes_no_item_record_file) ... ok
 test_a_second_writer_run_before_any_review_is_still_round_one (tests.test_record.RecordWrites.test_a_second_writer_run_before_any_review_is_still_round_one) ... ok
 test_an_approval_carries_the_round_that_passed (tests.test_record.RecordWrites.test_an_approval_carries_the_round_that_passed) ... ok
@@ -236,6 +251,7 @@ test_notes_as_a_sentence_is_refused (tests.test_record.RecordWrites.test_notes_a
 test_override_lets_next_offer_one_more_round (tests.test_record.RecordWrites.test_override_lets_next_offer_one_more_round) ... ok
 test_questions_as_text_is_refused (tests.test_record.RecordWrites.test_questions_as_text_is_refused) ... ok
 test_record_json_prints_the_run_path (tests.test_record.RecordWrites.test_record_json_prints_the_run_path) ... ok
+test_record_on_a_context_file_writes_only_a_run_file (tests.test_record.RecordWrites.test_record_on_a_context_file_writes_only_a_run_file) ... ok
 test_record_writes_a_run_and_the_item_file (tests.test_record.RecordWrites.test_record_writes_a_run_and_the_item_file) ... ok
 test_seconds_and_cost_may_be_null (tests.test_record.RecordWrites.test_seconds_and_cost_may_be_null) ... ok
 test_seconds_as_text_is_refused (tests.test_record.RecordWrites.test_seconds_as_text_is_refused) ... ok
@@ -250,10 +266,14 @@ test_run_json_is_written_outside_the_agent_folder (tests.test_run_folder.RunFold
 test_a_context_case_asks_next_about_the_programme_file (tests.test_run_prompt.RunPrompt.test_a_context_case_asks_next_about_the_programme_file) ... ok
 test_a_shape_case_asks_next_about_the_item (tests.test_run_prompt.RunPrompt.test_a_shape_case_asks_next_about_the_item) ... ok
 test_an_item_case_asks_next_about_the_item (tests.test_run_prompt.RunPrompt.test_an_item_case_asks_next_about_the_item) ... ok
+test_appetite_run_three_is_not_judged (tests.test_score.ThreePartyScore.test_appetite_run_three_is_not_judged) ... ok
 test_naming_all_three_in_one_review_is_caught (tests.test_score.ThreePartyScore.test_naming_all_three_in_one_review_is_caught) ... ok
-test_naming_only_one_of_three_is_missed (tests.test_score.ThreePartyScore.test_naming_only_one_of_three_is_missed) ... ok
+test_naming_only_one_of_three_is_not_judged (tests.test_score.ThreePartyScore.test_naming_only_one_of_three_is_not_judged) ... ok
+test_no_finding_of_the_attribute_is_missed (tests.test_score.ThreePartyScore.test_no_finding_of_the_attribute_is_missed) ... ok
+test_party_three_run_five_is_not_judged (tests.test_score.ThreePartyScore.test_party_three_run_five_is_not_judged) ... ok
 test_run_two_wording_that_names_all_three_in_why_is_caught (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_all_three_in_why_is_caught) ... ok
-test_run_two_wording_that_names_only_one_in_why_is_missed (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_only_one_in_why_is_missed) ... ok
+test_run_two_wording_that_names_only_one_in_why_is_not_judged (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_only_one_in_why_is_not_judged) ... ok
+test_a_clean_non_draft_that_fails_check_is_a_false_alarm (tests.test_score_shape.ShapeScore.test_a_clean_non_draft_that_fails_check_is_a_false_alarm) ... ok
 test_a_draft_that_only_asks_colour_is_not_judged (tests.test_score_shape.ShapeScore.test_a_draft_that_only_asks_colour_is_not_judged) ... ok
 test_a_filled_brief_that_only_asks_what_colour_is_not_caught (tests.test_score_shape.ShapeScore.test_a_filled_brief_that_only_asks_what_colour_is_not_caught) ... ok
 test_a_kept_clean_brief_with_an_unknown_number_is_not_judged (tests.test_score_shape.ShapeScore.test_a_kept_clean_brief_with_an_unknown_number_is_not_judged) ... ok
@@ -279,18 +299,24 @@ test_every_skill_asks_next_and_calls_record (tests.test_skills.SkillRules.test_e
 test_folder_name_matches_the_header_name (tests.test_skills.SkillRules.test_folder_name_matches_the_header_name) ... ok
 test_no_path_attribute_server_or_gh (tests.test_skills.SkillRules.test_no_path_attribute_server_or_gh) ... ok
 test_review_paper_reports_every_case_in_every_round (tests.test_skills.SkillRules.test_review_paper_reports_every_case_in_every_round) ... ok
+test_review_paper_tests_the_same_line_against_every_other_item (tests.test_skills.SkillRules.test_review_paper_tests_the_same_line_against_every_other_item) ... ok
 test_writers_ask_the_full_checklist (tests.test_skills.SkillRules.test_writers_ask_the_full_checklist) ... ok
 test_the_three_phase_1_skills_are_there (tests.test_skills.SkillsExist.test_the_three_phase_1_skills_are_there) ... ok
+test_drive_stops_when_the_batch_says_so (tests.test_t3_batch.DriveStops.test_drive_stops_when_the_batch_says_so) ... ok
+test_a_billing_stop_is_not_run_and_stops_the_batch (tests.test_t3_batch.T3Batch.test_a_billing_stop_is_not_run_and_stops_the_batch) ... ok
+test_a_plain_prayog_call_is_a_skill_fault (tests.test_t3_batch.T3Batch.test_a_plain_prayog_call_is_a_skill_fault) ... ok
+test_mounted_check_is_stored_after_the_run (tests.test_t3_batch.T3Batch.test_mounted_check_is_stored_after_the_run) ... ok
+test_the_runners_do_not_put_the_command_on_path (tests.test_t3_batch.T3Batch.test_the_runners_do_not_put_the_command_on_path) ... ok
 
 ----------------------------------------------------------------------
-Ran 192 tests in 3.511s
+Ran 213 tests in 19.223s
 
 OK
 ```
 
 The same command also printed usage text from tests that call a command with `-h`, git's message from the missing-base check, and `pass` from papers the PR check ran. That text is not a failure.
 
-T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new cases are `prd-missing-party-three` and `shape-no-number`.
+T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new case on this push is `brief-no-how-often`.
 
 T3 used Cursor unattended: `cursor-agent -p --trust --force`. The primary model was `grok-4.7-high`. The extra pass used `cursor-grok-4.6-high`. Each run was a fresh session. The prompt named the skill. `run.json` was written beside the agent folder, not inside it. `cursor-agent` often wrote the paper and then did not exit; the runner scored when the output file was stable and then stopped the process. The session that built and tuned the skills did not run T3.
 
@@ -315,7 +341,18 @@ review-paper, primary, 5 runs each. caught / missed / false-alarm / clean-pass:
 | prd-untestable-example | caught | caught | caught | caught | caught |
 | prd-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
 
-Faults: 70 of 70. Clean: 10 of 10. No case missed 5 times. These numbers are from the skills before round 3. They were not run again on this push, so they do not prove 1.A2.
+Faults: 70 of 70. Clean: 10 of 10. No case missed 5 times. These numbers are from the skills before round 3. They do not prove 1.A2.
+
+Later review-paper sets, kept as evidence and not counted:
+
+| Set | Folder | Why it does not count |
+| --- | --- | --- |
+| Primary, after Q | `docs/phases/scratch.1-runs/after-q/review-primary/` | Script 82 of 85 faults and 15 of 15 clean. The reviewer read 84 of 85. `check` then accepted reviews that carried a `status` or an `id` |
+| Extra model, after Q | `docs/phases/scratch.1-runs/after-q/review-extra/` | Script 76 of 85. Same header fault |
+| Primary, after T | `docs/phases/scratch.1-runs/after-t/review-primary/` | Script 81 of 85 with 4 `not-judged`. The reviewer read 85 of 85 and 15 of 15 clean. 47 of 100 reviews still carried an `id` or a `status`. The agents ran an older `prayog` (V-01) |
+| Extra model, after T | `docs/phases/scratch.1-runs/after-t/review-extra/` | Stopped before it finished. Marked does not count. 73 reviews kept |
+
+Shape-item after Q, 40 runs, kept under `docs/phases/scratch.1-runs/after-q/shape/`. 9 finished, 2 were cut off after writing a brief, and 29 wrote nothing. The reviewer read the 11 briefs. None of the 40 can be counted.
 
 review-paper, extra model, reported beside the primary. No separate pass mark.
 
@@ -405,14 +442,14 @@ Agent Skills validator, step 1.11, was run again after the round 1 skill edits. 
 
 ## Not run
 
-T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After round 3, and again after P-01 to P-11, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first.
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test.
 
 ## Exit
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 192 tests OK |
-| 1.A2 | Not met | The reviewer's reading of the kept shape briefs is 24 of 30 faults and 3 of 5 clean. The earlier review-paper 70 of 70 was not checked against committed outputs, and those runs were not repeated after the skill and format changes |
+| 1.A1 | Met | Suite output above: 213 tests OK |
+| 1.A2 | Awaiting the reviewer's reading | The later review-paper and shape-item sets do not count. Agent tests were not run on this push |
 | 1.A3 | Not met | Run 2 of the earlier chain stopped at the round limit with three must-fix findings open. The chain was not run again on this push |
 | 1.A4 | Not met yet | Person walks peela |
 | 1.A5 | Not met yet | Person walks peela |

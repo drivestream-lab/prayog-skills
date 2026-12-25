@@ -100,13 +100,6 @@ def _defined_header_keys(fmt: dict) -> set[str]:
     for attr in fmt["attribute"]:
         if attr.get("rule") == "header-field":
             keys.update(attr.get("fields") or [])
-        if attr.get("rule") == "header-vocab" and attr.get("field"):
-            keys.add(attr["field"])
-        if attr.get("when"):
-            keys.add(attr["when"])
-        target = attr.get("target")
-        if target:
-            keys.add(str(target).partition(":")[0])
     return keys
 
 

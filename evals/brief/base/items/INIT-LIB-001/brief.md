@@ -9,8 +9,7 @@ sponsor = "Head of library services"
 ## Problem
 
 Members can book a study room only through staff, and 22% of booked rooms sit empty because
-nobody turned up (desk log, November 2026). Staff spend desk time on bookings and on releasing
-rooms by hand. Two desk staff leave in February.
+nobody turned up (desk log, November 2026). The desk takes about 240 study room bookings a month, and staff spend about 30 hours a month on bookings and on releasing rooms by hand (desk log, November 2026). Two desk staff leave in February.
 
 ## Expectations
 

@@ -672,6 +672,38 @@ class ReviewFindings(unittest.TestCase):
             self.assertNotIn("all four branches", text)
             self.assertEqual(self.codes(path), set())
 
+    def test_a_brief_header_kind_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.planted_brief(tmp)
+            text = path.read_text().replace(
+                'sponsor = "Head of library services"\n',
+                'sponsor = "Head of library services"\nKind = "x"\n',
+                1,
+            )
+            path.write_text(text)
+            findings = checker.check(path)
+            self.assertEqual({f.code for f in findings}, {"BRF-G01"})
+            self.assertTrue(any("Kind" in f.detail for f in findings))
+
+    def test_the_clean_shape_intake_names_the_sponsor_and_the_cost(self):
+        text = (ROOT / "evals/shape/base/items/INIT-LIB-001/intake.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("This comes from the Head of library services, who sponsors it."))
+        self.assertIn("about 240 study room bookings a month", text)
+        self.assertIn("about 30 hours a month", text)
+
+    def test_no_evidence_cases_remove_the_how_often_sentence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            brief = plant.plant(ROOT / "evals/brief/cases/brief-no-evidence.toml", Path(tmp) / "b")
+            self.assertNotIn("240 study room bookings", brief.read_text())
+            intake = plant.plant(ROOT / "evals/shape/cases/shape-no-evidence.toml", Path(tmp) / "s")
+            self.assertNotIn("240 study room bookings", intake.read_text())
+
+    def test_the_how_often_case_passes_the_command_clean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = plant.plant(ROOT / "evals/brief/cases/brief-no-how-often.toml", Path(tmp) / "w")
+            self.assertNotIn("240 study room bookings", path.read_text())
+            self.assertEqual(self.codes(path), set())
+
     def test_brief_states_solution_keeps_the_desk_log(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = plant.plant(ROOT / "evals/brief/cases/brief-states-solution.toml", Path(tmp) / "w")

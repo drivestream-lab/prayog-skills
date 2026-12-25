@@ -67,6 +67,12 @@ class NeededDocs(unittest.TestCase):
         ):
             self.assertTrue((ROOT / name).is_file(), name)
 
+    def test_mounting_and_the_workflow_call_the_mounted_command(self):
+        mounting = (ROOT / "docs" / "mounting.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "workflows" / "prayog-check.yml").read_text(encoding="utf-8")
+        self.assertIn(".prayog/bin/prayog mount --check", mounting)
+        self.assertIn(".prayog/bin/prayog", workflow)
+
     def test_readme_lists_the_documents_and_how_to_build_a_phase(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("docs/engineering-prd.md", text)

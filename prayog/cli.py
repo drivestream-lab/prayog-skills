@@ -33,7 +33,7 @@ def parser_fn() -> argparse.ArgumentParser:
         run=lambda args: next_cmd.run(args.item, args.json),
         question=next_cmd.QUESTION, reads=next_cmd.READS, writes=next_cmd.WRITES,
     )
-    p = sub.add_parser("record", help="write the run record, and the item record when the paper has a status")
+    p = sub.add_parser("record", help="write the run record, and the item record when the format defines a status and the paper belongs to an item")
     p.add_argument("paper")
     p.add_argument("--override")
     p.add_argument("--json", action="store_true")

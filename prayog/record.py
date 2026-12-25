@@ -1,4 +1,4 @@
-"""The module of record: one run file, and for a paper with a status its item-record file."""
+"""The module of record: one run file, and an item-record file when the format defines a status and the paper belongs to an item."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ from prayog.paper import Unreadable, read
 
 QUESTION = "What just happened?"
 READS = "The paper, and one JSON object on standard input"
-WRITES = "One run file, and the item-record file when the paper's format defines a status"
+WRITES = "One run file, and the item-record file when the paper's format defines a status and the paper belongs to an item"
 
 NEEDED = (
     "skill", "model", "outcome", "must_fix", "notes", "questions",
