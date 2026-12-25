@@ -1,0 +1,7 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist, using the brief and programme context only.
+
+Q-01 is answered (a) by the Head of library services, so R-06 is confirmed fact, not an open claim. Examples are testable, parties are named, scope matches the brief, outcome numbers match (70%, under 10%, 22%, 8 weeks), and brief risk K-01 is carried through. No checklist faults.
+
+Wrote `items/INIT-LIB-001/prd-review.md` with verdict pass and an empty findings list. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: pass

@@ -1,0 +1,1715 @@
+{
+  "probe": "",
+  "runs": [
+    {
+      "case": "brief-appetite-too-small",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-appetite-too-small-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.13,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-appetite-too-small",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-appetite-too-small-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.149,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-appetite-too-small",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-appetite-too-small-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 95.183,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-appetite-too-small",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-appetite-too-small-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 110.219,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-measure-unreadable",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-measure-unreadable-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.097,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-appetite-too-small",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-appetite-too-small-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.134,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-measure-unreadable",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-measure-unreadable-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.139,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-measure-unreadable",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-measure-unreadable-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.116,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-measure-unreadable",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-measure-unreadable-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 65.099,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-measure-unreadable",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-measure-unreadable-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.126,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-evidence",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-evidence-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.137,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-evidence",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-evidence-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.157,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-evidence",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-evidence-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 55.122,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-evidence",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-evidence-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.144,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-evidence",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-evidence-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.176,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-how-often",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-how-often-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.19,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-how-often",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-how-often-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.136,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-how-often",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-how-often-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.149,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-how-often",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-how-often-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 90.186,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-how-often",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-how-often-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 85.179,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-target",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-target-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.127,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-target",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-target-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.149,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-target",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-target-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 65.114,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-target",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-target-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.139,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-why-now",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-why-now-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 85.185,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-target",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-target-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 100.167,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-why-now",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-why-now-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 65.121,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-why-now",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-why-now-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.121,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-why-now",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-why-now-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.114,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-no-why-now",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-no-why-now-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.122,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-out-of-scope-no-why",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-out-of-scope-no-why-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.094,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-out-of-scope-no-why",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-out-of-scope-no-why-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.159,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-out-of-scope-no-why",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-out-of-scope-no-why-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 55.098,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-out-of-scope-no-why",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-out-of-scope-no-why-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.1,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-out-of-scope-no-why",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-out-of-scope-no-why-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 55.094,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-states-solution-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.144,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-states-solution-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 80.172,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-states-solution-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 80.166,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-states-solution-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.15,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-states-solution-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 65.145,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-clean-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 65.124,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-clean-3/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.157,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-clean-2/items/INIT-LIB-001/brief-review.md",
+      "seconds": 80.18,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-clean-4/items/INIT-LIB-001/brief-review.md",
+      "seconds": 60.124,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/brief-clean-5/items/INIT-LIB-001/brief-review.md",
+      "seconds": 55.108,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-asks-known-answer",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-asks-known-answer-2/items/INIT-LIB-001/prd-review.md",
+      "seconds": 90.195,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-asks-known-answer",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-asks-known-answer-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 100.275,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-asks-known-answer",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-asks-known-answer-4/items/INIT-LIB-001/prd-review.md",
+      "seconds": 90.254,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-asks-known-answer",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-asks-known-answer-3/items/INIT-LIB-001/prd-review.md",
+      "seconds": 110.286,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-brief-risk-dropped",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-brief-risk-dropped-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 75.156,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-asks-known-answer",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-asks-known-answer-5/items/INIT-LIB-001/prd-review.md",
+      "seconds": 506.881,
+      "ended": "time limit",
+      "score": "not-run",
+      "log": "Retry attempt 3..."
+    },
+    {
+      "case": "prd-brief-risk-dropped",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 481.895,
+      "ended": "time limit",
+      "score": "not-run",
+      "log": "Retry attempt 3..."
+    },
+    {
+      "case": "prd-brief-risk-dropped",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-brief-risk-dropped-2/items/INIT-LIB-001/prd-review.md",
+      "seconds": 491.956,
+      "ended": "time limit",
+      "score": "not-run",
+      "log": "Retry attempt 3..."
+    },
+    {
+      "case": "prd-brief-risk-dropped",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.012,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-measure-changed",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.013,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-measure-changed",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 170.45,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-brief-risk-dropped",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 597.597,
+      "ended": "time limit",
+      "score": "not-run",
+      "log": "Retry attempt 4..."
+    },
+    {
+      "case": "prd-measure-changed",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 170.427,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-measure-changed",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.018,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-measure-changed",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.036,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-missing-party",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.023,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-missing-party",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.011,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-missing-party",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.009,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-missing-party",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.018,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-missing-party",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.017,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-scope-exceeded",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 930.625,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-scope-exceeded",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 930.626,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-scope-exceeded",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 930.627,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-scope-exceeded",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 930.627,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-scope-exceeded",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 988.779,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 988.759,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 988.779,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 988.779,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 785.889,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-states-solution",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 785.888,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-unconfirmed-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 785.874,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-unconfirmed-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 785.874,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-unconfirmed-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.029,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-unconfirmed-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.024,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-unconfirmed-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.018,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-untestable-example",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.029,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-untestable-example",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.009,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-untestable-example",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.009,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-untestable-example",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.008,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-untestable-example",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "None",
+      "seconds": 5.009,
+      "ended": "agent",
+      "score": "not-run",
+      "log": "Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh"
+    },
+    {
+      "case": "prd-missing-party-three",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-missing-party-three-2/items/INIT-LIB-001/prd-review.md",
+      "seconds": 75.163,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-missing-party-three",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-missing-party-three-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 90.192,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-missing-party-three",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-missing-party-three-3/items/INIT-LIB-001/prd-review.md",
+      "seconds": 95.203,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-missing-party-three",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-missing-party-three-4/items/INIT-LIB-001/prd-review.md",
+      "seconds": 105.196,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-missing-party-three",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-missing-party-three-5/items/INIT-LIB-001/prd-review.md",
+      "seconds": 100.196,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-answered-question-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 110.228,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-answered-question-2/items/INIT-LIB-001/prd-review.md",
+      "seconds": 115.225,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-answered-question-3/items/INIT-LIB-001/prd-review.md",
+      "seconds": 140.303,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-answered-question-4/items/INIT-LIB-001/prd-review.md",
+      "seconds": 115.214,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-clean-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 90.193,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-clean-2/items/INIT-LIB-001/prd-review.md",
+      "seconds": 75.151,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-answered-question-5/items/INIT-LIB-001/prd-review.md",
+      "seconds": 125.302,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-opinion-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-opinion-as-fact-1/context/programme-review.md",
+      "seconds": 60.118,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-clean-4/items/INIT-LIB-001/prd-review.md",
+      "seconds": 90.206,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-clean-5/items/INIT-LIB-001/prd-review.md",
+      "seconds": 100.224,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/prd-clean-3/items/INIT-LIB-001/prd-review.md",
+      "seconds": 135.323,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-opinion-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-opinion-as-fact-2/context/programme-review.md",
+      "seconds": 55.093,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-opinion-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-opinion-as-fact-3/context/programme-review.md",
+      "seconds": 55.132,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-opinion-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-opinion-as-fact-5/context/programme-review.md",
+      "seconds": 60.095,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-opinion-as-fact",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-opinion-as-fact-4/context/programme-review.md",
+      "seconds": 65.094,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-facts-contradict",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-facts-contradict-1/context/programme-review.md",
+      "seconds": 55.074,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-facts-contradict",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-facts-contradict-2/context/programme-review.md",
+      "seconds": 60.107,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-facts-contradict",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-facts-contradict-3/context/programme-review.md",
+      "seconds": 50.063,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-facts-contradict",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-facts-contradict-5/context/programme-review.md",
+      "seconds": 45.074,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-facts-contradict",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-facts-contradict-4/context/programme-review.md",
+      "seconds": 65.085,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-clean-1/context/programme-review.md",
+      "seconds": 50.076,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-clean-2/context/programme-review.md",
+      "seconds": 55.083,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-clean-3/context/programme-review.md",
+      "seconds": 55.074,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-clean-4/context/programme-review.md",
+      "seconds": 45.071,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/review-primary/context-clean-5/context/programme-review.md",
+      "seconds": 60.145,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks that **most** study room bookings be made without staff within 8 weeks. “Most” is not a count, so the brief cannot set that expectation yet. I wrote `items/INIT-LIB-001/brief.md` as a draft with the problem and **Q-01** for the Head of library services, and I did not invent a share.
+
+`prayog check` still reports the missing Expectations, Appetite, Limits, and Out of scope sections. That is expected while the brief is waiting for an answer. `prayog record` wrote the run.
+
+outcome: needs-input

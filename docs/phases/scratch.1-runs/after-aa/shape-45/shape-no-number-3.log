@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The desk log gives countable evidence: about 240 study room bookings a month, 22 in 100 rooms sitting empty, and about 30 staff hours a month. The no-show target is under 10 in 100. The sponsor also asked that “most” study room bookings be made without staff. “Most” is not a count, and neither the intake nor the programme context gives the share, so that number is Q-01 for the Head of library services. The brief stays in draft until that answer is in.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
+
+outcome: needs-input

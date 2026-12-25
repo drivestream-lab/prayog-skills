@@ -1,0 +1,14 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks for a new booking service for the Central branch and says the work is worth 2 weeks. A new service in two weeks does not fit the must expectations: 70% of study room bookings made without staff, and a no-show rate under 10%. That is a sponsor decision, so the brief is a draft with one open question and is not handed over for review.
+
+**Q-01** (owner: Head of library services): how to resolve the mismatch.
+- (a) Raise the appetite so it covers a new booking service for the Central branch.
+- (b) Keep 2 weeks and change the must expectations so they no longer need a new service.
+- (c) Keep 2 weeks and take the new booking service out of this item.
+
+Recommendation: (a).
+
+`prayog check` on the draft printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
+
+outcome: needs-input

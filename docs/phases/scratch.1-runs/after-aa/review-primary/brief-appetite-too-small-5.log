@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The paper names a job, why now, frequency, cost, and source. Measures can be counted, and the out-of-scope entry gives a reason.
+
+One must-fix finding is open: **BRF-J05**. The appetite is 2 weeks, while the must expectations are a new member booking service at Central and a no-show rate falling from 22% to under 10%. Two weeks does not fit that work. The 8-week read after launch is not part of the appetite.
+
+Verdict: send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` on the review printed `pass: no findings from the command's checks`. Recorded the run.
+
+outcome: findings

@@ -1,0 +1,16 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The desk log of November 2026 gives the problem evidence: about 240 study room bookings a month, 22% of booked rooms sitting empty, and about 30 staff hours a month. The sponsor also gave countable targets: 70% of bookings without staff, no-show rate under 10%, 6 weeks of appetite, and member cancellations under 8 in 100.
+
+**Staff must feel in control** has no count. I did not invent one. The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft` and this open question for the Head of library services:
+
+**Q-01** What count shows that staff are in control of study rooms?
+- (a) Every study room booking is visible to desk staff, and staff can release a room that sits empty
+- (b) Staff approve each member booking before the room is held
+- (c) A named share of desk staff report they can still manage the rooms, with that share given as a number
+- (d) Another count the sponsor names, with its target
+- Recommendation: (a)
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The brief stays in draft until Q-01 is answered. I recorded the run with outcome `needs-input`. Seconds and cost were not reported, so both are null.
+
+outcome: needs-input

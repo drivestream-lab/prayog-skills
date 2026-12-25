@@ -1,0 +1,5 @@
+`next` named `shape-item` for INIT-LIB-001. I read the intake and `context/`, then wrote `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context do not say how often members cannot get a study room, what that costs, or the source of that evidence. They also do not source the current no-show rate. Those are open questions for the Head of library services. The brief stays in draft. `.prayog/bin/prayog check` reported no findings. The run is recorded as needs-input.
+
+outcome: needs-input

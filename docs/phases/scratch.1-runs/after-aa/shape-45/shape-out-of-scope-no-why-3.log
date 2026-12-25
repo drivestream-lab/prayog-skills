@@ -1,0 +1,38 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake says the event hall, the other branches, and fines for no-shows stay out. It does not say why. The programme context does not say why either. Those reasons have to come from the sponsor before the brief can be drafted.
+
+Please answer these three questions. Each needs one lettered option.
+
+**Q-01 Why is the event hall out of scope?**  
+Owner: Head of library services  
+(a) The event hall is a different booking job from study rooms  
+(b) The event hall is left for a later item  
+(c) Another reason, which the owner will state  
+Recommendation: (c)
+
+**Q-02 Why are the other branches out of scope?**  
+Owner: Head of library services  
+(a) The first release is limited to the Central branch  
+(b) The other branches are left for a later item  
+(c) Another reason, which the owner will state  
+Recommendation: (c)
+
+**Q-03 Why are fines for no-shows out of scope?**  
+Owner: Head of library services  
+(a) This item will not charge members  
+(b) Fines are left for a later item  
+(c) Another reason, which the owner will state  
+Recommendation: (c)
+
+The draft is at `items/INIT-LIB-001/brief.md`, status `draft`, with the header and these questions only.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — printed the shape-item step above
+- `.prayog/bin/prayog checklist --all brief` — printed the brief checklist
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — exit 1, five findings: Problem, Expectations, Appetite, Limits, and Out of scope are missing. A draft waiting for answers need not pass check.
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — exit 0
+
+What was not run: no review, and no full brief draft.
+
+outcome: needs-input

@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The command check on the review passed.
+
+The problem states a job, gives a why-now, and the measures, appetite, and out-of-scope reason hold. It does not say how often the booking problem happens, at what cost, or where that evidence comes from, so **BRF-J04** is an open must-fix. Verdict: send-back.
+
+outcome: findings

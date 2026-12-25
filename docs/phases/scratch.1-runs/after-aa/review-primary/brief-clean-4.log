@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states the job, why now, frequency, cost, and source. Each measure can be counted, the 6-week appetite fits the must expectations, and the out-of-scope entry gives a reason. No checklist fault. Wrote `items/INIT-LIB-001/brief-review.md` with verdict pass and an empty findings list. `prayog check` reported no findings. Recorded the run.
+
+outcome: pass

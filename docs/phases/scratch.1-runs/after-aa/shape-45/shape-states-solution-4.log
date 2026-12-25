@@ -1,0 +1,7 @@
+Shaped INIT-LIB-001 from the intake and programme context. The brief is at `items/INIT-LIB-001/brief.md`, status in-review.
+
+The job is that members need a study room and booked rooms should be used. Evidence is the November 2026 desk log: about 240 bookings a month, 22% empty, about 30 staff hours. Why now: two desk staff leave in February. Must expectations are 70% of bookings without staff within 8 weeks, no-show under 10%, and staff cancel or move in under 1 minute. Appetite is 6 weeks. Limits keep member cancellations under 8 in 100, Central’s 6 rooms, 1–2 hour bookings at most 7 days ahead, no payments, and at most 2 upcoming bookings per member. The arrival-confirm bet is false if fewer than 7 in 10 confirm in the first month. Event hall, other branches, and no-show fines stay out pending a separate policy review.
+
+`.prayog/bin/prayog check` first reported a missing header `id`, an unknown `item` key, and a missing bet Measure on K-01. After those fixes it printed `pass: no findings from the command's checks`. Record completed with exit 0.
+
+outcome: pass

@@ -1,0 +1,3 @@
+Reviewed `context/programme.md` against the context checklist. F-01, “The library is too small for the town,” is an opinion, not a fact, so CTX-J01 is open as must fix. The review is in `context/programme-review.md` with verdict send-back. `prayog check` passed on the review, and the run was recorded.
+
+outcome: findings

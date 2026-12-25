@@ -1,0 +1,17 @@
+`prayog next INIT-LIB-001` named **shape-item**, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give sources and numbers for the booking load, the empty-room rate, the 70% self-serve target, the no-show target, appetite, limits, and the arrival-confirmation bet. They do not give a count for **“Staff must feel in control.”** That is not a measure a person could count, so it is written as an open question on the draft brief. Status stays `draft`. The brief is not handed over.
+
+**Q-01 — What count shows that staff are in control?**  
+Owner: Head of library services  
+
+- (a) The share of member bookings that desk staff can still see and change, with the level you name.  
+- (b) Staff overrides or releases per 100 bookings, with the level you name.  
+- (c) The share of desk staff who say they can still see and change bookings, with the level you name.  
+- (d) A different count and level that you name.  
+
+Recommendation: (d). Name the count and the level.
+
+Ran: `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist --all brief`, `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` (printed `pass: no findings from the command's checks`), `.prayog/bin/prayog record items/INIT-LIB-001/brief.md`. Seconds and cost were not reported, so both were recorded as null.
+
+outcome: needs-input

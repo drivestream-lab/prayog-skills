@@ -1,0 +1,11 @@
+Reviewed `brief` for INIT-LIB-001 against the brief checklist.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J06:** The out-of-scope line lists the event hall, other branches, and fines for no-shows, and does not say why any of them is out of scope.
+
+Other checklist lines hold: measures are countable, the problem is a job with why-now, frequency, cost, and source, and the 6-week appetite fits the musts once the 8-week read window is kept out of the appetite.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run was recorded.
+
+outcome: findings

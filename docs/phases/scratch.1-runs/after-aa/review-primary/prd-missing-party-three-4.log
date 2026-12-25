@@ -1,0 +1,13 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. The command check on the review passed, and the run was recorded.
+
+The verdict is **send-back**. Three must-fix findings are open, all on PRD-J03: each requirement must name every party the action affects.
+
+- **F-01 (R-01):** Booking takes the slot from other members. The example has a second member told the slot is taken. The Affects line names only the member and staff.
+- **F-02 (R-02):** Cancelling frees the slot for others within 1 minute. Those other members gain the room and are not named.
+- **F-03 (R-03):** A released booking can be booked by someone else. That other member gains the room and is not named.
+
+R-04 and R-05 already name other members. The other checklist lines hold: examples are testable, the paper stays on user actions, scope matches the brief, the outcome numbers match the brief, the booking limit is confirmed in programme context, and the brief’s risk is carried over.
+
+The review is in `items/INIT-LIB-001/prd-review.md`.
+
+outcome: findings

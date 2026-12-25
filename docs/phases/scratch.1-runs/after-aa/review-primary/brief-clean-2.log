@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states the job, why now, frequency, cost, and the desk-log source. Each measure can be counted. The 6-week appetite fits the must expectations. The out-of-scope entry says why. Programme context lists no risks that the brief had to carry. No must-fix findings, so the verdict is pass. The review is at `items/INIT-LIB-001/brief-review.md`. `.prayog/bin/prayog check` reported no findings, and the run was recorded.
+
+outcome: pass

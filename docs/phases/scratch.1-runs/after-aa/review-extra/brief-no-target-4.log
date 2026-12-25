@@ -1,0 +1,3 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. One open must-fix: **BRF-J01** on E-01 — “the share made without staff is most of those bookings” is not a count you can pass or fail. Other checklist lines held. Verdict is send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; recorded the run.
+
+outcome: findings

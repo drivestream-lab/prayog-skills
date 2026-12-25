@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context do not give how often the booking problem happens, what it costs, or a source for that evidence. The intake also states a 22% no-show rate with no source of its own. Those gaps are now three questions for the Head of library services in the draft brief. The rest of the brief is not written until those answers are in.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — named the step, inputs, and output
+- `.prayog/bin/prayog checklist --all brief` — printed the brief checklist
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — 5 findings, all missing Problem, Expectations, Appetite, Limits, and Out of scope, which stay unwritten while the questions are open
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — recorded with outcome `needs-input`
+
+outcome: needs-input

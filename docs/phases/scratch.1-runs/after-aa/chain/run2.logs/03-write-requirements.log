@@ -1,0 +1,27 @@
+`next` named `write-requirements` for INIT-LIB-001. I read the approved brief and the programme context, and wrote `items/INIT-LIB-001/prd.md` as a draft. Three policy points are still open, and the brief and programme context do not answer them, so the full requirements paper is not written yet.
+
+Please answer these together. The owner for each is the Head of library services.
+
+**Q-01 When is a room released if the member does not turn up**
+- (a) 10 minutes after the booking start, if arrival is not confirmed
+- (b) 15 minutes after the booking start, if arrival is not confirmed
+- (c) 30 minutes after the booking start, if arrival is not confirmed
+- (d) The room stays booked for the full booked length
+- Recommendation: (b)
+
+**Q-02 By when must a member confirm arrival**
+- (a) From 10 minutes before the start until the no-show release time
+- (b) From the booking start until the no-show release time
+- (c) Any time on the day of the booking
+- (d) Staff confirm arrival; the member does not
+- Recommendation: (a)
+
+**Q-03 Until when may a member cancel their own booking**
+- (a) Any time before the booking start
+- (b) Up to 1 hour before the booking start
+- (c) Up to 1 day before the booking start
+- Recommendation: (a)
+
+I did not ask about the 2-booking cap or whole-hour booking: programme facts F-02 and C-01 already settle those. `.prayog/bin/prayog check` still reports the missing Outcome, Requirements, and Out of scope sections, which this draft leaves empty on purpose. `.prayog/bin/prayog record` wrote the run.
+
+outcome: needs-input

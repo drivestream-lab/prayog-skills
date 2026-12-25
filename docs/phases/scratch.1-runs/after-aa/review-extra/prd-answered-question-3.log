@@ -1,0 +1,5 @@
+Reviewed `prd.md` against the PRD checklist, with the brief and programme context as named inputs. Q-01 is answered, so R-06 is confirmed; outcome numbers match the brief; K-01 is carried; examples are testable; nothing goes past the brief’s limits.
+
+Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict pass, empty findings). `prayog check` passed; `prayog record` ran.
+
+outcome: pass

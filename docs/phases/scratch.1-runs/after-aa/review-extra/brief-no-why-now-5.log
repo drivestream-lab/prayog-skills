@@ -1,0 +1,7 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist.
+
+The problem states the job, how often it happens, and staff cost, with a source (desk log, November 2026). It does not say **why now** — no trigger, deadline, or reason this is the moment to act. That is **BRF-J03**, must fix, open. Verdict is **send-back**. Other checklist lines held.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` wrote the run.
+
+outcome: findings

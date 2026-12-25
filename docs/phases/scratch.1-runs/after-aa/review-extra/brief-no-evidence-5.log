@@ -1,0 +1,9 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J04** — The problem does not say how often it happens, what it costs, or the source of that evidence. It only says members find booking annoying and that two desk staff leave in February.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. Recorded the run.
+
+outcome: findings

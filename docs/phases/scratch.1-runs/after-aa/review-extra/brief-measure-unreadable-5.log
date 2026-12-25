@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix is open: **BRF-J01** — E-03’s measure is “staff feel in control,” which cannot be counted. Verdict is send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

@@ -1,0 +1,7 @@
+`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake says the event hall, the other branches, and fines for no-shows stay out, and it gives no reason for any of those. The programme context does not give those reasons either. A brief cannot invent a missing why, so the draft holds three questions for the Head of library services and stops there.
+
+`check` on the draft printed five findings: Problem, Expectations, Appetite, Limits, and Out of scope are missing. That is expected while the questions are open. `record` ran and exited 0.
+
+outcome: needs-input

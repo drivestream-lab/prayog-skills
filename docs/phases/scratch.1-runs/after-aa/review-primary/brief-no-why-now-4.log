@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The review is at `items/INIT-LIB-001/brief-review.md`. Verdict is **send-back**.
+
+One must-fix finding is open:
+
+- **BRF-J03** — The problem describes staff-only booking, empty rooms, volume, and staff time, and it cites the November 2026 desk log. It never says why this work should start now.
+
+The other checklist lines passed: measures can be counted, the problem is a job, frequency and cost have a source, appetite fits the must expectations, and the out-of-scope entry says why.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

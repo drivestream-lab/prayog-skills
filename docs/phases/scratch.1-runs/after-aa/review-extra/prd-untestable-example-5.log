@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Verdict is **send-back**.
+
+One must-fix finding is open: **PRD-J01** on R-05. The example is “A member with 2 upcoming bookings finds that booking feels fair.” That cannot be run as a pass/fail test — feeling fair is not an observable result. Other examples (R-01–R-04) are testable. Brief outcome numbers, the K-01 risk, and named parties otherwise match the checklist.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

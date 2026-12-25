@@ -1,0 +1,7 @@
+Reviewed `context/programme.md` against CTX-J01 and CTX-J02. Wrote `context/programme-review.md`.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**F-01 / CTX-J01:** “The library is too small for the town” is an opinion (a judgement of adequacy), not a fact. F-02 is a policy fact and does not contradict F-01.
+
+outcome: findings

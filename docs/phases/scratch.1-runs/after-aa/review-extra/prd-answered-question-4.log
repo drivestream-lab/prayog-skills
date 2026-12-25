@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the full checklist. Q-01’s answer confirms R-06, so that is not an unconfirmed claim. Outcome and measures match the brief; the brief’s risk is present; examples are testable; parties are named; nothing goes past the brief’s limits. No findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict pass). `prayog check` passed. `prayog record` wrote the run.
+
+outcome: pass

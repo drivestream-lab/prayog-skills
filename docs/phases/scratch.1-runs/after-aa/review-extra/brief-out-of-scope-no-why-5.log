@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist.
+
+**Verdict: send-back.** One must-fix finding is open:
+
+- **BRF-J06** — Out of scope lists the event hall, other branches, and fines for no-shows, and does not say why any of them is out of scope.
+
+The other checklist lines hold. Review written to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

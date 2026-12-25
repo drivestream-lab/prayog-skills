@@ -1,0 +1,13 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Three must-fix findings are open, so the verdict is send-back.
+
+**PRD-J03** requires each requirement to name every party it affects, including the party on the other side of the action.
+
+- **R-01** names the member and staff. Booking takes the slot from other members; the example’s second member is told the slot is taken.
+- **R-02** names the member and staff. Cancelling frees the slot for others, as the example states.
+- **R-03** names the member who booked and staff. A released booking can be taken by someone else, who gains the room.
+
+R-04 and R-05 already name other members. The other checklist lines passed: examples are testable, the paper states what users can do, requirements stay inside the brief’s scope, unconfirmed claims are not stated as fact, the outcome numbers match the brief, the open question is not already answered, and the brief’s risk is present.
+
+The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings. The run was recorded.
+
+outcome: findings

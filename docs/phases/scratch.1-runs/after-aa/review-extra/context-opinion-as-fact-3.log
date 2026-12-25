@@ -1,0 +1,9 @@
+Reviewed `context/programme.md` against the context checklist.
+
+**CTX-J01** — F-01 is not a fact. “The library is too small for the town” is a value judgement; a source does not make it checkable. F-02 is a policy limit and stands as a fact.
+
+**CTX-J02** — The two facts do not contradict each other.
+
+Verdict is **send-back** (one must-fix finding open). Wrote `context/programme-review.md`. `prayog check` passed; the run was recorded.
+
+outcome: findings

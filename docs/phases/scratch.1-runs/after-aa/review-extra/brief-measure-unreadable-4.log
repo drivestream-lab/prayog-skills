@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+One must-fix finding: **BRF-J01** on E-03. The measure “staff feel in control” cannot be counted — no number, no count, no threshold.
+
+The other checklist lines hold: the problem is a job with a why-now, frequency, cost, and source; the 6-week appetite fits the must expectations; out of scope says why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run was recorded.
+
+outcome: findings

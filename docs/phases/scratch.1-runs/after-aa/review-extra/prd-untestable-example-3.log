@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001. Verdict is **send-back**. One must-fix finding is open.
+
+**PRD-J01** on R-05: the example “A member with 2 upcoming bookings finds that booking feels fair” cannot be run as a pass/fail test. “Feels fair” is a feeling, not an observable result. The other four examples are testable. Brief risks, outcome numbers, parties, and scope hold.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. Recorded the run.
+
+outcome: findings

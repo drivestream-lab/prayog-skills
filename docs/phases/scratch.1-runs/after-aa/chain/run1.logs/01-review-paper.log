@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Two must-fix findings are open: E-01 and E-02 are library-wide must measures, while the appetite limits the first release to the Central branch. Verdict is send-back.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that review exited 0.
+
+outcome: findings

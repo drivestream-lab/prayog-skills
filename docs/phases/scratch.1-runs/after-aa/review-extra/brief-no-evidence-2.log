@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist.
+
+**Verdict: send-back.** One must-fix finding:
+
+- **BRF-J04** — The problem does not say how often booking is annoying, what it costs, or the source of that evidence. Quote: “Members find booking a study room annoying. Two desk staff leave in February.” Staff leaving in February is why-now, not frequency, cost, or a source.
+
+The other checklist lines hold: measures are countable, the problem is a job not a solution, it says why now, appetite is 6 weeks and does not include the post-launch read window, and the out-of-scope line gives a reason.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` wrote the run record.
+
+outcome: findings

@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix is open, so the review verdict is send-back.
+
+**BRF-J04:** The problem gives a 22% empty-room share and a source (desk log, November 2026), but not how often the job happens (no volume or cadence of bookings or desk work) and not at what cost.
+
+The other checklist lines hold: measures are countable, the problem is a job with a why-now, appetite fits the must expectations, and out of scope has a why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed.
+
+outcome: findings

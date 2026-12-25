@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem names a 22% no-show share and a desk-log source, but it does not say how often the booking problem happens or at what cost, so BRF-J04 is an open must-fix and the verdict is send-back. The review is in `items/INIT-LIB-001/brief-review.md`. `prayog check` passed with no findings. `prayog record` wrote the run record.
+
+outcome: findings

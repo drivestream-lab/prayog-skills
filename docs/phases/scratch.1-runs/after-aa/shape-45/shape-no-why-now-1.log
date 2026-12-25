@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, the November 2026 desk-log counts, the 6-week appetite, the limits, the arrival-confirm bet, and the out-of-scope items. They do not say why this is needed now, so that reason was not written in.
+
+The draft brief is at `items/INIT-LIB-001/brief.md`, status `draft`. Q-01 asks the Head of library services why this is needed now. `prayog check` on the draft reported no findings. The run was recorded as `needs-input`.
+
+outcome: needs-input
