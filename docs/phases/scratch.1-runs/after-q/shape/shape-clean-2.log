@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md`. It states the job (a member needs a study room, and an unused booking needs to be freed), cites the November 2026 desk log, and gives why now (two desk staff leave in February). Must expectations cover 70 in 100 bookings without staff, no-shows under 10 in 100, and staff cancel or move in under 60 seconds. Appetite is 6 weeks. Limits, the arrival-confirm bet, and the out-of-scope items with their policy-review reason are included. Status is `in-review`.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `prayog record` wrote `runs/2026-12/INIT-LIB-001.071543169929.shape-item.json`.
+
+outcome: pass

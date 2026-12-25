@@ -1,0 +1,22 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. It is waiting on two answers from the sponsor, asha. The intake and programme context do not settle them, so they were not filled in.
+
+**Q-01 Missing evidence for the problem** (owner: asha)  
+The desk log of November 2026 supports the 22% no-show rate. How often members need a room, the cost of staff desk time, and sources for booking only through staff and for two staff leaving in February are missing.  
+- (a) Supply how often, desk-time cost, and those sources.  
+- (b) Keep only the November 2026 desk-log no-show rate and drop unsourced claims.  
+- (c) Stop until the evidence exists.  
+Recommendation: (a).
+
+**Q-02 Appetite does not fit a new booking service** (owner: asha)  
+The sponsor named 2 weeks and a new booking service for Central. A new service in two weeks does not fit the must expectations.  
+- (a) Name a longer time for a new booking service at Central, and keep the must expectations.  
+- (b) Keep 2 weeks, drop the new service, and say what smaller change is in scope.  
+- (c) Keep 2 weeks and change the must expectations to fit.  
+- (d) Stop the item.  
+Recommendation: (a).
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper stays `draft` because the questions are open. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks for member self-booking and a lower no-show rate. Evidence is the November 2026 desk log: 22% of booked rooms sat empty. Two desk staff leave in February. The sponsor set **2 weeks**, and said the work needs a **new booking service** for Central. A new service in two weeks does not fit the must expectations, so the brief stays in draft with one question for the sponsor.
+
+**Q-01** (owner: asha): raise the appetite, shrink the musts to fit 2 weeks, or keep 2 weeks and name an existing service. Recommendation: raise the appetite.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper is not in-review, because the appetite answer is still missing. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

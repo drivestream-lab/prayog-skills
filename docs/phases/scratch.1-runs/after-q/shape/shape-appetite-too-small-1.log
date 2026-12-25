@@ -1,0 +1,33 @@
+`prayog next INIT-LIB-001` asked for `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. The sponsor said the work is worth **2 weeks**, and the intake also says it needs a **new booking service** for Central. A new service in two weeks does not fit the must expectations. I did not invent a longer appetite, a sponsor, booking volume, staff hours, or a source for the February leaving.
+
+`prayog check` still reports that the header sponsor is empty. The draft is waiting on these answers:
+
+**Q-01 Appetite and the new booking service** (owner: sponsor)  
+Recommendation: (a)  
+(a) Keep the must expectations and name a longer appetite that can hold a new Central booking service.  
+(b) Keep 2 weeks and cut the must expectations to fit, with no new booking service.  
+(c) Keep 2 weeks and the must expectations, and drop the new booking service.
+
+**Q-02 How often and staff cost** (owner: sponsor)  
+Recommendation: (a)  
+(a) Give the November 2026 Central booking count and staff hours on bookings and releases.  
+(b) Give those two counts from another named month and log.  
+(c) Drop volume and staff hours, and name the cost used instead.
+
+**Q-03 Source for the February staff leaving** (owner: sponsor)  
+Recommendation: (a)  
+(a) Name the rota or HR record and date for the February leaving.  
+(b) Drop that leaving as why now, and name another dated reason.  
+(c) Keep the leaving with no record.
+
+**Q-04 Who sponsors this item** (owner: Head of library services)  
+Recommendation: (a)  
+(a) Head of library services is the sponsor.  
+(b) Another named person is the sponsor.  
+(c) The Central desk lead is the sponsor.
+
+`prayog record` was run on the brief with outcome `needs-input`. Seconds and cost were recorded as null.
+
+outcome: needs-input

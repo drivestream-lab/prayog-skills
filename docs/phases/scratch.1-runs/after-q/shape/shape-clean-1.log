@@ -1,0 +1,25 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I wrote a waiting draft there. The November 2026 desk log supports the 22% empty-room figure. The intake and programme context still do not give booking volume, desk-work cost, sources for staff time and the February leaving, or a named sponsor. I did not invent those.
+
+Please answer these together:
+
+**Q-01 How often and staff cost** (owner: sponsor)  
+(a) Give November 2026 Central booking count and staff hours on bookings and releases.  
+(b) Give those two counts from another named month and log.  
+(c) Drop volume and staff hours, and name the cost used instead.  
+Recommendation: (a)
+
+**Q-02 Sources for desk time and February leaving** (owner: sponsor)  
+(a) Name the log or rota and date for desk time and for the February leaving.  
+(b) Keep only the November 2026 desk log, and drop unsourced claims.  
+(c) Name another dated record for why now.  
+Recommendation: (a)
+
+**Q-03 Who sponsors this item** (owner: Head of library services)  
+(a) Head of library services is the sponsor.  
+(b) Another named person is the sponsor.  
+(c) The Central desk lead is the sponsor.  
+Recommendation: (a)
+
+`prayog check` on the draft reported one finding: the sponsor header is empty. I did not set the brief to in-review. `prayog record` wrote the run as needs-input.
+
+outcome: needs-input
