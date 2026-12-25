@@ -1,0 +1,10 @@
+The intake and programme context give the job, the desk-log evidence, the targets, and the 6-week appetite. They do not say why this work must start now, so that reason was left as an open question instead of being written in.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. `.prayog/bin/prayog check` printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
+
+**Q-01 Why must this start now?** Owner: Head of library services.
+- (a) State the reason this work must start now, with the source of that reason.
+- (b) Confirm there is no time pressure, and say whether the item should wait.
+- Recommendation: (a).
+
+outcome: needs-input

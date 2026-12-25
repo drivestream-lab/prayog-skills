@@ -1,0 +1,7 @@
+The brief for INIT-LIB-001 is at `items/INIT-LIB-001/brief.md`, status in-review. Members need a study room without going through staff, and unused bookings need to be freed. Evidence is the November 2026 desk log: about 240 bookings a month, about 30 staff hours, and 22% no-shows. Why now: two desk staff leave in February.
+
+Must expectations: more than half of Central branch bookings made without staff, no-show rate under 10 in 100, and staff cancel or move in under 60 seconds. Appetite is 6 weeks. Limits cover cancellations, the 2-booking cap, whole hours, and no payments. Arrival confirmation and self-booking are bets.
+
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, the intake, `context/`, and `items/INIT-LIB-001/brief.md`. Checklist `--all brief` was printed. The first check reported 5 findings (header `id`, 673 words, bet `Measure` fields); after those fixes, check printed `pass: no findings from the command's checks`. Record exited 0 and printed nothing. Review was not run.
+
+outcome: pass

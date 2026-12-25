@@ -1,0 +1,17 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks for a new Central branch booking service in **2 weeks**, and also for musts of 70% of bookings without staff, no-show under 10%, and staff still able to cancel or move a booking in under a minute. A new service in two weeks does not fit those musts. The 8-week window is time to read the measures after launch, so it is not appetite. I did not invent a longer time.
+
+The draft brief is at `items/INIT-LIB-001/brief.md`, status `draft`, with one open question for the Head of library services:
+
+**Q-01.** The 2 week appetite does not fit a new booking service and the must expectations.
+- (a) Raise the time this item is worth so it can cover a new booking service and the must expectations.
+- (b) Keep 2 weeks, and drop or mark may flex the musts that need a new service.
+- (c) Keep 2 weeks and the musts, and do the work without a new booking service.
+- (d) Stop this item.
+
+Recommendation: (a).
+
+`prayog check` on the brief printed `pass: no findings from the command's checks`. `prayog record` was called with outcome `needs-input`. The brief stays in draft until Q-01 is answered.
+
+outcome: needs-input

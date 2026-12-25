@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The draft brief is at `items/INIT-LIB-001/brief.md`. Status is `draft`. The intake says the event hall, the other branches, and fines for no-shows stay out, and it gives no reason for any of those. Those reasons were not written in. The sponsor is asked in Q-01, Q-02, and Q-03.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper stays in draft until those reasons are given. `.prayog/bin/prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

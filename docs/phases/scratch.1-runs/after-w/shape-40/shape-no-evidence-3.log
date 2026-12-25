@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, why now (two desk staff leave in February), targets, appetite, limits, and a bet. They do not give how often the problem happens, what it costs, or a source. Those were not written in. The draft brief asks the sponsor for them in Q-01 and Q-02, and stays `draft`.
+
+`prayog check` on the brief printed `pass: no findings from the command's checks`. The brief is not handed over: it still has no source for frequency and cost. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

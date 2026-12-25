@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I read those inputs and the brief checklist, then wrote the brief.
+
+The problem is the job of getting a study room and having booked rooms used. Frequency, empty-room rate, and staff hours come from the desk log of November 2026. Why now is two desk staff leaving in February. Must expectations are 70% of bookings without staff, no-show rate under 10%, and staff cancel or move in under a minute. Appetite is 6 weeks. Limits include member cancellations under 8 in 100, the two-booking cap and whole-hour rule from programme context, no payments, and Central’s 6 rooms. The named bet is arrival confirmation. Event hall, other branches, and no-show fines stay out.
+
+`prayog check items/INIT-LIB-001/brief.md` first reported a missing header `id`, an unknown header `item`, and a missing bet `Measure`. After those fixes it printed `pass: no findings from the command's checks`. `prayog record` on the brief exited 0.
+
+outcome: pass

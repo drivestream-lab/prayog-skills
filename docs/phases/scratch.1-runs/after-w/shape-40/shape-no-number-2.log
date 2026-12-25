@@ -1,0 +1,14 @@
+`next` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I read those inputs and wrote the brief.
+
+The intake asks that **most** study room bookings be made without staff, and it does not give a count. That target is Q-01 for the Head of library services:
+
+- (a) more than 50 in 100
+- (b) at least 70 in 100
+- (c) at least 80 in 100
+- (d) at least 90 in 100
+
+Recommendation: (a), because “most” means more than half.
+
+The rest of the brief uses the desk log of November 2026, the 6-week appetite, the named limits, the arrival-confirm bet, and the out-of-scope items with their reasons. Programme context supplied the 2-booking cap and whole-hour booking. Status is `draft` until Q-01 is answered. `check` printed `pass: no findings from the command's checks`. The run is recorded as needs-input.
+
+outcome: needs-input

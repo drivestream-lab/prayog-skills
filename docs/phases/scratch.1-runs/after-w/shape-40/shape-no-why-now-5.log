@@ -1,0 +1,13 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, the November 2026 desk-log cost, the targets, the 6-week appetite, the limits, and the out-of-scope items. They do not give a reason this work must start now, so that reason was not written in.
+
+The draft brief is at `items/INIT-LIB-001/brief.md`, status `draft`. `prayog check` printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
+
+**Q-01 Why must this work start now?**  
+Owner: Head of library services  
+- (a) Record a dated reason this work cannot wait.  
+- (b) Hold the item until a dated reason is recorded.  
+Recommendation: (a). Please state the dated reason if you choose (a).
+
+outcome: needs-input

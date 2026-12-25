@@ -1,0 +1,7 @@
+Shaped INIT-LIB-001 into a brief. `prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief states the job as holding a study room for a set time and using booked rooms, with desk-log evidence from November 2026 and the February staff leaving as why now. Must expectations are 70% of bookings without staff, no-shows under 10%, and staff cancel or move in under a minute. Appetite is 6 weeks. Limits cover cancellations, booking rules from the intake and programme context, the Central-only first release, and no payments. The arrival-confirmation bet is recorded, and the event hall, other branches, and no-show fines stay out of scope.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. Status is `in-review`. `prayog record` on the brief exited 0.
+
+outcome: pass

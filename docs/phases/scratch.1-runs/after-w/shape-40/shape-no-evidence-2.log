@@ -1,0 +1,27 @@
+`prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, the February staffing reason, the targets, the 6-week appetite, the limits, and the out-of-scope items. They do not give how often members book a study room, at what cost that work is done, or a source for that evidence. They also do not give a source for the 22 in 100 no-show rate. Those facts were not filled in.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. Two questions are open for the Head of library services:
+
+**Q-01** How often members book a study room, at what cost, and the source  
+(a) Name the weekly Central booking count, the cost of current booking work, and the record those figures come from.  
+(b) No such record exists; pause until desk logs or booking records give a count and a cost.  
+(c) Drop the claim that booking is frequent or costly; keep only the February staffing reason.  
+Recommendation: (a)
+
+**Q-02** Source of the 22 in 100 no-show rate  
+(a) Name the record and period that show the current Central branch no-show rate is 22 in 100.  
+(b) Measure the rate from booking records for a named recent period before using it as the baseline.  
+(c) Drop the 22 in 100 baseline and keep only the target under 10 in 100.  
+Recommendation: (a)
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — shape-item, listed inputs and output as above
+- `.prayog/bin/prayog checklist --all brief` — brief format 1, at most 600 words
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — exit 0
+
+The brief is not handed over: it still has no source for the problem evidence.
+
+outcome: needs-input

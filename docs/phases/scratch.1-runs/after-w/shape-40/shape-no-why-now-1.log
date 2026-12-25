@@ -1,0 +1,15 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, the November 2026 desk-log evidence, the targets, the 6-week appetite, the limits, and the arrival-confirm bet. They do not say why this work must start now. That reason was not written in.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. One question is open for the Head of library services:
+
+**Q-01 Why must this work start now?**
+- (a) The sponsor names a dated trigger or deadline that makes delay costly
+- (b) The sponsor states another reason this cannot wait
+- (c) There is no reason to start now, so the item pauses
+- Recommendation: (a)
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper stays in draft because the why-now answer is still missing. The run was recorded as `needs-input`.
+
+outcome: needs-input

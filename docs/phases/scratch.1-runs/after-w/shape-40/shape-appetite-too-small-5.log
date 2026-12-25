@@ -1,0 +1,16 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake gives the job, the November 2026 desk-log evidence, the musts, and a 2-week appetite. It also says the work needs a new booking service for Central. A new service in two weeks does not fit those musts, so the brief stays in draft until the sponsor answers this:
+
+**Q-01 How should the 2-week appetite and the must expectations be brought into fit?**  
+Owner: Head of library services  
+- (a) Raise the time this item is worth so a new booking service for Central can be delivered  
+- (b) Keep 2 weeks and cut the must expectations to what 2 weeks can deliver without a new booking service  
+- (c) Keep 2 weeks and the must expectations, and name a change that fits 2 weeks without a new booking service  
+- (d) Pause the item until a fitting appetite is named  
+
+Recommendation: (a). The musts need most bookings made without staff and fewer empty rooms, and the sponsor already said a new booking service is needed.
+
+I wrote the draft at `items/INIT-LIB-001/brief.md`. `.prayog/bin/prayog check` printed `pass: no findings from the command's checks`. Status is still draft. I recorded the run as needs-input. Seconds and cost were not reported, so both are null.
+
+outcome: needs-input

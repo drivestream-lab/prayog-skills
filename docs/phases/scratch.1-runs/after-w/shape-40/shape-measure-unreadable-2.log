@@ -1,0 +1,9 @@
+`next` named shape-item for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The desk log of November 2026 gives the problem evidence: about 240 study room bookings a month, 22% of booked rooms sitting empty, and about 30 staff hours a month. The sponsor’s countable targets are 70% of bookings made without staff and a no-show rate under 10%. The appetite is 6 weeks.
+
+The intake also says staff must feel in control. That is not a count, and neither the intake nor the programme context names one. I did not invent a measure. Q-01 asks the Head of library services for a countable guardrail.
+
+The draft is at `items/INIT-LIB-001/brief.md` with status `draft`. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper is waiting on Q-01, so it is not in-review. Record was called with outcome `needs-input`. Review was not run.
+
+outcome: needs-input

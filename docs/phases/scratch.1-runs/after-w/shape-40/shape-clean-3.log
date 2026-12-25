@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is written at that path. It states the job for library members, the desk-log evidence from November 2026, the 6-week appetite, countable expectations and limits, the arrival-confirmation bet, and the out-of-scope items with reasons. Status is `in-review`.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported `BRF-M05` at 641 words. After shortening, it printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` then exited 0.
+
+outcome: pass
