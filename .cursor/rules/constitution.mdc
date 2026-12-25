@@ -19,9 +19,10 @@ write the conflict in the phase's evidence file. Do not work around it.
 3. A paper's sections, attributes, size limit, path and place in the flow are
    written only in its file under formats/. Never repeat them in a skill, in code or in a document
    that is not generated.
-4. A skill holds judgement guidance only. It never names a path, an attribute
-   id, a server, a tool of a server, or `gh`. It asks the command or names a
-   capability.
+4. A skill holds judgement guidance only. It never names the path of a paper,
+   an attribute id, a server, a tool of a server, or `gh`. It asks the command
+   or names a capability. It calls the command by its one mounted path,
+   `.prayog/bin/prayog`, and names no other path.
 5. The command decides what a script can decide. It never judges meaning.
 
 ## The command
