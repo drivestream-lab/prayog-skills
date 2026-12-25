@@ -228,7 +228,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | --- | --- | --- | --- |
 | MT-01 | `mount` puts one release into one repo as plain files, by role | Mounting on an empty repo with role meta gives the layout of section 8 for that release, and a fresh clone with no submodules can run `.prayog/bin/prayog` | 1 |
 | MT-02 | `mount` never commits, pushes, or changes a paper, the context, the records or an existing `prayog.toml` | Mounting twice over a repo with papers leaves `git status` showing only harness files | 1 |
-| MT-03 | `mount --check` fails on any mounted file changed by hand, the skills included | Editing one line of a mounted skill makes the check exit 1 and name the file | 1 |
+| MT-03 | `mount --check` fails on any mounted file changed by hand, the skills included, and when the release in `.prayog/mount.json` differs from the one in the mounted `release.json` | Editing one line of a mounted skill makes the check exit 1 and name the file. Changing the release in either file makes it exit 1 and name both | 1 |
 | MT-04 | What ships is exactly what `release.json` lists | A test fails if a shipped folder holds a file the list lacks, or the list names a file from `tests`, `evals`, `docs` | 1 |
 | MT-05 | Prayog works on a programme mounted by hand | The peela run uses only `mount` and the steps of `docs/mounting.md`, typed by a person | 1 |
 | MT-06 | Nothing in the command, the skills or the formats names launchpad or any other installer | A test searches the shipped files and fails on the word | 1 |
