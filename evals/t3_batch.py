@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 
 import run as runner  # noqa: E402
+from keep import keep_mount_only  # noqa: E402
 from prayog.paper import Unreadable, read  # noqa: E402
 from score import score as score_review  # noqa: E402
 from score_shape import score as score_shape  # noqa: E402
@@ -76,7 +77,14 @@ def mounted_check(folder: Path, paper: Path) -> dict:
     }
 
 
-def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> None:
+def run_files(folder: Path) -> list[Path]:
+    runs = folder / "runs"
+    if not runs.is_dir():
+        return []
+    return [path for path in runs.rglob("*.json") if path.is_file()]
+
+
+def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> str:
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     with log.open("w") as fh:
@@ -96,15 +104,16 @@ def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> N
                 stable = 0
                 last = snap
             if proc.poll() is not None:
-                return
-            if stable >= 6 and output_of(folder, skill) is not None:
+                return "agent"
+            if stable >= 6 and output_of(folder, skill) is not None and run_files(folder):
                 proc.terminate()
                 try:
                     proc.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-                return
+                return "runner"
         proc.kill()
+        return "time limit"
 
 
 def main() -> None:
@@ -113,12 +122,12 @@ def main() -> None:
     prompt = (out / "PROMPT.txt").read_text(encoding="utf-8")
     log = out.parent / f"{out.name}.log"
     started = time.time()
-    run_agent(out, prompt, model, log, skill)
+    ended = run_agent(out, prompt, model, log, skill)
     seconds = round(time.time() - started, 3)
     paper = output_of(out, skill)
     row = {
         "case": case.stem, "skill": skill, "model": model,
-        "output": str(paper), "seconds": seconds,
+        "output": str(paper), "seconds": seconds, "ended": ended,
     }
     stop = usage_error(log)
     if stop:
@@ -127,6 +136,7 @@ def main() -> None:
     if cut_off:
         row["score"] = "not-run"
         row["log"] = last_line(log)
+        keep_mount_only(out)
         print(json.dumps(row))
         raise SystemExit(2 if stop else 0)
     if skill == "shape-item":
@@ -136,6 +146,7 @@ def main() -> None:
     row["check"] = mounted_check(out, paper)
     if row["check"]["exit"] != 0 and row["score"] in ("caught", "clean-pass"):
         row["score"] = "check-fail"
+    keep_mount_only(out)
     print(json.dumps(row))
     if stop:
         raise SystemExit(2)

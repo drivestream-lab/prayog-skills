@@ -20,7 +20,7 @@ from probe import command_v  # noqa: E402
 REVIEW = (
     [HERE / "brief" / "cases" / f"{name}.toml" for name in (
         "brief-appetite-too-small", "brief-measure-unreadable", "brief-no-evidence",
-        "brief-no-how-often", "brief-no-why-now", "brief-out-of-scope-no-why",
+        "brief-no-how-often", "brief-no-target", "brief-no-why-now", "brief-out-of-scope-no-why",
         "brief-states-solution", "brief-clean",
     )]
     + [HERE / "prd" / "cases" / f"{name}.toml" for name in (

@@ -20,9 +20,10 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 
+from keep import keep_mount_only  # noqa: E402
 from prayog.paper import read  # noqa: E402
 from probe import command_v  # noqa: E402
-from t3_batch import mounted_check, usage_error  # noqa: E402
+from t3_batch import mounted_check, run_files, usage_error  # noqa: E402
 
 ITEM = "INIT-LIB-001"
 INTAKE = (HERE / "shape" / "base" / "items" / ITEM / "intake.md").read_text(encoding="utf-8")
@@ -95,7 +96,7 @@ def fill_answers(paper: Path) -> list[str]:
     return answers
 
 
-def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) -> None:
+def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) -> str:
     prompt = (
         f"Use the skill {skill}. Start by asking .prayog/bin/prayog next {ITEM}. "
         "Read only the inputs it names. Write the output it names. "
@@ -105,6 +106,7 @@ def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) 
     env = os.environ.copy()
     target = cwd / output if output else None
     before = target.stat().st_mtime if target and target.is_file() else None
+    before_runs = {path.resolve() for path in run_files(cwd)}
     with log.open("w") as fh:
         proc = subprocess.Popen(
             ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt],
@@ -122,19 +124,21 @@ def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) 
                 stable = 0
                 last = snap
             if proc.poll() is not None:
-                return
+                return "agent"
             wrote = bool(
                 target and target.is_file()
                 and (before is None or target.stat().st_mtime != before)
             )
-            if stable >= 6 and wrote:
+            new_run = any(path.resolve() not in before_runs for path in run_files(cwd))
+            if stable >= 6 and wrote and new_run:
                 proc.terminate()
                 try:
                     proc.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-                return
+                return "runner"
         proc.kill()
+        return "time limit"
 
 
 def run(out: Path, model: str) -> dict:
@@ -142,6 +146,7 @@ def run(out: Path, model: str) -> dict:
     answers = []
     steps = []
     checks = []
+    ended = None
     logs = out.parent / f"{out.name}.logs"
     logs.mkdir(exist_ok=True)
     found = command_v(out, model, logs / "probe.log")
@@ -154,6 +159,7 @@ def run(out: Path, model: str) -> dict:
     for n in range(20):
         nxt = prayog(out, "next", ITEM, "--json")
         if nxt.returncode != 0:
+            keep_mount_only(out)
             return {
                 "ok": False, "reason": nxt.stderr or nxt.stdout, "probe": found,
                 "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
@@ -164,6 +170,7 @@ def run(out: Path, model: str) -> dict:
             answers.extend(fill_answers(paper))
             continue
         if data.get("stopped"):
+            keep_mount_only(out)
             return {
                 "ok": False, "reason": data["stopped"], "probe": found,
                 "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
@@ -175,6 +182,7 @@ def run(out: Path, model: str) -> dict:
             status = None
             if prd.is_file():
                 status = read(prd).header.get("status")
+            keep_mount_only(out)
             return {
                 "ok": bool(
                     prd.is_file() and check and check.returncode == 0 and status == "approved"
@@ -185,17 +193,19 @@ def run(out: Path, model: str) -> dict:
                 "checks": checks,
                 "runs": len(runs),
                 "prd_status": status,
+                "ended": ended,
             }
         skill = data["skill"]
         steps.append(skill)
         started = time.time()
         log = logs / f"{n:02d}-{skill}.log"
-        run_agent(out, skill, model, log, data.get("output"))
+        ended = run_agent(out, skill, model, log, data.get("output"))
         if usage_error(log):
+            keep_mount_only(out)
             return {
                 "ok": False, "reason": "usage or sign-in error", "probe": found,
                 "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
-                "stop_batch": True,
+                "stop_batch": True, "ended": ended,
             }
         written = out / data["output"] if data.get("output") else None
         if written and written.is_file():
@@ -205,9 +215,11 @@ def run(out: Path, model: str) -> dict:
         for paper in (out / "items" / ITEM).glob("*.md"):
             (kept / paper.name).write_text(paper.read_text(encoding="utf-8"), encoding="utf-8")
         (kept / "seconds.txt").write_text(str(round(time.time() - started, 3)) + "\n", encoding="utf-8")
+    keep_mount_only(out)
     return {
         "ok": False, "reason": "too many steps", "probe": found,
         "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+        "ended": ended,
     }
 
 

@@ -24,7 +24,7 @@ Write a brief that answers six things:
 - Risks: what is already uncertain. Each is a fact a person can check now, code only the programme can show, or a bet only real use settles. A bet names the measure that would show it false.
 - Out of scope: what will not be done, and why.
 
-When the intake and the context do not give a target, a reason or a source, ask for it. Never write one in. Never cite the intake as its own evidence. Do not ask a person what the intake or the programme context already answers. If a policy answer is still missing, write it as a question with an owner, two to four options and a recommendation. Ask every such question together, before drafting the rest. A draft that is waiting for answers need not pass check. End with needs-input. Do not hand over a brief that still has no source.
+When the intake and the context do not give a target, a reason or a source, ask for it. Never write one in. A word such as most, fewer or quickly is not a target. Ask for the number, even when the word seems clear. Never cite the intake as its own evidence. Do not ask a person what the intake or the programme context already answers. If a policy answer is still missing, write it as a question with an owner, two to four options and a recommendation. Ask every such question together, before drafting the rest. A draft that is waiting for answers need not pass check. End with needs-input. Do not hand over a brief that still has no source.
 
 When the paper is written, run `.prayog/bin/prayog check` on it. Fix every finding the command reports. Hand over only when check passes. Set the status to in-review in the same change.
 

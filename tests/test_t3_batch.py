@@ -151,7 +151,60 @@ class T3Batch(unittest.TestCase):
         self.assertNotEqual(row["check"]["exit"], 0, row)
         self.assertTrue(row["check"]["findings"], row)
         self.assertTrue((out / ".prayog" / "mount.json").is_file())
+        self.assertFalse((out / ".prayog" / "bin" / "prayog").exists())
+        self.assertFalse((out / ".claude").exists())
+        self.assertFalse((out / ".github").exists())
         self.assertNotIn("plain_prayog", row)
+        self.assertIn(row.get("ended"), ("agent", "runner", "time limit"))
+
+    def test_a_paper_without_a_run_file_is_not_cut_off(self):
+        proc, out = self.run_batch(
+            "mkdir -p items/INIT-LIB-001\n"
+            "cat > items/INIT-LIB-001/prd-review.md <<'EOF'\n"
+            "+++\n"
+            "paper = \"review\"\n"
+            "format = 1\n"
+            "of = \"prd\"\n"
+            "round = 1\n"
+            "verdict = \"pass\"\n"
+            "reviewer = \"stand-in\"\n"
+            "+++\n"
+            "\n"
+            "## Findings\n"
+            "EOF\n"
+            "sleep 40\n"
+            "mkdir -p runs/2026-12\n"
+            "echo '{}' > runs/2026-12/stand-in.json\n"
+            "echo 'outcome: pass'\n"
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        row = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertNotEqual(row["score"], "not-run", row)
+        self.assertEqual(row.get("ended"), "agent", row)
+        self.assertTrue((out / "runs" / "2026-12" / "stand-in.json").is_file())
+
+    def test_a_quiet_run_with_a_run_file_is_stopped_by_the_runner(self):
+        proc, out = self.run_batch(
+            "mkdir -p items/INIT-LIB-001 runs/2026-12\n"
+            "cat > items/INIT-LIB-001/prd-review.md <<'EOF'\n"
+            "+++\n"
+            "paper = \"review\"\n"
+            "format = 1\n"
+            "of = \"prd\"\n"
+            "round = 1\n"
+            "verdict = \"pass\"\n"
+            "reviewer = \"stand-in\"\n"
+            "+++\n"
+            "\n"
+            "## Findings\n"
+            "EOF\n"
+            "echo '{}' > runs/2026-12/stand-in.json\n"
+            "echo 'outcome: pass'\n"
+            "sleep 60\n"
+        )
+        row = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertEqual(row.get("ended"), "runner", row)
+        self.assertNotEqual(row["score"], "not-run", row)
 
     def test_the_runners_do_not_put_the_command_on_path(self):
         batch = BATCH.read_text(encoding="utf-8")
@@ -160,6 +213,8 @@ class T3Batch(unittest.TestCase):
         self.assertNotRegex(chain, r'PATH.*=.*\.prayog')
         self.assertNotIn("stand_in", batch)
         self.assertNotIn("plain_prayog", batch)
+        drive = DRIVE.read_text(encoding="utf-8")
+        self.assertIn("brief-no-target", drive)
 
 
 class DriveAndProbe(unittest.TestCase):

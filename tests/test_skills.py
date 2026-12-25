@@ -92,6 +92,12 @@ class SkillRules(unittest.TestCase):
             self.assertIn("seconds", text)
             self.assertIn("cost", text)
 
+    def test_shape_item_asks_for_a_number_when_the_intake_uses_a_word(self):
+        text = (SKILLS / "shape-item" / "SKILL.md").read_text(encoding="utf-8").lower()
+        self.assertIn("not a target", text)
+        self.assertIn("most", text)
+        self.assertIn("ask for the number", text)
+
     def test_each_skill_says_how_to_end_and_holds_no_fixed_outcome(self):
         for path in skill_files():
             text = path.read_text(encoding="utf-8")

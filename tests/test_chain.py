@@ -72,6 +72,40 @@ class ChainRunner(unittest.TestCase):
         self.assertEqual(data.get("probe"), "/tmp/old/prayog")
         self.assertEqual(data.get("steps") or [], [])
 
+    def test_the_chain_waits_for_a_run_file_before_it_stops_the_agent(self):
+        tmp = Path(tempfile.mkdtemp())
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        agent = bindir / "cursor-agent"
+        agent.write_text(
+            STANDIN.replace(
+                "echo 'Additional usage is off for your team'\nexit 1\n",
+                "mkdir -p items/INIT-LIB-001\n"
+                "printf '%s\\n' '+++' 'paper = \"brief\"' 'format = 1' 'id = \"INIT-LIB-001\"' "
+                "'status = \"draft\"' 'sponsor = \"Head of library services\"' '+++' "
+                "> items/INIT-LIB-001/brief.md\n"
+                "sleep 40\n"
+                "mkdir -p runs/2026-12\n"
+                "echo '{}' > runs/2026-12/stand-in.json\n"
+                "echo 'Additional usage is off for your team'\n"
+                "exit 1\n",
+            ),
+            encoding="utf-8",
+        )
+        agent.chmod(agent.stat().st_mode | stat.S_IEXEC)
+        out = tmp / "chain"
+        env = os.environ.copy()
+        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
+        env["PROBE_PRAYOG"] = ""
+        proc = subprocess.run(
+            [sys.executable, str(CHAIN), str(out), "stand-in"],
+            cwd=ROOT, capture_output=True, text=True, env=env, timeout=90,
+        )
+        data = json.loads(proc.stdout)
+        self.assertEqual(data.get("reason"), "usage or sign-in error", data)
+        self.assertTrue((out / "runs" / "2026-12" / "stand-in.json").is_file())
+        self.assertIn(data.get("ended"), ("agent", "runner", "time limit"))
+
 
 if __name__ == "__main__":
     unittest.main()
