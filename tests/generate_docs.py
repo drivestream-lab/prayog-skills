@@ -43,6 +43,9 @@ def commands_text() -> str:
         lines += [
             f"## `{name}`",
             "",
+            f"- Question: {subparser.get_default('question')}",
+            f"- Reads: {subparser.get_default('reads')}",
+            f"- Writes: {subparser.get_default('writes')}",
             f"- Does: {help_text}",
             f"- Arguments: {', '.join(f'`{item}`' for item in _option_names(subparser)) or 'none'}",
             "",

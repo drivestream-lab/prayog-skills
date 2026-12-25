@@ -24,6 +24,14 @@ class GeneratedDocs(unittest.TestCase):
         self.assertIn("argparse", source + inspect.getsource(__import__("tests.generate_docs", fromlist=["*"])))
         self.assertTrue(callable(main))
 
+    def test_every_command_lists_its_question_reads_and_writes(self):
+        text = commands_text()
+        for name in ("check", "checklist", "next", "record", "mount"):
+            block = text.split(f"## `{name}`", 1)[1].split("## `", 1)[0]
+            self.assertIn("Question:", block, name)
+            self.assertIn("Reads:", block, name)
+            self.assertIn("Writes:", block, name)
+
     def test_formats_copy_is_current(self):
         held = (ROOT / "docs" / "formats.md").read_text(encoding="utf-8")
         self.assertEqual(held, formats_text())
@@ -70,6 +78,7 @@ class NeededDocs(unittest.TestCase):
         text = (ROOT / "docs" / "extending.md").read_text(encoding="utf-8")
         self.assertIn("worked example", text.lower())
         self.assertIn("evals/", text)
+        self.assertIn("tests/generate_docs.py", text)
 
     def test_programme_needs_states_the_branch_rule(self):
         text = (ROOT / "docs" / "programme-needs.md").read_text(encoding="utf-8")

@@ -24,21 +24,30 @@ PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
 
 PROMPTS = {
     "review-paper": (
-        "Use the skill review-paper. You are reviewing one paper. Start by asking prayog next. "
+        "Use the skill review-paper. You are reviewing one paper. Start by asking prayog next {arg}. "
         "Read only the inputs it names. Write the review next names as the output. "
         "Do not open any file that is not an input. End with one line: outcome: and pass, findings, needs-input or failed."
     ),
     "shape-item": (
-        "Use the skill shape-item. You are shaping one item. Start by asking prayog next. "
+        "Use the skill shape-item. You are shaping one item. Start by asking prayog next {arg}. "
         "Read only the inputs it names. Write the brief next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),
     "write-requirements": (
-        "Use the skill write-requirements. You are writing requirements. Start by asking prayog next. "
+        "Use the skill write-requirements. You are writing requirements. Start by asking prayog next {arg}. "
         "Read only the inputs it names. Write the paper next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),
 }
+
+
+def next_arg(out: Path) -> str:
+    items = out / "items"
+    if items.is_dir():
+        folders = sorted(p.name for p in items.iterdir() if p.is_dir())
+        if folders:
+            return folders[0]
+    return "context/programme.md"
 
 
 def prepare(case_path: Path, out: Path, skill: str) -> dict:
@@ -56,7 +65,7 @@ def prepare(case_path: Path, out: Path, skill: str) -> dict:
     code = main(["mount", str(out), "--role", "meta"])
     if code != 0:
         raise SystemExit(f"mount failed with {code}")
-    prompt = PROMPTS[skill]
+    prompt = PROMPTS[skill].format(arg=next_arg(out))
     (out / "PROMPT.txt").write_text(prompt + "\n", encoding="utf-8")
     meta = {"skill": skill, "case": str(case_path), "prompt": prompt}
     sidecar = out.parent / f"{out.name}.run.json"

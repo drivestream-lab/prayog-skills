@@ -255,7 +255,7 @@ class NextStates(unittest.TestCase):
         self.assertIn("review_rounds", out.getvalue())
         self.assertIn('prayog record', out.getvalue())
         self.assertIn("--override", out.getvalue())
-        self.assertIn("prd.md", out.getvalue())
+        self.assertIn("prd-review.md", out.getvalue())
 
     def test_the_json_answer_holds_the_section_7_keys(self):
         (self.item / "intake.md").write_text("Members want to book rooms.\n", encoding="utf-8")

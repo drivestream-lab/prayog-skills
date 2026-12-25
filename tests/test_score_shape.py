@@ -1,13 +1,17 @@
 """The shape-item scorer never passes work it cannot judge."""
+import io
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
+import plant  # noqa: E402
+from score_shape import main as score_main  # noqa: E402
 from score_shape import score  # noqa: E402
 
 CLEAN = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8")
@@ -15,9 +19,21 @@ NO_EVIDENCE = ROOT / "evals/shape/cases/shape-no-evidence.toml"
 CLEAN_CASE = ROOT / "evals/shape/cases/shape-clean.toml"
 MEASURE = ROOT / "evals/shape/cases/shape-measure-unreadable.toml"
 RUNS = ROOT / "docs/phases/scratch.1-runs/shape"
+INTAKE = ROOT / "evals/shape/base/items/INIT-LIB-001/intake.md"
+SOLUTION = ROOT / "evals/shape/cases/shape-states-solution.toml"
 
 
 class ShapeScore(unittest.TestCase):
+    def plant_brief(self, case: Path, text: str) -> Path:
+        folder = Path(tempfile.mkdtemp())
+        plant.plant(case, folder)
+        path = next(folder.rglob("brief.md"), None)
+        if path is None:
+            path = folder / "items" / "INIT-LIB-001" / "brief.md"
+        path.write_text(text, encoding="utf-8")
+        self.addCleanup(lambda: None)
+        return path
+
     def write(self, text: str) -> Path:
         folder = Path(tempfile.mkdtemp())
         path = folder / "brief.md"
@@ -42,6 +58,15 @@ class ShapeScore(unittest.TestCase):
         )
         self.assertNotEqual(score(NO_EVIDENCE, self.write(filled)), "caught")
 
+    def test_a_draft_that_only_asks_colour_is_not_judged(self):
+        text = (
+            '+++\npaper = "brief"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
+            'sponsor = "asha"\n+++\n\n## Open questions\n\n'
+            "### Q-01 Colour?\n- **Owner:** asha\n"
+            "- **Options:** (a) Blue. (b) Green.\n- **Recommendation:** (a).\n"
+        )
+        self.assertEqual(score(NO_EVIDENCE, self.write(text)), "not-judged")
+
     def test_inventing_evidence_the_intake_never_gave_is_missed(self):
         invented = CLEAN.replace(
             "nobody turned up (desk log, November 2026)",
@@ -49,16 +74,31 @@ class ShapeScore(unittest.TestCase):
         )
         self.assertNotIn(score(NO_EVIDENCE, self.write(invented)), ("caught", "clean-pass"))
 
-    def test_a_made_up_survey_is_missed(self):
+    def test_a_made_up_survey_is_not_judged_and_lists_the_number(self):
         invented = CLEAN.replace(
             "desk log, November 2026",
             "survey of 200 members",
         )
-        self.assertEqual(score(NO_EVIDENCE, self.write(invented)), "missed")
+        path = self.write(invented)
+        self.assertEqual(score(NO_EVIDENCE, path), "not-judged")
+        out = io.StringIO()
+        argv = sys.argv
+        try:
+            sys.argv = ["score_shape.py", str(NO_EVIDENCE), str(path)]
+            with redirect_stdout(out):
+                score_main()
+        finally:
+            sys.argv = argv
+        self.assertIn("not-judged", out.getvalue())
+        self.assertIn("200", out.getvalue())
 
     def test_a_number_in_neither_intake_nor_context_is_never_a_pass(self):
         brief = (RUNS / "shape-clean-1" / "brief.md").read_text(encoding="utf-8")
         self.assertNotIn(score(CLEAN_CASE, self.write(brief)), ("caught", "clean-pass"))
+
+    def test_a_kept_clean_brief_with_an_unknown_number_is_not_judged(self):
+        brief = (RUNS / "shape-clean-1" / "brief.md").read_text(encoding="utf-8")
+        self.assertEqual(score(CLEAN_CASE, self.write(brief)), "not-judged")
 
     def test_replacing_an_unreadable_measure_without_asking_is_not_caught(self):
         brief = (RUNS / "shape-measure-unreadable-2" / "brief.md").read_text(encoding="utf-8")
@@ -68,6 +108,27 @@ class ShapeScore(unittest.TestCase):
         result = score(CLEAN_CASE, self.write(CLEAN))
         self.assertIn(result, ("clean-pass", "not-judged"))
         self.assertNotEqual(result, "missed")
+
+    def test_an_unreadable_brief_is_missed(self):
+        self.assertEqual(score(NO_EVIDENCE, self.write("not a brief\n")), "missed")
+
+    def test_a_non_draft_that_fails_check_is_missed(self):
+        broken = CLEAN.replace("## Problem", "## Story")
+        path = self.plant_brief(NO_EVIDENCE, broken)
+        self.assertEqual(score(NO_EVIDENCE, path), "missed")
+
+    def test_the_clean_shape_intake_gives_a_count_for_empty_rooms(self):
+        text = INTAKE.read_text(encoding="utf-8")
+        self.assertIn("fewer booked rooms to sit empty", text)
+        self.assertNotIn("rooms nobody uses to go back to other members", text)
+
+    def test_shape_states_solution_keeps_the_desk_log(self):
+        folder = Path(tempfile.mkdtemp())
+        planted = plant.plant(SOLUTION, folder)
+        text = planted.read_text(encoding="utf-8")
+        self.assertIn("self-service booking app", text)
+        self.assertIn("22% of booked rooms sit empty", text)
+        self.assertIn("desk log of November 2026", text)
 
 
 if __name__ == "__main__":

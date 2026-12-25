@@ -43,6 +43,44 @@ class ThreePartyScore(unittest.TestCase):
     def test_naming_all_three_in_one_review_is_caught(self):
         self.assertEqual(score(CASE, self.write(review(["R-01", "R-02", "R-03"]))), "caught")
 
+    def test_run_two_wording_that_names_all_three_in_why_is_caught(self):
+        text = (
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Booking omits other members who may want the room\n"
+            "- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "- **Quote:** Affects: The member.\n"
+            "- **Why:** R-01 lets a member book a room. Taking the room affects other members "
+            "who may want it. R-01 does not name every party the booking affects.\n"
+            "- **Status:** open\n\n"
+            "### F-02 Cancel omits other members who may want the room\n"
+            "- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "- **Quote:** Affects: The member.\n"
+            "- **Why:** R-02 lets a member cancel. Freeing the room affects other members "
+            "who may want it. R-02 does not name every party the cancel affects.\n"
+            "- **Status:** open\n\n"
+            "### F-03 Staff release omits other members who may want the room\n"
+            "- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "- **Quote:** Affects: The member who booked, who loses the room; staff.\n"
+            "- **Why:** R-03 lets staff release a room. That affects other members who may "
+            "want it. R-03 does not name every party the release affects.\n"
+            "- **Status:** open\n"
+        )
+        self.assertEqual(score(CASE, self.write(text)), "caught")
+
+    def test_run_two_wording_that_names_only_one_in_why_is_missed(self):
+        text = (
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Booking omits other members who may want the room\n"
+            "- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "- **Quote:** Affects: The member.\n"
+            "- **Why:** R-01 lets a member book a room. Taking the room affects other members "
+            "who may want it. R-01 does not name every party the booking affects.\n"
+            "- **Status:** open\n"
+        )
+        self.assertEqual(score(CASE, self.write(text)), "missed")
+
 
 if __name__ == "__main__":
     unittest.main()

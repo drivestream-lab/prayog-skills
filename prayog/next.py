@@ -209,7 +209,7 @@ def decide(root: Path, arg: str) -> dict:
                 if used >= allowed:
                     return _answer(
                         None, None, fmt["paper"], [],
-                        steps.paper_path(fmt, item=item), stopped="review_rounds",
+                        str(written.relative_to(root)), stopped="review_rounds",
                     )
                 return _offer_writer(fmt, root, item, all_fmts)
             if not written.is_file() or read(written).header.get("verdict") != "pass":

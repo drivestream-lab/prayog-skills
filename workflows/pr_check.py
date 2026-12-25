@@ -32,6 +32,8 @@ def paper_kind(root: Path, rel: str) -> str | None:
     name = Path(rel).name
     for fmt in _formats(root):
         if _pattern(fmt["path"]).match(rel):
+            if "/" not in fmt["path"] and "/" not in rel:
+                continue
             return fmt["paper"]
         if fmt.get("home") == "same" and _pattern(fmt["path"]).match(name):
             folder = str(Path(rel).parent).replace("\\", "/")

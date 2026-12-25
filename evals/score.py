@@ -37,8 +37,9 @@ def score(case_path: Path, review_path: Path) -> str:
             quote = item.fields.get("Quote", "")
             if case["attribute"] not in attr:
                 continue
+            hay = " ".join((item.title, quote, item.fields.get("Why", "")))
             for needle in needed:
-                if needle in quote:
+                if needle in hay:
                     named.add(needle)
         return "caught" if named == set(needed) else "missed"
     needle = case.get("quote_has", "")

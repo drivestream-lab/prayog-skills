@@ -202,6 +202,14 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("refused", err)
 
+    def test_stdin_missing_any_needed_field_is_refused(self):
+        for key in STDIN:
+            bad = dict(STDIN)
+            del bad[key]
+            code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+            self.assertEqual(code, 2, key)
+            self.assertIn("refused", err, key)
+
     def test_a_paper_outside_the_repo_is_refused(self):
         outside = Path(self.tmp.name).parent / "outside-prd.md"
         try:
@@ -366,6 +374,20 @@ class RecordWrites(unittest.TestCase):
     def test_answered_from_context_as_a_list_is_refused(self):
         bad = dict(STDIN)
         bad["answered_from_context"] = ["F-01"]
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_seconds_as_text_is_refused(self):
+        bad = dict(STDIN)
+        bad["seconds"] = "12"
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_cost_as_text_is_refused(self):
+        bad = dict(STDIN)
+        bad["cost"] = "free"
         code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
         self.assertEqual(code, 2)
         self.assertIn("refused", err)

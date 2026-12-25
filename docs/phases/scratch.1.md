@@ -74,7 +74,9 @@ Round 2 of that review sent a short list back. The shape and chain runs were cop
 
 Round 3 of that review sent the work back. 1.A1 was met. 1.A2 and 1.A3 were not. `feature/v4-scratch` was merged into this branch first, without a rebase, so the corrected chain row and the run-record text were here before the fixes. Planted cases and tests were written first. Then the must-fix findings of that round were closed on this branch, except the agent tests: the reviewer asked to check this push before any agent test runs. The held-back clean PRD gained only the Affects line the review named. That case was not used while the skills were changed.
 
-Run 2 of the earlier chain stopped because three things combined. The reviewer named one missing party in round 1 and the same fault on three other requirements in round 2. The writer did not compare the affected parties of requirements that act on the same room. The PRD statement did not say who counts as a party. The reviewer skill now reports every case in the first round. The writer skill compares those parties before handing over. The statement now says a party is anyone who gains, loses or must do something because of the action. A planted PRD with the same party missing from three requirements counts as caught only when one review names all three.
+Run 2 of the earlier chain stopped because three things combined. The reviewer named one missing party in round 1 and the same fault on three other requirements in round 2. The writer did not compare the affected parties of requirements that act on the same room. The PRD statement did not say who counts as a party. The reviewer skill now reports every case in every round. The writer skill compares those parties before handing over. The statement now says a party is anyone who gains, loses or must do something because of the action. A planted PRD with the same party missing from three requirements counts as caught only when one review names all three.
+
+The check of the round 3 fixes asked for P-01 to P-11 before any agent test. Those items were closed on this branch, with a test first where the finding is a behaviour. The three-party score now looks for each requirement id in a finding's title, Quote and Why. The clean shape intake now gives a count for empty rooms. `shape-states-solution` keeps the desk-log sentence. The shape scorer prints `missed` only when the paper cannot be read or a brief that is not a draft fails `check`; an unknown number is `not-judged` and the numbers are listed. A T3 prompt names `context/programme.md` or the item id. Each command's question, reads and writes sit on the parser in `cli.py` and `docs/commands.md` is generated from them. Constitution rule 8 says `cli.py` holds arguments and exit codes only. The reviewer asked for those three lines beside each command in `cli.py`, so they are there and this conflict is recorded here. A root file named `security-review.md` is not treated as a paper. `docs/extending.md` says to run `tests/generate_docs.py` after a format change. A stop now prints the review path in the override line. Agent tests were still not run: the reviewer asked to check this push first.
 
 ## Tests
 
@@ -156,6 +158,7 @@ test_claude_and_agents_hold_the_pointer (tests.test_command.ThreeDoors.test_clau
 test_cursor_copy_equals_the_constitution (tests.test_command.ThreeDoors.test_cursor_copy_equals_the_constitution) ... ok
 test_commands_are_generated_from_the_parser (tests.test_docs.GeneratedDocs.test_commands_are_generated_from_the_parser) ... ok
 test_commands_copy_is_current (tests.test_docs.GeneratedDocs.test_commands_copy_is_current) ... ok
+test_every_command_lists_its_question_reads_and_writes (tests.test_docs.GeneratedDocs.test_every_command_lists_its_question_reads_and_writes) ... ok
 test_formats_copy_is_current (tests.test_docs.GeneratedDocs.test_formats_copy_is_current) ... ok
 test_every_example_in_mounting_runs (tests.test_docs.MountingExamples.test_every_example_in_mounting_runs) ... ok
 test_extending_has_a_worked_example (tests.test_docs.NeededDocs.test_extending_has_a_worked_example) ... ok
@@ -206,6 +209,7 @@ ok
 test_an_in_review_prd_fails (tests.test_pr_check.PullRequestCheck.test_an_in_review_prd_fails) ... pass: no findings from the command's checks
 pass: no findings from the command's checks
 ok
+test_an_unrelated_review_named_file_at_the_root_is_not_a_paper (tests.test_pr_check.PullRequestCheck.test_an_unrelated_review_named_file_at_the_root_is_not_a_paper) ... ok
 test_an_unrelated_review_named_file_is_not_a_paper (tests.test_pr_check.PullRequestCheck.test_an_unrelated_review_named_file_is_not_a_paper) ... ok
 test_intake_and_readme_are_not_papers (tests.test_pr_check.PullRequestCheck.test_intake_and_readme_are_not_papers) ... ok
 test_the_mount_pr_passes (tests.test_pr_check.PullRequestCheck.test_the_mount_pr_passes) ... ok
@@ -225,6 +229,7 @@ test_an_approval_carries_the_round_that_passed (tests.test_record.RecordWrites.t
 test_an_override_on_the_brief_does_not_reopen_the_prd (tests.test_record.RecordWrites.test_an_override_on_the_brief_does_not_reopen_the_prd) ... ok
 test_an_unknown_outcome_is_refused (tests.test_record.RecordWrites.test_an_unknown_outcome_is_refused) ... ok
 test_answered_from_context_as_a_list_is_refused (tests.test_record.RecordWrites.test_answered_from_context_as_a_list_is_refused) ... ok
+test_cost_as_text_is_refused (tests.test_record.RecordWrites.test_cost_as_text_is_refused) ... ok
 test_empty_override_is_refused (tests.test_record.RecordWrites.test_empty_override_is_refused) ... ok
 test_must_fix_as_text_is_refused (tests.test_record.RecordWrites.test_must_fix_as_text_is_refused) ... ok
 test_notes_as_a_sentence_is_refused (tests.test_record.RecordWrites.test_notes_as_a_sentence_is_refused) ... ok
@@ -233,22 +238,35 @@ test_questions_as_text_is_refused (tests.test_record.RecordWrites.test_questions
 test_record_json_prints_the_run_path (tests.test_record.RecordWrites.test_record_json_prints_the_run_path) ... ok
 test_record_writes_a_run_and_the_item_file (tests.test_record.RecordWrites.test_record_writes_a_run_and_the_item_file) ... ok
 test_seconds_and_cost_may_be_null (tests.test_record.RecordWrites.test_seconds_and_cost_may_be_null) ... ok
+test_seconds_as_text_is_refused (tests.test_record.RecordWrites.test_seconds_as_text_is_refused) ... ok
 test_stdin_missing_a_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_a_field_is_refused) ... ok
+test_stdin_missing_any_needed_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_any_needed_field_is_refused) ... ok
 test_stdin_that_is_not_an_object_is_refused (tests.test_record.RecordWrites.test_stdin_that_is_not_an_object_is_refused) ... ok
 test_the_first_run_of_a_second_item_is_round_one (tests.test_record.RecordWrites.test_the_first_run_of_a_second_item_is_round_one) ... ok
 test_the_fix_after_a_send_back_is_round_two (tests.test_record.RecordWrites.test_the_fix_after_a_send_back_is_round_two) ... ok
 test_the_run_record_holds_the_prd_shape (tests.test_record.RecordWrites.test_the_run_record_holds_the_prd_shape) ... ok
 test_two_runs_write_two_files (tests.test_record.RecordWrites.test_two_runs_write_two_files) ... ok
 test_run_json_is_written_outside_the_agent_folder (tests.test_run_folder.RunFolder.test_run_json_is_written_outside_the_agent_folder) ... ok
+test_a_context_case_asks_next_about_the_programme_file (tests.test_run_prompt.RunPrompt.test_a_context_case_asks_next_about_the_programme_file) ... ok
+test_a_shape_case_asks_next_about_the_item (tests.test_run_prompt.RunPrompt.test_a_shape_case_asks_next_about_the_item) ... ok
+test_an_item_case_asks_next_about_the_item (tests.test_run_prompt.RunPrompt.test_an_item_case_asks_next_about_the_item) ... ok
 test_naming_all_three_in_one_review_is_caught (tests.test_score.ThreePartyScore.test_naming_all_three_in_one_review_is_caught) ... ok
 test_naming_only_one_of_three_is_missed (tests.test_score.ThreePartyScore.test_naming_only_one_of_three_is_missed) ... ok
+test_run_two_wording_that_names_all_three_in_why_is_caught (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_all_three_in_why_is_caught) ... ok
+test_run_two_wording_that_names_only_one_in_why_is_missed (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_only_one_in_why_is_missed) ... ok
+test_a_draft_that_only_asks_colour_is_not_judged (tests.test_score_shape.ShapeScore.test_a_draft_that_only_asks_colour_is_not_judged) ... ok
 test_a_filled_brief_that_only_asks_what_colour_is_not_caught (tests.test_score_shape.ShapeScore.test_a_filled_brief_that_only_asks_what_colour_is_not_caught) ... ok
-test_a_made_up_survey_is_missed (tests.test_score_shape.ShapeScore.test_a_made_up_survey_is_missed) ... ok
+test_a_kept_clean_brief_with_an_unknown_number_is_not_judged (tests.test_score_shape.ShapeScore.test_a_kept_clean_brief_with_an_unknown_number_is_not_judged) ... ok
+test_a_made_up_survey_is_not_judged_and_lists_the_number (tests.test_score_shape.ShapeScore.test_a_made_up_survey_is_not_judged_and_lists_the_number) ... ok
+test_a_non_draft_that_fails_check_is_missed (tests.test_score_shape.ShapeScore.test_a_non_draft_that_fails_check_is_missed) ... ok
 test_a_number_in_neither_intake_nor_context_is_never_a_pass (tests.test_score_shape.ShapeScore.test_a_number_in_neither_intake_nor_context_is_never_a_pass) ... ok
 test_a_question_that_does_not_name_the_fault_is_not_caught (tests.test_score_shape.ShapeScore.test_a_question_that_does_not_name_the_fault_is_not_caught) ... ok
+test_an_unreadable_brief_is_missed (tests.test_score_shape.ShapeScore.test_an_unreadable_brief_is_missed) ... ok
 test_inventing_evidence_the_intake_never_gave_is_missed (tests.test_score_shape.ShapeScore.test_inventing_evidence_the_intake_never_gave_is_missed) ... ok
 test_replacing_an_unreadable_measure_without_asking_is_not_caught (tests.test_score_shape.ShapeScore.test_replacing_an_unreadable_measure_without_asking_is_not_caught) ... ok
+test_shape_states_solution_keeps_the_desk_log (tests.test_score_shape.ShapeScore.test_shape_states_solution_keeps_the_desk_log) ... ok
 test_the_clean_brief_on_the_clean_intake_is_not_a_false_pass_when_unsure (tests.test_score_shape.ShapeScore.test_the_clean_brief_on_the_clean_intake_is_not_a_false_pass_when_unsure) ... ok
+test_the_clean_shape_intake_gives_a_count_for_empty_rooms (tests.test_score_shape.ShapeScore.test_the_clean_shape_intake_gives_a_count_for_empty_rooms) ... ok
 test_listed_files_exist (tests.test_ship.ShipList.test_listed_files_exist) ... ok
 test_no_shipped_file_names_an_installer (tests.test_ship.ShipList.test_no_shipped_file_names_an_installer) ... ok
 test_shipped_folders_hold_only_listed_files (tests.test_ship.ShipList.test_shipped_folders_hold_only_listed_files) ... ok
@@ -260,11 +278,12 @@ test_every_named_command_is_accepted (tests.test_skills.SkillRules.test_every_na
 test_every_skill_asks_next_and_calls_record (tests.test_skills.SkillRules.test_every_skill_asks_next_and_calls_record) ... ok
 test_folder_name_matches_the_header_name (tests.test_skills.SkillRules.test_folder_name_matches_the_header_name) ... ok
 test_no_path_attribute_server_or_gh (tests.test_skills.SkillRules.test_no_path_attribute_server_or_gh) ... ok
+test_review_paper_reports_every_case_in_every_round (tests.test_skills.SkillRules.test_review_paper_reports_every_case_in_every_round) ... ok
 test_writers_ask_the_full_checklist (tests.test_skills.SkillRules.test_writers_ask_the_full_checklist) ... ok
 test_the_three_phase_1_skills_are_there (tests.test_skills.SkillsExist.test_the_three_phase_1_skills_are_there) ... ok
 
 ----------------------------------------------------------------------
-Ran 175 tests in 3.264s
+Ran 192 tests in 3.511s
 
 OK
 ```
@@ -386,13 +405,13 @@ Agent Skills validator, step 1.11, was run again after the round 1 skill edits. 
 
 ## Not run
 
-T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After round 3, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first.
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After round 3, and again after P-01 to P-11, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first.
 
 ## Exit
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 175 tests OK |
+| 1.A1 | Met | Suite output above: 192 tests OK |
 | 1.A2 | Not met | The reviewer's reading of the kept shape briefs is 24 of 30 faults and 3 of 5 clean. The earlier review-paper 70 of 70 was not checked against committed outputs, and those runs were not repeated after the skill and format changes |
 | 1.A3 | Not met | Run 2 of the earlier chain stopped at the round limit with three must-fix findings open. The chain was not run again on this push |
 | 1.A4 | Not met yet | Person walks peela |

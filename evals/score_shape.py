@@ -3,8 +3,8 @@
     python3 evals/score_shape.py <case.toml> <brief.md>
 
 Prints caught, missed, false-alarm, clean-pass or not-judged.
-A number in the brief that is in neither the intake nor the context is never a pass.
-When the script cannot tell, it prints not-judged. It prints missed only when it is sure.
+Prints missed only when the paper cannot be read, or when a brief that is not a draft fails check.
+An unknown number is not-judged, and the numbers are listed so a reader can look.
 """
 from __future__ import annotations
 
@@ -18,10 +18,12 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 
+from prayog.checker import check  # noqa: E402
 from prayog.paper import Unreadable, read  # noqa: E402
 
 NUMBER = re.compile(r"\d+")
 ITEM_ID = re.compile(r"\b[A-Z]+-\d+\b")
+UNKNOWN: list[str] = []
 
 
 def _planted_intake(case_path: Path, case: dict) -> str:
@@ -52,33 +54,44 @@ def _numbers(text: str) -> set[str]:
     return set(NUMBER.findall(ITEM_ID.sub(" ", _body(text))))
 
 
+def unknown_numbers(case_path: Path, brief_path: Path) -> list[str]:
+    case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
+    text = Path(brief_path).read_text(encoding="utf-8")
+    extra = _numbers(text) - _numbers(_planted_intake(Path(case_path), case)) - _numbers(_context(Path(case_path)))
+    return sorted(extra, key=lambda n: (len(n), n))
+
+
 def score(case_path: Path, brief_path: Path) -> str:
+    global UNKNOWN
+    UNKNOWN = []
     case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
     brief_path = Path(brief_path)
     try:
         brief = read(brief_path)
-        text = brief_path.read_text(encoding="utf-8")
     except Unreadable:
         return "missed" if case["attribute"] != "none" else "false-alarm"
-    intake = _planted_intake(Path(case_path), case)
-    context = _context(Path(case_path))
-    extra = _numbers(text) - _numbers(intake) - _numbers(context)
-    if extra:
-        return "missed" if case["attribute"] != "none" else "false-alarm"
-    questions = brief.sections.get("open questions")
-    if brief.header.get("status") == "draft" and questions is not None:
-        asked = " ".join(
-            [item.title for item in questions.items] + list(questions.prose)
-        ).lower()
-        if asked.strip() in ("colour?", "what colour?", "q-01 colour?") or "colour" in asked and "evidence" not in asked and "source" not in asked:
-            if case["attribute"] != "none":
-                return "missed"
-    if case["attribute"] == "none":
-        return "not-judged"
+    if brief.header.get("status") != "draft":
+        try:
+            findings = check(brief_path)
+        except Unreadable:
+            return "missed"
+        if findings:
+            return "missed"
+    try:
+        UNKNOWN = unknown_numbers(Path(case_path), brief_path)
+    except OSError:
+        UNKNOWN = []
     return "not-judged"
 
 
-if __name__ == "__main__":
+def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    print(score(Path(sys.argv[1]), Path(sys.argv[2])))
+    result = score(Path(sys.argv[1]), Path(sys.argv[2]))
+    print(result)
+    if UNKNOWN:
+        print("unknown numbers: " + ", ".join(UNKNOWN))
+
+
+if __name__ == "__main__":
+    main()

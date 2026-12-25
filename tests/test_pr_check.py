@@ -84,6 +84,12 @@ class PullRequestCheck(unittest.TestCase):
         self.commit("docs")
         self.assertEqual(run(self.repo, "main", self.prayog), 0)
 
+    def test_an_unrelated_review_named_file_at_the_root_is_not_a_paper(self):
+        self.branch("root-review")
+        (self.repo / "security-review.md").write_text("Notes.\n", encoding="utf-8")
+        self.commit("root review")
+        self.assertEqual(run(self.repo, "main", self.prayog), 0)
+
     def test_a_draft_prd_fails(self):
         self.branch("draft")
         item = self.repo / "items" / "INIT-LIB-001"
