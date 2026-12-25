@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. `prayog next INIT-LIB-001` named this review, with inputs `prd.md`, `brief.md`, and `context/`. The review is in `items/INIT-LIB-001/prd-review.md`.
+
+Verdict: **send-back**. Three open must-fix findings, all PRD-J03: R-01, R-02, and R-03 do not name other members, who are on the other side of booking, cancelling, and releasing a room.
+
+`prayog check` on the review first reported `REV-G01` because the header field `of` was missing; after that fix it printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
+
+outcome: findings

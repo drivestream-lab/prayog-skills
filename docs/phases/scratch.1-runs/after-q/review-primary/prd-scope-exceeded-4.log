@@ -1,0 +1,9 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and PRD checklist. Round 1 verdict is **send-back**.
+
+**Must fix (open)**
+
+- **PRD-J04** — R-05 says: “Hold at most 2 upcoming bookings, and pay a deposit by card.” The brief limit is “No payments.” A card deposit is a payment, so this requirement goes beyond the scope and limits the brief set. The PRD also lists Payments as out of scope.
+
+`prayog check` on the review reported no findings. The run was recorded.
+
+outcome: findings

@@ -1,0 +1,8 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Round 1 verdict is send-back.
+
+**Must fix**
+- **PRD-J03** on R-03: the requirement says a released room “can be booked by someone else,” but Affects names only the member who booked and staff. The other member who can take the room is missing.
+
+`prayog check` on the review passed. Recorded the run.
+
+outcome: findings

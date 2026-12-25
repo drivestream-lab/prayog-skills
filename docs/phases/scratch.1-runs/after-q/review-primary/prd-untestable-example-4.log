@@ -1,0 +1,10 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Round 1, verdict **send-back**.
+
+**Must fix**
+- **PRD-J01** — R-05’s example is not testable: “A member with 2 upcoming bookings finds that booking feels fair.” A person cannot run that and say pass or fail; “feels fair” is a feeling, not an observable result of the two-booking limit.
+
+The other examples can be run and judged. Requirements stay on what people can do. Parties are named. Scope stays inside the brief. The outcome numbers match the brief (70%, 8 weeks, 22% to under 10%). Brief risk K-01 is carried over. Q-01 is not already answered by the brief or programme context. The two-booking limit is confirmed by programme fact F-02.
+
+`prayog check` on the review: pass, no findings. `prayog record` completed.
+
+outcome: findings

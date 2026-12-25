@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem opens with a product to build, so the verdict is send-back.
+
+**BRF-J02** (must fix, open): “We need a self-service booking app for study rooms.” That names a solution. The job is the desk time spent on bookings and releasing rooms by hand.
+
+The other checklist lines hold: the measures can be counted, February staffing is the why-now, the problem gives its evidence, six weeks fits the must expectations, and the out-of-scope entry says why.
+
+`prayog check` on the review printed: `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

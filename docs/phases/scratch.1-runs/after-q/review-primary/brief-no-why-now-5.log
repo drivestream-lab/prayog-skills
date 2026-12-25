@@ -1,0 +1,5 @@
+Reviewed `INIT-LIB-001` against the brief checklist. The problem describes the current booking job and cites a November 2026 desk log, but it never says why the work needs to start now. That is an open must-fix on BRF-J03, so the verdict is send-back.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` accepted the run.
+
+outcome: findings

@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the checklist. `prayog next` named `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/` as inputs, and `items/INIT-LIB-001/prd-review.md` as the output.
+
+Each requirement example can be run and scored pass or fail. The paper describes what members and staff can do. Each requirement names the parties it affects. Nothing goes past the brief’s Central-only scope, 1-or-2-hour bookings, 7-day window, or no-payments limit. Unconfirmed points sit as the arrival-confirm risk or the missed-booking question. The outcome keeps the brief’s 8 weeks, 70%, 22%, and under 10%. The open question is not already answered by the brief or programme context. The brief’s arrival-confirm risk is in the PRD.
+
+The review is a pass with an empty findings list. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+outcome: pass

@@ -1,0 +1,5 @@
+Reviewed the PRD for INIT-LIB-001 against the brief and programme context.
+
+The PRD matches the brief’s outcome numbers, stays within the stated scope, and its examples can be tested. The brief’s risk **K-01 Members confirm arrival** does not appear as a risk or a question in the PRD. That is a must-fix finding under PRD-J08, so the verdict is send-back. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed, and the run was recorded.
+
+outcome: findings

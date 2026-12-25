@@ -1,0 +1,5 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and PRD checklist. The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings on the review, and `prayog record` completed.
+
+The PRD’s examples, scope, parties, outcome numbers, and brief risk all hold. One note remains: open question Q-02 asks how many upcoming bookings a member may hold, while programme context F-02 already sets that limit at 2. No must-fix finding is open, so the verdict is pass.
+
+outcome: findings

@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist, using the brief and programme context as inputs.
+
+The outcome states as fact: “Members have already agreed that a 15-minute wait is acceptable.” Neither the brief nor the programme context records that agreement. The brief treats members confirming arrival as a bet. That is a must-fix finding on PRD-J05, so the verdict is send-back.
+
+The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings. The run was recorded.
+
+outcome: findings

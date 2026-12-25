@@ -1,0 +1,3 @@
+Reviewed the brief for INIT-LIB-001 against the brief checklist. The appetite is 2 weeks, while the must expectations are a new booking service with 70% of Central bookings made by members, and a no-show rate cut from 22% to under 10%. That work does not fit in 2 weeks, so the review is a send-back with one open must-fix finding (BRF-J05). `prayog check` on the review passed, and the run was recorded.
+
+outcome: findings

@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist. The brief’s risk that members confirm arrival is missing from the PRD, so the verdict is send-back.
+
+**F-01** (PRD-J08, must fix, open): The brief records `K-01 Members confirm arrival` as a bet. The PRD requires confirmation in R-03, but it neither carries that risk nor raises it as an open question.
+
+`prayog check` on the review passed. `prayog record` wrote the run record.
+
+outcome: findings

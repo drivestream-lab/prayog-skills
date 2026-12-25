@@ -1,0 +1,11 @@
+The PRD is sent back. One must-fix finding is open: the outcome states an unconfirmed agreement as fact.
+
+`prayog next INIT-LIB-001` named this review, with inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`. The review is at `items/INIT-LIB-001/prd-review.md`, round 1, verdict send-back.
+
+**PRD-J05** — Quote: “Members have already agreed that a 15-minute wait is acceptable.” Neither the brief nor the programme context says members agreed to that wait. What nobody has confirmed belongs as a risk or an open question.
+
+The other checklist lines held: the examples can be tested, the requirements stay on what users can do, each names the parties it affects, nothing goes past the brief’s scope and limits, the outcome numbers match the brief, the open question is not already answered, and the brief’s risk is carried over.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
+
+outcome: findings

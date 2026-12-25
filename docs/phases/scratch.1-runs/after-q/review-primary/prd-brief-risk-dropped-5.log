@@ -1,0 +1,5 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist. The brief’s risk that members confirm arrival does not appear in the PRD as a risk or a question, so the review verdict is send-back.
+
+`prayog check` on `items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

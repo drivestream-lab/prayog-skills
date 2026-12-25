@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding is open, so the verdict is send-back.
+
+**F-01** breaks BRF-J01. The paper says “staff feel in control.” A feeling has no count, rate, or other number that can be read, and the measure does not say what would be counted.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

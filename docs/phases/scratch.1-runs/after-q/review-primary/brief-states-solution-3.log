@@ -1,0 +1,20 @@
+The brief for INIT-LIB-001 was reviewed against the brief checklist. `prayog next INIT-LIB-001` named `items/INIT-LIB-001/brief.md` and `context/` as inputs, and `items/INIT-LIB-001/brief-review.md` as the output. `prayog checklist brief` printed six judgement lines. The review was written, `prayog check` on it printed `pass: no findings from the command's checks`, and `prayog record` on the review exited 0.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J02** — The problem states a job and not a solution.
+
+Quote: “We need a self-service booking app for study rooms.”
+
+The problem names the product to build. The job is that staff take bookings and release rooms by hand, and that two desk staff leave in February.
+
+The other checklist lines hold:
+- **BRF-J01:** The measures can be counted from bookings, no-shows, staff actions, cancellations, and arrival confirms.
+- **BRF-J03:** “Two desk staff leave in February” says why now.
+- **BRF-J04:** Desk time on bookings and the February departures are the evidence.
+- **BRF-J05:** Six weeks fits the two must expectations for one branch and six rooms.
+- **BRF-J06:** The out-of-scope line says those items need a separate policy review.
+
+Not run: `prayog check` on the brief, and any command other than `next`, `checklist`, `check` on the review, and `record`.
+
+outcome: findings

@@ -1,0 +1,3 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist, using the brief and programme context as inputs. Every example can be run and scored pass or fail. Requirements stay on what people can do at Central, within the brief’s limits, and name the parties each action affects. Outcome numbers match the brief. The brief’s arrival-confirmation risk is carried as K-01. No must-fix or note findings. `prayog check` on the review passed. The review is at `items/INIT-LIB-001/prd-review.md` with verdict pass.
+
+outcome: pass

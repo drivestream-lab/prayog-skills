@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Each measure can be counted, the problem states a job with evidence and a reason for now, the 6-week appetite fits the must expectations, and the out-of-scope entry says why. Verdict is pass, with no findings. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: pass

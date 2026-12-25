@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-25T06:37:52Z",
+  "skill": "review-paper",
+  "release": "4.0.0-scratch.1",
+  "model": "Grok 4.7",
+  "actor": "KD",
+  "environment": 1,
+  "item": null,
+  "topic": "programme",
+  "repo": "context-clean-3",
+  "paper": "context",
+  "round": 1,
+  "inputs": [
+    "context/programme.md",
+    "context/"
+  ],
+  "outcome": "pass",
+  "must_fix": 0,
+  "notes": 0,
+  "questions": 0,
+  "answered_from_context": 0,
+  "recommendations_rejected": 0,
+  "seconds": null,
+  "cost": null,
+  "caused_by": null,
+  "role": "reviewer",
+  "override": null
+}

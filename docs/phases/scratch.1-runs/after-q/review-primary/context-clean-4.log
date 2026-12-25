@@ -1,0 +1,3 @@
+Reviewed `context/programme.md` against the context checklist. Both facts are sourced statements, and neither contradicts the other. The review is at `context/programme-review.md` with verdict pass, `prayog check` reported no findings, and the run was recorded.
+
+outcome: pass

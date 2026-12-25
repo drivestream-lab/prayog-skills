@@ -1,0 +1,9 @@
+The PRD review is written to `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings on the review, and `prayog record` completed.
+
+The verdict is **send-back**. One must-fix finding is open:
+
+**PRD-J06** — The outcome says “Within 8 weeks of launch, 90% of study room bookings are made without staff”. The brief’s E-01 measure is 70% of study room bookings made by members without staff, read 8 weeks after launch. The outcome must use the brief’s number.
+
+The other checklist lines held: examples are testable, the paper stays on what users can do, parties are named, requirements stay inside the brief’s scope and limits, unconfirmed points are not stated as fact, the open question is not already answered, and the brief’s risk appears as a risk.
+
+outcome: findings

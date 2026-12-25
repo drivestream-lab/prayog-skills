@@ -1,0 +1,8 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. `prayog check` on the review passed. The review is at `items/INIT-LIB-001/prd-review.md` with verdict **send-back**.
+
+**Must fix**
+- **PRD-J03** on R-04: Affects names only staff. Staff can cancel or move a booking, so the member on the other side of that action is missing, and so are other members whose slots change.
+
+The other checklist items held: examples are testable, the paper stays on what users can do, scope matches the brief, the outcome numbers match, and the brief’s risk is present.
+
+outcome: findings

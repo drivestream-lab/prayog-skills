@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using only the PRD, the brief, and programme context.
+
+The outcome numbers match the brief, the examples can be tested, and the requirements stay within the brief’s limits. The brief’s risk that members will confirm arrival is missing from the PRD: it is not listed as a risk, and the only open question is about pausing self-booking after missed bookings. That is a must-fix finding, so the verdict is send-back.
+
+The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` passed with no findings. `prayog record` completed.
+
+outcome: findings

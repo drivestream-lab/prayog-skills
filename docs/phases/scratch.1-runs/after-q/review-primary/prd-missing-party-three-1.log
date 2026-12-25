@@ -1,0 +1,5 @@
+Reviewed `prd.md` against the PRD checklist, using the brief and programme context named by `prayog next`.
+
+The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**. Three must-fix findings, all PRD-J03: R-01, R-02, and R-03 do not name the other members on the other side of booking, cancelling, and releasing a room. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

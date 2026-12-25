@@ -1,0 +1,9 @@
+Reviewed the INIT-LIB-001 requirements paper against the PRD checklist. The brief, the PRD, and the programme context were the only inputs.
+
+**Verdict:** send-back
+
+**F-01** (PRD-J03, must fix, open): R-04 lets staff cancel or move any booking, but **Affects** names only staff. The member whose booking is cancelled or moved is on the other side of that action, and other members gain or lose the slot.
+
+`prayog check` on the review printed: `pass: no findings from the command's checks`
+
+outcome: findings

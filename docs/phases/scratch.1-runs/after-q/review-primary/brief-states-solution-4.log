@@ -1,0 +1,8 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`. Verdict is send-back. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+Two must-fix findings are open:
+
+- **BRF-J02:** The problem asks for “a self-service booking app for study rooms,” which is a build rather than the job.
+- **BRF-J04:** The problem claims staff spend desk time on bookings and that two desk staff leave in February, with no counts, sources, or other evidence.
+
+outcome: findings

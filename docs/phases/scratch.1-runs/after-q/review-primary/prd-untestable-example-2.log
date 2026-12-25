@@ -1,0 +1,8 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**.
+
+**Must fix**
+- **PRD-J01** — R-05’s example cannot be tested: “A member with 2 upcoming bookings finds that booking feels fair.” A person cannot run that and say pass or fail, and it never shows whether a third booking is refused.
+
+The other requirements’ examples can be run and judged. The outcome numbers match the brief. The brief’s risk is carried over. `prayog check` on the PRD and on the review both printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
+
+outcome: findings

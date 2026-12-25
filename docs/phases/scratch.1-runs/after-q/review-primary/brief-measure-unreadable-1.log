@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+The verdict is **send-back**. Expectation E-03 measures success as “staff feel in control.” That names a feeling and gives nothing that can be counted, so it breaks BRF-J01. The other checklist lines hold: the problem states a job, why now, and desk-log evidence; the 6-week appetite fits the must expectations for one branch; the out-of-scope line gives a reason.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

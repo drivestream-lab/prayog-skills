@@ -1,0 +1,9 @@
+Reviewed `context/programme.md` against the context checklist.
+
+**Verdict:** send-back
+
+F-01, “The library is too small for the town,” is an opinion. “Too small” is a judgement of fitness, not a checkable claim, so it fails **CTX-J01**. F-02 is a policy rule and does not contradict F-01, so **CTX-J02** holds.
+
+`prayog check` on the review: pass. `prayog record` completed.
+
+outcome: findings

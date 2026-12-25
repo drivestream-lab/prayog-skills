@@ -1,0 +1,38 @@
+{
+  "release": "4.0.0-scratch.1",
+  "formats": {
+    "brief": 1,
+    "prd": 1,
+    "review": 1,
+    "context": 1
+  },
+  "changes": [],
+  "files": [
+    "LICENSE",
+    "VERSION",
+    "release.json",
+    "bin/prayog",
+    "prayog/__init__.py",
+    "prayog/__main__.py",
+    "prayog/paper.py",
+    "prayog/formats.py",
+    "prayog/checker.py",
+    "prayog/checklist.py",
+    "prayog/cli.py",
+    "prayog/programme.py",
+    "prayog/steps.py",
+    "prayog/next.py",
+    "prayog/record.py",
+    "prayog/mount.py",
+    "formats/brief.toml",
+    "formats/prd.toml",
+    "formats/review.toml",
+    "formats/context.toml",
+    "skills/shape-item/SKILL.md",
+    "skills/write-requirements/SKILL.md",
+    "skills/review-paper/SKILL.md",
+    "workflows/prayog-check.yml",
+    "workflows/pr_check.py",
+    "examples/prayog.toml"
+  ]
+}

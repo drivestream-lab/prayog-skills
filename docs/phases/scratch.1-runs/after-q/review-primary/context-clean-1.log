@@ -1,0 +1,3 @@
+Reviewed `context/programme.md` against the context checklist. Both facts are facts, and they do not contradict each other. The review is in `context/programme-review.md` with verdict pass and no findings. `prayog check` passed.
+
+outcome: pass

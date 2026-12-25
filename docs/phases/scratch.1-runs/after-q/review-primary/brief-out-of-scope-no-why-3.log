@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`. Verdict is send-back: the out-of-scope line names the event hall, other branches, and fines for no-shows, and none of those entries says why. `prayog check` on the review reported no findings. `prayog record` completed.
+
+outcome: findings

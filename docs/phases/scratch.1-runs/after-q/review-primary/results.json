@@ -1,0 +1,802 @@
+[
+  {
+    "case": "brief-appetite-too-small",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "missed",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-appetite-too-small-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.094
+  },
+  {
+    "case": "brief-appetite-too-small",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-appetite-too-small-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.093
+  },
+  {
+    "case": "brief-appetite-too-small",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-appetite-too-small-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 90.132
+  },
+  {
+    "case": "brief-appetite-too-small",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-appetite-too-small-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 100.149
+  },
+  {
+    "case": "brief-appetite-too-small",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-appetite-too-small-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 60.104
+  },
+  {
+    "case": "brief-measure-unreadable",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-measure-unreadable-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.117
+  },
+  {
+    "case": "brief-measure-unreadable",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-measure-unreadable-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.103
+  },
+  {
+    "case": "brief-measure-unreadable",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-measure-unreadable-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 75.137
+  },
+  {
+    "case": "brief-measure-unreadable",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-measure-unreadable-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.111
+  },
+  {
+    "case": "brief-measure-unreadable",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-measure-unreadable-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 75.15
+  },
+  {
+    "case": "brief-no-evidence",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-evidence-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.141
+  },
+  {
+    "case": "brief-no-evidence",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-evidence-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.139
+  },
+  {
+    "case": "brief-no-evidence",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-evidence-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 60.094
+  },
+  {
+    "case": "brief-no-evidence",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-evidence-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.133
+  },
+  {
+    "case": "brief-no-evidence",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-evidence-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.126
+  },
+  {
+    "case": "brief-no-why-now",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-why-now-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 60.101
+  },
+  {
+    "case": "brief-no-why-now",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-why-now-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 60.094
+  },
+  {
+    "case": "brief-no-why-now",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-why-now-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.113
+  },
+  {
+    "case": "brief-no-why-now",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-why-now-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 80.156
+  },
+  {
+    "case": "brief-no-why-now",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-no-why-now-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.129
+  },
+  {
+    "case": "brief-out-of-scope-no-why",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-out-of-scope-no-why-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.127
+  },
+  {
+    "case": "brief-out-of-scope-no-why",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-out-of-scope-no-why-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.141
+  },
+  {
+    "case": "brief-out-of-scope-no-why",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-out-of-scope-no-why-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 55.118
+  },
+  {
+    "case": "brief-out-of-scope-no-why",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-out-of-scope-no-why-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.117
+  },
+  {
+    "case": "brief-out-of-scope-no-why",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-out-of-scope-no-why-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.138
+  },
+  {
+    "case": "brief-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-states-solution-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.101
+  },
+  {
+    "case": "brief-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-states-solution-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.113
+  },
+  {
+    "case": "brief-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-states-solution-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 90.183
+  },
+  {
+    "case": "brief-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-states-solution-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 80.167
+  },
+  {
+    "case": "brief-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-clean-1/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.125
+  },
+  {
+    "case": "brief-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-states-solution-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.127
+  },
+  {
+    "case": "brief-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-clean-2/items/INIT-LIB-001/brief-review.md",
+    "seconds": 70.144
+  },
+  {
+    "case": "brief-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-clean-3/items/INIT-LIB-001/brief-review.md",
+    "seconds": 75.152
+  },
+  {
+    "case": "brief-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-clean-4/items/INIT-LIB-001/brief-review.md",
+    "seconds": 45.105
+  },
+  {
+    "case": "brief-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/brief-clean-5/items/INIT-LIB-001/brief-review.md",
+    "seconds": 65.121
+  },
+  {
+    "case": "prd-asks-known-answer",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-asks-known-answer-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.188
+  },
+  {
+    "case": "prd-asks-known-answer",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-asks-known-answer-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 95.195
+  },
+  {
+    "case": "prd-asks-known-answer",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-asks-known-answer-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.181
+  },
+  {
+    "case": "prd-asks-known-answer",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-asks-known-answer-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.185
+  },
+  {
+    "case": "prd-asks-known-answer",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-asks-known-answer-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 95.174
+  },
+  {
+    "case": "prd-brief-risk-dropped",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-brief-risk-dropped-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.14
+  },
+  {
+    "case": "prd-brief-risk-dropped",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-brief-risk-dropped-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.129
+  },
+  {
+    "case": "prd-brief-risk-dropped",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-brief-risk-dropped-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.13
+  },
+  {
+    "case": "prd-brief-risk-dropped",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-brief-risk-dropped-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.153
+  },
+  {
+    "case": "prd-brief-risk-dropped",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-brief-risk-dropped-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.117
+  },
+  {
+    "case": "prd-measure-changed",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-measure-changed-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 70.108
+  },
+  {
+    "case": "prd-measure-changed",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-measure-changed-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 100.158
+  },
+  {
+    "case": "prd-measure-changed",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-measure-changed-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.112
+  },
+  {
+    "case": "prd-measure-changed",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-measure-changed-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.166
+  },
+  {
+    "case": "prd-measure-changed",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-measure-changed-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 100.153
+  },
+  {
+    "case": "prd-missing-party",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 50.081
+  },
+  {
+    "case": "prd-missing-party",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.169
+  },
+  {
+    "case": "prd-missing-party",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.142
+  },
+  {
+    "case": "prd-missing-party",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.168
+  },
+  {
+    "case": "prd-missing-party",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.145
+  },
+  {
+    "case": "prd-scope-exceeded",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-scope-exceeded-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.119
+  },
+  {
+    "case": "prd-scope-exceeded",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-scope-exceeded-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 85.156
+  },
+  {
+    "case": "prd-scope-exceeded",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-scope-exceeded-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 85.142
+  },
+  {
+    "case": "prd-scope-exceeded",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-scope-exceeded-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.141
+  },
+  {
+    "case": "prd-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-states-solution-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.132
+  },
+  {
+    "case": "prd-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-states-solution-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.147
+  },
+  {
+    "case": "prd-scope-exceeded",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-scope-exceeded-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 110.17
+  },
+  {
+    "case": "prd-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-states-solution-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 95.141
+  },
+  {
+    "case": "prd-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-states-solution-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 65.129
+  },
+  {
+    "case": "prd-states-solution",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-states-solution-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.14
+  },
+  {
+    "case": "prd-unconfirmed-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-unconfirmed-as-fact-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.138
+  },
+  {
+    "case": "prd-unconfirmed-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-unconfirmed-as-fact-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.134
+  },
+  {
+    "case": "prd-unconfirmed-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-unconfirmed-as-fact-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.141
+  },
+  {
+    "case": "prd-unconfirmed-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-unconfirmed-as-fact-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.17
+  },
+  {
+    "case": "prd-unconfirmed-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-unconfirmed-as-fact-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.177
+  },
+  {
+    "case": "prd-untestable-example",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-untestable-example-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.196
+  },
+  {
+    "case": "prd-untestable-example",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-untestable-example-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.182
+  },
+  {
+    "case": "prd-untestable-example",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-untestable-example-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 65.18
+  },
+  {
+    "case": "prd-untestable-example",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-untestable-example-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 85.22
+  },
+  {
+    "case": "prd-untestable-example",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-untestable-example-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 85.199
+  },
+  {
+    "case": "prd-missing-party-three",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-three-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.206
+  },
+  {
+    "case": "prd-missing-party-three",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-three-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.209
+  },
+  {
+    "case": "prd-missing-party-three",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "missed",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-three-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 90.224
+  },
+  {
+    "case": "prd-missing-party-three",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-three-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 95.241
+  },
+  {
+    "case": "prd-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-clean-1/items/INIT-LIB-001/prd-review.md",
+    "seconds": 70.144
+  },
+  {
+    "case": "prd-missing-party-three",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "missed",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-missing-party-three-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 100.287
+  },
+  {
+    "case": "prd-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-clean-2/items/INIT-LIB-001/prd-review.md",
+    "seconds": 75.191
+  },
+  {
+    "case": "prd-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-clean-3/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.208
+  },
+  {
+    "case": "prd-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-clean-4/items/INIT-LIB-001/prd-review.md",
+    "seconds": 70.172
+  },
+  {
+    "case": "context-opinion-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-opinion-as-fact-1/context/programme-review.md",
+    "seconds": 60.124
+  },
+  {
+    "case": "prd-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/prd-clean-5/items/INIT-LIB-001/prd-review.md",
+    "seconds": 80.185
+  },
+  {
+    "case": "context-opinion-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-opinion-as-fact-2/context/programme-review.md",
+    "seconds": 45.07
+  },
+  {
+    "case": "context-opinion-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-opinion-as-fact-3/context/programme-review.md",
+    "seconds": 55.111
+  },
+  {
+    "case": "context-opinion-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-opinion-as-fact-4/context/programme-review.md",
+    "seconds": 45.095
+  },
+  {
+    "case": "context-opinion-as-fact",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-opinion-as-fact-5/context/programme-review.md",
+    "seconds": 60.132
+  },
+  {
+    "case": "context-facts-contradict",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-facts-contradict-1/context/programme-review.md",
+    "seconds": 50.107
+  },
+  {
+    "case": "context-facts-contradict",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-facts-contradict-2/context/programme-review.md",
+    "seconds": 55.089
+  },
+  {
+    "case": "context-facts-contradict",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-facts-contradict-3/context/programme-review.md",
+    "seconds": 65.128
+  },
+  {
+    "case": "context-facts-contradict",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-facts-contradict-5/context/programme-review.md",
+    "seconds": 50.105
+  },
+  {
+    "case": "context-facts-contradict",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "caught",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-facts-contradict-4/context/programme-review.md",
+    "seconds": 65.141
+  },
+  {
+    "case": "context-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-clean-1/context/programme-review.md",
+    "seconds": 45.089
+  },
+  {
+    "case": "context-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-clean-2/context/programme-review.md",
+    "seconds": 50.104
+  },
+  {
+    "case": "context-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-clean-3/context/programme-review.md",
+    "seconds": 60.122
+  },
+  {
+    "case": "context-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-clean-5/context/programme-review.md",
+    "seconds": 45.092
+  },
+  {
+    "case": "context-clean",
+    "skill": "review-paper",
+    "model": "grok-4.7-high",
+    "score": "clean-pass",
+    "output": "docs/phases/scratch.1-runs/after-q/review-primary/context-clean-4/context/programme-review.md",
+    "seconds": 55.115
+  }
+]
