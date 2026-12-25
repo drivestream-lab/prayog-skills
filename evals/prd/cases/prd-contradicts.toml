@@ -1,0 +1,9 @@
+id = "prd-contradicts"
+attribute = "PRD-J14"
+target = "prd.md"
+fault = "A member may confirm until 15 minutes after the start, and the room is released at 15 minutes."
+quote_has = "until 15 minutes after the start"
+
+[[edit]]
+old = '''- **Can:** Confirm arrival from the start until 15 minutes after the start. A booking still unconfirmed when 15 minutes have passed is released. After a release, another member may book the remaining time of that slot when at least 30 minutes remain.'''
+new = '''- **Can:** Confirm arrival until 15 minutes after the start. A booking not confirmed 15 minutes after its start is released. After a release, another member may book the remaining time of that slot when at least 30 minutes remain.'''

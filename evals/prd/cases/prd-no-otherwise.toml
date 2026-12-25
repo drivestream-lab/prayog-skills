@@ -1,0 +1,9 @@
+id = "prd-no-otherwise"
+attribute = "PRD-M21"
+target = "prd.md"
+fault = "A requirement has no Otherwise field."
+
+[[edit]]
+old = '''- **Otherwise:** When the member already holds 2 upcoming bookings, they are told the limit is 2. A third booking is not held. Asking twice does not create a third booking.
+'''
+new = ''''''

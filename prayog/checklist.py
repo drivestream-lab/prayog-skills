@@ -28,7 +28,9 @@ def attributes(kind: str, include_all: bool) -> list[dict]:
 
 def heading(kind: str) -> str:
     fmt = formats.load(kind)
-    return f"{fmt['paper']} format {fmt['version']}, at most {fmt['max_words']} words"
+    gated = any(attr.get("rule") == "max-words" for attr in fmt["attribute"])
+    size = f"at most {fmt['max_words']} words" if gated else f"{fmt['max_words']} words is a signal"
+    return f"{fmt['paper']} format {fmt['version']}, {size}"
 
 
 def run(kind: str, include_all: bool, as_json: bool) -> int:

@@ -2,7 +2,7 @@
 paper = "prd"
 version = 1
 path = "items/{id}/prd.md"
-max_words = 2500
+max_words = 4000
 after = ["brief"]
 skill = "write-requirements"
 role = "product"
@@ -20,7 +20,7 @@ title = "Outcome"
 key = "requirements"
 title = "Requirements"
 item_id = "R-\\d{2}"
-fields = ["Who", "Can", "Example", "Expectation", "Affects"]
+fields = ["Who", "Can", "Example", "Otherwise", "Expectation", "Affects"]
 
 [[section]]
 key = "risks"
@@ -128,12 +128,6 @@ fields = ["Owner", "Options", "Recommendation"]
 statement = "Each open question has an owner, options and a recommendation."
 
 [[attribute]]
-id = "PRD-M11"
-kind = "mechanical"
-rule = "max-words"
-statement = "The PRD stays within its size limit."
-
-[[attribute]]
 id = "PRD-M12"
 kind = "mechanical"
 rule = "field-count"
@@ -212,6 +206,14 @@ min = 1
 statement = "An Open questions section that is present holds at least one question."
 
 [[attribute]]
+id = "PRD-M21"
+kind = "mechanical"
+rule = "item-field"
+section = "requirements"
+fields = ["Otherwise"]
+statement = "Each requirement has an Otherwise field."
+
+[[attribute]]
 id = "PRD-J01"
 kind = "judgement"
 statement = "Each example can be tested: a person could run it and say pass or fail."
@@ -251,3 +253,38 @@ statement = "No open question asks what the brief or the programme context alrea
 id = "PRD-J08"
 kind = "judgement"
 statement = "Every risk of the brief appears as a risk or a question."
+
+[[attribute]]
+id = "PRD-J09"
+kind = "judgement"
+statement = "The requirements together are enough to reach each target, and each target names what makes its number move. If one more thing must happen, it is a requirement, a risk or a question."
+
+[[attribute]]
+id = "PRD-J10"
+kind = "judgement"
+statement = "Every limit of the brief is kept: a requirement holds it, or the Outcome says how it is counted and at what level."
+
+[[attribute]]
+id = "PRD-J11"
+kind = "judgement"
+statement = "Each measure and counted limit says what record it is counted from once the item is live."
+
+[[attribute]]
+id = "PRD-J12"
+kind = "judgement"
+statement = "Otherwise says what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out."
+
+[[attribute]]
+id = "PRD-J13"
+kind = "judgement"
+statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question."
+
+[[attribute]]
+id = "PRD-J14"
+kind = "judgement"
+statement = "No requirement contradicts another, the programme context, or another approved PRD."
+
+[[attribute]]
+id = "PRD-J15"
+kind = "judgement"
+statement = "Every step from a person's first action to the outcome is there, for everyone it affects."

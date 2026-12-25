@@ -12,6 +12,7 @@ import plant  # noqa: E402
 # Quotes that come from a paper other than the planted target.
 FROM_ANOTHER_PAPER = {
     "prd-brief-risk-dropped": "brief.md",
+    "prd-limit-dropped": "brief.md",
 }
 # Shape cases quote the brief the skill writes, not the planted intake.
 FROM_THE_SKILL_OUTPUT = {
@@ -54,7 +55,10 @@ class QuoteHas(unittest.TestCase):
                         self.assertIn(key, text, f"{case['id']} quote {key!r} is not in {source.name}")
 
     def test_the_cases_whose_quote_is_not_from_the_planted_paper_are_listed(self):
-        self.assertEqual(FROM_ANOTHER_PAPER, {"prd-brief-risk-dropped": "brief.md"})
+        self.assertEqual(FROM_ANOTHER_PAPER, {
+            "prd-brief-risk-dropped": "brief.md",
+            "prd-limit-dropped": "brief.md",
+        })
         self.assertIn("shape-no-why-now", FROM_THE_SKILL_OUTPUT)
 
 

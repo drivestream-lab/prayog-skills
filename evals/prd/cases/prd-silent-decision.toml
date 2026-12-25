@@ -1,0 +1,9 @@
+id = "prd-silent-decision"
+attribute = "PRD-J13"
+target = "prd.md"
+fault = "The PRD does not say who can see who booked a room."
+quote_has = "See which of the 6 Central study rooms are free"
+
+[[edit]]
+old = ''' The free-room list does not name who booked a taken room.'''
+new = ''''''

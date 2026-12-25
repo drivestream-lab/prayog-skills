@@ -19,6 +19,7 @@ Members renew book loans themselves, and fewer loans become overdue. Within 8 we
 - **Can:** Renew that loan for 21 more days, when it has not already been renewed twice.
 - **Example:** A member renews a book due on 10 March. The due day becomes 31 March, and the
   loan shows 1 of 2 renewals used.
+- **Otherwise:** When the loan has already been renewed twice, the member is told it cannot be renewed again. Renewing the same loan twice at once does not add a second 21 days. A member who is not allowed to renew is told so.
 - **Expectation:** E-01
 - **Affects:** The member; other members waiting for that book, who cannot borrow it until it is returned; staff, who no longer renew it at the desk.
 
@@ -28,6 +29,7 @@ Members renew book loans themselves, and fewer loans become overdue. Within 8 we
   renewal of the same loan is refused.
 - **Example:** A loan already renewed twice is due in 3 days. The member asks to renew it and is
   told the loan has used 2 renewals and cannot be renewed again.
+- **Otherwise:** When the member has no current loan, the list is empty. A member who is not allowed to see loans is told so. Asking twice to renew a loan that has used 2 renewals is refused both times.
 - **Expectation:** E-01, E-02
 - **Affects:** The member; other members waiting for that book.
 
@@ -36,6 +38,7 @@ Members renew book loans themselves, and fewer loans become overdue. Within 8 we
 - **Can:** Renew any book loan, or refuse a renewal, in under 1 minute.
 - **Example:** A member asks at the desk. Staff renew the loan in under 1 minute, and the member
   sees the new due day.
+- **Otherwise:** When the loan cannot be renewed, staff are told why and the loan stays as it was. A person who is not staff is told they cannot renew or refuse another member's loan. Renewing the same loan twice at the desk does not add a second 21 days.
 - **Expectation:** E-03
 - **Affects:** Staff; the member whose loan is renewed or refused; other members waiting for that book.
 

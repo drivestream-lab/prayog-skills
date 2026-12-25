@@ -289,7 +289,9 @@ class RefusesWhenBlind(unittest.TestCase):
         code, out, _ = self.run_cmd(["check", str(base), "--json"])
         self.assertEqual(code, 0)
         data = json.loads(out)
-        self.assertEqual(data, {"findings": []})
+        self.assertEqual(data["findings"], [])
+        self.assertIn("words", data)
+        self.assertIn("max_words", data)
         code, out, err = self.run_cmd(["check", str(ROOT / "no-such-paper.md"), "--json"])
         self.assertEqual(code, 2)
         data = json.loads(out)
@@ -442,7 +444,7 @@ class ReviewFindings(unittest.TestCase):
         def mutate(folder):
             path = folder / "prd.toml"
             text = path.read_text(encoding="utf-8")
-            path.write_text(text.replace("max_words = 2500", 'max_words = "600"', 1), encoding="utf-8")
+            path.write_text(text.replace("max_words = 4000", 'max_words = "600"', 1), encoding="utf-8")
 
         self.with_formats(mutate)
         with tempfile.TemporaryDirectory() as tmp:

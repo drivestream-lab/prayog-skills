@@ -304,10 +304,16 @@ def run(paper: str, as_json: bool) -> int:
         else:
             print(f"refused: bad-format: {err}", file=sys.stderr)
         return 2
+    paper, fmt = open_paper(Path(paper))
     if as_json:
-        print(json.dumps({"findings": [f.as_dict() for f in findings]}))
+        print(json.dumps({
+            "findings": [f.as_dict() for f in findings],
+            "words": paper.words,
+            "max_words": fmt["max_words"],
+        }))
     else:
         for finding in findings:
             print(finding.line())
+        print(f"{paper.words} words")
         print(f"{len(findings)} finding(s)" if findings else "pass: no findings from the command's checks")
     return 1 if findings else 0

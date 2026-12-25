@@ -14,6 +14,7 @@ new = '''- **Affects:** The member; other members, who get a fairer share of roo
 - **Who:** A member with a library card.
 - **Can:** Book a study room after missing an earlier booking, in the first release.
 - **Example:** A member who missed 1 booking on Monday books Room 2 on Tuesday and sees it listed.
+- **Otherwise:** When that member is not allowed to book, they are told so. Booking the same slot twice does not create a second booking.
 - **Expectation:** E-01
 - **Affects:** The member; other members, who compete for the same rooms.
 

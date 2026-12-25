@@ -1,0 +1,9 @@
+id = "prd-missing-step"
+attribute = "PRD-J15"
+target = "prd.md"
+fault = "A member cannot see which rooms are free before booking."
+quote_has = "Book a free study room"
+
+[[edit]]
+old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room at Central for 1 or 2 hours, up to 7 days ahead. The free-room list does not name who booked a taken room.'''
+new = '''- **Can:** Book a free study room at Central for 1 or 2 hours, up to 7 days ahead.'''

@@ -5,9 +5,13 @@ description: Review one paper against the checklist in its format. Never use it 
 
 # Review a paper
 
-Start by asking `.prayog/bin/prayog next`. Do only the step it names. Read only the inputs it lists. Ask `.prayog/bin/prayog checklist` for the kind of paper under review. Read nothing else. Never open a case file or a fault description.
+Start by asking `.prayog/bin/prayog next`. Do only the step it names. Read only the inputs it lists. Read nothing else. Never open a case file or a fault description.
 
-Judge only what the checklist asks. Go through every item of the paper against every line of that list, and report every case of a fault in every round. After finding a fault, test that same checklist line against every other item before writing the review. A finding names the checklist code it breaks, quotes the paper, and says why. Put that code in the Attribute field, exactly as the checklist printed it. The Quote field holds the words that show the fault. When a risk of an earlier paper is missing from the paper under review, quote that earlier paper's words for the risk. Mark it must fix or note, and open. Confirm a finding the writer marked fixed, or set it back to open. If any must-fix finding is open, the verdict is send-back. If none is, the verdict is pass. Write one review for the paper next named, and overwrite the review of the last round. Raise the round by one. The header field that names the paper under review holds the stem of that paper, not a file name.
+Read the paper first as the person who must work from it. Note every place that person would have to guess. A guess counts only when it is a decision a user would notice. How to build it, the exact wording of a message, and a number only the code can give are left to later lanes.
+
+Ask `.prayog/bin/prayog checklist` for the kind of paper under review. A guess that belongs to a line of that list is a finding under that line. A guess that fits no line is not a finding: print it in this run's output.
+
+Judge what the checklist asks. Go through every item of the paper against every line of that list, and report every case of a fault in every round. After finding a fault, test that same checklist line against every other item before writing the review. A finding names the checklist code it breaks, quotes the paper, and says why. Put that code in the Attribute field, exactly as the checklist printed it. The Quote field holds the words that show the fault. When a risk of an earlier paper is missing from the paper under review, quote that earlier paper's words for the risk. Mark it must fix or note, and open. Confirm a finding the writer marked fixed, or set it back to open. If any must-fix finding is open, the verdict is send-back. If none is, the verdict is pass. Write one review for the paper next named, and overwrite the review of the last round. Raise the round by one. The header field that names the paper under review holds the stem of that paper, not a file name.
 
 A way a person is told, such as a message, is not a technology of the build. Do not raise a finding for that.
 

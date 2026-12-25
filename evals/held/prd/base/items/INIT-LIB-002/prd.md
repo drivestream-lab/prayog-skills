@@ -17,6 +17,7 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
 - **Who:** A member with a library card.
 - **Can:** Renew a book loan that has not been renewed twice, for 21 more days.
 - **Example:** On Monday a member renews loan 441 and sees the new due day 21 days later. A second renew of the same loan after two renewals is refused.
+- **Otherwise:** When the loan has already been renewed twice, the member is told it cannot be renewed again. Renewing the same loan twice at once does not add a second 21 days. A member who is not allowed to renew is told so.
 - **Expectation:** E-01
 - **Affects:** The member; other members, who wait for the book.
 
@@ -24,6 +25,7 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
 - **Who:** A member with a library card.
 - **Can:** See their current loans and the due day of each.
 - **Example:** A member with 2 loans opens the list and sees 2 due days.
+- **Otherwise:** When the member has no current loan, the list is empty. A member who is not allowed to see loans is told so. Opening the list twice shows the same loans.
 - **Expectation:** E-01, E-02
 - **Affects:** The member.
 
@@ -31,6 +33,7 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
 - **Who:** A staff member at the desk.
 - **Can:** Renew any loan, or refuse a renewal.
 - **Example:** A staff member refuses a renewal of loan 441 in under 1 minute, and the member is told.
+- **Otherwise:** When the loan cannot be renewed, the staff member is told why and the loan stays as it was. A person who is not staff is told they cannot renew or refuse another member's loan. Refusing the same renewal twice changes nothing the second time.
 - **Expectation:** E-03
 - **Affects:** Staff; the member whose renewal is refused.
 
@@ -38,6 +41,7 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
 - **Who:** A member with a library card.
 - **Can:** Hold at most 8 loans, as library policy says.
 - **Example:** A member with 8 loans tries to borrow a ninth and is told the limit is 8.
+- **Otherwise:** When the member already holds 8 loans, they are told the limit is 8. A ninth loan is not held. Asking twice does not create a ninth loan.
 - **Expectation:** E-01
 - **Affects:** The member; other members, who get a fairer share of books.
 
