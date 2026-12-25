@@ -1,0 +1,18 @@
+Reviewed `prd` for INIT-LIB-001 against the brief and programme context. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Must-fix findings:
+
+- **PRD-J13** — After a release, R-03 lets another member book “the remaining time,” but does not decide the length or start. A leftover of 45 minutes or 1 hour 45 minutes is a choice a member would notice.
+- **PRD-J14** — That remaining-time booking contradicts R-01’s 1 or 2 hour rule, and the programme choice that rooms are booked in whole hours.
+- **PRD-J04** — Remaining-time booking goes outside the brief limit that a booking is 1 or 2 hours.
+- **PRD-J10** — The brief’s 1 or 2 hour limit is held by R-01 and then left by R-03. The Outcome does not say the limit is counted differently for a released slot.
+- **PRD-J13** — After a release, the PRD does not say whether that booking still counts toward the limit of 2 upcoming bookings.
+- **PRD-J12** — R-01 Otherwise does not say what the member sees when the length is not 1 or 2 hours, or when the start is more than 7 days ahead.
+- **PRD-J13** — R-04 does not say whether a staff move must keep 1 or 2 hours and the 7-day horizon.
+- **PRD-J12** — R-03 Otherwise does not say what the member sees if they try to confirm before the start.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. Record was written.
+
+Guesses that fit no checklist line: how a member confirms arrival, and the exact words of each message, are left to a later lane.
+
+outcome: findings

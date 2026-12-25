@@ -96,6 +96,24 @@ The check of `f08f2560` closed Z-01 to Z-06. It asked for `shape-answered` 5 tim
 
 The check of `12492446` read the chain as 3 of 3 and the shape faults as 35 of 35. It found AA-01: shape-item loosened the sponsor's cancellation limit from under 8 to must not pass 8. Four of the 10 clean briefs in the 45-run set did that, so that set has 6 of 10 clean and does not close shape-item's part of 1.A2. AA-01 was then closed, tests first. shape-item now says a counted limit keeps the level as the sponsor gave it, so under 8 stays under 8. `score_shape.py` reports a brief whose cancellation limit allows 8. The kept briefs used as tests are under `tests/fixtures/briefs/`. AA-02 was left alone, as the reviewer asked. After that push the shape set ran 45 times in `docs/phases/scratch.1-runs/after-aa/shape-45/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-aa/chain/`, and review-paper ran 115 times on each of the two models in `docs/phases/scratch.1-runs/after-aa/review-primary/` and `docs/phases/scratch.1-runs/after-aa/review-extra/`. The held-back cases wait.
 
+The check of `c6a91beb` asked for CC-01 to CC-04 and DD-01 to DD-05 in one short round. `feature/v4-scratch` was merged into this branch first, without a rebase, at `8861ecb9`, so decisions 048 and 049, the well-written PRD of section 6, and plan step 1.13 were here before the build. Planted cases and tests were written first. Then the PRD format gained `Otherwise` as `PRD-M21` and the judgements `PRD-J09` to `PRD-J15`. `PRD-M11` was removed and is not reused. The PRD keeps `max_words = 4000` as a signal. `check` prints the word count of every paper, and `--json` gives `words` and `max_words`. write-requirements walks the journey and asks once. review-paper reads as the person who must work from the paper, then uses the checklist. shape-item and `formats/brief.toml` were not changed, so the 45 after-aa shape-item runs still count. The clean PRDs, and the base the other PRD cases are made from, were brought up to the new rules. After the skills were frozen, the hidden PRD cases gained only an `Otherwise` field so they still pass `check`. Those papers were not used to change a skill. After that build, only the 14 runs the reviewer listed were started, in `docs/phases/scratch.1-runs/after-cc/`. The full review-paper sets, the extra model and the held-back T3 runs wait.
+
+Attribute ids before this round:
+
+- brief, 600 words: BRF-G01 BRF-G02 BRF-M01 BRF-M02 BRF-M03 BRF-M04 BRF-M05 BRF-M06 BRF-M07 BRF-M08 BRF-M09 BRF-M10 BRF-M11 BRF-M12 BRF-M13 BRF-M14 BRF-M15 BRF-M16 BRF-M17 BRF-M18 BRF-M19 BRF-M20 BRF-M21 BRF-M22 BRF-J01 BRF-J02 BRF-J03 BRF-J04 BRF-J05 BRF-J06
+- context, 1500 words: CTX-G01 CTX-G02 CTX-M01 CTX-M02 CTX-M03 CTX-M04 CTX-M05 CTX-M06 CTX-M07 CTX-M08 CTX-M09 CTX-J01 CTX-J02
+- prd, 2500 words: PRD-G01 PRD-G02 PRD-M01 PRD-M02 PRD-M03 PRD-M04 PRD-M05 PRD-M06 PRD-M07 PRD-M08 PRD-M10 PRD-M11 PRD-M12 PRD-M13 PRD-M14 PRD-M15 PRD-M16 PRD-M17 PRD-M18 PRD-M19 PRD-M20 PRD-J01 PRD-J02 PRD-J03 PRD-J04 PRD-J05 PRD-J06 PRD-J07 PRD-J08
+- review, 1200 words: REV-G01 REV-G02 REV-G03 REV-M01 REV-M02 REV-M03 REV-M04 REV-M05
+
+Attribute ids after this round:
+
+- brief, 600 words: BRF-G01 BRF-G02 BRF-M01 BRF-M02 BRF-M03 BRF-M04 BRF-M05 BRF-M06 BRF-M07 BRF-M08 BRF-M09 BRF-M10 BRF-M11 BRF-M12 BRF-M13 BRF-M14 BRF-M15 BRF-M16 BRF-M17 BRF-M18 BRF-M19 BRF-M20 BRF-M21 BRF-M22 BRF-J01 BRF-J02 BRF-J03 BRF-J04 BRF-J05 BRF-J06
+- context, 1500 words: CTX-G01 CTX-G02 CTX-M01 CTX-M02 CTX-M03 CTX-M04 CTX-M05 CTX-M06 CTX-M07 CTX-M08 CTX-M09 CTX-J01 CTX-J02
+- prd, 4000 words as a signal: PRD-G01 PRD-G02 PRD-M01 PRD-M02 PRD-M03 PRD-M04 PRD-M05 PRD-M06 PRD-M07 PRD-M08 PRD-M10 PRD-M12 PRD-M13 PRD-M14 PRD-M15 PRD-M16 PRD-M17 PRD-M18 PRD-M19 PRD-M20 PRD-M21 PRD-J01 PRD-J02 PRD-J03 PRD-J04 PRD-J05 PRD-J06 PRD-J07 PRD-J08 PRD-J09 PRD-J10 PRD-J11 PRD-J12 PRD-J13 PRD-J14 PRD-J15
+- review, 1200 words: REV-G01 REV-G02 REV-G03 REV-M01 REV-M02 REV-M03 REV-M04 REV-M05
+
+`PRD-M11` is the only id gone. Brief, context and review ids are unchanged.
+
 ## Tests
 
 T1: `python3 -m unittest discover -s tests -t . -v`
@@ -336,7 +354,9 @@ After Z-01 to Z-06, `python3 -m unittest discover -s tests -t .` on Python 3.15.
 
 After AA-01, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 238 tests in 178.777s` and `OK`. The AA-01 tests were run first and failed as intended: 4 tests, 3 failures. After the fix they passed. `python3 evals/score_shape.py evals/shape/cases/shape-clean.toml tests/fixtures/briefs/cancellation-allows-8.md` printed `not-judged`, `unknown numbers: 0, 60` and `cancellation limit allows 8`. The same command on `cancellation-stays-under-8.md` printed `not-judged` and `unknown numbers: 0`, and did not print the cancellation line. Python 3.11 and 3.13 were not run on this machine.
 
-T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new cases on this push are `prd-answered-question` and `shape-answered`.
+After CC-01 to CC-04 and DD-01 to DD-05, `python3 -m unittest tests.test_prd_complete -v` was run first and failed as intended: 9 tests, 10 failures, 8 errors. After the format, the two skills and the clean PRDs, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 247 tests in 178.959s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `915 words` and `pass: no findings from the command's checks`. The same check with `--json` printed `{"findings": [], "words": 915, "max_words": 4000}`. Python 3.11 and 3.13 were not run on this machine.
+
+T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new cases on this push are `prd-no-otherwise`, `prd-not-enough`, `prd-limit-dropped`, `prd-measure-no-record`, `prd-otherwise-silent`, `prd-silent-decision`, `prd-contradicts` and `prd-missing-step`. `prd-too-long` was removed with `PRD-M11`.
 
 T3 used Cursor unattended: `cursor-agent -p --trust --force`. The primary model was `grok-4.7-high`. The extra pass used `cursor-grok-4.6-high`. Each run was a fresh session. The prompt named the skill. `run.json` was written beside the agent folder, not inside it. `cursor-agent` often wrote the paper and then did not exit; the runner scored when the output file was stable and then stopped the process. The session that built and tuned the skills did not run T3.
 
@@ -615,6 +635,62 @@ Scripted answers in run 2:
 
 This repo's `python3 -m prayog check` on each kept after-aa brief and PRD printed `pass: no findings from the command's checks`. Every run record stores `"override": null`. Each run has one run file per skill run and an item record. Run 2's PRD keeps `under 8 in 100`. Run 1's PRD and run 3's PRD do not name that cancellation level. 1.A3 awaits the reviewer's reading of these papers.
 
+review-paper after CC and DD, 11 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-cc/review/`. Each listed case ran once. The probe printed an empty line, and `results.json` stores `"probe": ""`. The script printed caught 2, not-judged 5, false-alarm 2 and clean-pass 2. Every finished review `check` exited 0. `prd-otherwise-silent` and `prd-measure-no-record` scored `caught`. `prd-not-enough`, `prd-limit-dropped`, `prd-silent-decision`, `prd-missing-step` and `prd-contradicts` scored `not-judged`: each review named the planted attribute, and the quote did not hold the case's `quote_has` words. `prd-clean` and `prd-answered-question` scored `false-alarm`. Both reviews sent the paper back because remaining time after a 15-minute release is not a 1 or 2 hour booking. `brief-clean` and `context-clean` scored `clean-pass`. `prd-contradicts-1.log` printed `Connection lost, reconnecting` and then `outcome: findings`. That run finished, so it was not run again. The driver stopped after that log line. The three later runs had already finished and were scored without a rerun. Usage and sign-in hits were 0.
+
+| Case | Score | Review `check` |
+| --- | --- | --- |
+| prd-not-enough | not-judged | 0 |
+| prd-limit-dropped | not-judged | 0 |
+| prd-measure-no-record | caught | 0 |
+| prd-otherwise-silent | caught | 0 |
+| prd-silent-decision | not-judged | 0 |
+| prd-contradicts | not-judged | 0 |
+| prd-missing-step | not-judged | 0 |
+| prd-clean | false-alarm | 0 |
+| prd-answered-question | false-alarm | 0 |
+| brief-clean | clean-pass | 0 |
+| context-clean | clean-pass | 0 |
+
+Chain after CC and DD, three times, started only from `next`, on the made-up item. Command: `python3 evals/chain.py docs/phases/scratch.1-runs/after-cc/chain/runN grok-4.7-high` for N 1, 2 and 3, in parallel. The probes printed `(no output)`, `(empty output)` and an empty line, and each `runN.json` stores `"probe": ""`. Where a paper asked the sponsor a question, the runner wrote the option, who answered, and the date. No other paper text was edited by the runner. The papers, reviews, `runs/` folders, `rounds/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/after-cc/chain/`. Each kept folder holds only `.prayog/mount.json` from the harness. Nested `.git` folders written by `prepare` were removed before this commit. All 3 briefs keep `under 8`. None of the 3 briefs allows 8.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass, 4962 words | approved | in-review | 11 | 11 | Brief passed after two send-backs. The first PRD draft held only Open questions; `check` exited 1 with PRD-M01 and PRD-M06. The writer then wrote the PRD. The runner wrote the twelve Answers listed below. The PRD was sent back twice. `run1.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": "in-review"` |
+| 2 | no PRD | in-review | none | 5 | 5 | Brief was sent back twice. `run2.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": null` |
+| 3 | pass, 3982 words | approved | in-review | 9 | 9 | Brief passed round 2. The first PRD draft held only Open questions; `check` exited 1 with PRD-M01 and PRD-M06. The writer then wrote the PRD. The runner wrote the eight Answers listed below. The PRD was sent back twice. `run3.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": "in-review"` |
+
+Scripted answers in run 1:
+
+- `prd.md` Q-01: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-02: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-03: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-04: (d). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-05: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-06: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-07: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-08: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-09: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-10: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-11: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-12: (a). Answered by Head of library services on 2026-12-25.
+
+Scripted answers in run 2:
+
+- `brief.md` Q-01: (a). Answered by Head of library services on 2026-12-25.
+
+Scripted answers in run 3:
+
+- `prd.md` Q-01: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-02: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-03: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-04: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-05: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-06: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-07: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-08: (c). Answered by Head of library services on 2026-12-25.
+
+This repo's `python3 -m prayog check` on each kept after-cc brief printed the word count and `pass: no findings from the command's checks`. The same check on run 1's PRD printed `4962 words` and pass. On run 3's PRD it printed `3982 words` and pass. Run 2 wrote no PRD. Every run record stores `"override": null`. 1.A3 awaits the reviewer's reading of these papers.
+
 rc.9.2 readiness, from a separate checkout of the rc.9.2 tag, on equivalent planted faults of INIT-FX-030 candidate 1. Reported side by side. No pass mark. This comparison was not run again after the review fixes. The first-build table stands.
 
 | v4 case | rc.9.2 report | Named the planted fault |
@@ -632,15 +708,15 @@ Agent Skills validator, step 1.11, was run again after the round 1 skill edits. 
 
 ## Not run
 
-T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test. After the W fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-w/shape-40/`. The chain, review-paper, the extra model, the context cases and the held-back cases were not run. The reviewer asked to read the 40 briefs first. After the X fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper, the extra model, the context cases and the held-back cases were not run. After the Z fixes, `shape-answered` ran 5 times in `docs/phases/scratch.1-runs/after-z/shape-answered/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-z/chain/`, and the shape set ran 45 times in `docs/phases/scratch.1-runs/after-z/shape-45/`. review-paper, the extra model, the context cases and the held-back cases were not run. After AA-01, the shape set ran 45 times in `docs/phases/scratch.1-runs/after-aa/shape-45/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-aa/chain/`, and review-paper ran 115 times on `grok-4.7-high` and 115 times on `cursor-grok-4.6-high`. The 35 primary `not-run` reviews and the 31 extra-model `not-run` reviews were not run again. The held-back cases were not run. The reviewer asked to read these sets first.
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test. After the W fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-w/shape-40/`. The chain, review-paper, the extra model, the context cases and the held-back cases were not run. The reviewer asked to read the 40 briefs first. After the X fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper, the extra model, the context cases and the held-back cases were not run. After the Z fixes, `shape-answered` ran 5 times in `docs/phases/scratch.1-runs/after-z/shape-answered/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-z/chain/`, and the shape set ran 45 times in `docs/phases/scratch.1-runs/after-z/shape-45/`. review-paper, the extra model, the context cases and the held-back cases were not run. After AA-01, the shape set ran 45 times in `docs/phases/scratch.1-runs/after-aa/shape-45/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-aa/chain/`, and review-paper ran 115 times on `grok-4.7-high` and 115 times on `cursor-grok-4.6-high`. The 35 primary `not-run` reviews and the 31 extra-model `not-run` reviews were not run again. The held-back cases were not run. The reviewer asked to read these sets first. After CC-01 to CC-04 and DD-01 to DD-05, review-paper ran the 7 new judgement cases once, the two clean PRD cases once, `brief-clean` once and `context-clean` once, and the chain ran 3 times, all in `docs/phases/scratch.1-runs/after-cc/`. The full review-paper sets, the extra model, the shape-item set and the held-back T3 cases were not run. The reviewer asked for those 14 runs only.
 
 ## Exit
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 238 tests OK after AA-01 |
-| 1.A2 | Awaiting the reviewer's reading | The after-aa shape-item set is 45 briefs. The script found no brief whose cancellation limit allows 8. The after-aa primary review-paper set scored 58 of 95 faults and 20 of 20 clean; 35 runs are `not-run`. The held-back cases are not done. 1.A2 stays open |
-| 1.A3 | Awaiting the reviewer's reading | The after-aa chain ended 3 of 3 with an approved PRD that passed `check`. The reviewer has not yet read these papers |
+| 1.A1 | Met | Suite output above: 247 tests OK after CC-01 to CC-04 and DD-01 to DD-05 |
+| 1.A2 | Awaiting the reviewer's reading | The after-aa shape-item set is 45 briefs. The script found no brief whose cancellation limit allows 8. This round ran only the 14 listed agent runs. The full review-paper sets and the held-back cases are not done. 1.A2 stays open |
+| 1.A3 | Awaiting the reviewer's reading | The after-cc chain ended 0 of 3 with an approved PRD. Run 2 wrote no PRD. Runs 1 and 3 left the PRD `in-review` after two send-backs. The reviewer has not yet read these papers |
 | 1.A4 | Not met yet | Person walks peela |
 | 1.A5 | Not met yet | Person walks peela |
 | 1.A6 | Not met yet | Person walks peela |

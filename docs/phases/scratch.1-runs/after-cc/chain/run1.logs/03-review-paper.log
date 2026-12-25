@@ -1,0 +1,7 @@
+Reviewed the INIT-LIB-001 brief against the brief checklist. Round 1’s must-fix finding is confirmed fixed: K-01 now says members confirm arrival and which members are counted. The other measures can be counted, the problem states a job with frequency, cost, source, and why now, the six-week appetite fits the must expectations, and each out-of-scope entry says why. Verdict is pass.
+
+Guesses that fit no checklist line, so they are not findings: when a member must confirm arrival; what happens to the room if they do not; what a staff “move” of a booking may change; and the hours when rooms may be booked.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist brief`, `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` (printed `93 words` and `pass: no findings from the command's checks`), and `.prayog/bin/prayog record items/INIT-LIB-001/brief-review.md` (exit 0, no printed output).
+
+outcome: pass

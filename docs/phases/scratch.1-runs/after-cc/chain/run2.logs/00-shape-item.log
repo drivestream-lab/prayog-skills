@@ -1,0 +1,12 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I read those inputs and the brief checklist, then wrote the brief.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed:
+
+```
+447 words
+pass: no findings from the command's checks
+```
+
+`.prayog/bin/prayog record items/INIT-LIB-001/brief.md` exited 0.
+
+outcome: pass

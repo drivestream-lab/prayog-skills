@@ -1,0 +1,14 @@
+Round 2 of the PRD review is written to `items/INIT-LIB-001/prd-review.md`. Last round’s nine findings are confirmed fixed. Eight new must-fix findings stay open, so the verdict is send-back.
+
+The open findings:
+- **PRD-J01 / PRD-J14 / PRD-J12:** R-11’s example books a 12:00 start at 12:00. R-02 refuses a start that is not still ahead, and R-11 Otherwise never says what the member sees in that case.
+- **PRD-J12:** Cancel, arrival, and member-move Otherwise never say what a person who is not a member sees. Arrival Otherwise also never covers a cancelled booking.
+- **PRD-J13:** After a no-show, it is not decided whether staff may still cancel, or whether the booking then counts as cancelled or stays a no-show.
+
+The PRD is 4962 words, over the 4000-word signal. I accept the length: the extra words are the Otherwise cases and the answered questions a later lane would otherwise have to guess.
+
+Guesses that fit no checklist line, so they are not findings: how the product knows a member is at the room, the branch’s exact opening hours, and the exact wording of messages.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `checklist prd`, `check` on the PRD and the review, and `record` on the review. `check` on the review first reported 1849 words, then 1309, then 1214, against a 1200-word limit; after cuts it printed `1183 words` and `pass: no findings from the command's checks`. `record` exited 0.
+
+outcome: findings

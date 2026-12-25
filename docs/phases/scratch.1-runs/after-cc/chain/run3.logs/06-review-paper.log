@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the brief and programme context. The review is send-back: 14 open must-fix findings. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+Guesses that fit no checklist line: how a person proves they are a member; how in-person confirmation is done at the branch; the exact wording of messages; the actual opening hours, which R-01 says the member sees.
+
+outcome: findings

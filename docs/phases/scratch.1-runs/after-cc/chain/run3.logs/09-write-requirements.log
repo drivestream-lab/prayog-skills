@@ -1,0 +1,3 @@
+I asked `.prayog/bin/prayog next INIT-LIB-001`, read the brief, the draft requirements, the send-back review, and the programme context, and wrote `items/INIT-LIB-001/prd.md`. The answered decisions on a started hour, one room per hour, and arrival after a staff move are now in the requirements. Check printed `3982 words` and `pass: no findings from the command's checks`. Status is in-review, and the run is recorded.
+
+outcome: pass

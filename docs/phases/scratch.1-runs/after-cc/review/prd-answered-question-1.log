@@ -1,0 +1,15 @@
+Reviewed `prd.md` for INIT-LIB-001 against the brief and programme context. Verdict is **send-back**. Five must-fix findings are open.
+
+The answered question is in good shape: Q-01 is answered by the Head of library services, and R-06 matches option (a). The send-back is for other gaps.
+
+- **PRD-J14:** After a release, R-03 lets another member book the remaining time. That remainder can be 1 hour 45 minutes or 45 minutes, which is not the 1 or 2 hours R-01 allows.
+- **PRD-J14:** The same remainder is not a whole hour, which contradicts programme choice C-01.
+- **PRD-J13:** The paper never decides how long that replacement booking may be.
+- **PRD-J12:** R-01 Otherwise does not say what the member sees for a length other than 1 or 2 hours, or for a start more than 7 days ahead.
+- **PRD-J12:** R-03 Otherwise does not say what the member sees if they confirm arrival before the start.
+
+Guesses that fit no checklist line: whether members book on a website, an app, or a kiosk, and how a member shows a library card.
+
+`.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. Record completed with exit 0.
+
+outcome: findings
