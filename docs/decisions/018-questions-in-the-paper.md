@@ -16,3 +16,7 @@ A question to a person is an item of the paper's Open questions section, with an
 ## Evidence
 
 In the peela walks on rc.9.2, answers given in chat were lost between runs and asked again. One record in the paper is the same in all four execution environments, and the command can check it: a missing recommendation, too few options, and an unanswered question on an approved paper.
+
+## Added 25 December 2026
+
+An answer is the owner's decision and counts as confirmed. Only the owner gives it, and a writing skill never writes, changes or removes one. In 2 of 3 chain runs of phase 1 the reviewer called the sponsor's answer "an answer nobody confirmed", and the writer then deleted it and asked again 7 times. That is the loop of the rc.9.2 walks coming back through a different door.
