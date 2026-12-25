@@ -91,6 +91,8 @@ class CommandList(unittest.TestCase):
         cli = (ROOT / "prayog" / "cli.py").read_text(encoding="utf-8")
         self.assertNotIn("def header_field", cli)
         self.assertNotIn("tomllib", cli)
+        self.assertNotIn("Is this paper well formed", cli)
+        self.assertNotIn("What just happened?", cli)
 
     def test_code_contains_no_paper_or_skill_name(self):
         from prayog import formats

@@ -7,6 +7,10 @@ import sys
 from prayog import formats
 from prayog.paper import Unreadable
 
+QUESTION = "What must a reviewer judge for this kind of paper?"
+READS = "One format"
+WRITES = "Nothing"
+
 
 def attributes(kind: str, include_all: bool) -> list[dict]:
     fmt = formats.load(kind)

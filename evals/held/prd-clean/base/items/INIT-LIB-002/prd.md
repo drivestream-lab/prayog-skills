@@ -20,7 +20,7 @@ Members renew book loans themselves, and fewer loans become overdue. Within 8 we
 - **Example:** A member renews a book due on 10 March. The due day becomes 31 March, and the
   loan shows 1 of 2 renewals used.
 - **Expectation:** E-01
-- **Affects:** The member; other members waiting for that book, who cannot borrow it until it is returned.
+- **Affects:** The member; other members waiting for that book, who cannot borrow it until it is returned; staff, who no longer renew it at the desk.
 
 ### R-02 See loans and refuse a third renewal
 - **Who:** A member with a library card.

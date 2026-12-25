@@ -16,9 +16,7 @@ def parser_fn() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(
         run=lambda args: checker.run(args.paper, args.json),
-        question="Is this paper well formed under its format?",
-        reads="One paper and the papers its header names",
-        writes="Nothing",
+        question=checker.QUESTION, reads=checker.READS, writes=checker.WRITES,
     )
     p = sub.add_parser("checklist", help="print what the reviewer judges for a kind of paper")
     p.add_argument("kind")
@@ -26,18 +24,14 @@ def parser_fn() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(
         run=lambda args: checklist.run(args.kind, args.all, args.json),
-        question="What must a reviewer judge for this kind of paper?",
-        reads="One format",
-        writes="Nothing",
+        question=checklist.QUESTION, reads=checklist.READS, writes=checklist.WRITES,
     )
     p = sub.add_parser("next", help="name the one next step for an item or a standing paper")
     p.add_argument("item")
     p.add_argument("--json", action="store_true")
     p.set_defaults(
         run=lambda args: next_cmd.run(args.item, args.json),
-        question="What is the one next step for this item or standing paper?",
-        reads="Paper headers, reviews, records, formats, the programme file",
-        writes="Nothing",
+        question=next_cmd.QUESTION, reads=next_cmd.READS, writes=next_cmd.WRITES,
     )
     p = sub.add_parser("record", help="write the run record, and the item record when the paper has a status")
     p.add_argument("paper")
@@ -45,9 +39,7 @@ def parser_fn() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(
         run=lambda args: record.run(args.paper, args.override, args.json),
-        question="What just happened?",
-        reads="The paper, and one JSON object on standard input",
-        writes="One run file, and the item-record file when the paper has a status",
+        question=record.QUESTION, reads=record.READS, writes=record.WRITES,
     )
     p = sub.add_parser("mount", help="place one release into one repo, or check what was placed")
     p.add_argument("repo", nargs="?")
@@ -60,9 +52,7 @@ def parser_fn() -> argparse.ArgumentParser:
         run=lambda args: mount.run(
             args.repo, args.role, args.skills_dir, args.dry_run, args.check, args.json,
         ),
-        question="Is the harness in this repo, at which release, and intact?",
-        reads="A harness release and the target repo",
-        writes="Harness files and the mount record",
+        question=mount.QUESTION, reads=mount.READS, writes=mount.WRITES,
     )
     return parser
 

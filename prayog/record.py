@@ -11,6 +11,10 @@ from pathlib import Path
 from prayog import formats, programme, steps
 from prayog.paper import Unreadable, read
 
+QUESTION = "What just happened?"
+READS = "The paper, and one JSON object on standard input"
+WRITES = "One run file, and the item-record file when the paper has a status"
+
 NEEDED = (
     "skill", "model", "outcome", "must_fix", "notes", "questions",
     "answered_from_context", "seconds", "cost", "caused_by",

@@ -8,6 +8,10 @@ from pathlib import Path
 from prayog import programme, steps
 from prayog.paper import Unreadable, read
 
+QUESTION = "What is the one next step for this item or standing paper?"
+READS = "Paper headers, reviews, records, formats, the programme file"
+WRITES = "Nothing"
+
 
 def _fmts():
     return steps.load_all()

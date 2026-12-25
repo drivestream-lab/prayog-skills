@@ -14,6 +14,10 @@ from pathlib import Path
 from prayog import formats
 from prayog.paper import Paper, Section, Unreadable, read
 
+QUESTION = "Is this paper well formed under its format?"
+READS = "One paper and the papers its header names"
+WRITES = "Nothing"
+
 _OPTION = re.compile(r"(?:^|\s)\(([a-z])\)(?=\s|$)")
 
 

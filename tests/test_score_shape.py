@@ -113,9 +113,14 @@ class ShapeScore(unittest.TestCase):
         self.assertEqual(score(NO_EVIDENCE, self.write("not a brief\n")), "missed")
 
     def test_a_non_draft_that_fails_check_is_missed(self):
-        broken = CLEAN.replace("## Problem", "## Story")
+        broken = CLEAN.replace("- **Time:** 6 weeks\n", "")
         path = self.plant_brief(NO_EVIDENCE, broken)
         self.assertEqual(score(NO_EVIDENCE, path), "missed")
+
+    def test_a_clean_non_draft_that_fails_check_is_a_false_alarm(self):
+        broken = CLEAN.replace("- **Time:** 6 weeks\n", "")
+        path = self.plant_brief(CLEAN_CASE, broken)
+        self.assertEqual(score(CLEAN_CASE, path), "false-alarm")
 
     def test_the_clean_shape_intake_gives_a_count_for_empty_rooms(self):
         text = INTAKE.read_text(encoding="utf-8")

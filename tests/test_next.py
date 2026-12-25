@@ -257,6 +257,31 @@ class NextStates(unittest.TestCase):
         self.assertIn("--override", out.getvalue())
         self.assertIn("prd-review.md", out.getvalue())
 
+    def test_stopped_text_at_the_reviewer_step_names_the_review_path(self):
+        self.copy_prd("in-review")
+        (self.item / "prd-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
+            "- **Status:** fixed\n",
+            encoding="utf-8",
+        )
+        out = io.StringIO()
+        cwd = Path.cwd()
+        try:
+            import os
+            os.chdir(self.root)
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                code = main(["next", "INIT-LIB-001"])
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(code, 0)
+        self.assertIn("review_rounds", out.getvalue())
+        self.assertIn("prayog record", out.getvalue())
+        self.assertIn("--override", out.getvalue())
+        self.assertIn("prd-review.md", out.getvalue())
+
     def test_the_json_answer_holds_the_section_7_keys(self):
         (self.item / "intake.md").write_text("Members want to book rooms.\n", encoding="utf-8")
         code, out, _ = self.run_next("INIT-LIB-001")

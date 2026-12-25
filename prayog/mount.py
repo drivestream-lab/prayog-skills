@@ -9,6 +9,10 @@ from pathlib import Path
 from prayog import steps
 from prayog.paper import Unreadable
 
+QUESTION = "Is the harness in this repo, at which release, and intact?"
+READS = "A harness release and the target repo"
+WRITES = "Harness files and the mount record"
+
 ROOT = Path(__file__).resolve().parent.parent
 ROLES = ("meta", "solution-design", "service")
 

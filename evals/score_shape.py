@@ -74,9 +74,9 @@ def score(case_path: Path, brief_path: Path) -> str:
         try:
             findings = check(brief_path)
         except Unreadable:
-            return "missed"
+            return "missed" if case["attribute"] != "none" else "false-alarm"
         if findings:
-            return "missed"
+            return "missed" if case["attribute"] != "none" else "false-alarm"
     try:
         UNKNOWN = unknown_numbers(Path(case_path), brief_path)
     except OSError:

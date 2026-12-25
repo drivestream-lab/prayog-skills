@@ -21,7 +21,7 @@ the no-show rate is under 10%, down from 22%.
 - **Example:** On Monday a member books Room 3 for Thursday 14:00 to 16:00 and sees it listed
   under their bookings. A second member who tries the same slot is told it is taken.
 - **Expectation:** E-01
-- **Affects:** The member; other members, who see the slot as taken.
+- **Affects:** The member; other members, who see the slot as taken; staff, who no longer take the booking.
 
 ### R-02 See and cancel own bookings
 - **Who:** A member with a library card.
@@ -29,7 +29,7 @@ the no-show rate is under 10%, down from 22%.
 - **Example:** A member with 2 upcoming bookings cancels one. The list shows 1 booking, and the
   slot is free for others within 1 minute.
 - **Expectation:** E-01, E-02
-- **Affects:** The member; other members, who can now book the slot.
+- **Affects:** The member; other members, who can now book the slot; staff, who no longer cancel it by hand.
 
 ### R-03 Release a room nobody came to
 - **Who:** A member who booked a room.
