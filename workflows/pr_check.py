@@ -75,11 +75,10 @@ def run(root: Path, base: str, prayog: str) -> int:
         if kind is None:
             continue
         status = _status(path)
-        if status == "draft":
-            continue
-        result = subprocess.run([prayog, "check", str(path)], cwd=root)
-        if result.returncode != 0:
-            failed = 1
+        if status != "draft":
+            result = subprocess.run([prayog, "check", str(path)], cwd=root)
+            if result.returncode != 0:
+                failed = 1
         if status and status != "approved":
             print(f"{name}: status {status} cannot sit on the default branch")
             failed = 1

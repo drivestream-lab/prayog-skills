@@ -28,6 +28,9 @@ class MountByRole(unittest.TestCase):
             repo = Path(tmp) / "lib-meta"
             repo.mkdir()
             code, out, err = run_mount(["mount", str(repo), "--role", "meta"])
+            record = json.loads((repo / ".prayog" / "mount.json").read_text(encoding="utf-8"))
+            release = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["release"], release["release"])
             self.assertEqual(code, 0, err)
             self.assertTrue((repo / ".prayog" / "mount.json").is_file())
             self.assertTrue((repo / ".prayog" / "bin" / "prayog").is_file())

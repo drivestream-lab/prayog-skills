@@ -195,6 +195,13 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("refused", err)
 
+    def test_stdin_missing_a_field_is_refused(self):
+        bad = dict(STDIN)
+        del bad["must_fix"]
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
     def test_a_paper_outside_the_repo_is_refused(self):
         outside = Path(self.tmp.name).parent / "outside-prd.md"
         try:
@@ -263,12 +270,17 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(data["role"], "product")
         self.assertEqual(data["release"], "4.0.0-scratch.1")
         self.assertEqual(data["round"], 1)
+        self.assertEqual(data["must_fix"], STDIN["must_fix"])
+        self.assertEqual(data["environment"], 1)
         self.assertTrue(any("brief.md" in p for p in data["inputs"]))
-        item = json.loads((self.root / "items" / "INIT-LIB-001" / "record" / "item.json").read_text())
+        item_path = self.root / "items" / "INIT-LIB-001" / "record" / "item.json"
+        item = json.loads(item_path.read_text())
         self.assertEqual(item["id"], "INIT-LIB-001")
+        before = item_path.read_bytes()
+        stamp = item_path.stat().st_mtime_ns
         self.run_record(["record", str(self.prd)], json.dumps(STDIN))
-        again = json.loads((self.root / "items" / "INIT-LIB-001" / "record" / "item.json").read_text())
-        self.assertEqual(again, item)
+        self.assertEqual(item_path.read_bytes(), before)
+        self.assertEqual(item_path.stat().st_mtime_ns, stamp)
 
     def test_a_review_writes_no_item_record_file(self):
         review = self.prd.parent / "prd-review.md"

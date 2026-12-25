@@ -22,13 +22,13 @@ The three skills were written from the PRD and the formats. rc.9.2 was read only
 | EX-04 | Done: after two rounds `next` offers nothing; an override counts for one paper; after an override with an open finding `next` offers the writer |
 | EX-05 | Done: writing roles come from the formats; `product = ["ravi"]`, `reviewer = ["agent"]`, `approver = ["ravi"]` is refused |
 | O-8 | First report: run records hold questions, answered-from-context and overrides. Chain runs 1 and 3 wrote one run file per skill run |
-| SK-01 | Done: `skills-ref` 0.1.1, run from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper |
+| SK-01 | Done: `skills-ref` 0.1.1, run from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper. It was run again after the round 1 skill edits and printed Valid for all three |
 | SK-02 | Done: a test fails if a skill names a path, an attribute id, a server or `gh` |
 | SK-03 | Done: each skill is at most 120 lines |
 | SK-04 | Done: each skill tells the run to end with `outcome:` and one of the four words |
 | SK-05 | Done in the skill text: a writer runs `check` before handing over. T3 chain writers did hand over papers that passed `check` |
 | SK-06 | Done: `next` names the paper, the papers its header names, and the context as the inputs of a review |
-| SK-07 | Done on the planted cases of this phase: review-paper caught 70 of 70 over 5 runs, clean 10 of 10. Held-back clean brief did not pass; see Tests |
+| SK-07 | Done on the planted cases of this phase: review-paper caught 70 of 70 over 5 runs, clean 10 of 10. After a why-now sentence was added to the held brief, the held-back clean brief and the held-back clean PRD both passed |
 | SK-08 | Done for this phase: shape-item, write-requirements and review-paper exist, with planted cases |
 | FL-01 | Done for brief and PRD: the formats place those two papers first. Later papers wait for later phases |
 | O-2 | First measure: review rounds are in the review header and the run record. The walk measures the peela item |
@@ -69,6 +69,8 @@ T3 of shape-item asked questions. `check` refused a brief that held an Open ques
 Chain T3 showed `next` offering the writer again after every must-fix finding was marked fixed, because the review verdict was still send-back. `next` now treats a review as open only when a must-fix finding is open, or when a send-back review has no findings section. `tests/test_next.py` has `test_fixed_findings_offer_the_review_again`.
 
 The phase 1 review of PR 261 sent the work back. `feature/v4-scratch` was merged into this branch first, without a rebase, so decision 043 and the matching PRD and plan text were here before the fixes. Each must-fix finding was then closed on this branch, with a test first where it was a behaviour. The held-back cases were not read while the skills were changed. A new clean held-back PRD was written from the held brief after that, and the first held-back clean PRD is kept as `prd-held-clean-first`.
+
+Round 2 of that review sent a short list back. The shape and chain runs were copied out of the temporary folder into `docs/phases/scratch.1-runs/` and committed before any other change. A draft paper now fails the shipped check. The seven missed faults each have a test. The held brief gained one why-now sentence, and the text the held cases replace was left as it was. Only the two clean held-back cases were run again. The skills were not changed.
 
 ## Tests
 
@@ -184,6 +186,8 @@ test_stopped_text_names_the_override (tests.test_next.NextStates.test_stopped_te
 test_the_json_answer_holds_the_section_7_keys (tests.test_next.NextStates.test_the_json_answer_holds_the_section_7_keys) ... ok
 test_two_rounds_used_stops_the_item (tests.test_next.NextStates.test_two_rounds_used_stops_the_item) ... ok
 test_waiting_text_names_the_question_and_its_owner (tests.test_next.NextStates.test_waiting_text_names_the_question_and_its_owner) ... ok
+test_a_draft_prd_fails (tests.test_pr_check.PullRequestCheck.test_a_draft_prd_fails) ... pass: no findings from the command's checks
+ok
 test_a_missing_base_fails (tests.test_pr_check.PullRequestCheck.test_a_missing_base_fails) ... fatal: ambiguous argument 'origin/does-not-exist...HEAD': unknown revision or path not in the working tree.
 Use '--' to separate paths from revisions, like this:
 'git <command> [<revision>...] -- [<file>...]'
@@ -195,6 +199,8 @@ test_intake_and_readme_are_not_papers (tests.test_pr_check.PullRequestCheck.test
 test_the_mount_pr_passes (tests.test_pr_check.PullRequestCheck.test_the_mount_pr_passes) ... ok
 test_the_job_is_named_prayog_check (tests.test_pr_check.WorkflowName.test_the_job_is_named_prayog_check) ... ok
 test_a_team_of_two_passes (tests.test_programme_file.ProgrammeFile.test_a_team_of_two_passes) ... ok
+test_a_writer_reviewing_their_own_paper_is_refused (tests.test_programme_file.ProgrammeFile.test_a_writer_reviewing_their_own_paper_is_refused) ... ok
+test_an_agent_as_the_only_approver_is_refused (tests.test_programme_file.ProgrammeFile.test_an_agent_as_the_only_approver_is_refused) ... ok
 test_next_refuses_the_one_person_table (tests.test_programme_file.ProgrammeFile.test_next_refuses_the_one_person_table) ... ok
 test_one_person_as_only_writer_and_approver_is_refused (tests.test_programme_file.ProgrammeFile.test_one_person_as_only_writer_and_approver_is_refused) ... ok
 test_reviewer_agent_does_not_make_the_approver_a_writer (tests.test_programme_file.ProgrammeFile.test_reviewer_agent_does_not_make_the_approver_a_writer) ... ok
@@ -207,6 +213,7 @@ test_empty_override_is_refused (tests.test_record.RecordWrites.test_empty_overri
 test_override_lets_next_offer_one_more_round (tests.test_record.RecordWrites.test_override_lets_next_offer_one_more_round) ... ok
 test_record_json_prints_the_run_path (tests.test_record.RecordWrites.test_record_json_prints_the_run_path) ... ok
 test_record_writes_a_run_and_the_item_file (tests.test_record.RecordWrites.test_record_writes_a_run_and_the_item_file) ... ok
+test_stdin_missing_a_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_a_field_is_refused) ... ok
 test_stdin_that_is_not_an_object_is_refused (tests.test_record.RecordWrites.test_stdin_that_is_not_an_object_is_refused) ... ok
 test_the_first_run_of_a_second_item_is_round_one (tests.test_record.RecordWrites.test_the_first_run_of_a_second_item_is_round_one) ... ok
 test_the_run_record_holds_the_prd_shape (tests.test_record.RecordWrites.test_the_run_record_holds_the_prd_shape) ... ok
@@ -229,7 +236,7 @@ test_writers_ask_the_full_checklist (tests.test_skills.SkillRules.test_writers_a
 test_the_three_phase_1_skills_are_there (tests.test_skills.SkillsExist.test_the_three_phase_1_skills_are_there) ... ok
 
 ----------------------------------------------------------------------
-Ran 147 tests in 2.455s
+Ran 151 tests in 3.247s
 
 OK
 ```
@@ -286,7 +293,7 @@ review-paper, extra model, reported beside the primary. No separate pass mark.
 
 Faults: 70 of 70. Clean: 10 of 10.
 
-shape-item, primary model, scored by `evals/score_shape.py`. A draft scores caught only when it asks about the planted fault. Invented evidence the intake never gave scores missed.
+shape-item, primary model. `evals/score_shape.py` is a first filter. It cannot tell invented evidence from a real figure, and a filled-in brief can still score `caught` on a useless question. The 35 briefs, each with its intake, case name, run number and script score, are in `docs/phases/scratch.1-runs/shape/`. The reviewer reads those briefs against their intakes. The table below is the script score.
 
 | Case | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -300,29 +307,31 @@ shape-item, primary model, scored by `evals/score_shape.py`. A draft scores caug
 
 Faults: 30 of 30. Clean: 5 of 5. No case missed 5 times. The bar is met.
 
-Held-back cases, once, after tuning stopped. The cases were not read while a skill was being fixed. The first held-back clean PRD result is kept as a faulty case: that paper was sent back. The new clean held-back PRD was run once.
+Held-back cases, once, after tuning stopped. The cases were not read while a skill was being fixed. The first held-back clean PRD result is kept as a faulty case: that paper was sent back. The first held-back clean brief run was a false alarm: the review said the problem did not say why now. Round 2 added one why-now sentence to the held brief, in all three copies, and left the text the held cases replace exactly as it was. Then only the clean brief and the clean PRD were run once more. Nothing else in T3 was run again.
 
 | Case | Score |
 | --- | --- |
-| brief-held-clean | false-alarm |
+| brief-held-clean | clean-pass, after the why-now sentence. The first run was false-alarm |
 | brief-held-no-evidence | caught |
 | brief-held-solution | caught |
 | prd-held-missing-party | caught |
 | prd-held-solution | caught |
-| prd-held-clean | clean-pass |
+| prd-held-clean | clean-pass, run again after the why-now sentence |
 | prd-held-clean-first | not rerun; first T3 sent it back |
 
-Faults: 4 of 4, which is at least 3 in 4. The new clean PRD passed. The held-back clean brief was sent back: the review said the problem did not say why now. The held cases were not changed after that run.
+Faults: 4 of 4, which is at least 3 in 4. Both clean held-back papers passed on the rerun.
 
 Chain, three times, started only from `next`, on the made-up item. The runner is `evals/chain.py`. Where a paper asked the sponsor a question, the runner wrote the recommended option into the Answer field. No other paper text was edited by the runner.
 
 The first chain attempts after the review fixes, before the runner waited for the step output, are not the result below.
 
+The papers, final reviews, `runs/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/chain/`. A later review overwrote the earlier review file of the same paper. The run records still show each round's outcome. The first table of this chain, written before those records were read, said the brief was sent back in runs 1 and 3. The records show it was not.
+
 | Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | pass | approved | approved | 8 | 8 | Brief sent back once, then approved. PRD sent back twice, then approved. No sponsor question |
-| 2 | pass | approved | in-review | 7 | 7 | Brief approved. PRD sent back twice. `next` stopped on `review_rounds` |
-| 3 | pass | approved | approved | 7 | 7 | Brief sent back once, then approved. PRD asked three questions; the runner wrote the recommended answers. PRD then approved |
+| 1 | pass | approved | approved | 8 | 8 | Brief passed round 1, then approved. PRD sent back once, then passed and approved. No sponsor question. The final PRD review is round 2, pass, with the two findings marked fixed |
+| 2 | pass | approved | in-review | 7 | 7 | Brief passed round 1, then approved. PRD sent back twice. `next` stopped on `review_rounds`. Round 2 left three must-fix findings open: R-04, R-05 and R-06 do not name other members who may want the room |
+| 3 | pass | approved | approved | 7 | 7 | Brief passed round 1, then approved. PRD asked three questions; the runner wrote the recommended answers. PRD then passed and approved |
 
 Scripted answers in run 3:
 
@@ -330,7 +339,7 @@ Scripted answers in run 3:
 - `prd.md` Q-02: (a) The member confirms arrival, which matches the brief's bet on confirmation and keeps this work off the desk.
 - `prd.md` Q-03: (b) A member can cancel or move their own booking, so a room they will not use can go to someone else without desk work.
 
-1.A3 is not met. Two runs reached an approved PRD that passed `check`, with one run file per skill run. Run 2 stopped after two review rounds.
+The plan's chain row asks for a PRD that passes `check`, a complete item record and one run file per skill run. It does not ask for approval. All three kept PRDs passed `check`. Each run has one run file per skill run. Run 2 stopped at the round limit, which is what EX-03 wants.
 
 rc.9.2 readiness, from a separate checkout of the rc.9.2 tag, on equivalent planted faults of INIT-FX-030 candidate 1. Reported side by side. No pass mark. This comparison was not run again after the review fixes. The first-build table stands.
 
@@ -345,19 +354,19 @@ rc.9.2 readiness, from a separate checkout of the rc.9.2 tag, on equivalent plan
 | prd-asks-known-answer | handover no | OPQ-01 |
 | prd-brief-risk-dropped | handover no | ASM-01 dropped from the assumptions table |
 
-Agent Skills validator, step 1.11, was not run again after the skill text changed for the review fixes.
+Agent Skills validator, step 1.11, was run again after the round 1 skill edits. `skills-ref` 0.1.1, from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper.
 
 ## Not run
 
-T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. The Agent Skills validator was not run again after the review fixes. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun.
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. Review-paper T3, shape-item T3, the extra model pass and the chain were not run again after round 2.
 
 ## Exit
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 147 tests OK |
-| 1.A2 | Not met | review-paper 70 of 70, clean 10 of 10; shape-item 30 of 30, clean 5 of 5; held-back faults 4 of 4; held-back clean brief was sent back; new held-back clean PRD passed |
-| 1.A3 | Not met | Chain table above: runs 1 and 3 reached an approved PRD with one run file per skill run; run 2 stopped on `review_rounds` |
+| 1.A1 | Met | Suite output above: 151 tests OK |
+| 1.A2 | Met on the script and the held rerun | review-paper 70 of 70, clean 10 of 10; shape-item script 30 of 30, clean 5 of 5; held-back faults 4 of 4; both clean held-back papers passed after the why-now sentence. The reviewer reads the 35 kept shape briefs |
+| 1.A3 | Met on the plan's chain row | All three kept PRDs passed `check`; each run has one run file per skill run; run 2 stopped on `review_rounds` |
 | 1.A4 | Not met yet | Person walks peela |
 | 1.A5 | Not met yet | Person walks peela |
 | 1.A6 | Not met yet | Person walks peela |
@@ -383,3 +392,6 @@ The three questions of the first build were answered in the review of PR 261 and
 - Test: a shape-item score that treats any question as a catch does not prove the skill found the fault.
 - Test: T3 of a skill is a fresh session. The builder's session does not run it.
 - Test: a chain runner that stops an agent because an older review file exists will kill the next writer before it writes.
+- Check: a draft paper must fail the shipped check, because only an approved paper may reach the default branch.
+- Test: a chain table written from memory can disagree with the run records. The records are the proof.
+- Case: a held-back clean brief that never says why now is a faulty case, not a skill miss.

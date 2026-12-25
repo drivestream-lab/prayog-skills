@@ -49,6 +49,30 @@ approver = ["ravi"]
 review_rounds = 2
 '''
 
+AGENT_APPROVER = '''
+programme = "LIB"
+release = "4.0.0-scratch.1"
+[roles]
+sponsor = ["asha"]
+product = ["asha"]
+reviewer = ["ravi"]
+approver = ["agent"]
+[limits]
+review_rounds = 2
+'''
+
+OWN_REVIEW = '''
+programme = "LIB"
+release = "4.0.0-scratch.1"
+[roles]
+sponsor = ["asha"]
+product = ["ravi"]
+reviewer = ["ravi"]
+approver = ["asha"]
+[limits]
+review_rounds = 2
+'''
+
 
 class ProgrammeFile(unittest.TestCase):
     def test_one_person_as_only_writer_and_approver_is_refused(self):
@@ -63,6 +87,22 @@ class ProgrammeFile(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "prayog.toml").write_text(REVIEWER_LIST, encoding="utf-8")
+            with self.assertRaises(Unreadable) as caught:
+                programme.load(root)
+            self.assertEqual(caught.exception.code, "bad-programme-file")
+
+    def test_an_agent_as_the_only_approver_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(AGENT_APPROVER, encoding="utf-8")
+            with self.assertRaises(Unreadable) as caught:
+                programme.load(root)
+            self.assertEqual(caught.exception.code, "bad-programme-file")
+
+    def test_a_writer_reviewing_their_own_paper_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(OWN_REVIEW, encoding="utf-8")
             with self.assertRaises(Unreadable) as caught:
                 programme.load(root)
             self.assertEqual(caught.exception.code, "bad-programme-file")

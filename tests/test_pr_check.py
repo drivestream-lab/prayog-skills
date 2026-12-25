@@ -76,6 +76,17 @@ class PullRequestCheck(unittest.TestCase):
         self.commit("prd")
         self.assertEqual(run(self.repo, "main", self.prayog), 1)
 
+    def test_a_draft_prd_fails(self):
+        self.branch("draft")
+        item = self.repo / "items" / "INIT-LIB-001"
+        item.mkdir(parents=True)
+        brief = (ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md").read_text()
+        (item / "brief.md").write_text(brief, encoding="utf-8")
+        prd = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text()
+        (item / "prd.md").write_text(prd.replace('status = "in-review"', 'status = "draft"'), encoding="utf-8")
+        self.commit("draft")
+        self.assertEqual(run(self.repo, "main", self.prayog), 1)
+
     def test_a_missing_base_fails(self):
         self.branch("lost")
         (self.repo / "README.md").write_text("x\n", encoding="utf-8")

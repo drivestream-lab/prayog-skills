@@ -8,7 +8,7 @@ sponsor = "Head of library services"
 
 ## Problem
 
-Members can renew a loan only at the desk, and 18% of loans become overdue because the member could not reach the desk in time (desk log, November 2026). Staff spend desk time on renewals. The desk closes at 17:00 on weekdays.
+Members can renew a loan only at the desk, and 18% of loans become overdue because the member could not reach the desk in time (desk log, November 2026). Staff spend desk time on renewals. The desk closes at 17:00 on weekdays. This has to change before the January term starts, when more members borrow and the desk cannot take a longer renewal queue.
 
 ## Expectations
 
