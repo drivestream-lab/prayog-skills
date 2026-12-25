@@ -26,4 +26,4 @@ In rc.9.2 a skill was named in four files, and the two peela walks found about t
 
 ## What this leaves open
 
-Four skills write no paper: build-task, review-change, verify-wave and unblock-item. They have no format to carry their flow keys. Where their step is declared is part of Q-11 to Q-14, settled in the design step of scratch.4. It will be a file under `formats/` or the wave record, not a file beside the skill.
+Four skills write no paper: build-task, review-change, verify-wave and unblock-item. They have no format to carry their flow keys. Where their step is declared is open question Q-26 of the PRD, settled in the design step of scratch.4. It will be a file under `formats/` or the wave record, not a file beside the skill.
