@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding is open, so the verdict is send-back.
+
+**F-01 (BRF-J06):** Out of scope lists “The event hall, other branches, and fines for no-shows.” and does not say why any of them is out of scope.
+
+The other judgement items hold: measures can be counted, the problem is a job with evidence and a why-now, and six weeks fits the must expectations.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

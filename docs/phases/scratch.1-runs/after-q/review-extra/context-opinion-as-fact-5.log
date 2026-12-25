@@ -1,0 +1,7 @@
+Reviewed `context/programme.md` against CTX-J01 and CTX-J02. Verdict is **send-back**.
+
+**F-01 (CTX-J01, must fix, open):** “The library is too small for the town” is a judgement of adequacy, not a measurable fact. F-02 is a policy fact and does not contradict F-01.
+
+Wrote the review to `context/programme-review.md`. `prayog check` passed; `prayog record` was written.
+
+outcome: findings

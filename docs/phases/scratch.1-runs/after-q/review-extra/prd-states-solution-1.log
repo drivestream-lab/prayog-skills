@@ -1,0 +1,3 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**: R-01 says “The booking service keeps each hold in a Redis table,” which names a service, a table, and a technology (PRD-J02). `prayog check` reported no command findings; the run is recorded.
+
+outcome: findings

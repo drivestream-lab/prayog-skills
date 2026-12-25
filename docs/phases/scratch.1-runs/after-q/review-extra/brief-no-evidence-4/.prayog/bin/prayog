@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run the prayog command from any folder.
+here=$(cd "$(dirname "$0")/.." && pwd)
+if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)'; then
+  echo "refused: prayog needs Python 3.11 or newer" >&2
+  exit 2
+fi
+export PYTHONDONTWRITEBYTECODE=1
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m prayog "$@"

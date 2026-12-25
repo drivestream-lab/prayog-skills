@@ -1,0 +1,253 @@
+# Format of a PRD. This file is the one place its attributes are written.
+paper = "prd"
+version = 1
+path = "items/{id}/prd.md"
+max_words = 2500
+after = ["brief"]
+skill = "write-requirements"
+role = "product"
+home = "meta"
+per = "item"
+keeps = "record"
+needs = []
+blocks = false
+
+[[section]]
+key = "outcome"
+title = "Outcome"
+
+[[section]]
+key = "requirements"
+title = "Requirements"
+item_id = "R-\\d{2}"
+fields = ["Who", "Can", "Example", "Expectation", "Affects"]
+
+[[section]]
+key = "risks"
+title = "Risks"
+item_id = "K-\\d{2}"
+fields = ["Kind"]
+
+[[section]]
+key = "out-of-scope"
+title = "Out of scope"
+
+[[section]]
+key = "questions"
+title = "Open questions"
+item_id = "Q-\\d{2}"
+fields = ["Owner", "Options", "Recommendation"]
+
+[[attribute]]
+id = "PRD-G01"
+kind = "guarantee"
+rule = "header-field"
+fields = ["paper", "format", "id", "status", "brief", "author"]
+statement = "The header names the paper, its format version, the item, its status, its brief and its author."
+
+[[attribute]]
+id = "PRD-G02"
+kind = "guarantee"
+rule = "header-vocab"
+field = "status"
+values = ["draft", "in-review", "approved"]
+statement = "The status is draft, in-review or approved."
+
+[[attribute]]
+id = "PRD-M01"
+kind = "mechanical"
+rule = "section-required"
+sections = ["outcome", "requirements", "out-of-scope"]
+statement = "The PRD has an Outcome, Requirements and Out of scope section."
+
+[[attribute]]
+id = "PRD-M02"
+kind = "mechanical"
+rule = "item-id"
+section = "requirements"
+statement = "Each requirement has its own id, R-01, R-02 and so on."
+
+[[attribute]]
+id = "PRD-M03"
+kind = "mechanical"
+rule = "item-field"
+section = "requirements"
+fields = ["Who", "Can", "Example"]
+statement = "Each requirement says who can do what, with an example."
+
+[[attribute]]
+id = "PRD-M04"
+kind = "mechanical"
+rule = "field-pattern"
+section = "requirements"
+field = "Example"
+pattern = "\\d"
+statement = "Each example carries a number, so it can be measured."
+
+[[attribute]]
+id = "PRD-M05"
+kind = "mechanical"
+rule = "ref-resolves"
+section = "requirements"
+field = "Expectation"
+target = "brief:expectations"
+statement = "Each requirement traces to an expectation that exists in the brief."
+
+[[attribute]]
+id = "PRD-M06"
+kind = "mechanical"
+rule = "ref-covers"
+section = "requirements"
+field = "Expectation"
+target = "brief:expectations"
+or_named_in = "out-of-scope"
+statement = "Every expectation in the brief is met by a requirement or named under Out of scope."
+
+[[attribute]]
+id = "PRD-M07"
+kind = "mechanical"
+rule = "item-field"
+section = "requirements"
+fields = ["Affects"]
+statement = "Each requirement names the parties it affects."
+
+[[attribute]]
+id = "PRD-M08"
+kind = "mechanical"
+rule = "min-items"
+section = "out-of-scope"
+min = 1
+statement = "The PRD says what is out of scope."
+
+[[attribute]]
+id = "PRD-M10"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Owner", "Options", "Recommendation"]
+statement = "Each open question has an owner, options and a recommendation."
+
+[[attribute]]
+id = "PRD-M11"
+kind = "mechanical"
+rule = "max-words"
+statement = "The PRD stays within its size limit."
+
+[[attribute]]
+id = "PRD-M12"
+kind = "mechanical"
+rule = "field-count"
+section = "questions"
+field = "Options"
+min = 2
+max = 4
+statement = "Each open question has two to four lettered options."
+
+[[attribute]]
+id = "PRD-M13"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Answer"
+when = "status"
+equals = "approved"
+statement = "A paper whose status is approved has an answer on every question."
+
+[[attribute]]
+id = "PRD-M14"
+kind = "mechanical"
+rule = "item-id"
+section = "risks"
+statement = "Each risk has its own id, K-01, K-02 and so on."
+
+[[attribute]]
+id = "PRD-M15"
+kind = "mechanical"
+rule = "item-field"
+section = "risks"
+fields = ["Kind"]
+statement = "Each risk names its kind."
+
+[[attribute]]
+id = "PRD-M16"
+kind = "mechanical"
+rule = "field-pattern"
+section = "risks"
+field = "Kind"
+pattern = "^(fact|code|bet)$"
+statement = "A risk kind is fact, code or bet."
+
+[[attribute]]
+id = "PRD-M17"
+kind = "mechanical"
+rule = "field-when"
+section = "risks"
+field = "Measure"
+when = "Kind"
+equals = "bet"
+statement = "A risk whose kind is bet names the measure that would show it false."
+
+[[attribute]]
+id = "PRD-M18"
+kind = "mechanical"
+rule = "min-items"
+section = "risks"
+min = 1
+statement = "A Risks section that is present holds at least one risk."
+
+[[attribute]]
+id = "PRD-M19"
+kind = "mechanical"
+rule = "min-items"
+section = "requirements"
+min = 1
+statement = "The PRD states at least one requirement."
+
+[[attribute]]
+id = "PRD-M20"
+kind = "mechanical"
+rule = "min-items"
+section = "questions"
+min = 1
+statement = "An Open questions section that is present holds at least one question."
+
+[[attribute]]
+id = "PRD-J01"
+kind = "judgement"
+statement = "Each example can be tested: a person could run it and say pass or fail."
+
+[[attribute]]
+id = "PRD-J02"
+kind = "judgement"
+statement = "The PRD states what users can do, not how it is built: no repos, services, tables or technologies."
+
+[[attribute]]
+id = "PRD-J03"
+kind = "judgement"
+statement = "Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action."
+
+[[attribute]]
+id = "PRD-J04"
+kind = "judgement"
+statement = "No requirement goes beyond the scope and limits the brief set."
+
+[[attribute]]
+id = "PRD-J05"
+kind = "judgement"
+statement = "Nothing unconfirmed is stated as fact: what nobody has confirmed is a risk or an open question."
+
+[[attribute]]
+id = "PRD-J06"
+kind = "judgement"
+statement = "The outcome and its measure are the brief's, with the same numbers."
+
+[[attribute]]
+id = "PRD-J07"
+kind = "judgement"
+must_fix = false
+statement = "No open question asks what the brief or the programme context already answers."
+
+[[attribute]]
+id = "PRD-J08"
+kind = "judgement"
+statement = "Every risk of the brief appears as a risk or a question."

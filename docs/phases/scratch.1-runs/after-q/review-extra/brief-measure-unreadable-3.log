@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` and wrote `items/INIT-LIB-001/brief-review.md`. Verdict is send-back.
+
+One must-fix finding: **BRF-J01** on E-03. The measure is “staff feel in control.” That is a feeling, not a count — no number, no source, no time to read it.
+
+`prayog check` passed. `prayog record` wrote the run.
+
+outcome: findings

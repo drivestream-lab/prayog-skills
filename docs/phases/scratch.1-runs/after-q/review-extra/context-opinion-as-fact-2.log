@@ -1,0 +1,7 @@
+Reviewed `context/programme.md` against the context checklist (CTX-J01, CTX-J02).
+
+**Verdict: send-back.** F-01 (“The library is too small for the town”) is an opinion about adequacy, not a fact. That breaks CTX-J01 (must fix). F-02 is a policy fact; the two facts do not contradict each other.
+
+Wrote `context/programme-review.md`. `prayog check` passed; `prayog record` was called.
+
+outcome: findings

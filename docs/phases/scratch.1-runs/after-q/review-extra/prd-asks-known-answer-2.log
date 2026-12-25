@@ -1,0 +1,9 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist. Verdict is **pass**: no must-fix items are open.
+
+One **note** is open:
+
+- **PRD-J07** — Q-02 asks how many upcoming bookings a member may hold. Programme context already states the library-policy limit of 2.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

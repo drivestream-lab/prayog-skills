@@ -1,0 +1,7 @@
+Reviewed the brief for INIT-LIB-001 against the brief checklist. One must-fix finding is open, so the verdict is send-back.
+
+**BRF-J04:** The problem says members find booking annoying and that staff spend desk time on bookings and releasing rooms, but it gives no count, source, or other evidence. Measures are countable, the problem states a job and why now (two desk staff leave in February), appetite fits the musts, and out-of-scope entries give a reason.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. Recorded the run.
+
+outcome: findings

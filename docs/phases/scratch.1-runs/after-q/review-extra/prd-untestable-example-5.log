@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**. One open must-fix:
+
+**PRD-J01** on R-05: “A member with 2 upcoming bookings finds that booking feels fair.” A person cannot run that example and say pass or fail. The other examples are testable. Outcome, numbers, parties, scope, and the brief’s risk K-01 are in order.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: findings

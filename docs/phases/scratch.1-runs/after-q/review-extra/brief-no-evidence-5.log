@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict: **send-back**.
+
+**F-01 (BRF-J04, must fix, open):** The problem says members find booking annoying and staff spend desk time on bookings and releasing rooms by hand, but it gives no count, source, or observation a reader could check.
+
+The other checklist items hold: measures are countable, the problem is a job not a solution, February staff leaving is why now, six weeks fits the two musts, and out of scope names a reason.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. Recorded the run.
+
+outcome: findings

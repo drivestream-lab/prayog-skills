@@ -1,0 +1,3 @@
+Reviewed `brief` for INIT-LIB-001 against the brief checklist (BRF-J01–J06). Measures are countable, the problem is a job with evidence and a why-now, appetite fits the musts, and out-of-scope entries give a reason. Wrote `items/INIT-LIB-001/brief-review.md` as round 1, verdict pass, empty findings. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: pass

@@ -1,0 +1,9 @@
+Reviewed `context/programme.md` against the context checklist and wrote `context/programme-review.md`.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**F-01 / CTX-J01** — F-01 is an opinion, not a fact. The paper states “The library is too small for the town.” “Too small” is a judgement about size, not a measurable statement of what is. CTX-J02 does not apply: the two facts do not contradict each other.
+
+`prayog check` on the review: pass.
+
+outcome: findings

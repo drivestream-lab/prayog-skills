@@ -1,0 +1,5 @@
+Reviewed `INIT-LIB-001` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+The problem names a **self-service booking app**, which is a solution, not a job. That is **BRF-J02** (must fix, open). Other checklist items hold: measures can be counted, why-now is the February staff leaving, appetite of 6 weeks fits the must expectations, and out-of-scope entries give a reason. Verdict is **send-back**. `prayog check` passed; the run is recorded.
+
+outcome: findings

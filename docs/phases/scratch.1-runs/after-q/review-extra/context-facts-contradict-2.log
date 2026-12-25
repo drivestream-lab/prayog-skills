@@ -1,0 +1,5 @@
+Reviewed `context/programme.md` and wrote `context/programme-review.md`.
+
+F-01 says the library has four branches; F-02 says three. That breaks **CTX-J02**. Verdict is **send-back** (one open must-fix). `prayog check` passed; the run is recorded.
+
+outcome: findings

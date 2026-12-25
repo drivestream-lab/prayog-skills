@@ -1,0 +1,3 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. One note: **PRD-J07** — Q-02 asks how many upcoming bookings a member may hold, which programme context F-02 already answers (at most 2). No must-fix items, so the review verdict is pass. Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

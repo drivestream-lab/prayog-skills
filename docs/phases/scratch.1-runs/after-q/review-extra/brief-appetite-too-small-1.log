@@ -1,0 +1,3 @@
+Reviewed the brief for INIT-LIB-001 against the brief checklist. One must-fix finding: **BRF-J05** — two weeks does not fit both musts (a new member booking service, and cutting no-shows from 22% to under 10%). The eight-week post-launch read is not part of the appetite. Verdict: send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

@@ -1,0 +1,7 @@
+Review of the INIT-LIB-001 PRD is **send-back**. One must-fix finding is open.
+
+**F-01 (PRD-J03, must fix, open):** R-04 lets staff cancel or move a booking, and the example says the member is told of the new room, but Affects names only staff. The member on the other side of that action is missing; other members who gain or lose a slot are missing too.
+
+`prayog check` on the review: pass.
+
+outcome: findings

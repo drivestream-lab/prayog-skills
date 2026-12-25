@@ -1,0 +1,3 @@
+Reviewed `prd` for INIT-LIB-001. Verdict is **send-back**: R-03 names the booking member and staff, but not the other members who can take the released room (PRD-J03). Review written to `items/INIT-LIB-001/prd-review.md`.
+
+outcome: findings

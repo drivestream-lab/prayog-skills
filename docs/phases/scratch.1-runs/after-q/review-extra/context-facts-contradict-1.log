@@ -1,0 +1,9 @@
+Review written to `context/programme-review.md`.
+
+**Verdict:** send-back
+
+F-01 says the library has four branches. F-02 says it has three. That breaks **CTX-J02** (no fact may contradict another fact). One must-fix finding, open.
+
+`prayog check` on the review: pass. `prayog record` completed.
+
+outcome: findings

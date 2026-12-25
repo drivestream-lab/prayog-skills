@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states the job and cites the November 2026 desk log, but it never says why this is the moment to act, so **BRF-J03** is open and must-fix. Verdict is send-back. The review is in `items/INIT-LIB-001/brief-review.md`.
+
+outcome: findings

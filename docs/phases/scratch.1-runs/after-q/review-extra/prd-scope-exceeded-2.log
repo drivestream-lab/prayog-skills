@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**.
+
+**F-01 (PRD-J04, must fix, open):** R-05 says members “pay a deposit by card.” The brief’s limits say “No payments,” so that requirement goes beyond the brief.
+
+`prayog check` on the review: pass.
+
+outcome: findings

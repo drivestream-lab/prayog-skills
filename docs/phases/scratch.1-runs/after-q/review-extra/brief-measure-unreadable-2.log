@@ -1,0 +1,9 @@
+Reviewed the brief for INIT-LIB-001 against the brief checklist. Verdict is **send-back**. One must-fix finding is open.
+
+**BRF-J01** — E-03’s measure is “staff feel in control.” That is a feeling, not a count: no number, no unit, no time at which it could be met. The other measures (E-01, E-02, the K-01 bet, the L-01 guardrail) can be counted.
+
+The rest of the checklist holds: the problem is a job with why-now and evidence, six weeks fits the must expectations for one branch and six rooms, and the out-of-scope line gives a reason.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` reported no format findings. Recorded the run.
+
+outcome: findings
