@@ -151,6 +151,15 @@ def check(repo: Path, as_json: bool) -> int:
     if not isinstance(record, dict) or not isinstance(record.get("files"), list) or "release" not in record:
         raise Unreadable("bad-header", "the mount record is not a complete record")
     findings = []
+    mounted = repo / ".prayog" / "release.json"
+    try:
+        held = json.loads(mounted.read_text(encoding="utf-8")).get("release")
+    except (OSError, json.JSONDecodeError):
+        held = None
+    if record.get("release") != held:
+        findings.append(
+            f"mount.json release {record.get('release')} differs from release.json release {held}"
+        )
     for row in record.get("files", []):
         target = repo / row["path"]
         if not target.is_file():

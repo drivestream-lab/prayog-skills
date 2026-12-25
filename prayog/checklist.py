@@ -39,9 +39,9 @@ def run(kind: str, include_all: bool, as_json: bool) -> int:
         return 2
     except Exception as err:
         if as_json:
-            print(json.dumps({"refused": {"message": str(err)}}))
+            print(json.dumps({"refused": {"code": "bad-format", "message": str(err)}}))
         else:
-            print(f"refused: {err}", file=sys.stderr)
+            print(f"refused: bad-format: {err}", file=sys.stderr)
         return 2
     if as_json:
         print(json.dumps({"attributes": rows}))

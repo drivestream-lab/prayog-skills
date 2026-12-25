@@ -8,7 +8,7 @@ from prayog import checker, checklist, formats, mount, next as next_cmd, record
 VERSION = (formats.ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
-def main(argv: list[str]) -> int:
+def parser_fn() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="prayog", description=f"Prayog {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("check", help="check a paper against its format; reports every finding")
@@ -39,6 +39,11 @@ def main(argv: list[str]) -> int:
     p.set_defaults(run=lambda args: mount.run(
         args.repo, args.role, args.skills_dir, args.dry_run, args.check, args.json,
     ))
+    return parser
+
+
+def main(argv: list[str]) -> int:
+    parser = parser_fn()
     try:
         args = parser.parse_args(argv)
     except SystemExit as err:

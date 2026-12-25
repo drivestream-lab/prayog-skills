@@ -20,6 +20,7 @@ When the answers are in, write the full paper:
 - The outcome and its measure are the brief's, with the same numbers.
 - Each requirement says who can do what, with an example a person could run and call pass or fail.
 - Each requirement names every party it affects, including the one on the other side of the action.
+- Before handing over, compare the affected parties of all requirements that act on the same thing. If one names a party, the others that take or free that same thing name it too.
 - Each requirement traces to an expectation of the brief.
 - No requirement goes beyond the scope and limits the brief set.
 - State what users can do, not how it is built: no repos, services, tables or technologies.
@@ -30,6 +31,6 @@ When the paper is complete, run `prayog check` on it. Fix every finding. Hand ov
 
 If a person's answer holds beyond this item, propose it as a change to the programme context.
 
-End by calling `prayog record` on the paper, with one JSON object on standard input holding skill, model, outcome, must_fix, notes, questions, answered_from_context, seconds, cost and caused_by.
+End by calling `prayog record` on the paper, with one JSON object on standard input holding skill, model, outcome, must_fix, notes, questions, answered_from_context, seconds, cost and caused_by. `must_fix`, `notes`, `questions` and `answered_from_context` are whole numbers. Never estimate seconds or cost: both are null unless the coding tool reports them.
 
 End the run with one line: `outcome:` and one of pass, findings, needs-input, failed.

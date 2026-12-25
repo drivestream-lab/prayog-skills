@@ -65,7 +65,9 @@ def main() -> None:
     meta = runner.prepare(case, out, skill)
     prompt = (out / "PROMPT.txt").read_text(encoding="utf-8")
     log = out.parent / f"{out.name}.log"
+    started = time.time()
     run_agent(out, prompt, model, log, skill)
+    seconds = round(time.time() - started, 3)
     paper = output_of(out, skill)
     if skill == "shape-item":
         result = score_shape(case, paper) if paper else "missed"
@@ -73,7 +75,10 @@ def main() -> None:
         result = score_review(case, paper) if paper else (
             "missed" if "clean" not in case.name else "false-alarm"
         )
-    print(json.dumps({"case": case.stem, "skill": skill, "model": model, "score": result, "output": str(paper)}))
+    print(json.dumps({
+        "case": case.stem, "skill": skill, "model": model, "score": result,
+        "output": str(paper), "seconds": seconds,
+    }))
 
 
 if __name__ == "__main__":

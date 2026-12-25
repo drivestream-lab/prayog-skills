@@ -108,6 +108,10 @@ class CommandList(unittest.TestCase):
             for needle in needles:
                 self.assertNotIn(needle, text, f"{path.name} contains {needle}")
 
+    def test_the_launcher_does_not_write_bytecode(self):
+        text = (ROOT / "bin" / "prayog").read_text(encoding="utf-8")
+        self.assertIn("PYTHONDONTWRITEBYTECODE", text)
+
     def test_the_launcher_runs_check(self):
         result = subprocess.run(
             [str(ROOT / "bin" / "prayog"), "check", str(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")],

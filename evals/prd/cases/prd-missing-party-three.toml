@@ -1,0 +1,19 @@
+id = "prd-missing-party-three"
+attribute = "PRD-J03"
+target = "prd.md"
+fault = "The same party is missing from three requirements."
+quote_has_all = ["R-01", "R-02", "R-03"]
+
+[[edit]]
+old = '''- **Affects:** The member; other members, who see the slot as taken.'''
+new = '''- **Affects:** The member.'''
+
+[[edit]]
+old = '''- **Affects:** The member; other members, who can now book the slot.'''
+new = '''- **Affects:** The member.'''
+
+[[edit]]
+old = '''- **Affects:** The member who booked, who loses the room; other members, who can book it; staff,
+  who no longer release rooms by hand.'''
+new = '''- **Affects:** The member who booked, who loses the room; staff,
+  who no longer release rooms by hand.'''

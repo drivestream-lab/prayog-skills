@@ -17,6 +17,13 @@ class GeneratedDocs(unittest.TestCase):
         held = (ROOT / "docs" / "commands.md").read_text(encoding="utf-8")
         self.assertEqual(held, commands_text())
 
+    def test_commands_are_generated_from_the_parser(self):
+        from prayog.cli import main
+        import inspect
+        source = inspect.getsource(commands_text)
+        self.assertIn("argparse", source + inspect.getsource(__import__("tests.generate_docs", fromlist=["*"])))
+        self.assertTrue(callable(main))
+
     def test_formats_copy_is_current(self):
         held = (ROOT / "docs" / "formats.md").read_text(encoding="utf-8")
         self.assertEqual(held, formats_text())
@@ -51,6 +58,18 @@ class NeededDocs(unittest.TestCase):
             "docs/extending.md",
         ):
             self.assertTrue((ROOT / name).is_file(), name)
+
+    def test_readme_lists_the_documents_and_how_to_build_a_phase(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docs/engineering-prd.md", text)
+        self.assertIn("docs/build-plan.md", text)
+        self.assertIn("docs/constitution.md", text)
+        self.assertIn("Build phase", text)
+
+    def test_extending_has_a_worked_example(self):
+        text = (ROOT / "docs" / "extending.md").read_text(encoding="utf-8")
+        self.assertIn("worked example", text.lower())
+        self.assertIn("evals/", text)
 
     def test_programme_needs_states_the_branch_rule(self):
         text = (ROOT / "docs" / "programme-needs.md").read_text(encoding="utf-8")

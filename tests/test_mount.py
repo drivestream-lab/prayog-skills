@@ -149,6 +149,27 @@ class MountByRole(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("refused", err + out)
 
+    def test_a_wrong_release_in_the_mount_record_fails_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "lib-meta"
+            repo.mkdir()
+            self.assertEqual(run_mount(["mount", str(repo), "--role", "meta"])[0], 0)
+            path = repo / ".prayog" / "mount.json"
+            record = json.loads(path.read_text(encoding="utf-8"))
+            record["release"] = "9.9.9"
+            path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            cwd = Path.cwd()
+            try:
+                os.chdir(repo)
+                code, out, err = run_mount(["mount", "--check"])
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(code, 1)
+            text = out + err
+            self.assertIn("9.9.9", text)
+            self.assertIn("mount.json", text)
+            self.assertIn("release.json", text)
+
     def test_a_missing_mounted_file_fails_check(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "lib-meta"

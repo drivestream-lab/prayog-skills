@@ -1,6 +1,7 @@
-"""Build the generated documents from the command list and the formats."""
+"""Build the generated documents from the command parser and the formats."""
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -8,17 +9,23 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from prayog import formats  # noqa: E402
+from prayog.cli import parser_fn  # noqa: E402
 
-COMMANDS = (
-    ("check", "Is this paper well formed under its format?", "One paper and the papers its header names", "Nothing"),
-    ("checklist", "What must a reviewer judge for this kind of paper?", "One format", "Nothing"),
-    ("next", "What is the one next step for this item or standing paper?", "Paper headers, reviews, records, formats, the programme file", "Nothing"),
-    ("record", "What just happened?", "The paper, and one JSON object on standard input", "One run file, and the item-record file when the paper has a status"),
-    ("mount", "Is the harness in this repo, at which release, and intact?", "A harness release and the target repo", "Harness files and the mount record"),
-)
+
+def _option_names(parser: argparse.ArgumentParser) -> list[str]:
+    names = []
+    for action in parser._actions:
+        if action.option_strings:
+            if action.option_strings == ["-h", "--help"]:
+                continue
+            names.append("/".join(action.option_strings))
+        elif action.dest != "help":
+            names.append(action.dest)
+    return names
 
 
 def commands_text() -> str:
+    parser = parser_fn()
     lines = [
         "# Commands",
         "",
@@ -27,21 +34,20 @@ def commands_text() -> str:
         "Every command exits 0 for pass, 1 for findings and 2 for refused, and takes `--json`.",
         "",
     ]
-    for name, question, reads, writes in COMMANDS:
+    sub = next(action for action in parser._actions if isinstance(action, argparse._SubParsersAction))
+    for name, subparser in sub.choices.items():
+        help_text = next(
+            (choice.help for choice in sub._choices_actions if choice.dest == name),
+            "",
+        )
         lines += [
             f"## `{name}`",
             "",
-            f"- Question: {question}",
-            f"- Reads: {reads}",
-            f"- Writes: {writes}",
+            f"- Does: {help_text}",
+            f"- Arguments: {', '.join(f'`{item}`' for item in _option_names(subparser)) or 'none'}",
             "",
         ]
-    lines += [
-        "The only other options are `checklist --all`, `record --override`, and for `mount`:",
-        "`--role`, `--skills-dir`, `--dry-run`, `--check`.",
-        "",
-    ]
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"
 
 
 def formats_text() -> str:

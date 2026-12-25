@@ -1,0 +1,9 @@
+id = "shape-no-number"
+attribute = "BRF-J01"
+target = "intake.md"
+fault = "An expectation has no number."
+quote_has = "most"
+
+[[edit]]
+old = '''Within 8 weeks, 70% of study room bookings should be made without staff, and the no-show rate should fall from 22% to under 10%.'''
+new = '''Within 8 weeks, most study room bookings should be made without staff, and the no-show rate should fall from 22% to under 10%.'''

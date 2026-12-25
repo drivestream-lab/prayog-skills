@@ -224,7 +224,7 @@ statement = "The PRD states what users can do, not how it is built: no repos, se
 [[attribute]]
 id = "PRD-J03"
 kind = "judgement"
-statement = "Each requirement names every party it affects, including the one on the other side of the action."
+statement = "Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action."
 
 [[attribute]]
 id = "PRD-J04"

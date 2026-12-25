@@ -34,7 +34,22 @@ def paper_kind(root: Path, rel: str) -> str | None:
         if _pattern(fmt["path"]).match(rel):
             return fmt["paper"]
         if fmt.get("home") == "same" and _pattern(fmt["path"]).match(name):
-            return fmt["paper"]
+            folder = str(Path(rel).parent).replace("\\", "/")
+            if folder == ".":
+                continue
+            holds_paper = False
+            for other in _formats(root):
+                if other.get("per") == "paper":
+                    continue
+                pattern = other["path"]
+                parent = str(Path(pattern).parent).replace("\\", "/")
+                if parent in (".", ""):
+                    continue
+                if _pattern(parent).match(folder) or folder == parent:
+                    holds_paper = True
+                    break
+            if holds_paper:
+                return fmt["paper"]
     return None
 
 

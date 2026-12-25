@@ -92,7 +92,10 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "waiting_for_answers": waiting,
         "stopped": stopped,
         "questions": list(questions or []),
-        "override": "record --override" if stopped else None,
+        "override": (
+            f'prayog record {output} --override "<reason>"' if stopped and output else
+            ('prayog record <paper> --override "<reason>"' if stopped else None)
+        ),
     }
 
 
@@ -113,7 +116,10 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts) -> d
     extra = _overrides(root, item, topic, header.get("paper"))
     allowed = _allowed(prog, extra)
     if used >= allowed and written.is_file() and read(written).header.get("verdict") != "pass":
-        return _answer(None, None, about["paper"], [], None, stopped="review_rounds")
+        return _answer(
+            None, None, about["paper"], [],
+            str(written.relative_to(root)), stopped="review_rounds",
+        )
     inputs = steps.inputs_for(about, root, None, paper_path, all_fmts)
     folder = steps.standing_folder(all_fmts)
     if folder and folder not in inputs:
@@ -201,7 +207,10 @@ def decide(root: Path, arg: str) -> dict:
             allowed = _allowed(prog, extra)
             if _open_findings(written):
                 if used >= allowed:
-                    return _answer(None, None, fmt["paper"], [], None, stopped="review_rounds")
+                    return _answer(
+                        None, None, fmt["paper"], [],
+                        steps.paper_path(fmt, item=item), stopped="review_rounds",
+                    )
                 return _offer_writer(fmt, root, item, all_fmts)
             if not written.is_file() or read(written).header.get("verdict") != "pass":
                 return _offer_about(root, path, about, prog, all_fmts)

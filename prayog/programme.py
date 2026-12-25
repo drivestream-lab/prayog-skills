@@ -7,7 +7,6 @@ from pathlib import Path
 from prayog.paper import Unreadable
 
 REQUIRED = ("programme", "release", "roles", "limits")
-ROLE_KEYS = ("sponsor", "product", "tech-lead", "builder", "reviewer", "challenger", "approver")
 
 
 def find_root(start: Path | None = None) -> Path:
@@ -55,22 +54,22 @@ def _independence(roles: dict, path: Path) -> None:
         role = fmt.get("role")
         if role and role not in writer_roles:
             writer_roles.append(role)
-    writers = []
-    for name in writer_roles:
-        people = _people(roles, name)
-        if not people:
-            raise Unreadable("bad-programme-file", f"{path}: roles.{name} has no writer")
-        writers.extend(people)
     about = steps.about_format(all_fmts)
     reviewer_role = about["role"] if about else "reviewer"
     reviewers = _people(roles, reviewer_role)
     approvers = [a for a in _people(roles, "approver") if a != "agent"]
-    if not writers or not reviewers or not approvers:
+    if not writer_roles or not reviewers or not approvers:
         raise Unreadable("bad-programme-file", f"{path}: roles cannot fill writer, reviewer and approver")
-    for writer in writers:
-        for reviewer in reviewers:
-            for approver in approvers:
-                writer_ok = reviewer != writer or (writer == "agent" and reviewer == "agent")
-                if writer_ok and approver != writer:
-                    return
-    raise Unreadable("bad-programme-file", f"{path}: one person is the only writer and the only approver")
+    for name in writer_roles:
+        writers = _people(roles, name)
+        if not writers:
+            raise Unreadable("bad-programme-file", f"{path}: roles.{name} has no writer")
+        found = False
+        for writer in writers:
+            for reviewer in reviewers:
+                for approver in approvers:
+                    writer_ok = reviewer != writer or (writer == "agent" and reviewer == "agent")
+                    if writer_ok and approver != writer:
+                        found = True
+        if not found:
+            raise Unreadable("bad-programme-file", f"{path}: one person is the only writer and the only approver")

@@ -21,7 +21,11 @@ REVIEW = (
     + [HERE / "prd" / "cases" / f"{name}.toml" for name in (
         "prd-asks-known-answer", "prd-brief-risk-dropped", "prd-measure-changed",
         "prd-missing-party", "prd-scope-exceeded", "prd-states-solution",
-        "prd-unconfirmed-as-fact", "prd-untestable-example", "prd-clean",
+        "prd-unconfirmed-as-fact", "prd-untestable-example", "prd-missing-party-three",
+        "prd-clean",
+    )]
+    + [HERE / "context" / "cases" / f"{name}.toml" for name in (
+        "context-opinion-as-fact", "context-facts-contradict", "context-clean",
     )]
 )
 SHAPE = sorted((HERE / "shape" / "cases").glob("*.toml"))

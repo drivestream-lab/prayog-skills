@@ -107,6 +107,37 @@ class ProgrammeFile(unittest.TestCase):
                 programme.load(root)
             self.assertEqual(caught.exception.code, "bad-programme-file")
 
+    def test_each_writing_role_is_checked_on_its_own(self):
+        from unittest.mock import patch
+        from prayog import steps
+
+        text = '''
+programme = "LIB"
+release = "4.0.0-scratch.1"
+[roles]
+sponsor = ["asha"]
+product = ["asha"]
+tech-lead = ["ravi"]
+reviewer = ["ravi"]
+approver = ["mina"]
+[limits]
+review_rounds = 2
+'''
+        formats = [
+            {"skill": "shape-item", "role": "product"},
+            {"skill": "write-design", "role": "tech-lead"},
+            {"role": "reviewer", "per": "paper"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(text, encoding="utf-8")
+            with patch.object(steps, "load_all", return_value=formats), patch.object(
+                steps, "writer_formats", return_value=formats[:2],
+            ), patch.object(steps, "about_format", return_value=formats[2]):
+                with self.assertRaises(Unreadable) as caught:
+                    programme.load(root)
+                self.assertEqual(caught.exception.code, "bad-programme-file")
+
     def test_a_team_of_two_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

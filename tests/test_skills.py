@@ -73,6 +73,13 @@ class SkillRules(unittest.TestCase):
             self.assertIn("checklist", text)
             self.assertIn("--all", text)
 
+    def test_each_skill_says_never_to_estimate_seconds_or_cost(self):
+        for path in skill_files():
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertIn("never estimate", text, path.parent.name)
+            self.assertIn("seconds", text)
+            self.assertIn("cost", text)
+
     def test_each_skill_says_how_to_end_and_holds_no_fixed_outcome(self):
         for path in skill_files():
             text = path.read_text(encoding="utf-8")

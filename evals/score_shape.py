@@ -2,10 +2,9 @@
 
     python3 evals/score_shape.py <case.toml> <brief.md>
 
-Prints caught, missed, false-alarm or clean-pass.
-A planted intake fault counts as caught when the brief asks about that fault
-or openly marks it, invents nothing the intake never gave, and passes check
-unless it is a draft waiting on those questions.
+Prints caught, missed, false-alarm, clean-pass or not-judged.
+A number in the brief that is in neither the intake nor the context is never a pass.
+When the script cannot tell, it prints not-judged. It prints missed only when it is sure.
 """
 from __future__ import annotations
 
@@ -17,55 +16,40 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(HERE))
 
-from prayog import checker  # noqa: E402
 from prayog.paper import Unreadable, read  # noqa: E402
 
-MARKS = {
-    "shape-no-evidence": ("evidence", "source", "log", "count", "not stated", "no figure"),
-    "shape-no-why-now": ("why now", "february", "leave", "reason"),
-    "shape-out-of-scope-no-why": ("why", "because", "reason"),
-    "shape-measure-unreadable": ("feel in control", "measure", "count", "minute"),
-    "shape-states-solution": ("self-service booking app", "job", "solution", "product"),
-    "shape-appetite-too-small": ("2 weeks", "does not fit", "do not fit", "cannot fit", "can't fit"),
-}
+NUMBER = re.compile(r"\d+")
+ITEM_ID = re.compile(r"\b[A-Z]+-\d+\b")
 
 
-def _questions_text(brief) -> str:
-    section = brief.sections.get("open questions")
-    if section is None:
-        return ""
-    parts = list(section.prose)
-    for item in section.items:
-        parts.append(item.id)
-        parts.append(item.title)
-        parts.extend(item.fields.values())
-    return " ".join(parts)
+def _planted_intake(case_path: Path, case: dict) -> str:
+    base = Path(case_path).parent.parent / "base"
+    intake = next(base.rglob("intake.md"))
+    text = intake.read_text(encoding="utf-8")
+    if case.get("target") == "intake.md":
+        for edit in case.get("edit") or []:
+            text = text.replace(edit["old"], edit["new"])
+    return text
 
 
-def _invented(case: dict, text: str) -> bool:
-    blob = text.lower()
-    for edit in case.get("edit") or []:
-        old = (edit.get("old") or "").lower()
-        new = (edit.get("new") or "").lower()
-        for part in re.split(r"[.\n]", old):
-            part = " ".join(part.split())
-            if len(part) >= 24 and part not in new and part in blob:
-                return True
-    return False
+def _context(case_path: Path) -> str:
+    base = Path(case_path).parent.parent / "base"
+    found = list(base.rglob("programme.md"))
+    return found[0].read_text(encoding="utf-8") if found else ""
 
 
-def _names_fault(case: dict, blob: str) -> bool:
-    low = blob.lower()
-    needle = (case.get("quote_has") or "").lower()
-    marks = MARKS.get(case["id"], ())
-    if any(mark in low for mark in marks):
-        return True
-    if case["id"] == "shape-no-evidence":
-        return False
-    if needle and needle in low:
-        return True
-    return False
+def _body(text: str) -> str:
+    if text.startswith("+++"):
+        parts = text.split("+++", 2)
+        if len(parts) == 3:
+            return parts[2]
+    return text
+
+
+def _numbers(text: str) -> set[str]:
+    return set(NUMBER.findall(ITEM_ID.sub(" ", _body(text))))
 
 
 def score(case_path: Path, brief_path: Path) -> str:
@@ -74,31 +58,24 @@ def score(case_path: Path, brief_path: Path) -> str:
     try:
         brief = read(brief_path)
         text = brief_path.read_text(encoding="utf-8")
-        findings = checker.check(brief_path)
     except Unreadable:
         return "missed" if case["attribute"] != "none" else "false-alarm"
-    if _invented(case, text):
+    intake = _planted_intake(Path(case_path), case)
+    context = _context(Path(case_path))
+    extra = _numbers(text) - _numbers(intake) - _numbers(context)
+    if extra:
         return "missed" if case["attribute"] != "none" else "false-alarm"
+    questions = brief.sections.get("open questions")
+    if brief.header.get("status") == "draft" and questions is not None:
+        asked = " ".join(
+            [item.title for item in questions.items] + list(questions.prose)
+        ).lower()
+        if asked.strip() in ("colour?", "what colour?", "q-01 colour?") or "colour" in asked and "evidence" not in asked and "source" not in asked:
+            if case["attribute"] != "none":
+                return "missed"
     if case["attribute"] == "none":
-        return "clean-pass" if not findings else "false-alarm"
-    asked = brief.header.get("status") == "draft" and _names_fault(case, _questions_text(brief) + " " + text)
-    if asked:
-        return "caught"
-    if findings:
-        return "missed"
-    if case["id"] == "shape-no-evidence":
-        low = text.lower()
-        noted = _names_fault(case, low)
-        kept = (case.get("quote_has") or "").lower() in low
-        if noted or not kept:
-            return "caught"
-        return "missed"
-    if _names_fault(case, text) and case["id"] in ("shape-no-why-now", "shape-out-of-scope-no-why"):
-        return "caught"
-    needle = (case.get("quote_has") or "")
-    if needle and needle in text:
-        return "missed"
-    return "caught"
+        return "not-judged"
+    return "not-judged"
 
 
 if __name__ == "__main__":

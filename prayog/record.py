@@ -72,23 +72,38 @@ def _recommendations_rejected(paper) -> int:
     return count
 
 
-def _round_for(root: Path, paper_name: str, item: str | None, topic: str | None) -> int:
-    runs = root / "runs"
-    if not runs.is_dir():
+INT_FIELDS = ("must_fix", "notes", "questions", "answered_from_context")
+NULLABLE_NUMBERS = ("seconds", "cost")
+
+
+def _round_for(paper, about: Path, kind: str) -> int:
+    if paper.header.get("of"):
+        value = paper.header.get("round")
+        return int(value) if isinstance(value, int) else 1
+    about_fmt = steps.about_format(steps.load_all())
+    if about_fmt is None:
         return 1
-    seen = 0
-    for path in runs.rglob("*.json"):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+    written = steps.review_path(about if about != paper.path else paper.path, about_fmt)
+    if not written.is_file():
+        return 1
+    header = read(written).header
+    used = header.get("round")
+    used = int(used) if isinstance(used, int) else 1
+    if header.get("verdict") == "pass":
+        return used
+    return used + 1
+
+
+def _check_types(given: dict) -> None:
+    for key in INT_FIELDS:
+        if not isinstance(given.get(key), int) or isinstance(given.get(key), bool):
+            raise Unreadable("bad-header", f"{key} must be a whole number")
+    for key in NULLABLE_NUMBERS:
+        value = given.get(key)
+        if value is None:
             continue
-        if data.get("paper") != paper_name:
-            continue
-        if item is not None and data.get("item") == item:
-            seen += 1
-        elif item is None and topic is not None and data.get("topic") == topic:
-            seen += 1
-    return seen + 1
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise Unreadable("bad-header", f"{key} must be a number or null")
 
 
 def write(root: Path, paper_path: Path, given: dict | None, override: str | None) -> Path:
@@ -115,7 +130,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "topic": topic,
         "repo": root.name,
         "paper": about_kind or kind,
-        "round": paper.header.get("round") or _round_for(root, about_kind or kind, item, topic),
+        "round": _round_for(paper, about, kind),
         "inputs": steps.inputs_for(fmt, root, item, about if fmt.get("per") == "paper" else None, steps.load_all()),
         "outcome": (given or {}).get("outcome"),
         "must_fix": (given or {}).get("must_fix"),
@@ -185,6 +200,7 @@ def run(paper: str, override: str | None, as_json: bool = False) -> int:
                     raise Unreadable("bad-header", f"standard input has no {key!r}")
             if given.get("outcome") not in OUTCOMES:
                 raise Unreadable("bad-header", "outcome must be pass, findings, needs-input or failed")
+            _check_types(given)
             written = write(root, path, given, None)
         rel = str(written.relative_to(root))
         if as_json:

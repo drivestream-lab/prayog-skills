@@ -160,7 +160,13 @@ def run(out: Path, model: str) -> dict:
             }
         skill = data["skill"]
         steps.append(skill)
+        started = time.time()
         run_agent(out, skill, model, logs / f"{n:02d}-{skill}.log", data.get("output"))
+        kept = out / "rounds" / f"{n:02d}-{skill}"
+        kept.mkdir(parents=True, exist_ok=True)
+        for paper in (out / "items" / ITEM).glob("*.md"):
+            (kept / paper.name).write_text(paper.read_text(encoding="utf-8"), encoding="utf-8")
+        (kept / "seconds.txt").write_text(str(round(time.time() - started, 3)) + "\n", encoding="utf-8")
     return {"ok": False, "reason": "too many steps", "answers": answers, "steps": steps}
 
 

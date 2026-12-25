@@ -37,7 +37,7 @@ Members renew book loans themselves, and fewer loans become overdue. Within 8 we
 - **Example:** A member asks at the desk. Staff renew the loan in under 1 minute, and the member
   sees the new due day.
 - **Expectation:** E-03
-- **Affects:** Staff; the member whose loan is renewed or refused.
+- **Affects:** Staff; the member whose loan is renewed or refused; other members waiting for that book.
 
 ## Risks
 

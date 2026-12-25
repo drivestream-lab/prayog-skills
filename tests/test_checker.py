@@ -257,6 +257,25 @@ class RefusesWhenBlind(unittest.TestCase):
             code, _, _ = self.run_cmd(["check", str(path)])
             self.assertEqual(code, 1)
 
+    def test_an_unexpected_error_is_a_refusal_with_a_code(self):
+        from unittest.mock import patch
+        err = io.StringIO()
+        with patch.object(checker, "check", side_effect=RuntimeError("boom")):
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                code = checker.run("prd.md", False)
+        self.assertEqual(code, 2)
+        self.assertRegex(err.getvalue(), r"refused: [a-z0-9-]+:")
+
+    def test_an_unexpected_checklist_error_is_a_refusal_with_a_code(self):
+        from unittest.mock import patch
+        from prayog import checklist
+        err = io.StringIO()
+        with patch.object(checklist, "attributes", side_effect=RuntimeError("boom")):
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                code = checklist.run("prd", False, False)
+        self.assertEqual(code, 2)
+        self.assertRegex(err.getvalue(), r"refused: [a-z0-9-]+:")
+
     def test_check_json_shape(self):
         base = ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md"
         code, out, _ = self.run_cmd(["check", str(base), "--json"])

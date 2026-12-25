@@ -4,6 +4,7 @@
 
 Prints caught, missed, false-alarm or clean-pass.
 A fault counts as caught when a finding names the case's attribute and its quote contains quote_has.
+When quote_has_all is set, one review must name every listed quote.
 """
 from __future__ import annotations
 
@@ -28,6 +29,18 @@ def score(case_path: Path, review_path: Path) -> str:
     items = findings.items if findings else []
     if case["attribute"] == "none":
         return "clean-pass" if not items else "false-alarm"
+    needed = list(case.get("quote_has_all") or [])
+    if needed:
+        named = set()
+        for item in items:
+            attr = item.fields.get("Attribute", "")
+            quote = item.fields.get("Quote", "")
+            if case["attribute"] not in attr:
+                continue
+            for needle in needed:
+                if needle in quote:
+                    named.add(needle)
+        return "caught" if named == set(needed) else "missed"
     needle = case.get("quote_has", "")
     for item in items:
         attr = item.fields.get("Attribute", "")

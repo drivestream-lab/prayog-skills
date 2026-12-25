@@ -297,9 +297,88 @@ class RecordWrites(unittest.TestCase):
         if rec.exists():
             names = {p.name for p in rec.glob("*.json")}
             self.assertFalse(any("review" in n for n in names))
-        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text())
         self.assertEqual(data["role"], "reviewer")
+        self.assertEqual(data["round"], 1)
         self.assertTrue(any("brief.md" in p for p in data["inputs"]))
+
+    def test_a_second_writer_run_before_any_review_is_still_round_one(self):
+        self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        rounds = [
+            json.loads(path.read_text())["round"]
+            for path in (self.root / "runs").rglob("*.json")
+        ]
+        self.assertEqual(rounds, [1, 1])
+
+    def test_the_fix_after_a_send_back_is_round_two(self):
+        review = self.prd.parent / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Missing party\n- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "- **Quote:** Staff.\n- **Why:** The member is missing.\n- **Status:** open\n",
+            encoding="utf-8",
+        )
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertEqual(data["round"], 2)
+
+    def test_an_approval_carries_the_round_that_passed(self):
+        self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        review = self.prd.parent / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        text = self.prd.read_text(encoding="utf-8").replace(
+            'status = "in-review"', 'status = "approved"',
+        )
+        self.prd.write_text(text, encoding="utf-8")
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(STDIN))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertEqual(data["round"], 1)
+
+    def test_must_fix_as_text_is_refused(self):
+        bad = dict(STDIN)
+        bad["must_fix"] = "0"
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_questions_as_text_is_refused(self):
+        bad = dict(STDIN)
+        bad["questions"] = "none"
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_notes_as_a_sentence_is_refused(self):
+        bad = dict(STDIN)
+        bad["notes"] = "two notes"
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_answered_from_context_as_a_list_is_refused(self):
+        bad = dict(STDIN)
+        bad["answered_from_context"] = ["F-01"]
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+        self.assertEqual(code, 2)
+        self.assertIn("refused", err)
+
+    def test_seconds_and_cost_may_be_null(self):
+        payload = dict(STDIN)
+        payload["seconds"] = None
+        payload["cost"] = None
+        code, err = self.run_record(["record", str(self.prd)], json.dumps(payload))
+        self.assertEqual(code, 0, err)
+        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
+        self.assertIsNone(data["seconds"])
+        self.assertIsNone(data["cost"])
 
 
 if __name__ == "__main__":
