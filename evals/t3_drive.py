@@ -12,6 +12,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+
+import run as runner  # noqa: E402
+from probe import command_v  # noqa: E402
 
 REVIEW = (
     [HERE / "brief" / "cases" / f"{name}.toml" for name in (
@@ -40,6 +44,12 @@ HELD = [
 ]
 
 
+def write_results(work: Path, probe: str, runs: list) -> None:
+    (work / "results.json").write_text(
+        json.dumps({"probe": probe, "runs": runs}, indent=2) + "\n", encoding="utf-8",
+    )
+
+
 def one(case: Path, skill: str, model: str, out: Path) -> dict:
     proc = subprocess.run(
         [sys.executable, str(HERE / "t3_batch.py"), str(case), skill, model, str(out)],
@@ -66,28 +76,47 @@ def main() -> None:
     work.mkdir(parents=True, exist_ok=True)
     jobs = []
     if kind == "review":
-        cases, skill, runs = REVIEW, "review-paper", 5
+        cases, skill, runs_n = REVIEW, "review-paper", 5
+        probe_case = REVIEW[0]
     elif kind == "shape":
-        cases, skill, runs = SHAPE, "shape-item", 5
+        cases, skill, runs_n = SHAPE, "shape-item", 5
+        probe_case = SHAPE[0]
     elif kind == "held":
-        cases, skill, runs = HELD, "review-paper", 1
+        cases, skill, runs_n = HELD, "review-paper", 1
+        probe_case = HELD[0]
     else:
         raise SystemExit(__doc__)
+    probe_dir = work / "_probe"
+    runner.prepare(probe_case, probe_dir, skill)
+    found = command_v(probe_dir, model, work / "probe.log")
+    if found:
+        write_results(work, found, [])
+        raise SystemExit(f"prayog is on the agent's PATH: {found}")
     for case in cases:
-        for n in range(1, runs + 1):
+        for n in range(1, runs_n + 1):
             jobs.append((case, skill, work / f"{case.stem}-{n}"))
     results = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futs = {pool.submit(one, case, skill, model, out): (case, out) for case, skill, out in jobs}
+        futs = [pool.submit(one, case, skill, model, out) for case, skill, out in jobs]
+        stop = False
         for fut in as_completed(futs):
             row = fut.result()
             results.append(row)
             print(json.dumps(row), flush=True)
             if row.get("stop_batch"):
-                pool.shutdown(wait=False, cancel_futures=True)
-                (work / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-                raise SystemExit(2)
-    (work / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+                stop = True
+                break
+        if stop:
+            pool.shutdown(wait=True, cancel_futures=True)
+            results = []
+            for other in futs:
+                if other.cancelled():
+                    continue
+                row = other.result()
+                results.append(row)
+            write_results(work, found, results)
+            raise SystemExit(2)
+    write_results(work, found, results)
 
 
 if __name__ == "__main__":

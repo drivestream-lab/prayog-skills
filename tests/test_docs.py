@@ -72,6 +72,10 @@ class NeededDocs(unittest.TestCase):
         workflow = (ROOT / "workflows" / "prayog-check.yml").read_text(encoding="utf-8")
         self.assertIn(".prayog/bin/prayog mount --check", mounting)
         self.assertIn(".prayog/bin/prayog", workflow)
+        extending = (ROOT / "docs" / "extending.md").read_text(encoding="utf-8")
+        self.assertIn(".prayog/bin/prayog next", extending)
+        self.assertIn(".prayog/bin/prayog record", extending)
+        self.assertNotIn("asks `prayog next`", extending)
 
     def test_readme_lists_the_documents_and_how_to_build_a_phase(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")

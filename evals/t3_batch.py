@@ -7,7 +7,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import stat
 import subprocess
 import sys
 import time
@@ -16,15 +15,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT))
 
 import run as runner  # noqa: E402
+from prayog.paper import Unreadable, read  # noqa: E402
 from score import score as score_review  # noqa: E402
 from score_shape import score as score_shape  # noqa: E402
 
-USAGE = re.compile(
-    r"usage is off|Additional usage|sign[- ]?in|not logged in|billing",
-    re.I,
-)
+USAGE = re.compile(r"Additional usage is off|not logged in|please sign in", re.I)
 
 
 def output_of(folder: Path, skill: str) -> Path | None:
@@ -48,19 +46,18 @@ def usage_error(log: Path) -> bool:
     return bool(USAGE.search(log.read_text(encoding="utf-8", errors="replace")))
 
 
-def stand_in(folder: Path) -> tuple[Path, Path]:
-    mark = folder.parent / f"{folder.name}.plain-prayog"
-    bindir = folder.parent / f"{folder.name}.standin"
-    bindir.mkdir(exist_ok=True)
-    script = bindir / "prayog"
-    script.write_text(
-        "#!/bin/sh\n"
-        f"echo called >> '{mark}'\n"
-        "exit 127\n",
-        encoding="utf-8",
-    )
-    script.chmod(script.stat().st_mode | stat.S_IEXEC)
-    return bindir, mark
+def finished(log: Path) -> bool:
+    if not log.is_file():
+        return False
+    return "outcome:" in log.read_text(encoding="utf-8", errors="replace")
+
+
+def readable(paper: Path) -> bool:
+    try:
+        read(paper)
+        return True
+    except Unreadable:
+        return False
 
 
 def mounted_check(folder: Path, paper: Path) -> dict:
@@ -77,10 +74,8 @@ def mounted_check(folder: Path, paper: Path) -> dict:
     }
 
 
-def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> Path:
-    bindir, mark = stand_in(folder)
+def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> None:
     env = os.environ.copy()
-    env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     with log.open("w") as fh:
         proc = subprocess.Popen(
@@ -99,16 +94,15 @@ def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> P
                 stable = 0
                 last = snap
             if proc.poll() is not None:
-                return mark
+                return
             if stable >= 6 and output_of(folder, skill) is not None:
                 proc.terminate()
                 try:
                     proc.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-                return mark
+                return
         proc.kill()
-    return mark
 
 
 def main() -> None:
@@ -117,25 +111,23 @@ def main() -> None:
     prompt = (out / "PROMPT.txt").read_text(encoding="utf-8")
     log = out.parent / f"{out.name}.log"
     started = time.time()
-    mark = run_agent(out, prompt, model, log, skill)
+    run_agent(out, prompt, model, log, skill)
     seconds = round(time.time() - started, 3)
     paper = output_of(out, skill)
     row = {
         "case": case.stem, "skill": skill, "model": model,
         "output": str(paper), "seconds": seconds,
-        "plain_prayog": mark.is_file(),
     }
     stop = usage_error(log)
     if stop:
         row["stop_batch"] = True
-    if paper is None:
+    cut_off = paper is None or not readable(paper) or not finished(log)
+    if cut_off:
         row["score"] = "not-run"
         row["log"] = last_line(log)
         print(json.dumps(row))
         raise SystemExit(2 if stop else 0)
-    if mark.is_file():
-        row["score"] = "skill-fault"
-    elif skill == "shape-item":
+    if skill == "shape-item":
         row["score"] = score_shape(case, paper)
     else:
         row["score"] = score_review(case, paper)

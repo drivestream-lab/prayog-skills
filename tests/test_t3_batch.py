@@ -1,4 +1,4 @@
-"""The T3 runner scores a run that never happened as not-run, and proves which command ran."""
+"""The T3 runner scores a run that never happened as not-run, and probes the agent's shell."""
 import json
 import os
 import stat
@@ -13,7 +13,23 @@ BATCH = ROOT / "evals" / "t3_batch.py"
 DRIVE = ROOT / "evals" / "t3_drive.py"
 CHAIN = ROOT / "evals" / "chain.py"
 CASE = ROOT / "evals/prd/cases/prd-clean.toml"
+SHAPE = ROOT / "evals/shape/cases/shape-clean.toml"
 BILLING = "Additional usage is off for your team"
+
+STANDIN = r'''#!/bin/sh
+prompt=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --model) shift 2 ;;
+    -p|--trust|--force) shift ;;
+    *) prompt="$1"; shift ;;
+  esac
+done
+if printf '%s' "$prompt" | grep -q "command -v prayog"; then
+  printf '%s\n' "${PROBE_PRAYOG-}"
+  exit 0
+fi
+'''
 
 
 def write_exec(path: Path, body: str) -> None:
@@ -22,23 +38,23 @@ def write_exec(path: Path, body: str) -> None:
 
 
 class T3Batch(unittest.TestCase):
-    def run_batch(self, agent_body: str) -> tuple[subprocess.CompletedProcess, Path]:
+    def run_batch(self, agent_tail: str, case: Path = CASE, skill: str = "review-paper"):
         tmp = Path(tempfile.mkdtemp())
         bindir = tmp / "bin"
         bindir.mkdir()
-        write_exec(bindir / "cursor-agent", agent_body)
+        write_exec(bindir / "cursor-agent", STANDIN + agent_tail)
         out = tmp / "run"
         env = os.environ.copy()
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
         proc = subprocess.run(
-            [sys.executable, str(BATCH), str(CASE), "review-paper", "stand-in", str(out)],
+            [sys.executable, str(BATCH), str(case), skill, "stand-in", str(out)],
             cwd=ROOT, capture_output=True, text=True, env=env,
         )
         return proc, out
 
     def test_a_billing_stop_is_not_run_and_stops_the_batch(self):
         proc, out = self.run_batch(
-            "#!/bin/sh\necho 'Additional usage is off for your team'\nexit 1\n"
+            "echo 'Additional usage is off for your team'\nexit 1\n"
         )
         self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         row = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -46,9 +62,9 @@ class T3Batch(unittest.TestCase):
         self.assertIn(BILLING, row.get("log", ""))
         self.assertTrue(row.get("stop_batch"))
 
-    def test_a_plain_prayog_call_is_a_skill_fault(self):
+    def test_assigning_in_the_log_does_not_stop_the_batch(self):
         proc, out = self.run_batch(
-            "#!/bin/sh\nprayog check items/INIT-LIB-001/prd.md >/dev/null 2>&1 || true\n"
+            "echo 'assigning a room to a member'\n"
             "mkdir -p items/INIT-LIB-001\n"
             "cat > items/INIT-LIB-001/prd-review.md <<'EOF'\n"
             "+++\n"
@@ -62,14 +78,24 @@ class T3Batch(unittest.TestCase):
             "\n"
             "## Findings\n"
             "EOF\n"
+            "echo 'outcome: pass'\n"
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        row = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertNotEqual(row["score"], "not-run", row)
+        self.assertFalse(row.get("stop_batch"))
+
+    def test_a_cut_off_paper_is_not_run(self):
+        proc, out = self.run_batch(
+            "mkdir -p items/INIT-LIB-001\n"
+            "printf '%s\\n' '+++' 'paper = \"brief\"' > items/INIT-LIB-001/brief.md\n",
+            case=SHAPE, skill="shape-item",
         )
         row = json.loads(proc.stdout.strip().splitlines()[-1])
-        self.assertTrue(row.get("plain_prayog"), row)
-        self.assertEqual(row["score"], "skill-fault")
+        self.assertEqual(row["score"], "not-run", row)
 
     def test_mounted_check_is_stored_after_the_run(self):
         proc, out = self.run_batch(
-            "#!/bin/sh\n"
             "mkdir -p items/INIT-LIB-001\n"
             "cat > items/INIT-LIB-001/prd-review.md <<'EOF'\n"
             "+++\n"
@@ -85,26 +111,59 @@ class T3Batch(unittest.TestCase):
             "\n"
             "## Findings\n"
             "EOF\n"
+            "echo 'outcome: pass'\n"
         )
         row = json.loads(proc.stdout.strip().splitlines()[-1])
         self.assertIn("check", row)
         self.assertNotEqual(row["check"]["exit"], 0, row)
         self.assertTrue(row["check"]["findings"], row)
         self.assertTrue((out / ".prayog" / "mount.json").is_file())
+        self.assertNotIn("plain_prayog", row)
 
     def test_the_runners_do_not_put_the_command_on_path(self):
         batch = BATCH.read_text(encoding="utf-8")
         chain = CHAIN.read_text(encoding="utf-8")
         self.assertNotRegex(batch, r'PATH.*=.*\.prayog')
         self.assertNotRegex(chain, r'PATH.*=.*\.prayog')
-        self.assertNotIn('str(folder / ".prayog" / "bin")', batch)
-        self.assertNotIn('str(cwd / ".prayog" / "bin")', chain)
+        self.assertNotIn("stand_in", batch)
+        self.assertNotIn("plain_prayog", batch)
 
 
-class DriveStops(unittest.TestCase):
-    def test_drive_stops_when_the_batch_says_so(self):
-        text = DRIVE.read_text(encoding="utf-8")
-        self.assertIn("stop_batch", text)
+class DriveAndProbe(unittest.TestCase):
+    def run_drive(self, agent_tail: str, probe: str = "") -> tuple[subprocess.CompletedProcess, Path]:
+        tmp = Path(tempfile.mkdtemp())
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        write_exec(bindir / "cursor-agent", STANDIN + agent_tail)
+        work = tmp / "work"
+        env = os.environ.copy()
+        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
+        env["PROBE_PRAYOG"] = probe
+        proc = subprocess.run(
+            [sys.executable, str(DRIVE), str(work), "stand-in", "shape"],
+            cwd=ROOT, capture_output=True, text=True, env=env,
+        )
+        return proc, work
+
+    def test_the_probe_stops_the_batch_when_prayog_is_on_path(self):
+        proc, work = self.run_drive("echo unused\n", probe="/tmp/old/prayog")
+        self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("/tmp/old/prayog", proc.stdout + proc.stderr)
+        held = json.loads((work / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(held["probe"], "/tmp/old/prayog")
+
+    def test_drive_stops_on_usage_and_keeps_every_started_run(self):
+        proc, work = self.run_drive(
+            "echo 'Additional usage is off for your team'\nexit 1\n"
+        )
+        self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        held = json.loads((work / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(held.get("probe"), "")
+        runs = held["runs"]
+        self.assertGreaterEqual(len(runs), 1)
+        started = [p for p in work.iterdir() if p.is_dir() and p.name != "_probe"]
+        self.assertEqual(len(runs), len(started), (len(runs), [p.name for p in started]))
+        self.assertTrue(all(row.get("score") == "not-run" for row in runs), runs)
 
 
 if __name__ == "__main__":

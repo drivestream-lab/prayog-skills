@@ -8,7 +8,7 @@ To add an attribute:
 
 To add a format, add the format file, a clean base, and a case for every attribute.
 
-To add a skill, add `skills/<name>/SKILL.md`. The skill asks `prayog next`, holds judgement only, and ends with `prayog record`. It never names a path, an attribute id, a server or `gh`. A change to a skill or a format also changes `evals/`.
+To add a skill, add `skills/<name>/SKILL.md`. The skill asks `.prayog/bin/prayog next`, holds judgement only, and ends with `.prayog/bin/prayog record`. It never names the path of a paper, an attribute id, a server or `gh`. The one path it may hold is `.prayog/bin/prayog`. A change to a skill or a format also changes `evals/`.
 
 ## Worked example
 

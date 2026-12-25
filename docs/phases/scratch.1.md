@@ -86,6 +86,8 @@ The check of `98c56c73` and of `1cceae79` asked for U-01 to U-07 and V-01 to V-0
 
 **V-01. Which `prayog` the agents ran.** The after-T primary batch was started from this repo with `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-t/review-primary grok-4.7-high review`. A prepared folder was mounted with `evals/run.py` at `/tmp/v01-probe`. `cursor-agent -p --trust --force --model grok-4.7-high` was then asked to run `command -v prayog` in that folder. It printed `/tmp/t3-smoke-missing/.prayog/bin/prayog`. The agent's `PATH` held `/tmp/t3-smoke-missing/.prayog/bin` and `/tmp/t3-smoke-prd-clean/.prayog/bin`, and did not hold `/tmp/v01-probe/.prayog/bin`. Those leftover launchers are dated 25 December 2026, 07:24 and 07:20. Their `checker.py` has no unknown-header-key rule. Run from `/tmp`, that leftover `prayog check` on the kept `brief-clean-1` review printed `pass: no findings from the command's checks`. The same review, checked with this branch's command, reports `id` and `status`. The leftover copies under `/tmp/t3-scratch1/review-47/` also lack the unknown-key rule. The agents called the plain name `prayog` and found an older command on `PATH`. The runner had put each run's `.prayog/bin` first on `PATH`, and the agent's shell did not keep that.
 
+The check of `f20d20db` closed U-01 to U-07 and V-01 to V-03, then asked for W-01 to W-05 before the next agent tests. Tests were written first. Then: `brief-no-how-often` quotes `booked rooms sit empty`; `brief-no-why-now` quotes `releasing rooms by hand`; a test plants every judgement case that is not held back and fails if a quote key is gone from the paper the reviewer quotes, and it lists `prd-brief-risk-dropped` as the case whose quote comes from the brief, and the shape cases as quotes from the brief the skill writes. Leftover `/tmp/t3-*` folders are deleted before the shape batch. Before a batch, `evals/probe.py` asks the agent's shell for `command -v prayog`; a path stops the batch and is stored in `results.json`. The stand-in `prayog` and its test are gone. The usage check matches only `Additional usage is off`, `not logged in` and `please sign in`. A cut-off paper is `not-run`. `t3_drive.py` stops on that usage message and writes every started run. `chain.py` has the same probe and usage stop, stores the mounted `check` after each written paper, and fills `prd_status`, which must be `approved`. `docs/extending.md` now says a skill asks `.prayog/bin/prayog next` and ends with `.prayog/bin/prayog record`. Agent tests were not started on this push. The reviewer asked to check the push, and to start shape-item while that check runs.
+
 ## Tests
 
 T1: `python3 -m unittest discover -s tests -t . -v`
@@ -316,6 +318,8 @@ OK
 
 The same command also printed usage text from tests that call a command with `-h`, git's message from the missing-base check, and `pass` from papers the PR check ran. That text is not a failure.
 
+After W-01 to W-05, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 219 tests in 43.227s` and `OK`. The W tests were run first and failed as intended: 12 tests, 10 failures, 1 error. After the fixes they passed. Python 3.11, 3.12 and 3.13 were not run on this machine.
+
 T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new case on this push is `brief-no-how-often`.
 
 T3 used Cursor unattended: `cursor-agent -p --trust --force`. The primary model was `grok-4.7-high`. The extra pass used `cursor-grok-4.6-high`. Each run was a fresh session. The prompt named the skill. `run.json` was written beside the agent folder, not inside it. `cursor-agent` often wrote the paper and then did not exit; the runner scored when the output file was stable and then stopped the process. The session that built and tuned the skills did not run T3.
@@ -442,14 +446,14 @@ Agent Skills validator, step 1.11, was run again after the round 1 skill edits. 
 
 ## Not run
 
-T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test.
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test. After the W fixes, no agent test has been run on this push. Shape-item starts after this push. The chain, review-paper and the held-back cases wait until the reviewer has read the 40 briefs.
 
 ## Exit
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 213 tests OK |
-| 1.A2 | Awaiting the reviewer's reading | The later review-paper and shape-item sets do not count. Agent tests were not run on this push |
+| 1.A1 | Met | Suite output above: 219 tests OK after the W fixes |
+| 1.A2 | Awaiting the reviewer's reading | The later review-paper and shape-item sets do not count. Shape-item starts after this push. 1.A2 stays open |
 | 1.A3 | Not met | Run 2 of the earlier chain stopped at the round limit with three must-fix findings open. The chain was not run again on this push |
 | 1.A4 | Not met yet | Person walks peela |
 | 1.A5 | Not met yet | Person walks peela |

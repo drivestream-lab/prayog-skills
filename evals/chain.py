@@ -17,6 +17,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT))
+
+from prayog.paper import read  # noqa: E402
+from probe import command_v  # noqa: E402
+from t3_batch import mounted_check, usage_error  # noqa: E402
+
 ITEM = "INIT-LIB-001"
 INTAKE = (HERE / "shape" / "base" / "items" / ITEM / "intake.md").read_text(encoding="utf-8")
 CONTEXT = (HERE / "shape" / "base" / "context" / "programme.md").read_text(encoding="utf-8")
@@ -133,40 +140,74 @@ def run(out: Path, model: str) -> dict:
     prepare(out)
     answers = []
     steps = []
+    checks = []
     logs = out.parent / f"{out.name}.logs"
     logs.mkdir(exist_ok=True)
+    found = command_v(out, model, logs / "probe.log")
+    if found:
+        return {
+            "ok": False, "reason": f"prayog is on the agent's PATH: {found}",
+            "probe": found, "answers": answers, "steps": steps, "checks": checks,
+            "prd_status": None,
+        }
     for n in range(20):
         nxt = prayog(out, "next", ITEM, "--json")
         if nxt.returncode != 0:
-            return {"ok": False, "reason": nxt.stderr or nxt.stdout, "answers": answers, "steps": steps}
+            return {
+                "ok": False, "reason": nxt.stderr or nxt.stdout, "probe": found,
+                "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+            }
         data = json.loads(nxt.stdout)
         if data.get("waiting_for_answers"):
             paper = out / data["output"]
             answers.extend(fill_answers(paper))
             continue
         if data.get("stopped"):
-            return {"ok": False, "reason": data["stopped"], "answers": answers, "steps": steps}
+            return {
+                "ok": False, "reason": data["stopped"], "probe": found,
+                "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+            }
         if not data.get("skill"):
             prd = out / "items" / ITEM / "prd.md"
             check = prayog(out, "check", str(prd)) if prd.is_file() else None
             runs = list((out / "runs").rglob("*.json"))
+            status = None
+            if prd.is_file():
+                status = read(prd).header.get("status")
             return {
-                "ok": bool(prd.is_file() and check and check.returncode == 0),
+                "ok": bool(
+                    prd.is_file() and check and check.returncode == 0 and status == "approved"
+                ),
+                "probe": found,
                 "answers": answers,
                 "steps": steps,
+                "checks": checks,
                 "runs": len(runs),
-                "prd_status": None,
+                "prd_status": status,
             }
         skill = data["skill"]
         steps.append(skill)
         started = time.time()
-        run_agent(out, skill, model, logs / f"{n:02d}-{skill}.log", data.get("output"))
+        log = logs / f"{n:02d}-{skill}.log"
+        run_agent(out, skill, model, log, data.get("output"))
+        if usage_error(log):
+            return {
+                "ok": False, "reason": "usage or sign-in error", "probe": found,
+                "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+                "stop_batch": True,
+            }
+        written = out / data["output"] if data.get("output") else None
+        if written and written.is_file():
+            checks.append({"step": skill, "paper": data["output"], "check": mounted_check(out, written)})
         kept = out / "rounds" / f"{n:02d}-{skill}"
         kept.mkdir(parents=True, exist_ok=True)
         for paper in (out / "items" / ITEM).glob("*.md"):
             (kept / paper.name).write_text(paper.read_text(encoding="utf-8"), encoding="utf-8")
         (kept / "seconds.txt").write_text(str(round(time.time() - started, 3)) + "\n", encoding="utf-8")
-    return {"ok": False, "reason": "too many steps", "answers": answers, "steps": steps}
+    return {
+        "ok": False, "reason": "too many steps", "probe": found,
+        "answers": answers, "steps": steps, "checks": checks, "prd_status": None,
+    }
 
 
 if __name__ == "__main__":
