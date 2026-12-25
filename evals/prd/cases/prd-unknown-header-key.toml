@@ -1,0 +1,11 @@
+id = "prd-unknown-header-key"
+attribute = "PRD-G01"
+target = "prd.md"
+fault = "The header carries a key the format does not define."
+
+[[edit]]
+old = '''author = "Product manager"
+'''
+new = '''author = "Product manager"
+zzz = "nonsense"
+'''

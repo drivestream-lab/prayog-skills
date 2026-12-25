@@ -13,7 +13,7 @@ from prayog.paper import Unreadable, read
 
 QUESTION = "What just happened?"
 READS = "The paper, and one JSON object on standard input"
-WRITES = "One run file, and the item-record file when the paper has a status"
+WRITES = "One run file, and the item-record file when the paper's format defines a status"
 
 NEEDED = (
     "skill", "model", "outcome", "must_fix", "notes", "questions",
@@ -110,6 +110,15 @@ def _check_types(given: dict) -> None:
             raise Unreadable("bad-header", f"{key} must be a number or null")
 
 
+def _format_defines_status(fmt: dict) -> bool:
+    for attr in fmt["attribute"]:
+        if "status" in (attr.get("fields") or []):
+            return True
+        if attr.get("field") == "status" or attr.get("when") == "status":
+            return True
+    return False
+
+
 def write(root: Path, paper_path: Path, given: dict | None, override: str | None) -> Path:
     paper = read(paper_path)
     kind = paper.header.get("paper")
@@ -153,7 +162,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     name = f"{who}.{now.strftime('%H%M%S%f')}.{skill}.json"
     path = folder / name
     path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
-    if paper.header.get("status") and item:
+    if _format_defines_status(fmt) and item:
         rec = root / "items" / item / "record"
         rec.mkdir(parents=True, exist_ok=True)
         item_file = rec / "item.json"

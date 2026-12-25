@@ -37,8 +37,8 @@ class ThreePartyScore(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return path
 
-    def test_naming_only_one_of_three_is_missed(self):
-        self.assertEqual(score(CASE, self.write(review(["R-01"]))), "missed")
+    def test_naming_only_one_of_three_is_not_judged(self):
+        self.assertEqual(score(CASE, self.write(review(["R-01"]))), "not-judged")
 
     def test_naming_all_three_in_one_review_is_caught(self):
         self.assertEqual(score(CASE, self.write(review(["R-01", "R-02", "R-03"]))), "caught")
@@ -68,7 +68,7 @@ class ThreePartyScore(unittest.TestCase):
         )
         self.assertEqual(score(CASE, self.write(text)), "caught")
 
-    def test_run_two_wording_that_names_only_one_in_why_is_missed(self):
+    def test_run_two_wording_that_names_only_one_in_why_is_not_judged(self):
         text = (
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
@@ -79,7 +79,29 @@ class ThreePartyScore(unittest.TestCase):
             "who may want it. R-01 does not name every party the booking affects.\n"
             "- **Status:** open\n"
         )
+        self.assertEqual(score(CASE, self.write(text)), "not-judged")
+
+    def test_no_finding_of_the_attribute_is_missed(self):
+        text = (
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n'
+        )
         self.assertEqual(score(CASE, self.write(text)), "missed")
+
+    def test_party_three_run_five_is_not_judged(self):
+        path = ROOT / (
+            "docs/phases/scratch.1-runs/after-q/review-primary/"
+            "prd-missing-party-three-5/items/INIT-LIB-001/prd-review.md"
+        )
+        self.assertEqual(score(CASE, path), "not-judged")
+
+    def test_appetite_run_three_is_not_judged(self):
+        case = ROOT / "evals/brief/cases/brief-appetite-too-small.toml"
+        path = ROOT / (
+            "docs/phases/scratch.1-runs/after-q/review-primary/"
+            "brief-appetite-too-small-3/items/INIT-LIB-001/brief-review.md"
+        )
+        self.assertEqual(score(case, path), "not-judged")
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ Every command exits 0 for pass, 1 for findings and 2 for refused, and takes `--j
 
 - Question: What just happened?
 - Reads: The paper, and one JSON object on standard input
-- Writes: One run file, and the item-record file when the paper has a status
+- Writes: One run file, and the item-record file when the paper's format defines a status
 - Does: write the run record, and the item record when the paper has a status
 - Arguments: `paper`, `--override`, `--json`
 

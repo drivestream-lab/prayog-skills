@@ -645,6 +645,24 @@ class ReviewFindings(unittest.TestCase):
                 review.write_text(review.read_text().replace(line, "", 1))
                 self.assertIn("REV-G01", self.codes(review))
 
+    def test_unknown_header_keys_are_each_a_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            planted = plant.plant(ROOT / "evals/review/cases/review-unknown-header-key.toml", Path(tmp) / "w")
+            review = planted.parent / "prd-review.md"
+            findings = checker.check(review)
+            details = " ".join(f.detail for f in findings)
+            self.assertEqual({f.code for f in findings}, {"REV-G01"})
+            self.assertIn("'status'", details)
+            self.assertIn("'id'", details)
+            self.assertEqual(len(findings), 2)
+
+    def test_a_prd_unknown_header_key_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = plant.plant(ROOT / "evals/prd/cases/prd-unknown-header-key.toml", Path(tmp) / "w")
+            findings = checker.check(path)
+            self.assertEqual({f.code for f in findings}, {"PRD-G01"})
+            self.assertTrue(any("zzz" in f.detail for f in findings))
+
     def test_the_appetite_case_keeps_the_central_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = plant.plant(ROOT / "evals/brief/cases/brief-appetite-too-small.toml", Path(tmp) / "w")
@@ -652,6 +670,15 @@ class ReviewFindings(unittest.TestCase):
             self.assertIn("Central branch", text)
             self.assertNotIn("every branch", text)
             self.assertNotIn("all four branches", text)
+            self.assertEqual(self.codes(path), set())
+
+    def test_brief_states_solution_keeps_the_desk_log(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = plant.plant(ROOT / "evals/brief/cases/brief-states-solution.toml", Path(tmp) / "w")
+            text = path.read_text()
+            self.assertIn("self-service booking app", text)
+            self.assertIn("22% of booked rooms sit empty", text)
+            self.assertIn("desk log, November 2026", text)
             self.assertEqual(self.codes(path), set())
 
 

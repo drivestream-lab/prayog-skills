@@ -78,6 +78,11 @@ class SkillRules(unittest.TestCase):
         self.assertIn("every round", text)
         self.assertNotIn("first round", text)
 
+    def test_review_paper_tests_the_same_line_against_every_other_item(self):
+        text = (SKILLS / "review-paper" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("every other item", text)
+        self.assertIn("same checklist line", text)
+
     def test_each_skill_says_never_to_estimate_seconds_or_cost(self):
         for path in skill_files():
             text = path.read_text(encoding="utf-8").lower()

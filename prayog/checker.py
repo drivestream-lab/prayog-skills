@@ -95,8 +95,29 @@ def _other(paper: Paper, target: str) -> tuple[dict, Section | None]:
     return ofmt, _section(other, ofmt, key)
 
 
+def _defined_header_keys(fmt: dict) -> set[str]:
+    keys: set[str] = set()
+    for attr in fmt["attribute"]:
+        if attr.get("rule") == "header-field":
+            keys.update(attr.get("fields") or [])
+        if attr.get("rule") == "header-vocab" and attr.get("field"):
+            keys.add(attr["field"])
+        if attr.get("when"):
+            keys.add(attr["when"])
+        target = attr.get("target")
+        if target:
+            keys.add(str(target).partition(":")[0])
+    return keys
+
+
 def header_field(paper, fmt, a):
-    return [("header", f"{f!r} is missing or empty") for f in a["fields"] if not paper.header.get(f)]
+    missing = [("header", f"{f!r} is missing or empty") for f in a["fields"] if not paper.header.get(f)]
+    extra = [
+        ("header", f"{key!r} is not a header key this format defines")
+        for key in paper.header
+        if key not in _defined_header_keys(fmt)
+    ]
+    return missing + extra
 
 
 def header_vocab(paper, fmt, a):

@@ -310,6 +310,23 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(data["round"], 1)
         self.assertTrue(any("brief.md" in p for p in data["inputs"]))
 
+    def test_a_review_with_a_status_still_writes_no_item_record_file(self):
+        review = self.prd.parent / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\nstatus = "complete"\n'
+            'id = "INIT-LIB-001"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        payload = dict(STDIN)
+        payload["skill"] = "review-paper"
+        code, err = self.run_record(["record", str(review)], json.dumps(payload))
+        self.assertEqual(code, 0, err)
+        rec = self.root / "items" / "INIT-LIB-001" / "record"
+        if rec.exists():
+            names = {p.name for p in rec.glob("*.json")}
+            self.assertFalse(any("review" in n for n in names))
+
     def test_a_second_writer_run_before_any_review_is_still_round_one(self):
         self.run_record(["record", str(self.prd)], json.dumps(STDIN))
         self.run_record(["record", str(self.prd)], json.dumps(STDIN))
