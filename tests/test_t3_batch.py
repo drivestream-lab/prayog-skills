@@ -94,6 +94,39 @@ class T3Batch(unittest.TestCase):
         row = json.loads(proc.stdout.strip().splitlines()[-1])
         self.assertEqual(row["score"], "not-run", row)
 
+    def test_mounted_check_runs_when_the_out_dir_is_relative(self):
+        tmp = Path(tempfile.mkdtemp())
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        write_exec(
+            bindir / "cursor-agent",
+            STANDIN
+            + "mkdir -p items/INIT-LIB-001\n"
+            + "cat > items/INIT-LIB-001/prd-review.md <<'EOF'\n"
+            + "+++\n"
+            + "paper = \"review\"\n"
+            + "format = 1\n"
+            + "of = \"prd\"\n"
+            + "round = 1\n"
+            + "verdict = \"pass\"\n"
+            + "reviewer = \"stand-in\"\n"
+            + "+++\n"
+            + "\n"
+            + "## Findings\n"
+            + "EOF\n"
+            + "echo 'outcome: pass'\n",
+        )
+        env = os.environ.copy()
+        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
+        proc = subprocess.run(
+            [sys.executable, str(BATCH), str(CASE), "review-paper", "stand-in", "run"],
+            cwd=tmp, capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        row = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertIn("check", row)
+        self.assertNotEqual(row["score"], "failed", row)
+
     def test_mounted_check_is_stored_after_the_run(self):
         proc, out = self.run_batch(
             "mkdir -p items/INIT-LIB-001\n"

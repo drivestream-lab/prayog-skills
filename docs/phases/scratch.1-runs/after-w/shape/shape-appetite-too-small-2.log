@@ -1,0 +1,15 @@
+The sponsor said this item is worth 2 weeks and that it needs a new booking service for the Central branch. A new service in two weeks does not fit the must expectations: 70% of study room bookings made without staff, the no-show rate under 10%, and staff still able to cancel or move a booking in under a minute. The 8 weeks used to read those measures after launch are not part of the appetite.
+
+I did not invent a longer appetite or cut the musts. I wrote a draft brief with one open question for the Head of library services and left the rest of the paper until that answer comes back.
+
+**Q-01** How should the appetite and the must expectations be brought into line?
+- Owner: Head of library services
+- (a) Raise the time this item is worth so a new booking service can meet the must expectations, and name that time.
+- (b) Keep 2 weeks and cut the must expectations to what 2 weeks can deliver, naming which musts stay.
+- (c) Keep 2 weeks and the must expectations, and drop the new booking service if the musts can be met another way.
+- (d) Stop this item.
+- Recommendation: (a)
+
+`prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I read those inputs and `prayog checklist brief --all`. `prayog check` on the waiting draft reported five missing-section findings; a draft that is waiting for answers need not pass check. I recorded the run as needs-input. `prayog next` now reports that the brief is waiting for answers on Q-01.
+
+outcome: needs-input

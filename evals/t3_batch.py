@@ -61,6 +61,8 @@ def readable(paper: Path) -> bool:
 
 
 def mounted_check(folder: Path, paper: Path) -> dict:
+    folder = folder.resolve()
+    paper = paper.resolve()
     cmd = folder / ".prayog" / "bin" / "prayog"
     proc = subprocess.run(
         [str(cmd), "check", str(paper)],
@@ -106,7 +108,7 @@ def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> N
 
 
 def main() -> None:
-    case, skill, model, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4])
+    case, skill, model, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4]).resolve()
     runner.prepare(case, out, skill)
     prompt = (out / "PROMPT.txt").read_text(encoding="utf-8")
     log = out.parent / f"{out.name}.log"

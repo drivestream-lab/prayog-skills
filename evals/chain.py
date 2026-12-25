@@ -33,6 +33,7 @@ QHEAD = re.compile(r"^### (Q-\d+)\b")
 
 
 def prayog(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    cwd = cwd.resolve()
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     return subprocess.run(
@@ -213,4 +214,4 @@ def run(out: Path, model: str) -> dict:
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    print(json.dumps(run(Path(sys.argv[1]), sys.argv[2]), indent=2))
+    print(json.dumps(run(Path(sys.argv[1]).resolve(), sys.argv[2]), indent=2))

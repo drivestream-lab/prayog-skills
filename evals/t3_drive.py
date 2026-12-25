@@ -70,7 +70,7 @@ def one(case: Path, skill: str, model: str, out: Path) -> dict:
 
 
 def main() -> None:
-    work = Path(sys.argv[1])
+    work = Path(sys.argv[1]).resolve()
     model = sys.argv[2]
     kind = sys.argv[3]
     work.mkdir(parents=True, exist_ok=True)

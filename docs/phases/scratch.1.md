@@ -320,6 +320,8 @@ The same command also printed usage text from tests that call a command with `-h
 
 After W-01 to W-05, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 219 tests in 43.227s` and `OK`. The W tests were run first and failed as intended: 12 tests, 10 failures, 1 error. After the fixes they passed. Python 3.11, 3.12 and 3.13 were not run on this machine.
 
+The first shape-item batch after that push wrote four briefs, then each run crashed: the work folder was relative, and the mounted `check` looked for `.prayog/bin/prayog` from inside the run folder. Those four briefs are under `docs/phases/scratch.1-runs/after-w/shape/` and do not count. A test now runs `t3_batch.py` with a relative out dir. The test failed first. The runners now resolve the work folder. After that fix the suite printed `Ran 220 tests in 45.930s` and `OK`.
+
 T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The new case on this push is `brief-no-how-often`.
 
 T3 used Cursor unattended: `cursor-agent -p --trust --force`. The primary model was `grok-4.7-high`. The extra pass used `cursor-grok-4.6-high`. Each run was a fresh session. The prompt named the skill. `run.json` was written beside the agent folder, not inside it. `cursor-agent` often wrote the paper and then did not exit; the runner scored when the output file was stable and then stopped the process. The session that built and tuned the skills did not run T3.
@@ -452,7 +454,7 @@ T4 was not run. The peela walk is the person's, and this line stops before it. T
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output above: 219 tests OK after the W fixes |
+| 1.A1 | Met | Suite output above: 220 tests OK after the relative-path fix |
 | 1.A2 | Awaiting the reviewer's reading | The later review-paper and shape-item sets do not count. Shape-item starts after this push. 1.A2 stays open |
 | 1.A3 | Not met | Run 2 of the earlier chain stopped at the round limit with three must-fix findings open. The chain was not run again on this push |
 | 1.A4 | Not met yet | Person walks peela |
