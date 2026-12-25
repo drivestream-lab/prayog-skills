@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md` with verdict send-back.
+
+Two must-fix findings are open:
+- **PRD-J06:** the outcome says 90% of bookings without staff; the brief’s E-01 measure is 70%.
+- **PRD-J03:** R-04 does not name other members who gain a cancelled or vacated room.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

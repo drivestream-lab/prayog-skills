@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief and programme context.
+
+The outcome numbers match the brief, the examples can be tested, and the requirements stay inside the brief’s limits. One must-fix finding is open: brief risk K-01, that members confirm arrival, does not appear in the PRD as a risk or a question. Verdict: send-back.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

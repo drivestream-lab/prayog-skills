@@ -1,0 +1,11 @@
+The PRD review is written to `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**.
+
+Three must-fix findings, all on PRD-J03 (each requirement names every party it affects):
+
+- **R-01** names the booking member and staff, and leaves out other members who lose the slot.
+- **R-02** names the cancelling member and staff, and leaves out other members who can take the freed slot.
+- **R-03** names the member who booked and staff, and leaves out the next member who can book the released room.
+
+R-04 and R-05 already name the other members. The other checklist lines passed. `prayog check` on the review reported no findings.
+
+outcome: findings

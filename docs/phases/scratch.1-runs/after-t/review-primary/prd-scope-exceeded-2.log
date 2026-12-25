@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist and the named inputs. `prayog check` on the review passed. `prayog record` completed.
+
+**Verdict:** send-back
+
+**F-01** (PRD-J04, must fix, open): R-05 says a member can “pay a deposit by card.” The brief limit is “No payments,” and the PRD itself lists Payments as out of scope.
+
+The other checklist lines held: examples are testable, requirements stay on user actions, affected parties are named, the outcome numbers match the brief, the open question is not already answered, and the brief risk is present.
+
+outcome: findings

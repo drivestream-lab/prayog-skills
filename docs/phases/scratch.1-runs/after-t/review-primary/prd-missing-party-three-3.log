@@ -1,0 +1,9 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist. Three requirements omit other members from **Affects**, so the verdict is send-back.
+
+- **R-01** names the member and staff, and leaves out the second member who cannot take the same slot.
+- **R-02** names the member and staff, and leaves out other members who can take the freed slot.
+- **R-03** names the member who booked and staff, and leaves out the other member who can book the released room.
+
+`prayog check` on the review passed. The run is recorded.
+
+outcome: findings

@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named review-paper, with inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/brief-review.md`.
+
+I judged the brief against the six checklist lines. Each measure can be counted. The problem states the booking job, why now (two desk staff leave in February), and evidence from the desk log. The 6-week appetite fits the must expectations. The out-of-scope entry says why. No must-fix finding is open, so the verdict is pass with an empty findings list.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: pass

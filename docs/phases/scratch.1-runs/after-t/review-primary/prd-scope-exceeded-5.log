@@ -1,0 +1,10 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief and programme context that `prayog next` named. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings on the review, and `prayog record` completed.
+
+The verdict is **send-back**. Two must-fix findings are open:
+
+- **PRD-J04:** R-05 lets a member pay a deposit by card. The brief limit is “No payments,” so that requirement goes beyond the brief.
+- **PRD-J03:** R-05 names the member and other members, but not the party on the other side of that deposit.
+
+The brief’s outcome numbers, the brief’s risk, and the other requirements sit inside the brief’s scope and limits.
+
+outcome: findings

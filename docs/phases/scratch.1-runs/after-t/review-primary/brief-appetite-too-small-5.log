@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The appetite of 2 weeks does not fit the must expectations: a new member booking service at Central, and a no-show rate falling from 22% to under 10%. That is one must-fix finding (`BRF-J05`), so the verdict is send-back. `prayog check` passed on the review, and the run was recorded.
+
+outcome: findings

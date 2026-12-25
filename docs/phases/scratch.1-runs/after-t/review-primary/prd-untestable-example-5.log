@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist. `prayog check` on the review reported no findings. `prayog record` completed.
+
+R-05’s example cannot be tested: “A member with 2 upcoming bookings finds that booking feels fair.” A person cannot run that and say pass or fail. The other examples name actions and results a person can check. Verdict is send-back.
+
+The review is at `items/INIT-LIB-001/prd-review.md`.
+
+outcome: findings

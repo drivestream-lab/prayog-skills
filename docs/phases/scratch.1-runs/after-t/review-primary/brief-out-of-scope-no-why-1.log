@@ -1,0 +1,7 @@
+The brief was reviewed against the brief checklist. `prayog next` named `items/INIT-LIB-001/brief.md` and `context/` as inputs, and `items/INIT-LIB-001/brief-review.md` as the output.
+
+The problem states a job, gives evidence, and says why now. The measures can be counted, and the 6-week appetite fits the must expectations. The out-of-scope entry does not say why those items are left out, which fails BRF-J06. That is a must-fix finding, so the verdict is send-back.
+
+`prayog check` on the review printed: `pass: no findings from the command's checks`. `prayog record` was then run on the review.
+
+outcome: findings

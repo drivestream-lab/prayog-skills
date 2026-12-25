@@ -1,0 +1,3 @@
+Reviewed `context/programme.md` against the context checklist. Fact F-01, “The library is too small for the town,” is an opinion, so it fails CTX-J01. The review is in `context/programme-review.md` with verdict send-back. `prayog check` reported no findings on the review.
+
+outcome: findings

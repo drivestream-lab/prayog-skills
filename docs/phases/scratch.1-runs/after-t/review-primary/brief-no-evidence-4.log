@@ -1,0 +1,13 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. `prayog next` named that paper, `context/`, and the output `items/INIT-LIB-001/brief-review.md`.
+
+The problem states a job, says why now (two desk staff leave in February), and the out-of-scope entry gives a reason. The measures can be counted, and the 6-week appetite can fit the must expectations for Central branch and its 6 rooms.
+
+**Must fix, open — BRF-J04.** The problem gives no evidence:
+
+> Members find booking a study room annoying. Staff spend desk time on bookings and on releasing rooms by hand. Two desk staff leave in February.
+
+Those claims have no source, count, or observation. Verdict: **send-back**.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` was run on the review.
+
+outcome: findings

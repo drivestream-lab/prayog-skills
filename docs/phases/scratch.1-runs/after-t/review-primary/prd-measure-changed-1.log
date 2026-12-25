@@ -1,0 +1,9 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**. Two must-fix findings are open, both on PRD-J06: the outcome and its measure must be the brief’s, with the same numbers.
+
+**F-01** The outcome says 90% of study room bookings are made without staff. The brief’s E-01 measure is 70%.
+
+**F-02** The outcome states the booking-share and no-show measures and leaves out the brief’s E-03 measure: a staff member can cancel or move any booking in under 1 minute.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` was run on the review.
+
+outcome: findings

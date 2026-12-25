@@ -1,0 +1,7 @@
+The brief for INIT-LIB-001 fails BRF-J02. The Problem section opens with “We need a self-service booking app for study rooms,” which names a solution. The job is that members cannot book a study room without desk staff, and that booked rooms sit empty after a no-show.
+
+The other judgement lines hold: the measures can be counted, the problem says why now and cites the November 2026 desk log, the 6-week appetite fits the must expectations for one branch and six rooms, and the out-of-scope entry says why.
+
+`prayog check` on `items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

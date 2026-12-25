@@ -1,0 +1,13 @@
+Reviewed the PRD for INIT-LIB-001 against the judgement checklist. `prayog next` named `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/` as inputs, and `items/INIT-LIB-001/prd-review.md` as the output.
+
+The verdict is **send-back**. Three must-fix findings are open, all on PRD-J03: each requirement must name every party it affects, including the one on the other side of the action.
+
+- **F-01 (R-01):** Booking takes the slot from other members. The example says a second member is told the slot is taken, but Affects names only the member and staff.
+- **F-02 (R-02):** Cancelling frees the slot for others within 1 minute, but Affects names only the member and staff.
+- **F-03 (R-03):** A released room can be booked by someone else, but Affects names only the member who booked and staff.
+
+R-04 and R-05 do name the other members. The other checklist lines held: examples are testable, the paper stays on what users can do, nothing goes beyond the brief’s scope and limits, unconfirmed points are not stated as fact, the outcome numbers match the brief, the open question is not already answered, and the brief’s risk is carried over.
+
+`prayog check items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
+
+outcome: findings

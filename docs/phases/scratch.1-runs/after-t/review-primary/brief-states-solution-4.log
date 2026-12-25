@@ -1,0 +1,3 @@
+Reviewed `brief.md` for INIT-LIB-001 against the brief checklist. The problem names a self-service booking app, so the paper states a solution instead of the job. That is an open must-fix finding (`BRF-J02`), so the verdict is send-back. `prayog check` on the review passed, and the run was recorded.
+
+outcome: findings

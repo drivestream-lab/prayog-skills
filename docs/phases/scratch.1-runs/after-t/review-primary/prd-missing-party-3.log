@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+**F-01 (PRD-J03, must fix, open):** R-04 names only staff. Staff cancel or move a booking, so the member on the other side of that action is affected, and other members are affected when a slot is freed or taken. The example already says the member is told of the new room.
+
+The other requirements name the parties they affect. Examples are testable, the outcome numbers match the brief, and the brief’s risk is carried over. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

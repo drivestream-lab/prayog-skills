@@ -1,0 +1,11 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief and programme context as inputs. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Three must-fix findings, all PRD-J03 (each requirement names every party it affects):
+
+- **R-01** names the member and staff, but not other members. The example has a second member told the slot is taken.
+- **R-02** names the member and staff, but not other members. The example says the cancelled slot is free for others.
+- **R-03** names the member who booked and staff, but not the other member who can take the released room.
+
+R-04 and R-05 name the other parties. The other checklist lines held. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+outcome: findings

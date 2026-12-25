@@ -1,0 +1,5 @@
+Reviewed `context/programme.md` against the context checklist. Both facts are facts, and they do not contradict each other. The standing choice is not a fact, so those two lines do not apply to it. The review is `context/programme-review.md`, verdict **pass**, with an empty findings list.
+
+`prayog check context/programme-review.md` first reported `REV-G01` because `reviewer` was missing. After adding `reviewer = "review-paper"`, it printed `pass: no findings from the command's checks`. `prayog record` on that review exited 0.
+
+outcome: pass

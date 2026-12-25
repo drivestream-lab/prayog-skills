@@ -1,0 +1,8 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Round 1, verdict **send-back**. `prayog check` passed. Two open must-fix findings:
+
+- **F-01 PRD-J04:** R-05 requires a member to pay a deposit by card. The brief limit is “No payments,” and the PRD itself lists Payments as out of scope.
+- **F-02 PRD-J03:** R-05 names the member and other members, but not the party on the other side of that deposit.
+
+Wrote `items/INIT-LIB-001/prd-review.md` and recorded the run.
+
+outcome: findings

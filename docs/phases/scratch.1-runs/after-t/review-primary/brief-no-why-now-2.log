@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem names the job and cites the desk log, but it never says why this work should start now. That is one open must-fix finding (`BRF-J03`), so the verdict is send-back.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

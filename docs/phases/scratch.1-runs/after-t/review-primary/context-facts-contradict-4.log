@@ -1,0 +1,9 @@
+Reviewed `context/programme.md` against the context checklist.
+
+**CTX-J02** fails. F-01 says the library has four branches, and F-02 says it has three. Those two facts cannot both be true, so the review is **send-back** with one open must-fix finding.
+
+CTX-J01 holds: both items are stated as facts, not opinions or wishes.
+
+`prayog check context/programme-review.md` printed `pass: no findings from the command's checks`. `prayog record` on the review completed with exit 0.
+
+outcome: findings

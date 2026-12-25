@@ -1,0 +1,10 @@
+The programme paper is a clean context paper. Both facts are stated as facts with sources, and they do not contradict each other.
+
+- **F-01** “The library has four branches” is a sourced fact, not an opinion or a wish.
+- **F-02** “A member may hold at most 2 upcoming room bookings” is a sourced fact, not an opinion or a wish.
+- **C-01** is a standing choice, so the fact checklist lines do not apply to it.
+- F-01 and F-02 do not contradict each other.
+
+The review is in `context/programme-review.md` with verdict **pass** and an empty findings list. `prayog check` on the review reported no findings. `prayog record` completed.
+
+outcome: pass

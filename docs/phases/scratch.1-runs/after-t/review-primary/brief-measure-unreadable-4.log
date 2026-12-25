@@ -1,0 +1,9 @@
+The brief was reviewed against the six judgement lines. Five lines hold. One must-fix finding is open, so the verdict is send-back.
+
+**BRF-J01** fails on E-03. The measure is “staff feel in control.” That names a feeling and gives no count, scale, or source, so it cannot be counted. The other measures can: member booking share, no-show rate, cancellation rate, and arrival confirmation.
+
+The problem states the job (bookings only through staff, empty rooms, desk time) and not a solution. It says why now (two desk staff leave in February) and gives evidence (desk log, November 2026). Six weeks fits the two must expectations for a Central-only first release. The out-of-scope entry says why.
+
+The review is in `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` was run.
+
+outcome: findings

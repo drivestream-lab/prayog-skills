@@ -1,0 +1,3 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist. The brief’s self-booking measure is 70%; the outcome states 90%. That is an open must-fix finding (PRD-J06), so the verdict is send-back. `prayog check` on the review passed.
+
+outcome: findings

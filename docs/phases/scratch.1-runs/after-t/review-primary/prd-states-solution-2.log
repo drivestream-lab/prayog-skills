@@ -1,0 +1,15 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist. The command check on the review passed.
+
+**Verdict: send-back**
+
+One must-fix finding is open:
+
+- **PRD-J02** — R-01 says: “The booking service keeps each hold in a Redis table.” That names a service, a table, and Redis. It describes how a hold is stored, not what a member can do.
+
+The other checklist lines held. Each example can be run and judged pass or fail. Other requirements stay on what people can do. Parties on both sides of each action are named. Requirements stay inside the brief’s Central-only scope, 1- or 2-hour bookings, 7-day window, and no payments. Unconfirmed points sit as the arrival-confirm risk or the missed-booking question. The outcome keeps the brief’s 8 weeks, 70%, 22%, and under 10%. The open question is not already answered by the brief or the programme context. The brief’s arrival-confirm risk is in the PRD.
+
+R-04 says the member is told by email. That is a way a person is told, so it is not a finding.
+
+`prayog check` on the review printed: `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: findings

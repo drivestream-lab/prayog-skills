@@ -1,0 +1,7 @@
+The PRD for INIT-LIB-001 was reviewed against the checklist. `prayog next` named `prd.md`, `brief.md`, and `context/` as inputs, and `prd-review.md` as the output.
+
+One must-fix finding is open. The Outcome states as fact: "Members have already agreed that a 15-minute wait is acceptable." Neither the brief nor the programme context confirms that agreement. The brief lists members confirming arrival as a bet. Under PRD-J05, that unconfirmed claim belongs as a risk or an open question.
+
+The other checklist lines held: examples are testable, requirements stay on what users can do, parties are named, scope matches the brief, outcome numbers match the brief, the open question is not already answered, and the brief's risk is carried. Verdict is send-back. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+outcome: findings

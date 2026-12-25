@@ -1,0 +1,12 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+**Verdict:** send-back
+
+**Must fix (open):**
+- **BRF-J05** — Appetite does not fit the must expectations. Quote: `Time: 2 weeks`. The musts ask for a new booking service so members can book study rooms themselves at Central, and for the no-show rate to fall from 22% to under 10%. Two weeks does not fit that work.
+
+The other checklist lines passed: measures can be counted, the problem states a job and not a solution, it says why now and gives evidence, and the out-of-scope entry says why.
+
+`prayog check` on the review printed: `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

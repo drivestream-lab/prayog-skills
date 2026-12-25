@@ -1,0 +1,11 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. `prayog next` named `items/INIT-LIB-001/brief.md` and `context/` as inputs, and `items/INIT-LIB-001/brief-review.md` as the output. The review is round 1, verdict **send-back**.
+
+**F-01** — Attribute `BRF-J04` — must fix, open  
+Quote: “Members find booking a study room annoying. Staff spend desk time on bookings and on releasing rooms by hand. Two desk staff leave in February.”  
+Why: those claims name no source. Programme context records branch count, a booking limit, and whole-hour bookings, and does not support them.
+
+The other checklist lines passed: the measures can be counted, the problem states a job and why now, the 6-week appetite fits the must expectations, and the out-of-scope entry says why.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` on the review completed with exit 0.
+
+outcome: findings
