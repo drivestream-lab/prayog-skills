@@ -51,4 +51,5 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 045 | [A header key the format does not define is a finding](045-unknown-header-key.md) |
 | 046 | [A skill calls the command by its mounted path](046-how-a-skill-reaches-the-command.md) |
 | 047 | [The command counts findings and questions](047-the-command-counts.md) |
-| 048 | [When a PRD is complete](048-a-complete-prd.md) |
+| 048 | [When a PRD is complete](048-a-complete-prd.md). Extended by 049, which replaces its word limit |
+| 049 | [The attributes of a well written PRD, and size as a signal](049-attributes-of-a-prd.md) |

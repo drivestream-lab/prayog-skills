@@ -351,25 +351,49 @@ The brief's sections, attributes, size limit, path and place in the flow are in 
 
 ### The PRD and the review
 
-**When a PRD is complete (PF-10).** A PRD is complete when nobody downstream has to make a product decision. Every point where the product must decide how it behaves is either decided in the paper, or named in it as a risk or an open question with an owner. Complete does not mean that everything is known. It means there is no silent gap. What turns up later comes back as a question against one requirement, or becomes a follow-up item.
+**A well written PRD (PF-10).** One test decides it: can the next person design, build and test from this PRD without making a product decision alone? Every point where the product must decide how it behaves is decided in the paper, or named in it as a risk or an open question with an owner. That is not the same as knowing everything. It means there is no silent gap, and what turns up later comes back as a question against one requirement or becomes a follow-up item.
 
-| A PRD must hold | Because this reader cannot work without it |
-| --- | --- |
-| The outcome with the brief's own numbers, and for each measure the record it is counted from | The sponsor confirming it, and whoever closes the item measuring it |
-| Requirements that together are enough to reach each target | The sponsor: a target no requirement serves is a wish |
-| For each requirement: who, what they can do, an example a person can call pass or fail, and what happens otherwise | The spec writer, who writes acceptance cases without guessing, and the tester |
-| Every decision a user would notice: the states a thing can be in and who moves it, who may see what, what is kept and for how long | The tech lead finding the repos and contracts, and the builder, who must never decide what a user experiences |
-| Every limit of the brief, kept | The sponsor and the reviewer |
-| What is not known, as a risk with its kind or a question with an owner | Every later lane, which then knows the gap is known |
+The test is met through these attributes. The list says what each one is and who needs it. The format file says how each is checked, and is the only place that does.
+
+| # | Attribute | Who needs it |
+| --- | --- | --- |
+| 1 | Traceable: every requirement serves an expectation, and every expectation is served or put out of scope with why | Sponsor |
+| 2 | Sufficient: the requirements together reach each target, and each target names what makes its number move | Sponsor |
+| 3 | Bounded: every limit of the brief is kept, and nothing goes beyond its scope | Sponsor |
+| 4 | Testable: each requirement has an example a person can call pass or fail | Spec writer, tester |
+| 5 | Decided when it goes wrong: each requirement says what happens otherwise | Spec writer, builder |
+| 6 | No silent decision a user would notice: the states a thing can be in and who moves it, who may see what, what is kept and for how long | Tech lead, builder |
+| 7 | Consistent: no requirement contradicts another, the programme context, or another approved PRD | Everyone |
+| 8 | The whole journey: every step from a person's first action to the outcome, for everyone it affects | Tech lead, tester |
+| 9 | Honest: nothing unconfirmed is stated as fact, and every unknown is named with its kind or its owner | Everyone |
+| 10 | Measurable: each outcome says what record it is counted from | Whoever closes the item |
+| 11 | About what, not how: no repos, services, tables or technologies | Tech lead |
+| 12 | One meaning per term | Everyone |
+| 13 | Says what can give when the appetite runs out | Whoever plans the work |
+| 14 | Each fact once: a reader finds an answer in one place | Everyone |
+
+These add to what the formats already check, and nothing is taken away. Every attribute of the brief stays, with its appetite of time and cost, its expectations marked must or may flex, its limits and guardrails and its risks, and so does every attribute of the PRD. One changes its weight and none is removed: the PRD's size, as said below.
+
+Attributes 12, 13 and 14, and whether states need a section of their own, are not yet in the format. They are decided from the PRDs that the rounds of plan step 1.13 produce.
 
 | A PRD must not hold | It belongs to |
 | --- | --- |
 | Repos, services, tables, technologies, contracts between services | The impact, design and contract papers of the solution lane |
 | How the work is split, ordered or estimated | The specs and the plan |
 | The exact wording of a screen or message, unless the sponsor decided it | The spec |
+| A number only the code can give, such as a response time budget | A risk of kind `code`, settled in a later lane |
 | The history of how each decision was reached, or a copy of itself in another form | Nowhere. The answers stay in Open questions, and git holds the history |
+| A default nobody chose, for what happens on an error or how long data is kept | Nowhere. It is asked, or named as a risk |
 
-`Otherwise` is the field that carries most of this. The reviewer reads it as a spec writer would, against a fixed list of situations: the condition is not met, the person is not allowed, it is done twice or by two people at once, something it depends on is not there, it is undone. Each is decided, does not apply, or is named as a risk. Which attributes check this is in the format, and nowhere else (decision 048).
+**Where each fact comes from.** Every fact in a PRD has one of three sources: the brief and the context, the sponsor through a question with options, or nobody yet, in which case it is a named risk. The writer sorts every gap into one of the three and never fills one quietly.
+
+**How the writer works.** It walks the journey from the first action to the outcome. At each step it asks what moves the target, what can go wrong, what changes state, and who sees it. Before it asks a person anything it goes through a fixed list of areas, the attributes above, and marks each as clear, partial or missing. Questions come only from what is partial or missing. They are asked in one round, the costliest first, aiming for five or fewer and never hiding one to stay under five.
+
+**How the reviewer works.** It reads the paper first as the person who must build from it, and notes every place it would have to guess. Only then does it go through the checklist. A checklist alone finds what the list names: in the first rounds of scratch.1 the reviewer caught every planted fault and passed three weak PRDs, one of which lets a member confirm arrival until 10:15 and releases the room at 10:15. A place where the reader must guess is a finding under the attribute it belongs to.
+
+`Otherwise` carries attribute 5. The reviewer reads it against a fixed list of situations: the condition is not met, the person is not allowed, it is done twice or by two people at once, something it depends on is not there, it is undone. Each is decided, does not apply, or is named as a risk.
+
+**Size is a signal for a PRD, not a gate.** Completeness comes first. `check` prints the word count of every paper. The PRD's format keeps a number, and its format has no `max-words` rule, so no PRD is refused or sent back for its length alone. Above the number the reviewer says whether the length is content or repetition, and repetition is a finding under attribute 14. The real fault was never length: 28% of the rc.9.2 PRD of peela was a manifest repeating the paper (decisions 048 and 049).
 
 The PRD's sections, attributes, size limit, path and place in the flow are in `formats/prd.toml`. A draft PRD need not pass `check`. A writer that must ask first leaves a draft holding its header and Open questions, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
 
@@ -494,7 +518,7 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 | `ref-resolves` | Ids in a field exist in a section of another paper |
 | `ref-covers` | Every item of another paper’s section is referred to, or named in a given section |
 | `min-items` | A section that is present has at least a number of entries. If the section is absent the rule does not fire: whether it must be present is `section-required`'s business |
-| `max-words` | The paper is within its size limit. Words are counted in the body after the `+++` header, split on white space. The header is not counted |
+| `max-words` | The paper is within its size limit. Words are counted in the body after the `+++` header, split on white space. The header is not counted. A format that has no attribute with this rule has no gate on size: its `max_words` is then the number above which the reviewer explains the length. `check` prints the count either way, and `--json` gives `words` and `max_words` |
 | `field-count` | A field holds between a least and a most number of lettered entries |
 | `field-when` | A field is present whenever another field has a given value. The other field is a header field, or a field of the same item |
 

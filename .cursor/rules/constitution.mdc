@@ -53,7 +53,8 @@ write the conflict in the phase's evidence file. Do not work around it.
     ship.
 
 ## Size
-20. A skill is at most 120 lines. A format's paper has a word limit.
+20. A skill is at most 120 lines. A format's paper has a word count: a limit
+    the command enforces, or a signal the reviewer must answer.
 21. Prefer deleting to adding. Do not add an option, a field or a layer that no
     requirement asks for.
 
