@@ -48,3 +48,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 042 | [A section the format does not define is refused](042-unknown-section-refused.md) |
 | 043 | [What happens after a review, and what an override buys](043-after-a-review.md) |
 | 044 | [A skill is one file, and has no `skill.yaml`](044-no-skill-yaml.md) |
+| 045 | [A header key the format does not define is a finding](045-unknown-header-key.md) |
