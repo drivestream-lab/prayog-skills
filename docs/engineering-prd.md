@@ -456,7 +456,7 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 
 | Rule type | Checks |
 | --- | --- |
-| `header-field` | Named header fields are present |
+| `header-field` | Named header fields are present, and the header holds no key the format does not define. A key is defined when any rule of the format names it. Each extra key is one finding of this rule's attribute, so a review that carries a `status` or an `id` is reported (decision 045) |
 | `header-vocab` | A header field holds one of the listed values |
 | `section-required` | Named sections exist and are not empty. A section the rule does not name is optional |
 | `item-id` | Item ids match the section’s pattern and are not repeated |
@@ -750,7 +750,7 @@ Outcome O-8 is computed from the records alone: questions put to a person and ov
 
 **After a passing review.** `next` offers the paper's writer once more, and the only change is `status = "approved"` in the header. Nothing new is needed for this: the paper is still not approved, so by its format keys its own step is still the next one (FL-09), and the writer is the one who sets the status (6.1). A context file is different because its format's skill is `none`: after a pass `next` offers nothing, and the person who proposed the change sets the status. Whoever later changes an approved context file deletes its old review in the same PR, so the file is never beside a review of an earlier text.
 
-**What `record` is given.** `prayog record <paper>` reads one JSON object on standard input with the fields only the skill can know: `skill`, `model`, `outcome`, `must_fix`, `notes`, `questions`, `answered_from_context`, `seconds`, `cost`, `caused_by`. Standard input is not an option, so the list of options stays as it is. `record` itself fills `at`, `release`, `actor` from git, `role` and `inputs` from the formats, `item`, `repo`, `paper`, `round`, `recommendations_rejected` from the paper, and `environment`, which is 1 until scratch.6. A skill never writes a record file. For a paper written about another, `record` follows `of` to that paper and takes the item or the topic from it. For a review, a challenge or a standing paper it writes only the run record: the item record lists the papers of an item that have a status.
+**What `record` is given.** `prayog record <paper>` reads one JSON object on standard input with the fields only the skill can know: `skill`, `model`, `outcome`, `must_fix`, `notes`, `questions`, `answered_from_context`, `seconds`, `cost`, `caused_by`. Standard input is not an option, so the list of options stays as it is. `record` itself fills `at`, `release`, `actor` from git, `role` and `inputs` from the formats, `item`, `repo`, `paper`, `round`, `recommendations_rejected` from the paper, and `environment`, which is 1 until scratch.6. A skill never writes a record file. For a paper written about another, `record` follows `of` to that paper and takes the item or the topic from it. For a review, a challenge or a standing paper it writes only the run record: the item record lists the papers of an item that have a status. `record` decides this from the format and never from the paper in front of it: it writes an item-record file only when the paper's format defines `status` and the paper belongs to an item. A status that an agent added to a review therefore creates no item-record file.
 
 **What `check` and `checklist` print with `--json`.** `check`: `{"findings": [{"code", "kind", "where", "detail", "statement"}]}`, or on a refusal `{"refused": {"code", "message"}}`. `checklist`: `{"attributes": [{"code", "kind", "must_fix", "statement"}]}`.
 
@@ -982,6 +982,7 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 | Q-12 | The home of the rule "add the new form of a contract first, remove the old one in a later wave", and whether `wave` refuses a wave that breaks it | scratch.4 |
 | Q-13 | Whether one task is one PR | scratch.4 |
 | Q-14 | The shape of a planted case for a code change and for a journey, where such cases live, and how `score.py` scores them | scratch.4 |
+| Q-26 | Where the step of a skill that writes no paper is declared: build-task, review-change, verify-wave and unblock-item have no format to carry their flow keys. It will be data under `formats/` or in the wave record, never a file beside the skill (decision 044) | scratch.4 |
 | Q-20 | The sections and attributes of the release and close formats. To include: the guardrails of the brief as what the release watches, each bet with what real use showed, and in the close paper a trace from every requirement to its merged PRs, computed by the command | scratch.5 |
 | Q-21 | What `next` does when an item outgrows its appetite, designed together with the three sizes of Q-01 | scratch.5 |
 | Q-24 | Kinds of item beyond an initiative: a fix, an incident, a breached guardrail coming back from production, a retirement. Designed with the three sizes of Q-01 | scratch.5 |
