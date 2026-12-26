@@ -18,3 +18,7 @@ For approval: a separate approve step or command, against reusing the writer's s
 ## Evidence
 
 The phase 1 build showed each gap when the chain was run: a writer sent back had no review to read; a paper that passed review stayed `in-review` with no step that set it approved; an override on the brief also reopened the PRD's rounds. Reusing the writer's step follows from the format keys alone (FL-09) and adds no command or key. An override per paper keeps the count of human attention (O-8) honest. The chain cannot finish without a sponsor's answer, and a scripted one keeps the run free of hand edits.
+
+## Changed 26 December 2026
+
+After a passing review the writer also adds the rule each note suggests, before it sets the status. See decision 051.
