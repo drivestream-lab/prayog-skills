@@ -30,7 +30,11 @@ On an upgrade, mount the new release, then change `release` in `prayog.toml` to 
 
 ## `--skills-dir` for each coding tool
 
-This phase mounted with the default `.claude/skills`. Cursor unattended runs (`cursor-agent`) found and used the skills in that folder. Claude Code was not tried. A person's interactive Cursor session was not tried. Mounting with another `--skills-dir` was tested by the suite, and was not tried with a coding tool. A programme on another folder passes `--skills-dir`.
+This phase mounted with the default `.claude/skills`. Cursor unattended runs (`cursor-agent`) found and used the skills in that folder. Claude Code was not tried. Mounting with another `--skills-dir` was tested by the suite, and was not tried with a coding tool. A programme on another folder passes `--skills-dir`.
+
+## Cursor
+
+Open the mounted repo itself as the folder. After mounting, or after switching branch, reload the window. Allow third-party skills in the settings. To start a skill for an item, ask `.prayog/bin/prayog next <id>` and run the skill it names.
 
 ## The first item
 

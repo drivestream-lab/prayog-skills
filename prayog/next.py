@@ -233,6 +233,14 @@ def decide(root: Path, arg: str) -> dict:
             return _offer_writer(fmt, root, item, all_fmts)
         if status != "approved":
             return _offer_writer(fmt, root, item, all_fmts)
+    for fmt in writers:
+        start = fmt.get("starts_from")
+        if not start:
+            continue
+        path = root / steps.paper_path(fmt, item=item)
+        started = root / steps.fill(start, id=item)
+        if path.parent.is_dir() and not path.is_file() and not started.is_file():
+            raise Unreadable("no-file", f"{steps.fill(start, id=item)} is not there")
     return _answer(None, None, None, [], None)
 
 

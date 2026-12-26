@@ -20,7 +20,7 @@ NEEDED = (
     "answered_from_context", "seconds", "cost", "caused_by",
 )
 OUTCOMES = ("pass", "findings", "needs-input", "failed")
-LETTER = re.compile(r"\(([a-z])\)", re.I)
+LETTER = re.compile(r"(?:\(([a-z])\)|(?:^|[\s:])([a-z])(?:\.|$|\s|,))", re.I)
 
 
 def _actor(root: Path) -> str:
@@ -59,7 +59,9 @@ def _item_and_topic(paper, root: Path) -> tuple[str | None, str | None, Path]:
 
 def _letter(text: str) -> str | None:
     match = LETTER.search(text or "")
-    return match.group(1).lower() if match else None
+    if not match:
+        return None
+    return (match.group(1) or match.group(2)).lower()
 
 
 def _question_count(paper) -> int:
