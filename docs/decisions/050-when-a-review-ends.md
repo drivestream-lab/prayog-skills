@@ -23,3 +23,12 @@ Round one, three chain runs on the made-up item. Two runs wrote PRDs the reviewe
 That is the loop of the rc.9.2 walks: review without an end, and a sponsor asked about details. A threshold ends the review. A Rules section removes the repetition and gives states and shared terms a home. Marked proposals cut the questions while keeping every decision in sight: what the person asked for was no silent gap, and a rule marked proposed in one list that the approver accepts is not silent. Unmarked decisions were rejected for that reason.
 
 Not known: whether writers will mark as proposed something that should have been asked. The reviewer judges that against the list in point 3, and the walk on peela will show it.
+
+## Changed 26 December 2026, after round two
+
+Round two: all clean papers pass and the Rules section works, but 0 of 3 chains were approved. The PRDs asked 14, 19 and 16 questions in 2, 6 and 5 stops. "Time" and "what a person loses" in point 3 fit almost any decision, and every proposed rule was sent back as something that should have been asked.
+
+Point 3 now reads: the writer asks only when an option would change a target or limit of the brief or a standing choice of the context, cost money, or show one person's data to another. It asks once per PRD, and again only for a must-fix finding on that list. What is left becomes a proposed rule or a named risk. Every option is complete and breaks no limit, and the simplest rule that reaches the targets is recommended.
+
+Added: an action that is not allowed changes nothing and the person is told why, unless the paper says otherwise, so a PRD need not repeat it. From the second review round, a new finding on unchanged text is must fix only for a missed target, limit or privacy rule, or a contradiction. A measure in a brief needs what is counted, the target and by when; the step that produces the number belongs to the PRD.
+
