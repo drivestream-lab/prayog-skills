@@ -1,5 +1,0 @@
-`.prayog/bin/prayog next INIT-LIB-001` named shape-item. The inputs were the intake, the brief, the brief review, and `context/`. The review verdict was pass, so the brief status changed from in-review to approved and nothing else in the paper changed.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` wrote `runs/2026-12/INIT-LIB-001.102907937959.shape-item.json` and updated the item record to status approved.
-
-outcome: pass

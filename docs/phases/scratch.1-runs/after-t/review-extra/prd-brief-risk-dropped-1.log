@@ -1,9 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**.
-
-One must-fix finding is open:
-
-- **PRD-J08** — The brief’s risk K-01 (members confirming arrival; fewer than 7 in 10 in the first month shows the bet false) does not appear as a risk or a question in the PRD. R-03 treats confirm-and-release as a firm requirement. Q-01 is about a pause after missed bookings, not this risk.
-
-`prayog check` passed. Review written to `items/INIT-LIB-001/prd-review.md`.
-
-outcome: findings

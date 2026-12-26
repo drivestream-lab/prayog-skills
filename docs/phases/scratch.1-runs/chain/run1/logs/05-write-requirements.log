@@ -1,3 +1,0 @@
-The PRD review for INIT-LIB-001 had two open must-fix findings. R-06 now names when the no-show is counted and when Member B books the remaining whole hour. K-04 no longer states an unconfirmed desk-log fact. Both findings are marked fixed, `prayog check` passed, and the run is recorded. Status stays in-review.
-
-outcome: pass

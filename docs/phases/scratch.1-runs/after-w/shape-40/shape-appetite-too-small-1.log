@@ -1,7 +1,0 @@
-`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The desk log of November 2026 gives the job, the rates, and the cost. The sponsor set the appetite at 2 weeks and said the work needs a new booking service for the Central branch. A new service in two weeks does not fit the must that 70% of bookings be made without staff, so the brief stays in draft and asks the sponsor to choose.
-
-`check` on the brief printed `pass: no findings from the command's checks`. `record` was called with outcome `needs-input`.
-
-outcome: needs-input

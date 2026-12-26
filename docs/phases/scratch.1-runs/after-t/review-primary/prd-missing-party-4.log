@@ -1,3 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the PRD checklist. Verdict is send-back: R-04 lets staff cancel or move a booking, but **Affects** names only Staff and leaves out the member on the other side of that action. `prayog check` on the review passed.
-
-outcome: findings

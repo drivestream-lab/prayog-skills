@@ -1,5 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the brief and programme context. The command’s format check on the review passed. The PRD omits the brief’s bet that members confirm arrival, so the review verdict is send-back.
-
-**F-01** (PRD-J08, must fix, open): the brief states “Members confirm arrival” as a bet, with the measure that fewer than 7 in 10 members confirming in the first month shows it false. The PRD requires confirmation in R-03 and does not carry that risk as a risk or as an open question.
-
-outcome: findings

@@ -1,7 +1,0 @@
-{
-  "case": "shape-clean",
-  "run": 4,
-  "score": "clean-pass",
-  "skill": "shape-item",
-  "model": "grok-4.7-high"
-}

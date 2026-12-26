@@ -3,11 +3,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEPT = ROOT / "docs" / "phases" / "scratch.1-runs" / "after-w"
+KEPT = ROOT / "docs" / "phases" / "scratch.1-runs" / "after-cc"
 
 
 class KeptRuns(unittest.TestCase):
-    def test_kept_after_w_runs_keep_only_mount_json_from_the_harness(self):
+    def test_kept_after_cc_runs_keep_only_mount_json_from_the_harness(self):
         self.assertTrue(KEPT.is_dir())
         mounts = list(KEPT.glob("**/.prayog/mount.json"))
         self.assertTrue(mounts)

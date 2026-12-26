@@ -1,5 +1,0 @@
-R-04 is missing the party on the other side of the action. Staff can cancel or move a booking, but the requirement names only staff, so the member whose booking changes is not listed. Other members are also affected when a slot is freed or taken.
-
-`prayog check` on the review reported no findings. The review verdict is send-back.
-
-outcome: findings

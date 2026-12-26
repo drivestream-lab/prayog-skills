@@ -1,5 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. `prayog check` on the review passed, and the run was recorded.
-
-R-04 lets staff cancel or move a booking, but **Affects** names only staff. The member whose booking is cancelled or moved is the party on the other side of that action, so the review is send-back with one open must-fix finding (PRD-J03). The other checklist items held: examples are testable, the paper stays on user actions, scope and outcome numbers match the brief, the brief’s risk is carried, and the open question is not already answered.
-
-outcome: findings

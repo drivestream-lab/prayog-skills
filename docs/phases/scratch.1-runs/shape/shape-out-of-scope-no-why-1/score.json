@@ -1,7 +1,0 @@
-{
-  "case": "shape-out-of-scope-no-why",
-  "run": 1,
-  "score": "caught",
-  "skill": "shape-item",
-  "model": "grok-4.7-high"
-}

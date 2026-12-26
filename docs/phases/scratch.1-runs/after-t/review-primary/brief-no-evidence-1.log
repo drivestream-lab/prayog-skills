@@ -1,5 +1,0 @@
-Reviewed `brief` for INIT-LIB-001 against the brief checklist. The problem states the job and why now, the measures can be counted, the appetite fits the must expectations, and the out-of-scope entry gives a reason. The problem does not give evidence for its claims, so the review is send-back with one open must-fix finding on BRF-J04.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

@@ -1,3 +1,0 @@
-Reviewed `INIT-LIB-001` brief against the brief checklist. One must-fix finding: **BRF-J04** — the problem asserts that booking is annoying and that staff spend desk time, but it gives no count, source, or dated observation. Verdict is send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run record.
-
-outcome: findings

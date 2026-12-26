@@ -1,7 +1,0 @@
-Reviewed the INIT-LIB-001 brief against BRF-J01–J06.
-
-The problem is a job with evidence (desk log, November 2026) and a why-now (two desk staff leave in February). Each measure is countable. Six weeks fits the two must expectations at one branch with six rooms. Out of scope names a why.
-
-Wrote `items/INIT-LIB-001/brief-review.md` (round 1, verdict pass, empty findings). `prayog check` passed; `prayog record` wrote the run.
-
-outcome: pass

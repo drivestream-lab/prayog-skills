@@ -1,5 +1,0 @@
-Reviewed `context/programme.md` against the context checklist. Both facts are facts, and they do not contradict each other. The standing choice is a decision, so the fact checks do not apply to it. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
-
-The review is in `context/programme-review.md`: round 1, verdict pass, empty findings list.
-
-outcome: pass

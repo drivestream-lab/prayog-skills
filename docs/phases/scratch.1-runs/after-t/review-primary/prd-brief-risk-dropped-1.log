@@ -1,7 +1,0 @@
-I reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist.
-
-The brief’s risk **K-01** (members confirm arrival; fewer than 7 in 10 confirming in the first month shows the bet false) does not appear in the PRD as a risk or as an open question. That breaks **PRD-J08**, so the review verdict is **send-back**. The other checklist lines held: examples are testable, requirements stay on what people can do, parties and brief numbers match, and the open question is not already answered.
-
-The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no format findings, and the run was recorded.
-
-outcome: findings

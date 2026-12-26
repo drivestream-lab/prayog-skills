@@ -1,3 +1,0 @@
-Reviewed `programme` against the context checklist. F-01, “The library is too small for the town,” is an opinion, so CTX-J01 is a must-fix finding and the verdict is send-back. F-02 is a policy fact, and the two facts do not contradict each other. `prayog check` on the review passed, and `prayog record` completed.
-
-outcome: findings

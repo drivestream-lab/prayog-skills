@@ -1,3 +1,0 @@
-`prayog next` named write-requirements. The PRD review had one open must-fix: R-01 allowed a member who already held two upcoming bookings to take a third. R-01 now allows a booking only when it would leave the member holding at most 2 upcoming room bookings. The finding status is `fixed`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` completed.
-
-outcome: pass

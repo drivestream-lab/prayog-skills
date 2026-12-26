@@ -1,5 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using the brief and programme context as inputs. The review is in `items/INIT-LIB-001/prd-review.md`.
-
-One must-fix finding is open: **PRD-J08**. The brief’s risk K-01, that members confirm arrival, does not appear in the PRD as a risk or a question. The other checklist items hold. Verdict is send-back. `prayog check` on the review passed, and the run was recorded.
-
-outcome: findings

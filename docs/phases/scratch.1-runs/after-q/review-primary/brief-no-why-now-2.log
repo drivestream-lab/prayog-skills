@@ -1,5 +1,0 @@
-Reviewed `brief` for INIT-LIB-001 against the brief checklist. The problem describes the current booking job and the empty-room waste, but it never says why this work should start now, so the verdict is send-back.
-
-Finding F-01 is must fix and open: BRF-J03, quoting the Problem section. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

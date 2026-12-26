@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`.
-
-**Verdict: send-back.** One must-fix finding is open.
-
-**PRD-J06:** The outcome says “90% of study room bookings are made without staff.” The brief’s E-01 measure is **70%**, read 8 weeks after launch. The other measures (8 weeks, no-show under 10% from 22%) match. Remaining checklist lines held.
-
-`prayog check` passed. `prayog record` wrote the run.
-
-outcome: findings

@@ -17,6 +17,12 @@ key = "outcome"
 title = "Outcome"
 
 [[section]]
+key = "rules"
+title = "Rules"
+item_id = "B-\\d{2}"
+fields = ["Source"]
+
+[[section]]
 key = "requirements"
 title = "Requirements"
 item_id = "R-\\d{2}"
@@ -214,6 +220,30 @@ fields = ["Otherwise"]
 statement = "Each requirement has an Otherwise field."
 
 [[attribute]]
+id = "PRD-M22"
+kind = "mechanical"
+rule = "item-id"
+section = "rules"
+statement = "Each rule has its own id, B-01, B-02 and so on."
+
+[[attribute]]
+id = "PRD-M23"
+kind = "mechanical"
+rule = "item-field"
+section = "rules"
+fields = ["Source"]
+statement = "Each rule has a Source."
+
+[[attribute]]
+id = "PRD-M24"
+kind = "mechanical"
+rule = "field-pattern"
+section = "rules"
+field = "Source"
+pattern = "^(brief|context|proposed|Q-\\d{2})$"
+statement = "A rule Source is brief, context, a question id, or proposed."
+
+[[attribute]]
 id = "PRD-J01"
 kind = "judgement"
 statement = "Each example can be tested: a person could run it and say pass or fail."
@@ -272,12 +302,12 @@ statement = "Each measure and counted limit says what record it is counted from 
 [[attribute]]
 id = "PRD-J12"
 kind = "judgement"
-statement = "Otherwise says what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out."
+statement = "For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out."
 
 [[attribute]]
 id = "PRD-J13"
 kind = "judgement"
-statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question."
+statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed that should have been a question is a gap."
 
 [[attribute]]
 id = "PRD-J14"

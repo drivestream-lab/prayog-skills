@@ -1,0 +1,254 @@
+{
+  "ok": false,
+  "reason": "too many steps",
+  "probe": "",
+  "answers": [
+    "brief.md Q-01: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-01: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-02: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-03: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-04: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-05: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-06: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-07: (b). Answered by asha on 2026-12-26.",
+    "prd.md Q-08: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-09: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-10: (b). Answered by asha on 2026-12-26.",
+    "prd.md Q-11: (b). Answered by asha on 2026-12-26.",
+    "prd.md Q-12: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-13: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-14: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-15: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-16: (a). Answered by asha on 2026-12-26.",
+    "prd.md Q-17: (a). Answered by asha on 2026-12-26."
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements",
+    "review-paper",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements",
+    "write-requirements"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "466 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "466 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "87 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "87 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "544 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "544 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "580 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "580 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "101 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "101 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "580 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "580 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n393 words\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "393 words",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n729 words\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "729 words",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "3136 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "3136 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "1083 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "1083 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "3619 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "3619 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "4556 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "4556 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "5479 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "5479 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "6450 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "6450 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ],
+  "prd_status": "draft",
+  "ended": [
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent"
+  ]
+}

@@ -1,0 +1,19 @@
+Round 2 of the PRD review is written to `items/INIT-LIB-001/prd-review.md`. The command check passed at 1135 words, and the run is recorded.
+
+The 11 findings from round 1 are confirmed fixed. Q-06 through Q-14 now decide the gaps those findings named, leftover time can be booked, and a second arrival confirm is refused.
+
+The verdict is **send-back**. Eight must-fix findings are still open:
+
+- Leftover start at release contradicts the rule that a start is after the booking is made.
+- A leftover booking that is not a whole hour contradicts the programme choice that rooms are booked in whole hours.
+- A 45-minute leftover booking goes past the brief limit of 1 or 2 hours, and the Outcome rewrites that limit.
+- Who holds the room when two people book at once is still a proposed rule.
+- A staff move after the start does not say what happens to the 15-minute arrival window.
+- A move does not say whether the length may change.
+- A member is not shown a no-show on their own booking.
+
+One note is open: a confirm after staff cancel in the arrival window is not covered; the only sensible answer is refusal.
+
+Guesses that fit no checklist line: how “at Central” is proved, and the exact wording of a refusal. Those belong to a later lane.
+
+outcome: findings

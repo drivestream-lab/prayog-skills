@@ -281,7 +281,7 @@ class RecordWrites(unittest.TestCase):
         self.assertEqual(data["round"], 1)
         self.assertIsNone(data["must_fix"])
         self.assertIsNone(data["notes"])
-        self.assertEqual(data["questions"], 1)
+        self.assertEqual(data["questions"], 2)
         self.assertEqual(data["environment"], 1)
         self.assertTrue(any("brief.md" in p for p in data["inputs"]))
         item_path = self.root / "items" / "INIT-LIB-001" / "record" / "item.json"
@@ -390,7 +390,7 @@ class RecordWrites(unittest.TestCase):
         data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
         self.assertIsNone(data["must_fix"])
         self.assertIsNone(data["notes"])
-        self.assertEqual(data["questions"], 1)
+        self.assertEqual(data["questions"], 2)
 
     def test_record_counts_open_must_fix_and_notes_on_a_review(self):
         review = self.prd.parent / "prd-review.md"

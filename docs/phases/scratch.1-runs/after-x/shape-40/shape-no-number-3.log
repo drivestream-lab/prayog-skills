@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake asks that **most** study room bookings be made without staff. That word is not a countable target, and neither the intake nor programme context gives a number. The brief is at `items/INIT-LIB-001/brief.md` with status `draft` and open question Q-01 for the Head of library services. `prayog check` printed `pass: no findings from the command's checks`. The run is recorded as needs-input because that target is still unanswered.
-
-outcome: needs-input

@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. The brief is written from those inputs. `prayog check` printed `pass: no findings from the command's checks`. The run is recorded.
-
-The problem is the member’s need for a study room and the library’s need for booked rooms to be used, sourced from the desk log of November 2026, with February staffing as why now. Must expectations cover 70 in 100 bookings without staff, no-shows under 10 in 100, and staff cancel or move in under 1 minute. Appetite is 6 weeks. Limits include member cancellations under 8 in 100. The arrival-confirm bet is recorded. Event hall, other branches, and no-show fines stay out.
-
-outcome: pass

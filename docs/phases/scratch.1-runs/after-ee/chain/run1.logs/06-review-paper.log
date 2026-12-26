@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed with no findings. `prayog record` wrote the run.
+
+Verdict is send-back: 10 open must-fix findings and 1 note. Most must-fix items are proposed rules that should have been questions, plus two undecided booking cases and a clash between B-12 and B-16.
+
+Guesses that fit no checklist line: the paper never says who counts as a member who may book, and L-05 has no counting window.
+
+outcome: findings

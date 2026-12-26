@@ -13,7 +13,5 @@ old = '''- **Affects:** The member; other members, who can now book the slot; st
 new = '''- **Affects:** The member; staff, who no longer cancel it by hand.'''
 
 [[edit]]
-old = '''- **Affects:** The member who booked, who loses the room; other members, who can book it; staff,
-  who no longer release rooms by hand.'''
-new = '''- **Affects:** The member who booked, who loses the room; staff,
-  who no longer release rooms by hand.'''
+old = '''- **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.'''
+new = '''- **Affects:** The member who booked, who loses the room; staff, who no longer release rooms by hand.'''

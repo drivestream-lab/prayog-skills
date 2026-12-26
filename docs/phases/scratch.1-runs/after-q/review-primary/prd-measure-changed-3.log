@@ -1,5 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and the PRD checklist.
-
-The outcome measure does not match the brief. The PRD says 90% of study room bookings are made without staff; the brief’s E-01 measure is 70%. That is a must-fix finding (PRD-J06), so the verdict is send-back. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings on the review, and the run was recorded.
-
-outcome: findings

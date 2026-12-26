@@ -1,9 +1,0 @@
-Reviewed `INIT-LIB-001` PRD against the PRD checklist. Verdict is **send-back**: three open must-fix findings, all **PRD-J03** (every party the action affects).
-
-- **F-01 (R-01):** Affects names the booking member and staff only. Other members lose that slot (the example’s second member is told it is taken) and are not named.
-- **F-02 (R-02):** Affects names the cancelling member and staff only. Other members gain the freed slot and are not named.
-- **F-03 (R-03):** Affects names the member who booked and staff only. Other members gain the released room and are not named.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` ran.
-
-outcome: findings

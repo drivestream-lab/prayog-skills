@@ -1,5 +1,0 @@
-Wrote the full requirements paper from the approved brief and the two answered questions, then checked it and recorded the run.
-
-`.prayog/bin/prayog next INIT-LIB-001` named write-requirements, inputs `items/INIT-LIB-001/brief.md`, `items/INIT-LIB-001/prd.md`, and `context/`, and output `items/INIT-LIB-001/prd.md`. The draft already held answers: confirm arrival in the first 15 minutes, and end the booking if the member does not confirm. The paper now has the brief’s outcome measures, nine requirements, both brief risks, and out of scope. `.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. Status is `in-review`. `.prayog/bin/prayog record` wrote the run record.
-
-outcome: pass

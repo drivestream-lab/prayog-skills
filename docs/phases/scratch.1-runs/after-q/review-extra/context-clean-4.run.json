@@ -1,5 +1,0 @@
-{
-  "skill": "review-paper",
-  "case": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/evals/context/cases/context-clean.toml",
-  "prompt": "Use the skill review-paper. You are reviewing one paper. Start by asking prayog next context/programme.md. Read only the inputs it names. Write the review next names as the output. Do not open any file that is not an input. End with one line: outcome: and pass, findings, needs-input or failed."
-}

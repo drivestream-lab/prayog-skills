@@ -1,7 +1,0 @@
-Reviewed `brief` for INIT-LIB-001 against the brief checklist. Wrote `items/INIT-LIB-001/brief-review.md`. Verdict is **send-back**.
-
-One must-fix finding is open: **BRF-J04**. The problem says members find booking annoying and that staff spend desk time on bookings and releasing rooms by hand, but it gives no count, source, or other evidence.
-
-`prayog check` on the review: pass. Recorded the run.
-
-outcome: findings

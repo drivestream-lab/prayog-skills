@@ -1,9 +1,0 @@
-Reviewed `INIT-LIB-001` brief against the brief checklist. Verdict is **send-back**.
-
-**F-01 (BRF-J03, must fix, open):** The problem describes the job and cites the November 2026 desk log, but it does not say why this is the moment to act.
-
-The other judgement lines hold: measures are countable, the problem is a job not a solution, evidence is given, the 6-week appetite fits the must expectations, and the out-of-scope entry says why.
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. Recorded the run.
-
-outcome: findings

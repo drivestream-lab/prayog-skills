@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Verdict is **send-back**.
-
-**F-01** (PRD-J02, must fix, open): R-01 says “The booking service keeps each hold in a Redis table.” That names a service, a technology, and a table. The PRD must say what users can do, not how the booking is stored.
-
-The other checklist items held: examples are testable, parties are named, scope stays within the brief, the outcome numbers match the brief, the brief’s risk is carried over, and the open question is not already answered. Email in R-04 is how a person is told, so it is not a finding.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

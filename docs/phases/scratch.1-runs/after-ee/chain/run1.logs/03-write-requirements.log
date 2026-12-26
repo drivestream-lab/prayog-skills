@@ -1,0 +1,44 @@
+`next` named `write-requirements` for INIT-LIB-001. I read the approved brief and the programme context, then wrote a draft at `items/INIT-LIB-001/prd.md`.
+
+The brief and context already settle Central only, 6 rooms, 1 or 2 whole hours, at most 7 days ahead, at most 2 upcoming bookings, and no payments. Five decisions still change time, a limit, personal data, or what a member loses, so the paper stops at open questions.
+
+**Q-01** Arrival confirmation and unused rooms — owner asha  
+(a) 15 minutes after start to confirm; if not, no-show and the rest of the booking is released.  
+(b) Same, with 30 minutes.  
+(c) Confirm any time during the booking; if never, no-show and the room stays held until the end.  
+(d) 15 minutes; if not, no-show and desk staff decide whether to release.  
+Recommendation: (a)
+
+**Q-02** Member cancellation — owner asha  
+(a) Cancel any time before the start; after start, Q-01 applies.  
+(b) Cancel until 1 hour before the start.  
+(c) Cancel any time, including after start; that counts as a cancellation and the room is released.  
+(d) Cancel before start and during the Q-01 window; a cancel in that window is a cancellation, not a no-show.  
+Recommendation: (a)
+
+**Q-03** What a member sees about another member’s booking — owner asha  
+(a) Free or taken only; no other member’s name or details.  
+(b) Taken, plus the other member’s name.  
+(c) Only their own bookings; they try a time and are told if it is taken.  
+(d) Members see free or taken with no name; staff see the member’s name.  
+Recommendation: (d)
+
+**Q-04** Hours a study room may be booked — owner asha  
+(a) Only during Central’s public opening hours; those hours must be confirmed as a programme fact.  
+(b) 09:00 to 17:00 every day.  
+(c) 08:00 to 20:00 every day.  
+(d) Any hour of the day.  
+Recommendation: (a)
+
+**Q-05** Changing a booking a member already holds — owner asha  
+(a) Members cannot move; they cancel if Q-02 allows, then book again; that cancel counts toward the limit.  
+(b) Members may move to another free Central room or allowed time if every booking limit still holds; a move is not a cancellation.  
+(c) Members change a booking only by asking staff; that move is not a member cancellation.  
+(d) Members may move, and each move counts toward the 8 in 100 cancellation limit.  
+Recommendation: (b)
+
+Checklist marks for this draft: header and questions are in place. Outcome, requirements, limits as counted records, the brief’s arrival-confirmation risk, and the full journey from first action to used room stay missing until these answers are in.
+
+`check` printed 6 findings: missing Outcome, Requirements, and Out of scope, and E-01, E-02, and E-03 not yet answered. A draft with open questions is left in that state. `record` wrote the run.
+
+outcome: needs-input

@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist, using the brief and programme context. `prayog check` on the review passed. The review is in `items/INIT-LIB-001/prd-review.md`, round 1, verdict **send-back**.
-
-**F-01** (PRD-J02, must fix, open): R-01 says “The booking service keeps each hold in a Redis table.” That names a service, a technology, and a table. The PRD should state what users can do, not how holds are stored.
-
-The other examples can be run as pass or fail. Each requirement names the parties it affects. Scope stays within the brief. Outcome numbers match the brief. The brief’s risk is present. The open question is not already answered by the brief or programme context. Email in R-04 is how a person is told, so it is not a technology finding.
-
-outcome: findings

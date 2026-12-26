@@ -1,7 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief and programme context as inputs. The review is in `items/INIT-LIB-001/prd-review.md`.
-
-The PRD examples are testable, the requirements stay within the brief, and the outcome numbers match. The brief risk **K-01 Members confirm arrival** does not appear as a risk or a question in the PRD, which breaks PRD-J08. That is a must-fix finding, so the verdict is send-back.
-
-`prayog check` on the review reported pass. `prayog record` completed.
-
-outcome: findings

@@ -1,0 +1,5 @@
+`next` named write-requirements for INIT-LIB-001. I read the brief, the draft PRD, and programme context. All six questions already had answers, so I wrote the full requirements paper to `items/INIT-LIB-001/prd.md` and set its status to in-review.
+
+`check` printed `3136 words` and `pass: no findings from the command's checks`. `record` wrote the run file and updated the item record to in-review.
+
+outcome: pass

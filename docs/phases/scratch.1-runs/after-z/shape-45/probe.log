@@ -1,1 +1,0 @@
-The command printed nothing. `prayog` is not on `PATH` (`command -v prayog` exited 1).

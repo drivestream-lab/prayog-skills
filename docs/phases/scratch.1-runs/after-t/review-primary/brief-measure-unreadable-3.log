@@ -1,9 +1,0 @@
-The brief for INIT-LIB-001 was reviewed against the six judgement lines for a brief. Five lines hold. One measure cannot be counted.
-
-**BRF-J01** fails on E-03. The measure is “staff feel in control.” That names a feeling and gives no count, rate, or other number a reader could collect. The other measures can be counted: member-made bookings, the no-show rate, cancellations per 100 bookings, and the share of members who confirm arrival.
-
-The problem states the job of booking through staff and empty rooms, gives the desk log as evidence, and says why now because two desk staff leave in February. Six weeks fits the two must expectations for a first release at Central. The out-of-scope line says why those items wait for a separate policy review.
-
-The review is at `items/INIT-LIB-001/brief-review.md` with verdict send-back. `prayog check` reported no findings. `prayog record` was run.
-
-outcome: findings

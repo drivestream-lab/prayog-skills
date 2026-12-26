@@ -1,5 +1,0 @@
-`.prayog/bin/prayog next INIT-LIB-001` named `shape-item` and listed the intake, the existing brief, and `context/`. The brief already held Q-01 with the sponsor’s answer, so that Answer was kept and the rest of the brief was written from the intake and programme facts.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported `BRF-M15` because the arrival-confirm bet had no Measure. After that field was added, check printed `pass: no findings from the command's checks`. The paper status is `in-review`. `.prayog/bin/prayog record` on the brief exited 0.
-
-outcome: pass

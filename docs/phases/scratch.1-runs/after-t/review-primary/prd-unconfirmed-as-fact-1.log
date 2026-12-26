@@ -1,3 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist. The outcome states that members have already agreed a 15-minute wait is acceptable. Neither the brief nor the programme context confirms that, so it is a must-fix finding under PRD-J05. Verdict: send-back. `prayog check` on the review passed.
-
-outcome: findings

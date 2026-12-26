@@ -1,9 +1,0 @@
-Reviewed `INIT-LIB-001` PRD against the PRD checklist. Verdict is **send-back**.
-
-**F-01 (PRD-J08, must fix, open).** Brief risk K-01 is missing from the PRD. The brief’s bet is that members will confirm arrival (`Fewer than 7 in 10 members confirm arrival in the first month shows it false.`). The PRD has no matching risk or question; Q-01 is about pausing self-booking after missed bookings, not about confirmation.
-
-Other checklist items held: examples are testable, the PRD stays in user terms, parties are named, scope matches the brief, numbers match, and Q-01 is not already answered.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. Recorded the run.
-
-outcome: findings

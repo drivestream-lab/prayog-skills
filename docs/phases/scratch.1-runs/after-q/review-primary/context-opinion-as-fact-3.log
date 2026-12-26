@@ -1,5 +1,0 @@
-Reviewed `context/programme.md` against the context checklist and wrote `context/programme-review.md`.
-
-F-01, “The library is too small for the town,” is an evaluation with no size, count, or standard a reader can check, so it fails CTX-J01. F-02 is a policy limit and does not contradict F-01. The command check of the review passed, and the run was recorded.
-
-outcome: findings

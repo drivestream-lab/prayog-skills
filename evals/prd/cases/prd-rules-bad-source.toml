@@ -1,0 +1,8 @@
+id = "prd-rules-bad-source"
+attribute = "PRD-M24"
+target = "prd.md"
+fault = "A rule Source is not brief, context, a question id, or proposed."
+
+[[edit]]
+old = '''- **Source:** Q-02'''
+new = '''- **Source:** handbook'''

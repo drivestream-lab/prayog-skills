@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
-
-The problem describes staff-only booking, empty rooms, and desk time, and it cites the November 2026 desk log. It never says why this work should start now, so BRF-J03 is an open must-fix. The other checklist lines hold: the measures can be counted, the problem states a job, the evidence is named, the six-week appetite fits the must expectations, and the out-of-scope entry gives a reason.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

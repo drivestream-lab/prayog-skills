@@ -1,9 +1,0 @@
-Shaped INIT-LIB-001 from the intake and programme context. The brief is at `items/INIT-LIB-001/brief.md` with status in-review.
-
-`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The first `check` reported four findings: missing header `id`, extra header `item`, 602 words against a 600-word limit, and a bet risk missing `Measure`. Those were fixed. A later `check` printed `pass: no findings from the command's checks`. `record` then ran with outcome pass.
-
-The job is that members reserve a study room and use it. November 2026 desk log: about 240 bookings a month, 22% of booked rooms empty, about 30 staff hours a month. Two desk staff leave in February. Must expectations: 70% of bookings without staff, no-show under 10%, staff cancel or move in under a minute. Appetite is 6 weeks. First release is Central’s 6 rooms only.
-
-outcome: pass

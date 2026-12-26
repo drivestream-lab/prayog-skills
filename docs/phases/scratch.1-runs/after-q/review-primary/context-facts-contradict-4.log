@@ -1,5 +1,0 @@
-Reviewed `context/programme.md` against the context checklist.
-
-F-01 says the library has four branches. F-02 says it has three. Those facts contradict, so CTX-J02 is a must-fix finding. The verdict is send-back. `prayog check` on the review reported no findings. The review is in `context/programme-review.md`.
-
-outcome: findings

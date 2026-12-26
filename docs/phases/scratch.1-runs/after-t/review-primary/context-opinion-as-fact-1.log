@@ -1,7 +1,0 @@
-Reviewed `context/programme.md` against the context checklist. Verdict is **send-back**.
-
-**F-01** (`CTX-J01`, must fix, open): “The library is too small for the town” is a judgement about size, not a measurable fact.
-
-F-02 is a policy rule and does not contradict F-01. `prayog check` on `context/programme-review.md` passed. `prayog record` completed.
-
-outcome: findings

@@ -1,7 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the checklist. Three must-fix findings are open, so the verdict is send-back.
-
-R-01, R-02, and R-03 each omit other members as a party. Booking takes a slot from them, cancelling frees a slot for them, and a released room can be booked by someone else. R-04 and R-05 already name other members. The outcome numbers match the brief, the brief risk is carried over, and the examples are testable.
-
-The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` completed.
-
-outcome: findings

@@ -1,7 +1,0 @@
-I reviewed `context/programme.md` against the context checklist.
-
-**F-01** breaks **CTX-J01**. The paper states “The library is too small for the town.” “Too small” is a judgement of adequacy, not a checkable fact. **F-02** is a policy limit and can stand as a fact. The two facts do not contradict each other, so **CTX-J02** is clean.
-
-The review is in `context/programme-review.md` with verdict **send-back**. `prayog check` passed, and the run was recorded.
-
-outcome: findings

@@ -1,9 +1,0 @@
-Reviewed the brief for INIT-LIB-001 against the brief checklist. `prayog check` on the review passed. `prayog record` completed.
-
-The problem states that members find booking a study room annoying, that staff spend desk time on bookings and releasing rooms by hand, and that two desk staff leave in February. It gives no source, count, or other evidence for those claims, which fails BRF-J04. That must-fix finding is open, so the verdict is send-back.
-
-The other checklist lines held: the measures can be counted, the problem states a job and why now, the six-week appetite fits the must expectations, and the out-of-scope entry says why.
-
-The review is at `items/INIT-LIB-001/brief-review.md`.
-
-outcome: findings

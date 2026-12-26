@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using only the brief, the PRD, and programme context.
-
-The outcome keeps the brief’s numbers: 70% of bookings without staff, no-show rate under 10% from 22%, both at 8 weeks. Each example can be run and marked pass or fail. Requirements stay on what people can do, name the parties they affect, and stay inside Central, 1–2 hour bookings, 7 days ahead, and no payments. The brief’s arrival-confirmation risk is carried over. The open question is not already answered by the brief or programme context.
-
-The review is at `items/INIT-LIB-001/prd-review.md` with verdict pass and an empty findings list. `prayog check` reported no findings, and the run was recorded.
-
-outcome: pass

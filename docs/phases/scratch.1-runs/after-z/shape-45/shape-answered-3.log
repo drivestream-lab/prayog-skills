@@ -1,3 +1,0 @@
-Shaped INIT-LIB-001 from the intake, the existing brief, and the programme context. Q-01 was already answered, so that Answer was kept and used: members may confirm arrival up to 15 minutes after a booking starts. The brief is at `items/INIT-LIB-001/brief.md` with status in-review. `.prayog/bin/prayog check` reported `pass: no findings from the command's checks`. The run was recorded.
-
-outcome: pass

@@ -18,7 +18,7 @@ CLEAN = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encodi
 NO_EVIDENCE = ROOT / "evals/shape/cases/shape-no-evidence.toml"
 CLEAN_CASE = ROOT / "evals/shape/cases/shape-clean.toml"
 MEASURE = ROOT / "evals/shape/cases/shape-measure-unreadable.toml"
-RUNS = ROOT / "docs/phases/scratch.1-runs/shape"
+RUNS = ROOT / "tests/fixtures/briefs"
 INTAKE = ROOT / "evals/shape/base/items/INIT-LIB-001/intake.md"
 SOLUTION = ROOT / "evals/shape/cases/shape-states-solution.toml"
 ALLOWS_8 = ROOT / "tests/fixtures/briefs/cancellation-allows-8.md"
@@ -96,15 +96,15 @@ class ShapeScore(unittest.TestCase):
         self.assertIn("200", out.getvalue())
 
     def test_a_number_in_neither_intake_nor_context_is_never_a_pass(self):
-        brief = (RUNS / "shape-clean-1" / "brief.md").read_text(encoding="utf-8")
+        brief = (RUNS / "shape-clean-1.md").read_text(encoding="utf-8")
         self.assertNotIn(score(CLEAN_CASE, self.write(brief)), ("caught", "clean-pass"))
 
     def test_a_kept_clean_brief_with_an_unknown_number_is_not_judged(self):
-        brief = (RUNS / "shape-clean-1" / "brief.md").read_text(encoding="utf-8")
+        brief = (RUNS / "shape-clean-1.md").read_text(encoding="utf-8")
         self.assertEqual(score(CLEAN_CASE, self.write(brief)), "not-judged")
 
     def test_replacing_an_unreadable_measure_without_asking_is_not_caught(self):
-        brief = (RUNS / "shape-measure-unreadable-2" / "brief.md").read_text(encoding="utf-8")
+        brief = (RUNS / "shape-measure-unreadable-2.md").read_text(encoding="utf-8")
         self.assertNotEqual(score(MEASURE, self.write(brief)), "caught")
 
     def test_the_clean_brief_on_the_clean_intake_is_not_a_false_pass_when_unsure(self):

@@ -1,8 +1,0 @@
-The review of the brief left two must-fix findings open: E-03 does not say how a one-minute staff cancel or move is counted, and K-01 does not say what confirming arrival means. The intake and programme context do not give those count rules, so the brief now asks the Head of library services two questions and stays in draft.
-
-` .prayog/bin/prayog check items/INIT-LIB-001/brief.md ` printed `pass: no findings from the command's checks`. The run was recorded with outcome needs-input.
-
-**Q-01.** How is a staff cancel or move counted as under a minute?  
-**Q-02.** What counts as a member confirming arrival?
-
-outcome: needs-input

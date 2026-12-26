@@ -1,3 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist. One must-fix finding: **PRD-J08** — brief risk K-01 (members confirm arrival) is not carried as a risk or a question. Verdict is send-back. Written to `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` ran.
-
-outcome: findings

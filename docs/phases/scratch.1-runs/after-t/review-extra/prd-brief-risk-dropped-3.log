@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Verdict is **send-back**.
-
-**PRD-J08 (must fix):** Brief risk **K-01** (members confirm arrival; fewer than 7 in 10 in the first month shows the bet false) does not appear in the PRD as a risk or a question. R-03 requires confirmation, and Q-01 is only about a pause after missed bookings.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` wrote the run.
-
-outcome: findings

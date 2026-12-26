@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using the brief and programme context as inputs.
-
-The PRD examples are testable, the requirements stay on what users can do, and the outcome numbers match the brief. The brief’s risk **K-01 Members confirm arrival** does not appear as a risk or an open question, which fails PRD-J08. Verdict: **send-back**.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` completed.
-
-outcome: findings

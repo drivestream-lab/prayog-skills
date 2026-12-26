@@ -1,9 +1,0 @@
-The PRD for INIT-LIB-001 was reviewed against the PRD checklist. The verdict is **send-back**. Two must-fix findings are open.
-
-**F-01 (PRD-J04, must fix).** R-05 says a member can “Hold at most 2 upcoming bookings, and pay a deposit by card.” The brief limits say “No payments.” A deposit by card is a payment, so this requirement goes beyond the brief. The PRD also lists Payments as out of scope.
-
-**F-02 (PRD-J03, must fix).** The same R-05 line lets a member pay a deposit, so the party who takes that payment is affected. Affects names only the member and other members.
-
-The other checklist lines held: examples are testable, the outcome numbers match the brief, the brief’s risk is carried over, and the open question is not already answered by the brief or programme context. `prayog check` on the review printed `pass: no findings from the command's checks`. The review is at `items/INIT-LIB-001/prd-review.md`.
-
-outcome: findings

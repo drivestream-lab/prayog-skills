@@ -5,7 +5,5 @@ fault = "Otherwise does not say what the person sees when the action does not go
 quote_has = "The booking fails."
 
 [[edit]]
-old = '''- **Otherwise:** When the slot is already taken, the member is told it is taken. When two members book the same slot at once, one booking is held and the other member is told the slot is taken. Booking the same slot twice does not create a second booking. A member who is not allowed to book is told so. When no room is free for that start and length, the member is told so.
-'''
-new = '''- **Otherwise:** The booking fails.
-'''
+old = '''- **Otherwise:** When the slot is already taken, the member is told it is taken. When two members book the same slot at once, one booking is held and the other member is told the slot is taken. Booking the same slot twice does not create a second booking. A member who is not allowed to book is told so. When no room is free for that start and length, the member is told so. When the start is not on the hour, the member is told a booking starts on the hour.'''
+new = '''- **Otherwise:** The booking fails.'''

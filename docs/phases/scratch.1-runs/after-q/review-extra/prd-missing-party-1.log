@@ -1,7 +1,0 @@
-Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict **send-back**). One must-fix finding is open:
-
-**F-01 / PRD-J03** — R-04 **Affects** names only staff. Staff cancel or move a member’s booking, and the example says the member is told of the new room, so the member is on the other side of the action and must be named.
-
-`prayog check` passed. `prayog record` wrote the run.
-
-outcome: findings

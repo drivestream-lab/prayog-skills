@@ -1,7 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake asks that staff “must feel in control.” That is not a count, and neither the intake nor the programme context gives a measure or a number. The brief is a draft with one open question for the Head of library services. The rest of the brief is not written yet.
-
-`prayog check` reported the missing Problem, Expectations, Appetite, Limits, and Out of scope sections. A draft waiting for answers need not pass check. `prayog record` wrote the run as needs-input.
-
-outcome: needs-input

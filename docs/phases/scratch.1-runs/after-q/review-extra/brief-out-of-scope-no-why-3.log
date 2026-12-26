@@ -1,7 +1,0 @@
-Reviewed `brief` for INIT-LIB-001 against the brief checklist. One must-fix finding is open, so the verdict is send-back.
-
-**BRF-J06:** Out of scope lists “The event hall, other branches, and fines for no-shows.” and does not say why any of those is out of scope.
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` was called.
-
-outcome: findings

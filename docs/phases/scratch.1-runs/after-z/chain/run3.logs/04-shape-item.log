@@ -1,9 +1,0 @@
-The review had two open must-fix findings. Q-01 and Q-02 were already answered, so the brief now uses those answers: every staff cancel or move is timed by a person from start until the booking record shows the result, and arrival is counted as desk check-in from the desk log. Both review findings are marked fixed. Check first reported 606 words, then 626 after the measures were filled in; the brief was shortened and check then passed. Record completed.
-
-Ran:
-- `.prayog/bin/prayog next INIT-LIB-001` — shape-item, output `items/INIT-LIB-001/brief.md`
-- `.prayog/bin/prayog checklist --all brief`
-- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — pass: no findings from the command's checks
-- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — exit 0
-
-outcome: pass

@@ -1,8 +1,0 @@
-`prayog next INIT-LIB-001` named write-requirements. The PRD review had two open must-fix findings, so the paper was fixed from those findings and each finding’s status was set to fixed.
-
-- **F-01:** R-01’s example now fails if a listed room is booked at the chosen time, and pass/fail cover a stay that is not 2 hours.
-- **F-02:** The 8-week window now applies only to the first two outcome measures. The staff cancel-or-move measure stays as the brief wrote it.
-
-`prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. `prayog record` wrote round 2 with outcome pass.
-
-outcome: pass

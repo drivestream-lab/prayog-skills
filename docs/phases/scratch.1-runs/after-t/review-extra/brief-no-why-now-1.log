@@ -1,3 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding: **BRF-J03** — the problem states the job and cites the November 2026 desk log, but it does not say why this is the moment to act. Verdict is send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` wrote the run.
-
-outcome: findings

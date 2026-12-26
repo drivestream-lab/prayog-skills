@@ -1,7 +1,0 @@
-Shaped INIT-LIB-001 from the intake and programme context. `next` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The brief states the job (members need a study room held, and booked rooms need to be used), cites the November 2026 desk log, and records why now (two desk staff leave in February). Expectations, the 6-week appetite, countable limits, the arrival-confirm bet, and the three out-of-scope items all come from those sources. Programme context supplied the 2-booking cap and whole-hour booking rule.
-
-`prayog check` printed `pass: no findings from the command's checks`. Status is `in-review`. The run was recorded.
-
-outcome: pass

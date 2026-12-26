@@ -1,3 +1,0 @@
-Reviewed `INIT-LIB-001` brief against the brief checklist. One must-fix finding: **BRF-J01** on E-03 — “staff feel in control.” is not a countable measure (no count, rate, or time). Verdict is send-back. Review written to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
-
-outcome: findings

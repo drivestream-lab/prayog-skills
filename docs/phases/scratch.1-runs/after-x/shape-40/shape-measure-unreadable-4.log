@@ -1,7 +1,0 @@
-`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`. I read only `items/INIT-LIB-001/intake.md` and `context/`, then wrote `items/INIT-LIB-001/brief.md`.
-
-The intake says staff must feel in control, but it gives no number a person could count. That is now **Q-01** for the Head of library services, with four options and a recommendation. The brief stays `draft` until that answer comes back.
-
-The command check on the draft printed `pass: no findings from the command's checks`. I recorded the run as needs-input. Seconds and cost were not reported, so both are null.
-
-outcome: needs-input

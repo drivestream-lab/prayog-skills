@@ -1,5 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem, measures, why-now, evidence, and appetite hold. The out-of-scope line names the event hall, other branches, and fines for no-shows, and it does not say why any of those are left out. That breaks BRF-J06, so the review verdict is send-back.
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

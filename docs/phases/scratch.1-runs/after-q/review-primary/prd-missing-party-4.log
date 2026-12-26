@@ -1,3 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. R-04 lists only staff under Affects, while the action cancels or moves a member’s booking. That is an open must-fix finding on PRD-J03, so the verdict is send-back. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed, and the run was recorded.
-
-outcome: findings

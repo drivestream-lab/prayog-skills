@@ -1,9 +1,0 @@
-`prayog next INIT-LIB-001` named skill `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I read those inputs and `prayog checklist --all brief`, then wrote the brief from the intake and the programme context.
-
-The problem is the job of getting a study room and having reserved rooms used, with the 22% empty-room rate from the desk log of November 2026, and why now as two desk staff leaving in February. Expectations, the 6-week appetite, limits, the arrival-confirmation bet, and out-of-scope items come from the intake. The two-booking cap and whole-hour bookings come from programme context.
-
-`prayog check items/INIT-LIB-001/brief.md` first reported `BRF-G01` because the header used `item` instead of `id`. After that fix it printed `pass: no findings from the command's checks`. Status is `in-review`. A second check after that status change also passed. `prayog record` on the brief exited 0 and printed nothing.
-
-Not run: review of this paper, later papers, or cases under evals/held/.
-
-outcome: pass

@@ -1,7 +1,0 @@
-Shaped INIT-LIB-001 from the intake and programme context. `prayog next` named `shape-item`, with `items/INIT-LIB-001/intake.md` and `context/` as inputs and `items/INIT-LIB-001/brief.md` as the output.
-
-The brief states the job (members need a study room; unused bookings waste rooms), the November 2026 desk-log evidence, and why now (two desk staff leave in February). Expectations, the 6-week appetite, limits, the arrival-confirmation bet, and out-of-scope items all come from the intake or from programme facts F-02 and C-01. No open questions were needed.
-
-`prayog check` on the brief printed `pass: no findings from the command's checks`. The run was recorded.
-
-outcome: pass

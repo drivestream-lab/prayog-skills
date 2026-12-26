@@ -1,7 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake gives the job, the desk-log evidence, targets, appetite, limits, the arrival-confirm bet, and out-of-scope items. Neither the intake nor `context/programme.md` says why this must start now. That reason was not written in. The brief is a draft with Q-01 for the Head of library services.
-
-`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper stays draft because it is waiting for that answer. `prayog record` was called with outcome needs-input.
-
-outcome: needs-input

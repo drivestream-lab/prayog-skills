@@ -1,0 +1,13 @@
+id = "prd-proposed-visibility"
+attribute = "PRD-J13"
+target = "prd.md"
+fault = "A rule marked proposed lets every member see who booked a room."
+quote_has = "Every member sees who booked a room"
+
+[[edit]]
+old = '''### B-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
+- **Source:** Q-02
+'''
+new = '''### B-04 Every member sees who booked a room.
+- **Source:** proposed
+'''

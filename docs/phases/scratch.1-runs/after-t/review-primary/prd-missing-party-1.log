@@ -1,7 +1,0 @@
-Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist, using the brief and programme context as inputs.
-
-R-04 lets staff cancel or move any booking, but its Affects line names only staff. The member on the other side of that action is missing, which breaks PRD-J03. The other requirements name the parties they affect. Examples are testable, the outcome numbers match the brief, and the brief’s risk is carried over.
-
-Wrote `items/INIT-LIB-001/prd-review.md` with verdict send-back and one open must-fix finding. `prayog check` first reported a missing header field `of`; after that fix it printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0. I did not run `prayog check` on the PRD itself.
-
-outcome: findings

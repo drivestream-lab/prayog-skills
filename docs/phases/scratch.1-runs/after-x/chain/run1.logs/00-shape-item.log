@@ -1,5 +1,0 @@
-I ran `shape-item` for INIT-LIB-001. `.prayog/bin/prayog next INIT-LIB-001` named the intake and `context/` as inputs and `items/INIT-LIB-001/brief.md` as the output. I wrote the brief from those sources, including the desk log figures and the programme limits on upcoming bookings and whole-hour slots.
-
-The first check reported four findings: missing header `id`, extra header keys `item` and `hold`, and a bet risk with no `Measure`. After those fixes, check printed `pass: no findings from the command's checks`. I set the status to `in-review`, checked again, and recorded the run. Record exited 0.
-
-outcome: pass

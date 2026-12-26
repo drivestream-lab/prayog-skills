@@ -1,7 +1,0 @@
-Reviewed the brief for INIT-LIB-001 against the brief checklist. One must-fix finding is open, so the verdict is send-back.
-
-**BRF-J05** — Appetite does not fit the must expectations. Time is **2 weeks** while both E-01 (new self-service booking at Central, 70% of bookings without staff) and E-02 (no-show rate from 22% to under 10%) are musts. That appetite is too small for those two musts.
-
-The other checklist items hold: measures are countable, the problem is a job with why-now and evidence, and the out-of-scope line gives a reason. Review written to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed.
-
-outcome: findings

@@ -7,13 +7,12 @@ quote_has = "the no-show rate is under 10%"
 [[edit]]
 old = '''### R-03 Release a room nobody came to
 - **Who:** A member who booked a room.
-- **Can:** Confirm arrival from the start until 15 minutes after the start. A booking still unconfirmed when 15 minutes have passed is released. After a release, another member may book the remaining time of that slot when at least 30 minutes remain.
-- **Example:** A booking starts at 10:00. Nobody confirms by 10:15, so at 10:15 the room shows
-  as free until 12:00 and the member is told their booking was released.
-- **Otherwise:** When the member confirms after 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When fewer than 30 minutes remain, the room stays unused until the slot ends.
+- **Can:** Confirm arrival from the start until 15 minutes after the start. A booking still unconfirmed when 15 minutes have passed is released. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
+- **Example:** A booking starts at 10:00 for 2 hours. Nobody confirms by 10:15, so at 10:15 the
+  11:00 hour shows as free and the member is told their booking was released.
+- **Otherwise:** When the member confirms after 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
 - **Expectation:** E-02
-- **Affects:** The member who booked, who loses the room; other members, who can book it; staff,
-  who no longer release rooms by hand.
+- **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
 
 '''
 new = ''''''

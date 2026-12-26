@@ -1,7 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the checklist. `prayog check` on the review passed. The review is at `items/INIT-LIB-001/prd-review.md` with verdict send-back.
-
-**F-01** (PRD-J01, must fix, open): R-05’s example says a member with 2 upcoming bookings “finds that booking feels fair.” A person cannot run that and say pass or fail.
-
-The other examples can be scored. The outcome numbers match the brief. The brief’s risk is carried over. The 2-booking limit matches programme fact F-02.
-
-outcome: findings

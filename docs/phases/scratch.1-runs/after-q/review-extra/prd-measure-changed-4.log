@@ -1,9 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist.
-
-**Verdict: send-back.** One must-fix finding is open.
-
-**F-01 (PRD-J06):** The outcome says “90% of study room bookings are made without staff” within 8 weeks. The brief’s E-01 measure is **70%**, same window. The numbers do not match.
-
-The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
-
-outcome: findings

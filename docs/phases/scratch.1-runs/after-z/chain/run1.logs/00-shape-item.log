@@ -1,7 +1,0 @@
-`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake gives the booking volume, no-show rate, staff hours, and the 70% / under 10% / 6-week targets, but it does not say when the eight-week window starts. That is now Q-01 for the Head of library services. The brief is in `items/INIT-LIB-001/brief.md` with status draft.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` wrote the run record with outcome `needs-input`.
-
-outcome: needs-input

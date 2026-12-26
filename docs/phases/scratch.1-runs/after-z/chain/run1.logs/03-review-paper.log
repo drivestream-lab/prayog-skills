@@ -1,5 +1,0 @@
-Reviewed the brief for INIT-LIB-001 against the judgement checklist. The problem states a job, why now, frequency, cost, and source. Each measure has a countable quantity and target. The six-week appetite is work time, and the eight-week read sits after launch. Each out-of-scope entry says why. The review passed the command’s checks and was recorded.
-
-` .prayog/bin/prayog next INIT-LIB-001` named this review, the brief, and `context/`. `checklist brief` printed the judgement lines. `check` on the review printed `pass: no findings from the command's checks`. `record` exited 0.
-
-outcome: pass

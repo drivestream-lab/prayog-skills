@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix is open, so the verdict is send-back.
-
-**BRF-J05** — The 2-week appetite does not fit the musts. E-01 asks for a new booking service members use themselves, and E-02 asks for the no-show rate to fall from 22% to under 10%. The arrival-confirm bet is more work inside the same two weeks.
-
-The other checklist lines hold: measures are countable, the problem is a job with why-now and evidence, and the out-of-scope line says why.
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` was called.
-
-outcome: findings

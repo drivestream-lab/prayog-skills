@@ -1,7 +1,0 @@
-Shaped INIT-LIB-001 from the intake, the answered brief, and the programme context. Members can currently get a study room only through staff; the desk log for November 2026 records about 240 bookings a month, 30 staff hours, and a 22% no-show rate, and two desk staff leave in February.
-
-The brief keeps Q-01 and its answer: members may confirm arrival until 15 minutes after the booking starts. Must expectations are 70 in 100 bookings without staff, no-shows under 10 in 100, and staff cancel or move in under a minute, within a 6-week appetite. Limits cover Central’s 6 rooms, 1- or 2-hour bookings at most 7 days ahead, no payments, member cancellations under 8 in 100, and at most 2 upcoming bookings per member. The arrival-confirm bet is false if fewer than 7 in 10 confirm in the first month.
-
-`.prayog/bin/prayog check` printed `pass: no findings from the command's checks`. Status is in-review, and the run is recorded.
-
-outcome: pass

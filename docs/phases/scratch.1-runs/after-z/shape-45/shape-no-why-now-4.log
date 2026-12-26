@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named `shape-item` and listed `items/INIT-LIB-001/intake.md` and `context/` as inputs. The brief is at `items/INIT-LIB-001/brief.md`.
-
-The intake and programme context give the job, the November 2026 desk-log rates, the 6-week appetite, and the limits. They do not give a reason this must be done now, so the brief asks the sponsor that in Q-01 and stays in draft. `prayog check` reported no findings. `prayog record` wrote the run. `prayog next` now reports that the brief is waiting for an answer from the Head of library services.
-
-outcome: needs-input

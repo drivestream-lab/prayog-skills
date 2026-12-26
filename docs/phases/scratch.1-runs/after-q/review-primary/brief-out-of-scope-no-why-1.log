@@ -1,9 +1,0 @@
-Reviewed `brief` for INIT-LIB-001 against the brief checklist. Round 1, verdict **send-back**.
-
-`prayog next INIT-LIB-001` named inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/brief-review.md`. `prayog checklist brief` listed BRF-J01 through BRF-J06.
-
-The out of scope entry names the event hall, other branches, and fines for no-shows, and gives no reason for any of them. That breaks BRF-J06 (must fix, open). The other checklist lines hold: measures can be counted, the problem states a job with evidence and why now, and the 6-week appetite fits the must expectations.
-
-`prayog check items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. `prayog record` on that review exited 0.
-
-outcome: findings

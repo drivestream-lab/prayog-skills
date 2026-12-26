@@ -1,9 +1,0 @@
-Reviewed `INIT-LIB-001` brief against the brief checklist. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` was written.
-
-The problem names a job and a deadline, and the measures can be counted. The appetite of 6 weeks fits the musts (read-after-launch time is not part of it). Out of scope gives a why.
-
-**Send-back** for one open must-fix:
-
-- **BRF-J04** — the problem gives no evidence. It asserts that members find booking annoying and that staff spend desk time on bookings and releasing rooms, with no count, source, or other backing.
-
-outcome: findings

@@ -1,5 +1,0 @@
-Shaped INIT-LIB-001 from the intake and programme context. `prayog next` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The brief is at `items/INIT-LIB-001/brief.md` with status `in-review`. `prayog check` first reported a missing header `id` and a missing bet `Measure`; both were fixed. A later check printed `pass: no findings from the command's checks`. `prayog record` was run on the brief.
-
-outcome: pass

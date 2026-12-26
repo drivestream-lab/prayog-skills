@@ -1,7 +1,0 @@
-Reviewed the INIT-LIB-001 PRD against the PRD checklist. One must-fix finding is open, so the verdict is send-back.
-
-**PRD-J01** on R-05: the example “A member with 2 upcoming bookings finds that booking feels fair” cannot be run as pass or fail. “Feels fair” is not an observable result.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` wrote the run.
-
-outcome: findings

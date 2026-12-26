@@ -1,5 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Every example is testable, the paper stays at what users can do, each requirement names the parties it affects, nothing goes past the brief’s limits, unconfirmed claims are risks or questions, the outcome numbers match the brief, the open question is not already answered, and brief risk K-01 is carried forward.
-
-Wrote `items/INIT-LIB-001/prd-review.md` with verdict **pass** and an empty findings list. `prayog check` reported no findings. `prayog record` wrote the run.
-
-outcome: pass

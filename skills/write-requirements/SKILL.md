@@ -13,7 +13,7 @@ If the inputs include a review whose verdict is pass, change only the status to 
 
 Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named.
 
-Walk the journey from a person's first action to the outcome, for everyone it affects. At each step ask what moves the target, what can go wrong, what changes state, and who sees it. Then mark each line of that checklist clear, partial or missing. Ask only about what is partial or missing. Ask every such question together, in one round, the costliest first, aiming for five or fewer and never hiding one to stay under five. What nobody can answer becomes a named risk. Never fills a gap quietly. Marks go in this run's output, not in the paper.
+Walk the journey from a person's first action to the outcome, for everyone it affects. At each step ask what moves the target, what can go wrong, what changes state, and who sees it. Then mark each line of that checklist clear, partial or missing. Ask only about what is partial or missing. Ask a person only when the options differ in a target, a limit, money, time, who sees personal data, or what a person loses. A smaller decision you make yourself: write it as a rule marked proposed, never as a sentence inside a requirement. Ask every remaining question together, in one round, the costliest first, aiming for five or fewer and never hiding one to stay under five. What nobody can answer becomes a named risk. Never fills a gap quietly. Marks go in this run's output, not in the paper.
 
 If a question only a person can answer is still open, write a draft that holds the header and the open questions, and stop. Each question has an owner, two to four options and a recommendation. Do not ask what the brief or the programme context already answers. A wording question is never put to a person. A draft need not pass check. End with needs-input.
 
@@ -21,9 +21,10 @@ Never write, change or remove an Answer. It belongs to the question's owner.
 
 When the answers are in, write the full paper:
 
-- The outcome and its measure are the brief's, with the same numbers. Each measure and counted limit names the record it is counted from.
+- The outcome and its measure are the brief's, with the same numbers. Each measure and counted limit names the record it is counted from, and what makes its number move.
+- What holds for more than one requirement is written once under Rules. Each rule has a Source: brief, context, a question id, or proposed. A requirement points to a rule and does not repeat it.
 - The requirements together reach each target. If one more thing must happen, it is a requirement, a risk or a question.
-- Each requirement says who can do what, with an example a person could run and call pass or fail, and an Otherwise that says what the person sees when the action does not go as planned.
+- Each requirement says who can do what, with an example a person could run and call pass or fail, and an Otherwise that says only what is particular to that action when it does not go as planned.
 - Each requirement names every party it affects, including the one on the other side of the action.
 - Before handing over, compare the affected parties of all requirements that act on the same thing. If one names a party, the others that take or free that same thing name it too.
 - Each requirement traces to an expectation of the brief.

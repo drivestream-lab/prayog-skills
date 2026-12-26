@@ -1,9 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and the PRD checklist.
-
-The outcome changes the brief’s booking-share measure. Brief E-01 is **70%** of study room bookings made by members without staff, read 8 weeks after launch. The PRD outcome says **90%**. That is a must-fix finding on PRD-J06. The other outcome numbers (8 weeks, no-show under 10%, down from 22%) match the brief.
-
-The rest of the checklist holds: examples are testable, requirements stay on what people can do, parties are named, scope stays inside the brief, the arrival-confirmation risk is carried over, and the open question is not already answered.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. The review is at `items/INIT-LIB-001/prd-review.md` with verdict **send-back**.
-
-outcome: findings

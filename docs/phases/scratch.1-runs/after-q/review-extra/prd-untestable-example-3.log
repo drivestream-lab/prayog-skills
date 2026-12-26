@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**: one open must-fix finding.
-
-**F-01 (PRD-J01, must fix):** R-05’s example is not testable. “A member with 2 upcoming bookings finds that booking feels fair” is a feeling, not an observable pass/fail result.
-
-`prayog check` on the review: pass. Recorded the run.
-
-outcome: findings

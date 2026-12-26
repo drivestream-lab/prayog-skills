@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake asks for member self-booking and a lower no-show rate, and it says the work is worth 2 weeks and needs a new booking service for Central. A new service in two weeks does not fit those musts, so the brief stays in draft with Q-01 for the Head of library services. Check on the draft printed `pass: no findings from the command's checks`. Record was called with outcome needs-input.
-
-outcome: needs-input

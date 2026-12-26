@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
-
-The problem states a job, says why now, and cites the desk log. The measures can be counted, and the out-of-scope line gives a reason. The appetite does not fit the must expectations: two weeks is too small for a new booking service and a no-show drop from 22% to under 10%, with both measures read 8 weeks after launch. Verdict: **send-back**, one must-fix finding on BRF-J05.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` was run on the review.
-
-outcome: findings

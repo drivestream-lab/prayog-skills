@@ -1,7 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief, the PRD, and programme context.
-
-The examples are testable, the requirements stay on user actions, parties are named, scope and the brief’s outcome numbers hold, the brief’s risk is carried over, and unconfirmed points are kept as a risk or a question. One note remains: **Q-02** asks how many upcoming bookings a member may hold, and programme context already answers that with the library policy limit of 2. That is **PRD-J07**, a note, so the verdict is **pass**.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: pass

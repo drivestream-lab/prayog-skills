@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix is open, so the verdict is send-back.
-
-**BRF-J05:** Appetite is **2 weeks**. That does not fit the two must expectations: a new member booking service (E-01) and cutting no-shows from 22% to under 10% (E-02).
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. `prayog record` wrote the run.
-
-outcome: findings

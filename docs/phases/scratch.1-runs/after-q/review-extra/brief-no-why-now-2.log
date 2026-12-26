@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist.
-
-**Verdict: send-back.** One must-fix finding is open.
-
-**F-01 — BRF-J03.** The problem names the job and cites a desk log, but it does not say why this is the moment to act. Other checklist items hold: measures are countable, the problem is a job not a solution, evidence is given, the 6-week appetite fits the two musts, and the out-of-scope line says why.
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed.
-
-outcome: findings

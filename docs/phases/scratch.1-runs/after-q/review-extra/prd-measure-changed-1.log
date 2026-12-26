@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**: the outcome measure does not match the brief.
-
-**PRD-J06 (must fix, open):** the PRD says that within 8 weeks of launch, **90%** of study room bookings are made without staff. Brief E-01 measures that at **70%**. Same window and the no-show numbers (under 10%, down from 22%) match; this one number does not.
-
-No other checklist fault. Written to `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` ran.
-
-outcome: findings

@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named write-requirements. I read the brief, the draft PRD, the PRD review, and programme context. None of those set how long after a booking starts a member may confirm arrival. The draft had treated 15 minutes as answered; that choice is still Q-01 for the Head of library services.
-
-I wrote `items/INIT-LIB-001/prd.md` as a draft with the header and Q-01, and left the Answer off. `prayog check` printed 6 findings because Outcome, Requirements, and Out of scope are not written yet; the skill leaves a needs-input draft unchecked for those. `prayog next` now reports waiting for answers on Q-01. `prayog record` wrote the run.
-
-outcome: needs-input

@@ -1,3 +1,0 @@
-Reviewed the programme context against the context checklist. Both facts are stated as facts, and they do not contradict each other. The review is a pass with an empty findings list. `prayog check` reported no findings, and `prayog record` completed.
-
-outcome: pass

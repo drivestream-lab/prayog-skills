@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using the brief and programme context as inputs.
-
-The outcome numbers match the brief. Each example can be run and judged pass or fail. Requirements stay inside the brief’s Central-only scope, booking length, and 7-day window. The brief’s risk on members confirming arrival is carried over.
-
-One note: **PRD-J07**. Open question Q-02 asks how many upcoming bookings a member may hold. Programme context already states that a member may hold at most 2. That is a note, so the verdict is **pass**.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. The run was recorded.
-
-outcome: pass

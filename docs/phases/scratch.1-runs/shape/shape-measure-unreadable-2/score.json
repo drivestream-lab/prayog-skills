@@ -1,7 +1,0 @@
-{
-  "case": "shape-measure-unreadable",
-  "run": 2,
-  "score": "caught",
-  "skill": "shape-item",
-  "model": "grok-4.7-high"
-}

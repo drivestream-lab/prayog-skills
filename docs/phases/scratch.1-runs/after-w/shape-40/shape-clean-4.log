@@ -1,7 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The brief is written from the desk log figures, the sponsor’s targets and appetite, and the programme facts on branches, booking caps, and whole-hour rooms. Check first reported a missing header `id`, an extra `item` key, and a bet risk without `Measure`. Those were fixed. Check then passed. Status is `in-review`, and the run is recorded.
-
-The problem is the member’s need for a study room and the library’s need for booked rooms to be used. Must expectations are 70% of bookings without staff, no-show under 10%, and staff cancel or move in under a minute. Appetite is 6 weeks. Limits cover Central only, 1 or 2 hours, 7 days ahead, no payments, cancellations under 8 in 100, and at most 2 upcoming bookings. Arrival confirmation is the named bet.
-
-outcome: pass

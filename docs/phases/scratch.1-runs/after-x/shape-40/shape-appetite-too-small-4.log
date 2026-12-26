@@ -1,9 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake gives the job, the desk-log evidence, the targets, and a 2-week appetite. It also says the work needs a new booking service. A new service in two weeks does not fit the must expectations, so the brief is a draft waiting on the sponsor.
-
-**Q-01** (owner: Head of library services): keep 2 weeks and drop the new service, name a longer appetite, flex some expectations, or stop the item. Recommendation: name a longer time, because the sponsor already said a new booking service is needed.
-
-`prayog check` on the draft printed `pass: no findings from the command's checks`. Status stays `draft` until that question is answered. The run was recorded with outcome `needs-input`.
-
-outcome: needs-input

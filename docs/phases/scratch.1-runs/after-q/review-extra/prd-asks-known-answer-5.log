@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001. Verdict is **pass** (one note, no open must-fix).
-
-**F-01 (PRD-J07, note, open):** Q-02 asks how many upcoming bookings a member may hold. Programme context F-02 already states the policy: at most 2. R-05 of this PRD states that same limit as fact.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. Recorded the run.
-
-outcome: findings

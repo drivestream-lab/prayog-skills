@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
-
-The problem names annoyance, desk time, and two staff leaving in February, and it cites no source, count, or observation for those claims. That breaks **BRF-J04** (the problem gives its evidence). Weight is must fix, so the verdict is send-back.
-
-The other checklist lines hold: the measures can be counted, the problem states a job and why now, the six-week appetite can fit the must expectations, and the out-of-scope entry says why.
-
-`prayog check` on the review printed: `pass: no findings from the command's checks`. `prayog record` accepted the run.
-
-outcome: findings

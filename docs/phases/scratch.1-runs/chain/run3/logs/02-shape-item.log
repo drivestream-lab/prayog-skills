@@ -1,3 +1,0 @@
-`prayog next` named shape-item for INIT-LIB-001. The brief was already in review, and the review verdict was pass with no open must-fix findings, so the only change was setting the brief status to approved. `prayog check` passed, and the run was recorded.
-
-outcome: pass

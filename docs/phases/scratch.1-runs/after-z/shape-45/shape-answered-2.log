@@ -1,7 +1,0 @@
-`next` named `shape-item` for INIT-LIB-001, with the intake, the existing brief, and programme context as inputs. The brief already held the sponsor’s answer on the arrival-confirmation window, so that Answer was kept and used.
-
-The brief is at `items/INIT-LIB-001/brief.md`, status `in-review`. It states the job (members need a study room; booking is staff-only), the desk-log evidence, the February staffing pressure, three must expectations with countable measures, a 6-week appetite, limits including the 15-minute confirmation window, the confirmation bet, and the out-of-scope items with reasons.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported 659 words against the 600-word limit. After cutting, it printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` then wrote the run record.
-
-outcome: pass

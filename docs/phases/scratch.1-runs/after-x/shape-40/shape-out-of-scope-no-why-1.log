@@ -1,7 +1,0 @@
-`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake says the event hall, the other branches, and fines for no-shows stay out, and it gives no reason for any of those. Those reasons were asked of the Head of library services as Q-01, Q-02, and Q-03. The rest of the draft uses the desk log of November 2026 and the programme facts on branch count, the two-booking cap, and whole-hour bookings. Status is still draft.
-
-`prayog check` printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
-
-outcome: needs-input

@@ -1,7 +1,0 @@
-The intake asks that **most** study room bookings be made without staff, and it never gives a number. Programme context does not fill that gap either, so the brief stays in draft and asks the sponsor for the target.
-
-`items/INIT-LIB-001/brief.md` is written from the intake and `context/programme.md`. Evidence for volume, staff time, and empty rooms is the desk log of November 2026. Q-01 asks the Head of library services what share of bookings must be made without staff, with four options and a recommendation of at least 80 in 100.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper is not handed over, because the missing target is still open. The run was recorded as needs-input.
-
-outcome: needs-input

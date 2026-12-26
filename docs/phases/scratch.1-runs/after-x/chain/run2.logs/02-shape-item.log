@@ -1,3 +1,0 @@
-`prayog next` named shape-item. The inputs included a review of the brief with verdict pass, so I changed only the brief status to approved. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` wrote the run.
-
-outcome: pass

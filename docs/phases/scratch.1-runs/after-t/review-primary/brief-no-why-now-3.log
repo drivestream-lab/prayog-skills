@@ -1,7 +1,0 @@
-The brief for INIT-LIB-001 was reviewed against the brief checklist. `prayog next` named `items/INIT-LIB-001/brief.md` and `context/` as inputs, and `items/INIT-LIB-001/brief-review.md` as the output.
-
-The problem describes the current booking pain and cites the November 2026 desk log, but it never says why this work should start now. That breaks **BRF-J03**. The other checklist lines hold: the measures can be counted, the problem states a job, evidence is given, the six-week appetite fits the must expectations, and the out-of-scope entry says why. The verdict is **send-back**.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. The run was recorded.
-
-outcome: findings

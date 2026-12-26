@@ -1,7 +1,0 @@
-Reviewed `INIT-LIB-001` against the brief checklist. The problem names a **self-service booking app**, which is a solution, not the job (desk time on bookings and releasing rooms). That is **BRF-J02**, must fix, open.
-
-The other judgement lines hold: measures can be counted, February staff leaving is why now, the problem gives evidence, 6 weeks fits the musts (the 8-week read is after launch), and the out-of-scope line says why.
-
-Verdict is **send-back**. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
-
-outcome: findings

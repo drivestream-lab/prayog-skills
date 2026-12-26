@@ -1,7 +1,0 @@
-`prayog next INIT-LIB-001` named shape-item. I read `items/INIT-LIB-001/intake.md` and `context/`, then wrote `items/INIT-LIB-001/brief.md`.
-
-The intake says the work is worth 2 weeks and needs a new booking service. A new service in two weeks does not fit the must expectations: 70% of bookings without staff, no-show rate under 10%, and staff able to cancel or move a booking in under a minute. I did not invent a larger appetite. Q-01 asks the sponsor (asha) how to resolve that.
-
-`prayog check` on the draft printed `pass: no findings from the command's checks`. Status stays `draft` because the sponsor still has to answer Q-01. `prayog record` wrote the run.
-
-outcome: needs-input

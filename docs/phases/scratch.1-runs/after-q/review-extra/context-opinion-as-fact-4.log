@@ -1,7 +1,0 @@
-Reviewed `context/programme.md` against the context format 1 checklist. One must-fix finding is open, so the verdict is send-back. The review is in `context/programme-review.md`.
-
-**F-01 / CTX-J01 (must fix, open):** “The library is too small for the town” is a judgement of adequacy, not a fact. F-02 is a policy fact; the two facts do not contradict (CTX-J02).
-
-`prayog check` on the review passed. `prayog record` was written.
-
-outcome: findings

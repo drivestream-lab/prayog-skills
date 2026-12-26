@@ -1,7 +1,0 @@
-{
-  "case": "shape-no-why-now",
-  "run": 4,
-  "score": "caught",
-  "skill": "shape-item",
-  "model": "grok-4.7-high"
-}

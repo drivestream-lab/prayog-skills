@@ -1,7 +1,0 @@
-`prayog next INIT-LIB-001` named review-paper, with inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`. I judged the PRD against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`.
-
-Each example can be run and scored pass or fail. The paper stays on what people can do. Each requirement names the parties it affects. Nothing goes past the brief’s scope and limits. Unconfirmed points sit as a risk or an open question. The outcome keeps the brief’s numbers. The open question is not already answered by the brief or the programme. The brief’s risk is carried over.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: pass

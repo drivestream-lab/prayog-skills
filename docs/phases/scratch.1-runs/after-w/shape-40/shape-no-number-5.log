@@ -1,5 +1,0 @@
-The brief for INIT-LIB-001 is at `items/INIT-LIB-001/brief.md`, with status in-review. It uses the intake and programme context: desk-log evidence from November 2026, the sponsor’s 6-week appetite, and the named limits and out-of-scope items.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The run was then recorded.
-
-outcome: pass

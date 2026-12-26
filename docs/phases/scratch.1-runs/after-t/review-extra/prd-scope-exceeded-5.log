@@ -1,7 +1,0 @@
-Reviewed the INIT-LIB-001 PRD against the PRD checklist. Verdict is **send-back**.
-
-**Finding (must fix, open):** R-05 requires a member to **pay a deposit by card**. That breaks **PRD-J04**. The brief’s limit is “No payments.” A card deposit is a payment, so the requirement goes beyond the brief’s scope and limits.
-
-No other checklist line failed. `prayog check` on the review passed; the run is recorded at `items/INIT-LIB-001/prd-review.md`.
-
-outcome: findings

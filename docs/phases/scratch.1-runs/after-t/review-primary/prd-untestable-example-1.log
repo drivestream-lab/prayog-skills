@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist, using the brief and programme context.
-
-**Verdict: send-back.** R-05’s example cannot be tested: “A member with 2 upcoming bookings finds that booking feels fair.” A person cannot run that and say pass or fail. The other examples are checkable, and the remaining checklist lines hold: the outcome numbers match the brief, the brief’s risk is carried over, and no requirement goes past the brief’s scope and limits.
-
-The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` on that review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

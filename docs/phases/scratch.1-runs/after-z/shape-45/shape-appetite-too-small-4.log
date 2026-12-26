@@ -1,7 +1,0 @@
-`.prayog/bin/prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The desk log for November 2026 gives the problem: members can get a study room only through staff, about 240 bookings a month, about 30 staff hours, and 22% of booked rooms sit empty. Two desk staff leave in February. The sponsor set must targets of 70% of bookings without staff and a no-show rate under 10% within 8 weeks, and said the work is worth 2 weeks and needs a new booking service for the Central branch. A new service in two weeks does not fit those musts, so the brief stays in draft and asks the Head of library services to bring appetite and scope into line.
-
-`prayog check` on the brief printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
-
-outcome: needs-input

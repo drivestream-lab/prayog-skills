@@ -1,3 +1,0 @@
-Shaped INIT-LIB-001 from the intake and programme context into `items/INIT-LIB-001/brief.md`. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported the brief over the 600-word limit; after cutting words it printed `pass: no findings from the command's checks`. Status is in-review. `.prayog/bin/prayog record` wrote the run record.
-
-outcome: pass

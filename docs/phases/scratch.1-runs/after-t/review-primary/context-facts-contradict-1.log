@@ -1,5 +1,0 @@
-The programme context fails review. F-01 says the library has four branches and F-02 says it has three, so the facts contradict. That is `CTX-J02`, must fix, and the verdict is send-back.
-
-The review is in `context/programme-review.md`. `prayog check` passed with no findings. `prayog record` ran on that review.
-
-outcome: findings

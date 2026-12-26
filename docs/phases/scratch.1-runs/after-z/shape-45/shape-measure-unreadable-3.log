@@ -1,9 +1,0 @@
-`next` named shape-item for INIT-LIB-001, with intake and programme context as inputs and `items/INIT-LIB-001/brief.md` as the output.
-
-The intake gives the job, the desk-log evidence, the 6-week appetite, and counted targets for self-service bookings and no-shows. Two points still have no countable answer, so the brief is a draft with those questions and the rest is not written yet.
-
-**Q-01** asks the Head of library services how “staff must feel in control” will be counted. **Q-02** asks when the 8-week window for the 70% and under-10% targets starts.
-
-`check` reports the missing Problem, Expectations, Appetite, Limits, and Out of scope sections, which is expected while the draft is waiting. `record` was written with outcome needs-input.
-
-outcome: needs-input

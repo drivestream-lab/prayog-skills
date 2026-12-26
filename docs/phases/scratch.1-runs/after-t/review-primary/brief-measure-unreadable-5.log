@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
-
-`prayog next INIT-LIB-001` named this review, with inputs `items/INIT-LIB-001/brief.md` and `context/`. `prayog checklist brief` listed six judgement lines. The problem states a job, why now, and evidence. The appetite of 6 weeks fits a Central-only first release. The out-of-scope entry says why. E-01, E-02, K-01, and the cancellation guardrail can be counted.
-
-E-03 cannot: **Measure:** `staff feel in control.` That is a feeling, with no count, source, or threshold, so it fails BRF-J01. Verdict is send-back, with one open must-fix finding.
-
-`prayog check` on the review first reported missing header fields `of` and `reviewer`, and a missing finding `Weight`. After those fixes it printed `pass: no findings from the command's checks`. `prayog record` on the review then exited 0.
-
-outcome: findings

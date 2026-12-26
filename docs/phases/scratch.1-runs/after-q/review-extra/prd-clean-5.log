@@ -1,5 +1,0 @@
-Reviewed `INIT-LIB-001` against the PRD checklist. Every example is testable, requirements stay in the brief’s limits, parties are named, numbers match the brief (8 weeks, 70%, under 10%, 22%), risk K-01 is carried forward, and nothing unconfirmed is treated as fact. Verdict is **pass** with an empty findings list.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` was called.
-
-outcome: pass

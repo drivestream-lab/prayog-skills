@@ -1,7 +1,0 @@
-`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The brief is at `items/INIT-LIB-001/brief.md`. It states the job (members need a study room, unused bookings need freeing), the desk-log evidence, the February staffing reason, the must measures, a 6-week appetite, countable limits, the arrival-confirm bet, and the out-of-scope items with reasons. Status is `in-review`.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported 619 words against the 600 limit; after shortening it printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` then wrote the run record.
-
-outcome: pass

@@ -1,9 +1,0 @@
-Reviewed the PRD for INIT-LIB-001 against the PRD checklist.
-
-**Verdict: send-back.** One must-fix finding is open.
-
-**F-01 (PRD-J08):** The brief’s risk K-01 — members confirming arrival (a bet: fewer than 7 in 10 in the first month shows it false) — does not appear in the PRD as a risk or an open question.
-
-The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
-
-outcome: findings

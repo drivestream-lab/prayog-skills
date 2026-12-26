@@ -1,7 +1,0 @@
-`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake gives countable targets for self-booking (70 in 100) and no-shows (under 10 in 100), plus a 6-week appetite. It also says staff must feel in control, and it never says how that would be counted. That measure was asked of the Head of library services in Q-01. The brief is a draft waiting on that answer.
-
-`check` on the draft printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
-
-outcome: needs-input

@@ -1,9 +1,0 @@
-The review of INIT-LIB-001 already had verdict pass, so the only change was setting the brief status from in-review to approved.
-
-`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, `items/INIT-LIB-001/brief-review.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks` and exited 0.
-
-`.prayog/bin/prayog record items/INIT-LIB-001/brief.md` exited 0.
-
-outcome: pass

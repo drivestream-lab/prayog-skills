@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. `prayog check` on the brief printed `pass: no findings from the command's checks`. The review is in `items/INIT-LIB-001/brief-review.md`, round 1, verdict send-back.
-
-**F-01** (must fix, open) — **BRF-J02**. Quote: “We need a self-service booking app for study rooms”. The problem names a booking app, which is a solution. The job is that booked rooms sit empty after no-shows and staff spend desk time on bookings and releasing rooms by hand.
-
-The other checklist lines hold: the measures can be counted, the problem says why now (two desk staff leave in February) and gives evidence (desk log, November 2026), the 6-week appetite fits a Central-branch first release, and the out-of-scope entry says why. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
-
-outcome: findings

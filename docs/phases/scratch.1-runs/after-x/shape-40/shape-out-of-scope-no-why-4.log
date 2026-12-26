@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake says the event hall, the other branches, and fines for no-shows stay out, and it does not say why. Those reasons were asked of the Head of library services as Q-01, Q-02, and Q-03. The rest of the brief is drafted from the intake and from programme facts F-02 and C-01. Status stays `draft`. `prayog check` reported no findings. The run was recorded as needs-input.
-
-outcome: needs-input

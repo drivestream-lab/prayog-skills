@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist. `prayog next` named `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/` as inputs, and `items/INIT-LIB-001/prd-review.md` as the output.
-
-The outcome states as fact: “Members have already agreed that a 15-minute wait is acceptable.” Neither the brief nor the programme context confirms that agreement. That breaks PRD-J05, so the review verdict is send-back.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

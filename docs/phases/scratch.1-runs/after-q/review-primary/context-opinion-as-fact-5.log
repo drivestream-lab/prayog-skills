@@ -1,7 +1,0 @@
-Reviewed `context/programme.md` against the context checklist. One must-fix finding is open, so the verdict is send-back.
-
-**F-01** breaks **CTX-J01**. The paper states “The library is too small for the town.” That is a judgement about whether the library meets the town’s needs. It does not give a size, a capacity, or a demand that can be checked. A source and a date do not make it a fact.
-
-F-02 is a policy rule, and the two facts do not contradict each other. `prayog check` on the review passed. The review is in `context/programme-review.md`.
-
-outcome: findings

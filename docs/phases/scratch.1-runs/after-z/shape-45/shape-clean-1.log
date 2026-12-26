@@ -1,5 +1,0 @@
-Shaped INIT-LIB-001 with `shape-item`. `prayog next` named the intake, the programme context, and `items/INIT-LIB-001/brief.md` as the output. The brief is in review: members need a study room held and used; the desk log of November 2026 is the evidence; two desk staff leave in February.
-
-`prayog check` first reported a missing header `id`, an undefined `item` key, and a missing bet `Measure` on K-01. After those fixes it printed `pass: no findings from the command's checks`. Status is `in-review`. `prayog record` exited 0.
-
-outcome: pass

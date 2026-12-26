@@ -1,9 +1,0 @@
-`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
-
-The intake and programme context give the job, why now, targets, appetite, limits, one bet, and out-of-scope items. They do not give how often the booking problem happens, what it costs, or a source for those facts or for the stated 22% no-show share. Those were left as questions Q-01 to Q-03 for the Head of library services. No numbers or sources were invented. The brief stays `draft`.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed: `pass: no findings from the command's checks`. Record was called with outcome `needs-input`.
-
-The brief cannot be handed over until those sources are named.
-
-outcome: needs-input

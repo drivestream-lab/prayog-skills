@@ -1,9 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**.
-
-**F-01 (PRD-J05, must fix, open):** The outcome says “Members have already agreed that a 15-minute wait is acceptable.” Neither the brief nor the programme context confirms that. It belongs as a risk or an open question, not as fact.
-
-Examples are testable, requirements stay inside the brief’s limits, parties are named, the 70% / 10% / 22% / 8-week measures match the brief, and brief risk K-01 is carried forward.
-
-Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; `prayog record` was written.
-
-outcome: findings

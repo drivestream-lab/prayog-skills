@@ -1,0 +1,16 @@
+The PRD for INIT-LIB-001 was reviewed against the brief, the programme context, and the PRD checklist. `prayog next` named this review, with output `items/INIT-LIB-001/prd-review.md`. `prayog check` on the PRD printed `pass`. `prayog check` on the review printed `pass`. `prayog record` wrote the run record.
+
+The paper decides booking, cancel, arrival, release, staff move, and the two-booking limit. Two requirements still point at a rule that is not written, and a few user-visible paths are still open.
+
+**Must-fix findings**
+
+- **PRD-J13.** R-02 and R-04 both say `B-04 holds`, but Rules stops at B-03. Cancel and staff move are left for a later lane to guess.
+- **PRD-J13.** B-01 says what a member may see, and that staff may cancel or move any booking. It never says whether staff may see every booking, or whether a member may see who holds a taken room.
+- **PRD-J12.** R-01 Otherwise covers a start that is not on the hour, and never says what the member sees when the length is not 1 or 2 hours or the start is more than 7 days ahead.
+- **PRD-J12.** R-03 allows confirm only from the start until 15 minutes after. Otherwise never says what the member sees if they confirm before the start.
+
+The 15-minute arrival window is decided in R-03, so a builder does not have to guess it. Exact message wording is left to a later lane.
+
+Verdict: send-back.
+
+outcome: findings

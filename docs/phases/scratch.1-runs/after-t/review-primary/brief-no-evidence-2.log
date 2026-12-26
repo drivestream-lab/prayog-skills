@@ -1,5 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states claims about member annoyance, staff desk time, and two staff leaving in February, and it cites no source, count, or other evidence for those claims. That is a must-fix fault on BRF-J04, so the verdict is send-back.
-
-The review is in `items/INIT-LIB-001/brief-review.md`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
-
-outcome: findings

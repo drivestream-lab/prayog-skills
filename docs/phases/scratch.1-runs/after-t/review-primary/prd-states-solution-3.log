@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using the brief and programme context.
-
-R-01 states how a hold is stored: “The booking service keeps each hold in a Redis table.” That names a service, a table, and a technology, so the review is send-back with one open must-fix finding (`PRD-J02`). The other checklist lines held: examples are testable, parties are named, scope and brief numbers match, the brief’s risk is present, and the open question is not already answered.
-
-`prayog check` on `items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

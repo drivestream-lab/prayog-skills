@@ -1,7 +1,0 @@
-Reviewed `prd` for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict send-back).
-
-**PRD-J03 (must fix, open):** R-03 releases a no-show so someone else can book the room, but Affects names only the member who booked and staff. It does not name the other members on the other side of that release.
-
-`prayog check` reported no format findings. Recorded the run.
-
-outcome: findings

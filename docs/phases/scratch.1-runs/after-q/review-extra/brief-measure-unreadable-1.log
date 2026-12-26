@@ -1,9 +1,0 @@
-Reviewed `INIT-LIB-001` brief against the brief checklist. One must-fix finding is open, so the verdict is send-back.
-
-**BRF-J01** — E-03’s measure is “staff feel in control.” That is a feeling, not a count, so it cannot really be counted.
-
-The other checklist lines hold: the problem is a job with why-now and evidence, the 6-week appetite is for the build not the 8-week read-after-launch window, and the out-of-scope line gives a why.
-
-Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
-
-outcome: findings

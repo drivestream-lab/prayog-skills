@@ -1,0 +1,12 @@
+The PRD is sent back. The brief’s cancellation guardrail is missing: L-01 says member cancellations stay under 8 in 100 bookings, and neither a requirement nor the Outcome keeps that limit.
+
+The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. Six must-fix findings are open:
+
+- **PRD-J10:** L-01 is dropped. The Outcome says the cancellation share moves, but not that it must stay under 8 in 100.
+- **PRD-J11:** That cancellation share is not tied to a record. The 70% share and the no-show rate are counted from the booking records.
+- **PRD-J12:** R-01 does not say what the member sees for a length other than 1 or 2 hours, or a start more than 7 days ahead.
+- **PRD-J12:** R-03 does not say what the member sees if they confirm before the start.
+- **PRD-J12:** R-04 does not say what staff see if a move breaks the whole-hour, length, or 7-day rule.
+- **PRD-J13:** R-04 does not say whether a moved booking keeps its length.
+
+outcome: findings

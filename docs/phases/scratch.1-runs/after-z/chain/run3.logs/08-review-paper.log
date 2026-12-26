@@ -1,9 +1,0 @@
-Reviewed the PRD named by `.prayog/bin/prayog next INIT-LIB-001` against the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`, verdict send-back, round 1.
-
-Two must-fix findings:
-- **PRD-J01:** R-01’s example can pass without showing that listed rooms are free, and a 1-hour stay is neither pass nor fail.
-- **PRD-J06:** Outcome puts the staff cancel/move measure under “Within 8 weeks of launch,” which the brief’s third measure does not use.
-
-`.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that review exited 0.
-
-outcome: findings

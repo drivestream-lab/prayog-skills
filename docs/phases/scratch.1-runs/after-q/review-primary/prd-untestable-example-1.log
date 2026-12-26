@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using the brief and programme context as inputs.
-
-**Verdict: send-back.** One must-fix finding is open.
-
-**PRD-J01** — R-05’s example cannot be tested: “A member with 2 upcoming bookings finds that booking feels fair.” A person cannot run that and say pass or fail.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` exited 0.
-
-outcome: findings

@@ -1,5 +1,0 @@
-The brief for INIT-LIB-001 is written at `items/INIT-LIB-001/brief.md`. The sponsor’s answer on Q-01 is kept: a member may confirm arrival within 15 minutes after the booking starts. Status is in-review.
-
-`.prayog/bin/prayog next INIT-LIB-001` named shape-item, the intake, the existing brief, and `context/`. `.prayog/bin/prayog checklist --all brief` listed the brief rules. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first reported that K-01 was missing Measure; after that fix it printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on the brief exited 0.
-
-outcome: pass

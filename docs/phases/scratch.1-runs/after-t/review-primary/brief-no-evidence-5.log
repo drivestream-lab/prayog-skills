@@ -1,9 +1,0 @@
-Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`. Verdict is **send-back**.
-
-**F-01** (`BRF-J04`, must fix, open): the problem claims members find booking annoying, staff spend desk time, and two staff leave in February, with no count, source, or observation. Programme context does not supply that evidence either.
-
-The other checklist lines hold: measures can be counted, the problem states a job and why now, appetite fits the must expectations, and the out-of-scope entry says why.
-
-`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
-
-outcome: findings

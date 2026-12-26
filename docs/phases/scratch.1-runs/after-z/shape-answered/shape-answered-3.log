@@ -1,5 +1,0 @@
-`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, and `context/`. The brief already held Q-01 with an Answer of 15 minutes. That Answer was kept and used.
-
-The brief is at `items/INIT-LIB-001/brief.md`, status `in-review`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
-
-outcome: pass

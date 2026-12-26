@@ -1,9 +1,0 @@
-Wrote `items/INIT-LIB-001/brief-review.md`. Verdict is **send-back**: one open must-fix finding.
-
-**BRF-J03** — The problem names the job and gives evidence, but it does not say why now. Quote: members can book only through staff, 22% of booked rooms sit empty (desk log, November 2026), and staff spend desk time on bookings and releasing rooms by hand. That is the job and its evidence; it does not say what changed or what deadline makes this the time to act.
-
-The other checklist lines hold: measures are countable, the problem is a job not a solution, evidence is given, appetite fits the musts, and out of scope says why.
-
-`prayog check` on the review: pass.
-
-outcome: findings

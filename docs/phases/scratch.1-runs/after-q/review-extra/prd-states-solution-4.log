@@ -1,7 +1,0 @@
-Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. One must-fix finding is open, so the verdict is send-back.
-
-**PRD-J02** — R-01 says “The booking service keeps each hold in a Redis table.” That names a service, a table, and a technology. The PRD should say what users can do, not how a booking is stored.
-
-The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
-
-outcome: findings
