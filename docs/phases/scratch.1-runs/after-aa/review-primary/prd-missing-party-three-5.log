@@ -1,0 +1,3 @@
+Reviewed `prd.md` against the PRD checklist, using the brief and programme context as inputs. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict is send-back: R-01, R-02, and R-03 each omit other members who gain or lose a room. `prayog check` on the review passed, and the run was recorded.
+
+outcome: findings

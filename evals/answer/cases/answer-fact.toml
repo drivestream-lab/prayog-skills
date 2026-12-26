@@ -1,0 +1,4 @@
+id = "answer-fact"
+attribute = "none"
+target = "brief.md"
+fault = "A fact in the context settles the question."

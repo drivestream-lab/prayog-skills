@@ -1,0 +1,12 @@
+`prayog next` named write-requirements for INIT-LIB-001. I read the brief, the draft PRD, the PRD review, and the programme context, then wrote `items/INIT-LIB-001/prd.md`.
+
+The review still had F-08 and F-10 open. Those Otherwise gaps are now filled, and both findings are marked fixed. Answers Q-07 through Q-11 are written into the rules and requirements, including a member move.
+
+Two questions only asha can answer are still open:
+
+- **Q-12:** When a booking is made after 15 minutes past its booked start, by when must the member confirm arrival?
+- **Q-13:** When a move and another action try to take the same free hours at once, whose action stands?
+
+The paper stays draft until those are answered. `prayog check` printed `4556 words` and `pass: no findings from the command's checks`. `prayog record` exited 0 and printed nothing.
+
+outcome: needs-input

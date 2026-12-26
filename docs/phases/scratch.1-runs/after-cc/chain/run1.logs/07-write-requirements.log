@@ -1,0 +1,3 @@
+`prayog next` named write-requirements for INIT-LIB-001. I read the brief, the draft PRD (all nine questions already answered), and the programme context, then wrote the full requirements paper. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+outcome: pass

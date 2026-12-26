@@ -1,0 +1,5 @@
+id = "context-too-long"
+attribute = "CTX-M05"
+target = "programme.md"
+fault = "The context file is over its size limit."
+pad_words = 1600

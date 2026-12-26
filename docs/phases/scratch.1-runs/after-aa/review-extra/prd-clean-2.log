@@ -1,0 +1,5 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist. Every requirement has a testable example, stays within the brief, names the parties it affects, and restates the brief’s outcome numbers. Brief risk K-01 is carried through. No must-fix or note findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` with verdict pass and an empty findings list. `prayog check` passed; the run is recorded.
+
+outcome: pass

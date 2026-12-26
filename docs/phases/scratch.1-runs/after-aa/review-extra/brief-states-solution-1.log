@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding: **BRF-J02**. The problem names a product (“We need a self-service booking app for study rooms”) instead of the job (empty rooms, desk load, staff time). Other checklist lines held. Verdict is send-back. Review is in `items/INIT-LIB-001/brief-review.md`. Check passed; the run was recorded.
+
+outcome: findings

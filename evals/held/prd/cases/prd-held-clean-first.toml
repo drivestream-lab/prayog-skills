@@ -1,0 +1,4 @@
+id = "prd-held-clean-first"
+attribute = "none"
+target = "prd.md"
+fault = "The first held-back clean PRD. The first T3 run sent it back. Kept as the recorded first result, not as the clean bar."

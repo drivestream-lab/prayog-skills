@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Every must-fix line holds: measures are countable, the problem is a job with why-now, frequency, cost and source, the six-week appetite fits the musts, and out-of-scope items give a why. Verdict is pass with no findings.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: pass

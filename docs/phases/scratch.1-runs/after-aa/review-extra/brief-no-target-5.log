@@ -1,0 +1,7 @@
+Reviewed the INIT-LIB-001 brief against BRF-J01–J06.
+
+Every measure can be counted (majority without staff, no-show under 10%, staff change under a minute, confirmation 7 in 10). The problem is the current job and its cost, with a why-now (two desk staff leave in February) and a source (desk log, November 2026). Six weeks fits the musts for six rooms at one branch; the 8-week read is after launch. Out of scope gives a why.
+
+Wrote `items/INIT-LIB-001/brief-review.md` with verdict pass and no findings. `prayog check` passed; the run is recorded.
+
+outcome: pass

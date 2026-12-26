@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD format 1 checklist. Verdict is **pass**: empty findings list.
+
+Q-01 is answered by the Head of library services as (a), so R-06 (book after a missed visit in the first release) is confirmed. Outcome numbers match the brief (8 weeks, 70%, no-show under 10% from 22%). Brief risk K-01 is carried. Examples are testable, parties are named, and nothing goes beyond the brief’s Central-only, 1–2 hour, 7-day, no-payment limits.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` wrote the run.
+
+outcome: pass

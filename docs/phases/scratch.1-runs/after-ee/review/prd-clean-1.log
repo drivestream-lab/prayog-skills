@@ -1,0 +1,9 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist, using the brief and programme context that `next` named.
+
+The outcome numbers match the brief, the brief risk is kept, Q-02 is answered and used, and each requirement names the parties it affects. Three J12 notes stay open: failure paths that the rules already refuse do not say what the person sees. Refusal is the only sensible answer, so none of those notes is must-fix, and the verdict is pass.
+
+Guess that fits no checklist line: the paper limits a member to 2 upcoming bookings and does not add a separate overlap rule, so two rooms in the same hours reads as allowed.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` accepted the run.
+
+outcome: findings

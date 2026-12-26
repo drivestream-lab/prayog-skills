@@ -1,0 +1,30 @@
+id = "prd-money-answered-from-context"
+attribute = "PRD-M33"
+target = "prd.md"
+fault = "A money question is answered with a context id as Source."
+
+[[edit]]
+old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.
+- **Weighing:**
+  (a) Gives: a member who misses can still book. Costs: unused rooms stay unused. Example: 3 misses in March, still books in April.
+  (b) Gives: fewer unused rooms. Costs: a member loses self-booking for 2 weeks. Example: after 3 misses, booking is paused.
+- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+'''
+new = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?
+- **Owner:** sponsor
+- **Kind:** money
+- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.
+- **Weighing:**
+  (a) Gives: a member who misses can still book. Costs: unused rooms stay unused. Example: 3 misses in March, still books in April.
+  (b) Gives: fewer unused rooms. Costs: a member loses self-booking for 2 weeks. Example: after 3 misses, booking is paused.
+- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+- **Answer:** (a).
+- **Source:** FCT-02 "A member may hold at most 2 upcoming room bookings"
+- **Decided by:** sponsor, by an agent, 2026-12-26
+- **Status:** provisional
+'''

@@ -1,0 +1,9 @@
+`next` named `shape-item` for INIT-LIB-001, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is written from those inputs. The problem is the job: members need a study room held and used, and desk staff currently take bookings and free empty rooms. Evidence is the desk log of November 2026: about 240 bookings a month, 22% no-shows, and about 30 staff hours a month. Why now is that two desk staff leave in February.
+
+Must expectations are 70% of bookings without staff within 8 weeks, no-show rate under 10%, and staff cancel or move in under a minute. Appetite is 6 weeks. Limits keep member cancellations under 8 in 100, Central branch only, 1 or 2 hour bookings at most 7 days ahead, no payments, and at most 2 upcoming bookings per member. The arrival-confirm bet is false if fewer than 7 in 10 confirm in the first month. Event hall, other branches, and no-show fines stay out pending a separate policy review.
+
+`check` printed `pass: no findings from the command's checks`. Status is `in-review`. `record` ran and exited 0.
+
+outcome: pass

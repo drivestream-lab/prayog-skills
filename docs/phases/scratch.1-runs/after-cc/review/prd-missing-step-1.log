@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: send-back. `prayog check` on the review passed. `prayog record` completed.
+
+The main fault is R-03: after a no-show release, another member may book leftover time such as 10:15–12:00. That breaks the brief’s 1-or-2-hour booking limit, contradicts R-01 and the programme rule that rooms are booked in whole hours, and leaves the no-show target without a booking step a member can actually take. Several Otherwise cases are also missing, including a start more than 7 days ahead, a length other than 1 or 2 hours, and confirm at the 15-minute boundary.
+
+Guesses that fit no checklist line: library opening hours, and whether staff can still create a booking for a member.
+
+outcome: findings

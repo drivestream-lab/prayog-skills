@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+**F-01** (`BRF-J05`, must fix, open): appetite is `Time: 2 weeks`. The must expectations are a new booking service so members book study rooms themselves at Central, and a no-show rate that falls from 22% to under 10%. Two weeks does not fit that work. The 8 weeks named for reading a measure after launch is not part of this judgement.
+
+`.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on the review exited 0.
+
+outcome: findings

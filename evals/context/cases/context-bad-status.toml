@@ -1,0 +1,8 @@
+id = "context-bad-status"
+attribute = "CTX-G02"
+target = "programme.md"
+fault = "The status is not draft, in-review or approved."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "done"'''

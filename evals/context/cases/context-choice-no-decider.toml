@@ -1,0 +1,9 @@
+id = "context-choice-no-decider"
+attribute = "CTX-M07"
+target = "programme.md"
+fault = "A standing choice does not say who decided it."
+
+[[edit]]
+old = '''- **Decided by:** Head of library services
+'''
+new = ''''''

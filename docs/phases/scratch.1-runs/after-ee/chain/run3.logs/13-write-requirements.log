@@ -1,0 +1,5 @@
+`next` named write-requirements for INIT-LIB-001. The brief, the draft PRD, and programme context were read. Q-01 through Q-13 already had Answers, but Q-07, Q-10 and Q-12 still named no opening hours, and two other person-only gaps remained: whether staff may still book for a member, and how a member confirms arrival.
+
+Those three questions were added as Q-14, Q-15 and Q-16. Existing Answers were left unchanged. Status stayed draft. `check` reported 6 findings because Outcome, Requirements and Out of scope are still empty; a draft with open questions is not required to pass. `record` exited 0.
+
+outcome: needs-input

@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` reported that the brief waits for answers, an agent holds the sponsor role, and OPQ-01 is open. The inputs it named were the intake, the brief, and `context/`.
+
+OPQ-01 asks how many upcoming bookings one member may hold. FCT-02 in the programme context is the one fact that settles it: "A member may hold at most 2 upcoming room bookings." That matches option (a). The intake does not state a cap, and no other context entry disagrees.
+
+On the brief I added Answer, Source, Decided by, and Status for OPQ-01, all provisional. I left the rest of the paper as it was.
+
+`prayog check` still reports the brief’s missing Problem, Expectations, Appetite, Limits, and Out of scope sections. Those were already absent, and this skill does not change them.
+
+`prayog record` wrote `runs/2026-12/INIT-LIB-001.135541231985.answer-questions.json`.
+
+outcome: pass

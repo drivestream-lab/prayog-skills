@@ -1,0 +1,18 @@
+`prayog next INIT-LIB-001` named write-requirements, inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/prd.md`. I read those inputs and the PRD checklist.
+
+The brief and programme context leave six decisions open. Each one changes a target, a limit, a time, who sees a booking, or what a member loses. The draft therefore holds the header and those questions only. Answers belong to the Head of library services.
+
+Journey marks: Outcome and brief risks are clear. Requirements, limits, parties, records, Otherwise paths, and the full booking-to-use path stay partial or missing until Q-01 to Q-06 are answered.
+
+`prayog check items/INIT-LIB-001/prd.md` printed 6 findings: Outcome, Requirements, and Out of scope are missing, and E-01, E-02, and E-03 are unanswered. A questions-only draft is allowed to keep those findings. `prayog record` exited 0.
+
+The open questions, costliest first:
+
+1. **Q-01** If a member does not confirm arrival, is the room released, and after how long? Recommendation: (a) 15 minutes, then the room is free.
+2. **Q-02** Does that release count toward the 8-in-100 member cancellation limit? Recommendation: (a) no.
+3. **Q-03** Until when may a member cancel? Recommendation: (a) until the booking starts.
+4. **Q-04** Who can see which member holds a booking? Recommendation: (a) the holder and staff.
+5. **Q-05** During which hours may a Central study room be booked? Recommendation: (a) while Central is open; name those hours.
+6. **Q-06** When staff move a booking, must the member agree, and are they told? Recommendation: (a) staff may move it within the same limits, and the member is told.
+
+outcome: needs-input

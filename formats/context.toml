@@ -1,0 +1,118 @@
+# Format of a context file. Programme facts live here, each with a source and a date.
+paper = "context"
+version = 1
+path = "context/{name}.md"
+max_words = 1500
+skill = "none"
+role = "product"
+home = "meta"
+per = "programme"
+keeps = "standing"
+needs = []
+blocks = false
+
+[[section]]
+key = "facts"
+title = "Facts"
+item_id = "FCT-\\d{2,}"
+fields = ["Source", "Date"]
+
+[[section]]
+key = "choices"
+title = "Standing choices"
+item_id = "CHC-\\d{2,}"
+fields = ["Decided by", "Date"]
+
+[[attribute]]
+id = "CTX-G01"
+kind = "guarantee"
+rule = "header-field"
+fields = ["paper", "format", "topic", "status"]
+statement = "The header names the paper, its format version, the topic and the status."
+
+[[attribute]]
+id = "CTX-G02"
+kind = "guarantee"
+rule = "header-vocab"
+field = "status"
+values = ["draft", "in-review", "approved"]
+statement = "The status is draft, in-review or approved."
+
+[[attribute]]
+id = "CTX-M01"
+kind = "mechanical"
+rule = "section-required"
+sections = ["facts"]
+statement = "The context file has a Facts section."
+
+[[attribute]]
+id = "CTX-M02"
+kind = "mechanical"
+rule = "item-id"
+section = "facts"
+statement = "Each fact has its own id, FCT-01, FCT-02 and so on."
+
+[[attribute]]
+id = "CTX-M03"
+kind = "mechanical"
+rule = "item-field"
+section = "facts"
+fields = ["Source", "Date"]
+statement = "Each fact names its source and the date it was confirmed."
+
+[[attribute]]
+id = "CTX-M04"
+kind = "mechanical"
+rule = "field-pattern"
+section = "facts"
+field = "Date"
+pattern = "^\\d{4}-\\d{2}-\\d{2}$"
+statement = "A fact date is a date."
+
+[[attribute]]
+id = "CTX-M05"
+kind = "mechanical"
+rule = "max-words"
+statement = "The context file stays within its size limit."
+
+[[attribute]]
+id = "CTX-M06"
+kind = "mechanical"
+rule = "item-id"
+section = "choices"
+statement = "Each standing choice has its own id, CHC-01, CHC-02 and so on."
+
+[[attribute]]
+id = "CTX-M07"
+kind = "mechanical"
+rule = "item-field"
+section = "choices"
+fields = ["Decided by", "Date"]
+statement = "Each standing choice names who decided it and the date."
+
+[[attribute]]
+id = "CTX-M08"
+kind = "mechanical"
+rule = "field-pattern"
+section = "choices"
+field = "Date"
+pattern = "^\\d{4}-\\d{2}-\\d{2}$"
+statement = "A standing choice date is a date."
+
+[[attribute]]
+id = "CTX-M09"
+kind = "mechanical"
+rule = "min-items"
+section = "facts"
+min = 1
+statement = "The Facts section holds at least one fact."
+
+[[attribute]]
+id = "CTX-J01"
+kind = "judgement"
+statement = "Each fact is a fact, not an opinion or a wish."
+
+[[attribute]]
+id = "CTX-J02"
+kind = "judgement"
+statement = "No fact contradicts another fact in the programme context."

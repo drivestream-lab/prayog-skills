@@ -6,7 +6,7 @@ fault = "There is no Limits section."
 [[edit]]
 old = '''## Limits
 
-### L-01 Cancellations
+### LIM-01 Cancellations
 - **Guardrail:** Member cancellations stay under 8 in 100 bookings.
 
 - The first release covers the Central branch only, and its 6 study rooms.

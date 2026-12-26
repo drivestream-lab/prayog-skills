@@ -1,0 +1,186 @@
+# Formats
+
+Generated from `formats/`. Do not edit by hand.
+
+## Ids
+
+| Prefix | Kind | Lives in |
+| --- | --- | --- |
+| APP | Appetite | brief |
+| CHC | Standing choices | context |
+| EXP | Expectations | brief |
+| FCT | Facts | context |
+| FND | Findings | review |
+| LIM | Limits | brief |
+| OPQ | Open questions | brief, prd |
+| REQ | Requirements | prd |
+| RSK | Risks | brief, prd |
+| RUL | Rules | prd |
+
+## brief
+
+- Version: 1
+- Size: 600 words
+- Skill: shape-item
+- Role: product
+
+- Section: Problem
+- Section: Expectations
+- Section: Appetite
+- Section: Limits
+- Section: Risks
+- Section: Out of scope
+- Section: Open questions
+
+- BRF-G01 (guarantee): The header names the paper, its format version, the item, its status and the sponsor.
+- BRF-G02 (guarantee): The status is draft, in-review or approved.
+- BRF-M01 (mechanical): The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.
+- BRF-M02 (mechanical): Each expectation has its own id, EXP-01, EXP-02 and so on.
+- BRF-M03 (mechanical): Each expectation says how it will be measured.
+- BRF-M04 (mechanical): The brief states at least one expectation.
+- BRF-M05 (mechanical): The brief stays within its size limit. The Open questions section is not counted.
+- BRF-M06 (mechanical): Each expectation is marked must or may flex.
+- BRF-M07 (mechanical): Hold is must or may flex.
+- BRF-M08 (mechanical): Appetite holds the item APP-01 and no other item.
+- BRF-M09 (mechanical): Appetite states the time the sponsor says the item is worth. Cost is optional.
+- BRF-M10 (mechanical): Each limit written as an item has its own id, LIM-01, LIM-02 and so on.
+- BRF-M11 (mechanical): A limit written as an item names its guardrail.
+- BRF-M12 (mechanical): Each risk has its own id, RSK-01, RSK-02 and so on.
+- BRF-M13 (mechanical): Each risk names its kind.
+- BRF-M14 (mechanical): A risk kind is fact, code or bet.
+- BRF-M15 (mechanical): A risk whose kind is bet names the measure that would show it false.
+- BRF-M16 (mechanical): A Risks section that is present holds at least one risk.
+- BRF-M17 (mechanical): Appetite holds the item APP-01.
+- BRF-M18 (mechanical): Each open question has its own id, OPQ-01, OPQ-02 and so on.
+- BRF-M19 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation.
+- BRF-M20 (mechanical): Each open question has two to four lettered options.
+- BRF-M21 (mechanical): A brief whose status is approved has an answer on every question.
+- BRF-M22 (mechanical): An Open questions section that is present holds at least one question.
+- BRF-J01 (judgement): A measure names what is counted, the target and by when. One window named for the measures holds for all of them. A limit on how long one action takes needs no date. The step that produces the number, and where it is recorded, belong to the next paper.
+- BRF-J02 (judgement): The problem states a job and not a solution.
+- BRF-J03 (judgement): The problem says why now.
+- BRF-J04 (judgement): The problem says how often it happens and at what cost, and gives the source of that evidence.
+- BRF-J05 (judgement): The appetite fits the must expectations. Time to read a measure after launch is not part of the appetite.
+- BRF-J06 (judgement): Each out of scope entry says why.
+- BRF-M23 (mechanical): Each open question's owner is a role named in the programme file.
+- BRF-M24 (mechanical): Each open question has a Kind.
+- BRF-M25 (mechanical): Kind is fact, choice, target, limit, money or personal-data.
+- BRF-M26 (mechanical): Each open question has a Weighing.
+- BRF-M27 (mechanical): An answer comes with a Source.
+- BRF-M28 (mechanical): An answer comes with Decided by.
+- BRF-M29 (mechanical): An answer comes with a Status.
+- BRF-M30 (mechanical): Status is provisional or confirmed.
+- BRF-M31 (mechanical): An answer on a target, limit, money or personal-data question has Source owner.
+- BRF-M32 (mechanical): An approved brief has no provisional answer.
+- BRF-M33 (mechanical): Record, if present, is not on record, for a person, or starts with conflict:.
+- BRF-J07 (judgement): Each option in a weighing has a gain, a cost and an example.
+- BRF-J08 (judgement): The kind of each question is the right one. A question that costs money is not written as choice.
+
+## context
+
+- Version: 1
+- Size: 1500 words
+- Skill: none
+- Role: product
+
+- Section: Facts
+- Section: Standing choices
+
+- CTX-G01 (guarantee): The header names the paper, its format version, the topic and the status.
+- CTX-G02 (guarantee): The status is draft, in-review or approved.
+- CTX-M01 (mechanical): The context file has a Facts section.
+- CTX-M02 (mechanical): Each fact has its own id, FCT-01, FCT-02 and so on.
+- CTX-M03 (mechanical): Each fact names its source and the date it was confirmed.
+- CTX-M04 (mechanical): A fact date is a date.
+- CTX-M05 (mechanical): The context file stays within its size limit.
+- CTX-M06 (mechanical): Each standing choice has its own id, CHC-01, CHC-02 and so on.
+- CTX-M07 (mechanical): Each standing choice names who decided it and the date.
+- CTX-M08 (mechanical): A standing choice date is a date.
+- CTX-M09 (mechanical): The Facts section holds at least one fact.
+- CTX-J01 (judgement): Each fact is a fact, not an opinion or a wish.
+- CTX-J02 (judgement): No fact contradicts another fact in the programme context.
+
+## prd
+
+- Version: 1
+- Size: 4000 words (a signal)
+- Skill: write-requirements
+- Role: product
+
+- Section: Outcome
+- Section: Rules
+- Section: Requirements
+- Section: Risks
+- Section: Out of scope
+- Section: Open questions
+
+- PRD-G01 (guarantee): The header names the paper, its format version, the item, its status, its brief and its author.
+- PRD-G02 (guarantee): The status is draft, in-review or approved.
+- PRD-M01 (mechanical): The PRD has an Outcome, Requirements and Out of scope section.
+- PRD-M02 (mechanical): Each requirement has its own id, REQ-01, REQ-02 and so on.
+- PRD-M03 (mechanical): Each requirement says who can do what, with an example.
+- PRD-M04 (mechanical): Each example carries a number, so it can be measured.
+- PRD-M05 (mechanical): Each requirement traces to an expectation that exists in the brief.
+- PRD-M06 (mechanical): Every expectation in the brief is met by a requirement or named under Out of scope.
+- PRD-M07 (mechanical): Each requirement names the parties it affects.
+- PRD-M08 (mechanical): The PRD says what is out of scope.
+- PRD-M10 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation.
+- PRD-M12 (mechanical): Each open question has two to four lettered options.
+- PRD-M13 (mechanical): A paper whose status is approved has an answer on every question.
+- PRD-M14 (mechanical): Each risk has its own id, RSK-01, RSK-02 and so on.
+- PRD-M15 (mechanical): Each risk names its kind.
+- PRD-M16 (mechanical): A risk kind is fact, code or bet.
+- PRD-M17 (mechanical): A risk whose kind is bet names the measure that would show it false.
+- PRD-M18 (mechanical): A Risks section that is present holds at least one risk.
+- PRD-M19 (mechanical): The PRD states at least one requirement.
+- PRD-M20 (mechanical): An Open questions section that is present holds at least one question.
+- PRD-M21 (mechanical): Each requirement has an Otherwise field.
+- PRD-M22 (mechanical): Each rule has its own id, RUL-01, RUL-02 and so on.
+- PRD-M23 (mechanical): Each rule has a Source.
+- PRD-M24 (mechanical): A rule Source is brief, context, a question id, or proposed.
+- PRD-J01 (judgement): Each example can be tested: a person could run it and say pass or fail.
+- PRD-J02 (judgement): The PRD states what users can do, not how it is built: no repos, services, tables or technologies.
+- PRD-J03 (judgement): Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action.
+- PRD-J04 (judgement): No requirement goes beyond the scope and limits the brief set.
+- PRD-J05 (judgement): Nothing unconfirmed is stated as fact: what nobody has confirmed is a rule marked proposed, a risk or an open question. The Answer on a question is its owner's decision, so what it says is confirmed.
+- PRD-J06 (judgement): The outcome and its measure are the brief's, with the same numbers.
+- PRD-J07 (judgement): No open question asks what the brief or the programme context already answers.
+- PRD-J08 (judgement): Every risk of the brief appears as a risk or a question.
+- PRD-J09 (judgement): The requirements together are enough to reach each target, and each target names what makes its number move. If one more thing must happen, it is a requirement, a risk or a question.
+- PRD-J10 (judgement): Every limit of the brief is kept: a requirement holds it, or the Outcome says how it is counted and at what level.
+- PRD-J11 (judgement): Each measure and counted limit says what record it is counted from once the item is live.
+- PRD-J12 (judgement): For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out. Unless the paper says otherwise, an action that is not allowed changes nothing and the person is told why. A paper need not repeat this.
+- PRD-J13 (judgement): Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when the rule, as it is written, changes a target or a limit of the brief or a standing choice of the context, costs money, or shows one person's data to another.
+- PRD-J14 (judgement): No requirement contradicts another, the programme context, or another approved PRD.
+- PRD-J15 (judgement): Every step from a person's first action to the outcome is there, for everyone it affects.
+- PRD-M25 (mechanical): Each open question's owner is a role named in the programme file.
+- PRD-M26 (mechanical): Each open question has a Kind.
+- PRD-M27 (mechanical): Kind is fact, choice, target, limit, money or personal-data.
+- PRD-M28 (mechanical): Each open question has a Weighing.
+- PRD-M29 (mechanical): An answer comes with a Source.
+- PRD-M30 (mechanical): An answer comes with Decided by.
+- PRD-M31 (mechanical): An answer comes with a Status.
+- PRD-M32 (mechanical): Status is provisional or confirmed.
+- PRD-M33 (mechanical): An answer on a target, limit, money or personal-data question has Source owner.
+- PRD-M34 (mechanical): An approved PRD has no provisional answer.
+- PRD-M35 (mechanical): Record, if present, is not on record, for a person, or starts with conflict:.
+- PRD-J16 (judgement): Each option in a weighing has a gain, a cost and an example.
+- PRD-J17 (judgement): The kind of each question is the right one. A question that costs money is not written as choice.
+
+## review
+
+- Version: 1
+- Size: 1200 words
+- Skill: review-paper
+- Role: reviewer
+
+- Section: Findings
+
+- REV-G01 (guarantee): The header names the paper, its format version, the paper reviewed, the round, the verdict and the reviewer.
+- REV-G02 (guarantee): The verdict is pass or send-back.
+- REV-G03 (guarantee): Each finding names the attribute it breaks, quotes the paper and says why.
+- REV-M01 (mechanical): Each finding has its own id, FND-01, FND-02 and so on.
+- REV-M02 (mechanical): Each finding is marked must fix or note.
+- REV-M03 (mechanical): Each finding is open, fixed or accepted.
+- REV-M04 (mechanical): Each finding has a weight and a status.
+- REV-M05 (mechanical): The review stays within its size limit.

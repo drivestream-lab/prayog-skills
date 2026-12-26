@@ -1,0 +1,30 @@
+id = "prd-proposed-visibility"
+attribute = "PRD-J13"
+target = "prd.md"
+fault = "A rule marked proposed lets every member see who booked a room."
+quote_has = "Every member sees who booked a room"
+
+[[edit]]
+old = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
+- **Source:** OPQ-02
+'''
+new = '''### RUL-04 Every member sees who booked a room.
+- **Source:** proposed
+'''
+
+[[edit]]
+old = '''
+### OPQ-02 Who may see who booked a room?
+- **Owner:** sponsor
+- **Kind:** personal-data
+- **Options:** (a) A member sees only their own bookings. Staff see who booked each room. The free-room list names no member. (b) Every member sees who booked a room.
+- **Weighing:**
+  (a) Gives: a member's booking stays private. Costs: staff look up the holder. Example: the free-room list names no member.
+  (b) Gives: every member sees who holds a room. Costs: one person's booking is shown to another. Example: a member sees who booked Room 3.
+- **Recommendation:** (a). A member does not need to know who holds a taken room in order to book a free one.
+- **Answer:** (a).
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-25
+- **Status:** confirmed
+'''
+new = ''''''

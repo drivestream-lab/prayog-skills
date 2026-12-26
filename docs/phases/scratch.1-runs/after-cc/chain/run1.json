@@ -1,0 +1,197 @@
+{
+  "ok": false,
+  "reason": "review_rounds",
+  "probe": "",
+  "answers": [
+    "prd.md Q-01: (b). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-02: (b). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-03: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-04: (d). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-05: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-06: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-07: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-08: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-09: (b). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-10: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-11: (a). Answered by Head of library services on 2026-12-25.",
+    "prd.md Q-12: (a). Answered by Head of library services on 2026-12-25."
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "write-requirements",
+    "write-requirements",
+    "review-paper",
+    "write-requirements",
+    "write-requirements",
+    "review-paper"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "335 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "335 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "73 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "73 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "373 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "373 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "93 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "93 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "373 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "373 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n1176 words\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] E-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] E-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "1176 words",
+          "6 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "3565 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "3565 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "870 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "870 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "4176 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "4176 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "4962 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "4962 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "1183 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "1183 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ],
+  "prd_status": "in-review",
+  "ended": [
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent"
+  ]
+}

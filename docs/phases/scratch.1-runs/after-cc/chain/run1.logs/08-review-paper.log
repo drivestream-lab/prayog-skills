@@ -1,0 +1,9 @@
+Reviewed `prd` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The command’s check of the review passed. The verdict is send-back: nine must-fix findings are open.
+
+The staff-time target never says what moves its number. The paper also leaves user-visible decisions open: when a booking stops counting as upcoming, whether a member may move their own booking, and whether a start must fall on the hour. Several Otherwise fields omit not-allowed or missing-booking cases.
+
+Guesses that fit no checklist line: the branch’s actual opening hours, how presence at the room is known, and the exact wording of messages.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `checklist prd`, `check` on the review (pass, 870 words), and `record`. Did not run a judgement of any paper other than this PRD.
+
+outcome: findings

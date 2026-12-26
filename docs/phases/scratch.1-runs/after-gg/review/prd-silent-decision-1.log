@@ -1,0 +1,9 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist.
+
+`prayog next INIT-LIB-001` named this review, with inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`. The review is in `items/INIT-LIB-001/prd-review.md`.
+
+One must-fix finding is open. R-01 says a member can “See every booking of the 6 Central study rooms,” while B-01 says a member may see free rooms, and R-01’s Affects line says other members see the slot as taken. The paper never settles whether members see only free or taken slots, or every booking and who booked it. That is PRD-J13: who can see whose information is a user-visible choice, and one reading would show one person’s data to another.
+
+The brief’s targets, limits, and risk are carried through with the same numbers. Proposed rules were checked and left as they are: they do not change a brief target or limit, a standing choice, cost, or privacy. `prayog check` on the review reported no findings. The run was recorded.
+
+outcome: findings

@@ -1,0 +1,5 @@
+`prayog next INIT-LIB-001` named `shape-item` and the brief as the output. The round-1 review had one open must-fix: the arrival-confirmation bet could not be counted because the brief never said members confirm arrival. The intake already treats confirmation as something members do, so the brief now states that the first release asks a member to confirm arrival, and the review finding is marked `fixed`.
+
+`prayog check` on the brief printed `377 words` and `pass: no findings from the command's checks`. `prayog record` on the brief exited 0.
+
+outcome: pass

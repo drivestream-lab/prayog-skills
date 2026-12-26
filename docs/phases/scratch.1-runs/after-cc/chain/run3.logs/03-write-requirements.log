@@ -1,0 +1,9 @@
+`.prayog/bin/prayog next INIT-LIB-001` named write-requirements, inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/prd.md`.
+
+The brief and programme context settle Central branch, 6 rooms, 1 or 2 whole hours, 7 days ahead, no payments, and at most 2 upcoming bookings. They do not settle how a member confirms arrival, how long they have, what happens to an unconfirmed room, whether a member may cancel, or which hours of the day can be booked. Those five questions are in the draft. A draft holds the header and the open questions only.
+
+Checklist marks for this run: G01–G02 clear; M10, M12, M20 clear; J07 clear. M01, M06, M19 and the requirement judgement lines stay open until the answers are in. J05, J09, J13 and J15 are why the questions were asked. J08 waits for the full paper.
+
+`prayog check` printed 6 findings: missing Outcome, Requirements and Out of scope, and E-01 to E-03 unanswered. Those stay, because the open questions block the full paper. `prayog record` wrote the run.
+
+outcome: needs-input

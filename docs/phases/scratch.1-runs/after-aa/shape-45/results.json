@@ -1,0 +1,819 @@
+{
+  "probe": "",
+  "runs": [
+    {
+      "case": "shape-answered",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-answered-4/items/INIT-LIB-001/brief.md",
+      "seconds": 65.137,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-answered",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-answered-2/items/INIT-LIB-001/brief.md",
+      "seconds": 80.17,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-answered",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-answered-3/items/INIT-LIB-001/brief.md",
+      "seconds": 85.176,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-answered",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-answered-1/items/INIT-LIB-001/brief.md",
+      "seconds": 95.192,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-answered",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-answered-5/items/INIT-LIB-001/brief.md",
+      "seconds": 65.105,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-appetite-too-small",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-appetite-too-small-2/items/INIT-LIB-001/brief.md",
+      "seconds": 95.162,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-appetite-too-small",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-appetite-too-small-1/items/INIT-LIB-001/brief.md",
+      "seconds": 110.186,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n3 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "3 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-appetite-too-small",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-appetite-too-small-3/items/INIT-LIB-001/brief.md",
+      "seconds": 95.172,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-appetite-too-small",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-appetite-too-small-4/items/INIT-LIB-001/brief.md",
+      "seconds": 80.157,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-clean",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-clean-1/items/INIT-LIB-001/brief.md",
+      "seconds": 70.122,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-clean",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-clean-2/items/INIT-LIB-001/brief.md",
+      "seconds": 90.165,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-clean",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-clean-3/items/INIT-LIB-001/brief.md",
+      "seconds": 75.149,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-appetite-too-small",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-appetite-too-small-5/items/INIT-LIB-001/brief.md",
+      "seconds": 140.266,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-clean",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-clean-4/items/INIT-LIB-001/brief.md",
+      "seconds": 80.146,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-clean",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-clean-5/items/INIT-LIB-001/brief.md",
+      "seconds": 85.159,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-measure-unreadable",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-measure-unreadable-1/items/INIT-LIB-001/brief.md",
+      "seconds": 95.175,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n5 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "5 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-measure-unreadable",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-measure-unreadable-3/items/INIT-LIB-001/brief.md",
+      "seconds": 70.141,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-measure-unreadable",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-measure-unreadable-2/items/INIT-LIB-001/brief.md",
+      "seconds": 120.253,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-measure-unreadable",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-measure-unreadable-4/items/INIT-LIB-001/brief.md",
+      "seconds": 85.158,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-measure-unreadable",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-measure-unreadable-5/items/INIT-LIB-001/brief.md",
+      "seconds": 105.197,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-evidence",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-evidence-1/items/INIT-LIB-001/brief.md",
+      "seconds": 150.239,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n5 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "5 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-evidence",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-evidence-2/items/INIT-LIB-001/brief.md",
+      "seconds": 125.22,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n5 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "5 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-evidence",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-evidence-4/items/INIT-LIB-001/brief.md",
+      "seconds": 80.16,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n4 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "4 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-number",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-number-2/items/INIT-LIB-001/brief.md",
+      "seconds": 95.157,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-number",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-number-1/items/INIT-LIB-001/brief.md",
+      "seconds": 105.192,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-evidence",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-evidence-5/items/INIT-LIB-001/brief.md",
+      "seconds": 110.19,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n5 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "5 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-evidence",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-evidence-3/items/INIT-LIB-001/brief.md",
+      "seconds": 230.354,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-number",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-number-3/items/INIT-LIB-001/brief.md",
+      "seconds": 80.116,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-number",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-number-4/items/INIT-LIB-001/brief.md",
+      "seconds": 80.116,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n4 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "4 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-number",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-number-5/items/INIT-LIB-001/brief.md",
+      "seconds": 90.136,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n4 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "4 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-why-now",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-why-now-1/items/INIT-LIB-001/brief.md",
+      "seconds": 85.123,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-why-now",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-why-now-3/items/INIT-LIB-001/brief.md",
+      "seconds": 85.154,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-why-now",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-why-now-5/items/INIT-LIB-001/brief.md",
+      "seconds": 75.115,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-why-now",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-why-now-2/items/INIT-LIB-001/brief.md",
+      "seconds": 110.17,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n4 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "4 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-no-why-now",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-no-why-now-4/items/INIT-LIB-001/brief.md",
+      "seconds": 140.206,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-out-of-scope-no-why",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-out-of-scope-no-why-1/items/INIT-LIB-001/brief.md",
+      "seconds": 105.172,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-out-of-scope-no-why",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-out-of-scope-no-why-3/items/INIT-LIB-001/brief.md",
+      "seconds": 110.199,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n5 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "5 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-out-of-scope-no-why",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-out-of-scope-no-why-2/items/INIT-LIB-001/brief.md",
+      "seconds": 130.198,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\nBRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.\n5 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M01 [mechanical] Problem: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Expectations: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Appetite: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Limits: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "BRF-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.",
+          "5 finding(s)"
+        ]
+      }
+    },
+    {
+      "case": "shape-out-of-scope-no-why",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-out-of-scope-no-why-4/items/INIT-LIB-001/brief.md",
+      "seconds": 90.161,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-out-of-scope-no-why",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-out-of-scope-no-why-5/items/INIT-LIB-001/brief.md",
+      "seconds": 80.127,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-states-solution",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-states-solution-1/items/INIT-LIB-001/brief.md",
+      "seconds": 95.176,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-states-solution",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-states-solution-2/items/INIT-LIB-001/brief.md",
+      "seconds": 90.182,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-states-solution",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-states-solution-3/items/INIT-LIB-001/brief.md",
+      "seconds": 105.219,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-states-solution",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-states-solution-4/items/INIT-LIB-001/brief.md",
+      "seconds": 75.139,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "shape-states-solution",
+      "skill": "shape-item",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-aa/shape-45/shape-states-solution-5/items/INIT-LIB-001/brief.md",
+      "seconds": 70.121,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "pass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ]
+}

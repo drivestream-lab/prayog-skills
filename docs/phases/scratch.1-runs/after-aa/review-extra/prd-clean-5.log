@@ -1,0 +1,5 @@
+Reviewed the INIT-LIB-001 requirements paper against every PRD checklist line. Each example is testable, parties are named, scope and numbers match the brief, and the brief’s arrival-confirmation risk is carried through. No must-fix or note findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict pass, empty findings). `prayog check` passed; `prayog record` ran.
+
+outcome: pass

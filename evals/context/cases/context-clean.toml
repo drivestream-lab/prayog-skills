@@ -1,0 +1,4 @@
+id = "context-clean"
+attribute = "none"
+target = "programme.md"
+fault = "Nothing is wrong."

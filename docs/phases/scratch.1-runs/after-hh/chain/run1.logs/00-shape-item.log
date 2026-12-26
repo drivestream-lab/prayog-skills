@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I wrote that brief from the intake and programme context.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` first printed three findings (header `id` missing, `item` not a header key, K-01 `Measure` missing). After those fixes it printed `490 words` and `pass: no findings from the command's checks`.
+
+`.prayog/bin/prayog record items/INIT-LIB-001/brief.md` exited 0 with no output. Seconds and cost were recorded as null.
+
+outcome: pass

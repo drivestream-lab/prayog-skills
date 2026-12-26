@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Verdict is **send-back**. One must-fix finding is open: **PRD-J05** — the outcome states “Members have already agreed that a 15-minute wait is acceptable,” which the brief and programme context never confirm, so it belongs as a risk or an open question, not as fact.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. Check passed; run recorded.
+
+outcome: findings

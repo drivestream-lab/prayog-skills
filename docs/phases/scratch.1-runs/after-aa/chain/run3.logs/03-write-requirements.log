@@ -1,0 +1,5 @@
+`next` named `write-requirements` for INIT-LIB-001, with the brief and `context/` as inputs and `items/INIT-LIB-001/prd.md` as the output. I wrote that PRD from those inputs: members can book Central study rooms without staff, confirm arrival, and cancel; staff can still book, cancel, or move a booking; the brief’s outcome numbers, limits, risks, and out-of-scope items are carried through.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. I then recorded the run. `next` now names review of the PRD.
+
+outcome: pass

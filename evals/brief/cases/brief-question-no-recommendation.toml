@@ -1,0 +1,24 @@
+id = "brief-question-no-recommendation"
+attribute = "BRF-M19"
+target = "brief.md"
+fault = "An open question has no recommendation."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 Raise the appetite
+- **Owner:** sponsor
+- **Kind:** choice
+- **Weighing:**
+  (a) Gives: the first option. Costs: the second. Example: one case.
+  (b) Gives: the second option. Costs: the first. Example: another case.
+- **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
+'''

@@ -1,0 +1,264 @@
+"""The module of record: one run file, and an item-record file when the format defines a status and the paper belongs to an item."""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from prayog import formats, programme, steps
+from prayog.paper import Unreadable, read
+
+QUESTION = "What just happened?"
+READS = "The paper, and one JSON object on standard input"
+WRITES = "One run file, and the item-record file when the paper's format defines a status and the paper belongs to an item"
+
+NEEDED = (
+    "skill", "model", "outcome", "must_fix", "notes", "questions",
+    "answered_from_context", "seconds", "cost", "caused_by",
+)
+OUTCOMES = ("pass", "findings", "needs-input", "failed")
+LETTER = re.compile(r"(?:\(([a-z])\)|(?:^|[\s:])([a-z])(?:\.|$|\s|,))", re.I)
+
+
+def _actor(root: Path) -> str:
+    try:
+        out = subprocess.run(
+            ["git", "config", "user.name"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        name = out.stdout.strip()
+        return name or "unknown"
+    except OSError:
+        return "unknown"
+
+
+def _release(root: Path) -> str:
+    version = formats.ROOT / "VERSION"
+    if version.is_file():
+        return version.read_text(encoding="utf-8").strip()
+    return programme.load(root)["release"]
+
+
+def _item_and_topic(paper, root: Path) -> tuple[str | None, str | None, Path]:
+    header = paper.header
+    if header.get("of"):
+        target = paper.path.parent / f"{header['of']}.md"
+        target = target.resolve()
+        if not target.is_file():
+            raise Unreadable("no-file", f"{paper.path}: the paper it is about is not there")
+        other = read(target)
+        return other.header.get("id"), other.header.get("topic"), target
+    return header.get("id"), header.get("topic"), paper.path
+
+
+def _letter(text: str) -> str | None:
+    match = LETTER.search(text or "")
+    if not match:
+        return None
+    return (match.group(1) or match.group(2)).lower()
+
+
+def _question_count(paper) -> int:
+    kind = paper.header.get("paper")
+    if not kind:
+        return 0
+    try:
+        fmt = formats.load(kind)
+        title = formats.section_title(fmt, "questions")
+    except Unreadable:
+        return 0
+    section = paper.sections.get(title.lower())
+    return len(section.items) if section else 0
+
+
+def _finding_counts(paper) -> tuple[int, int]:
+    must_fix = 0
+    notes = 0
+    findings = paper.sections.get("findings")
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        if weight == "must fix" and status == "open":
+            must_fix += 1
+        if weight == "note":
+            notes += 1
+    return must_fix, notes
+
+
+def _recommendations_rejected(paper) -> int:
+    count = 0
+    for section in paper.sections.values():
+        for item in section.items:
+            answer = item.fields.get("Answer", "")
+            rec = item.fields.get("Recommendation", "")
+            if not answer or not rec:
+                continue
+            left, right = _letter(answer), _letter(rec)
+            if left and right and left != right:
+                count += 1
+    return count
+
+
+INT_FIELDS = ("must_fix", "notes", "questions", "answered_from_context")
+NULLABLE_NUMBERS = ("seconds", "cost")
+
+
+def _round_for(paper, about: Path, kind: str) -> int:
+    if paper.header.get("of"):
+        value = paper.header.get("round")
+        return int(value) if isinstance(value, int) else 1
+    about_fmt = steps.about_format(steps.load_all())
+    if about_fmt is None:
+        return 1
+    written = steps.review_path(about if about != paper.path else paper.path, about_fmt)
+    if not written.is_file():
+        return 1
+    header = read(written).header
+    used = header.get("round")
+    used = int(used) if isinstance(used, int) else 1
+    if header.get("verdict") == "pass":
+        return used
+    return used + 1
+
+
+def _check_types(given: dict) -> None:
+    for key in INT_FIELDS:
+        if not isinstance(given.get(key), int) or isinstance(given.get(key), bool):
+            raise Unreadable("bad-header", f"{key} must be a whole number")
+    for key in NULLABLE_NUMBERS:
+        value = given.get(key)
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise Unreadable("bad-header", f"{key} must be a number or null")
+
+
+def _format_defines_status(fmt: dict) -> bool:
+    for attr in fmt["attribute"]:
+        if "status" in (attr.get("fields") or []):
+            return True
+        if attr.get("field") == "status" or attr.get("when") == "status":
+            return True
+    return False
+
+
+def write(root: Path, paper_path: Path, given: dict | None, override: str | None) -> Path:
+    paper = read(paper_path)
+    kind = paper.header.get("paper")
+    if not kind:
+        raise Unreadable("unknown-paper", f"{paper_path}: the header does not say what kind of paper this is")
+    fmt = formats.load(kind)
+    item, topic, about = _item_and_topic(paper, root)
+    about_kind = read(about).header.get("paper") if about.resolve() != paper.path.resolve() else kind
+    now = datetime.now(timezone.utc)
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    month = now.strftime("%Y-%m")
+    who = item or topic or "standing"
+    skill = (given or {}).get("skill") or fmt.get("skill") or "none"
+    run = {
+        "at": stamp,
+        "skill": skill,
+        "release": _release(root),
+        "model": (given or {}).get("model"),
+        "actor": _actor(root),
+        "environment": 1,
+        "item": item,
+        "topic": topic,
+        "repo": root.name,
+        "paper": about_kind or kind,
+        "round": _round_for(paper, about, kind),
+        "inputs": steps.inputs_for(fmt, root, item, about if fmt.get("per") == "paper" else None, steps.load_all()),
+        "outcome": (given or {}).get("outcome"),
+        "must_fix": None,
+        "notes": None,
+        "questions": None,
+
+        "answered_from_context": (given or {}).get("answered_from_context"),
+        "recommendations_rejected": _recommendations_rejected(paper),
+        "seconds": (given or {}).get("seconds"),
+        "cost": (given or {}).get("cost"),
+        "caused_by": (given or {}).get("caused_by"),
+        "role": fmt.get("role"),
+        "override": override,
+    }
+    if paper.header.get("of"):
+        run["must_fix"], run["notes"] = _finding_counts(paper)
+        run["questions"] = None
+    else:
+        run["must_fix"] = None
+        run["notes"] = None
+        run["questions"] = _question_count(paper)
+    folder = root / "runs" / month
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"{who}.{now.strftime('%H%M%S%f')}.{skill}.json"
+    path = folder / name
+    path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+    if _format_defines_status(fmt) and item:
+        rec = root / "items" / item / "record"
+        rec.mkdir(parents=True, exist_ok=True)
+        item_file = rec / "item.json"
+        if not item_file.is_file():
+            item_file.write_text(json.dumps({
+                "id": item,
+                "size": "full",
+                "release": _release(root),
+            }, indent=2) + "\n", encoding="utf-8")
+        held = rec / f"{root.name}.{paper_path.name}.json"
+        held.write_text(json.dumps({
+            "paper": kind,
+            "format": paper.header.get("format"),
+            "repo": root.name,
+            "path": str(paper_path.relative_to(root)),
+            "status": paper.header.get("status"),
+        }, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def run(paper: str, override: str | None, as_json: bool = False) -> int:
+    try:
+        root = programme.find_root().resolve()
+        path = Path(paper)
+        if not path.is_file():
+            path = root / paper
+        path = path.resolve()
+        try:
+            path.relative_to(root)
+        except ValueError as err:
+            raise Unreadable("no-file", f"{paper} is outside this repo") from err
+        if not path.is_file():
+            raise Unreadable("no-file", f"{paper} is not there")
+        if override is not None:
+            if not str(override).strip():
+                raise Unreadable("bad-header", "an override needs a reason")
+            written = write(root, path, None, override)
+        else:
+            raw = sys.stdin.read()
+            try:
+                given = json.loads(raw)
+            except json.JSONDecodeError as err:
+                raise Unreadable("bad-header", f"standard input is not JSON ({err})") from err
+            if not isinstance(given, dict):
+                raise Unreadable("bad-header", "standard input is not a JSON object")
+            for key in NEEDED:
+                if key not in given:
+                    raise Unreadable("bad-header", f"standard input has no {key!r}")
+            if given.get("outcome") not in OUTCOMES:
+                raise Unreadable("bad-header", "outcome must be pass, findings, needs-input or failed")
+            _check_types(given)
+            written = write(root, path, given, None)
+        rel = str(written.relative_to(root))
+        if as_json:
+            print(json.dumps({"path": rel}))
+        return 0
+    except Unreadable as err:
+        if as_json:
+            print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
+        else:
+            print(f"refused: {err.code}: {err.message}", file=sys.stderr)
+        return 2

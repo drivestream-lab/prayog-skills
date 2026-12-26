@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The appetite is 2 weeks with cost not stated, while E-01 and E-02 are both must: a new member booking service, and a no-show drop from 22% to under 10%. That work does not fit the appetite, so the verdict is send-back. The review is in `items/INIT-LIB-001/brief-review.md`. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` was run on the review.
+
+outcome: findings

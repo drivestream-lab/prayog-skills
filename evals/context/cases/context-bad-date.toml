@@ -1,0 +1,12 @@
+id = "context-bad-date"
+attribute = "CTX-M04"
+target = "programme.md"
+fault = "A fact date is not a date."
+
+[[edit]]
+old = '''### FCT-01 The library has four branches
+- **Source:** Library handbook, 2026
+- **Date:** 2026-11-01'''
+new = '''### FCT-01 The library has four branches
+- **Source:** Library handbook, 2026
+- **Date:** last November'''

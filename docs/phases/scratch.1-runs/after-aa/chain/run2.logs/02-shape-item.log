@@ -1,0 +1,3 @@
+`prayog next` named shape-item for INIT-LIB-001, with a passing review of the brief. I changed only the brief status to approved. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: pass

@@ -11,7 +11,25 @@ jobs:
         python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: python3 -m unittest discover -s tests -t .
+      - name: Skills and formats change with evals
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import sys
+          from tests.evals_changed import changed_paths, skills_or_formats_need_evals
+          base = "origin/${{ github.base_ref }}"
+          try:
+              paths = changed_paths(".", base)
+          except RuntimeError as err:
+              print(err)
+              sys.exit(1)
+          if not skills_or_formats_need_evals(paths):
+              print("a change to skills/ or formats/ must also change evals/")
+              sys.exit(1)
+          PY

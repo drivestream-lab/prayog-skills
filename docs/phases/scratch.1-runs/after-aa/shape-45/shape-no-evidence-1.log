@@ -1,0 +1,30 @@
+The intake and programme context do not give a source, a frequency, or a cost for the booking problem, so the brief is a draft waiting on the sponsor. I did not invent those figures.
+
+**Q-01 Source of the problem evidence**  
+Owner: Head of library services  
+The intake says members find booking a study room annoying, and that the no-show rate is 22%, but it names no record, survey, or log.  
+- (a) Name the record or report, and its date, that shows how members book study rooms today and the current no-show rate.  
+- (b) Take a count from desk or booking logs, then name that count and its date.  
+- (c) Name a member survey, and its date, that shows members find booking a study room annoying.  
+Recommendation: (a)
+
+**Q-02 How often the booking problem happens**  
+Owner: Head of library services  
+The intake does not say how often members try to book a study room, or how many study-room bookings Central handles.  
+- (a) Give the counted number of study-room bookings at Central in a named period, and the source of that count.  
+- (b) Give the counted number of times members asked staff to book a study room in a named period, and the source of that count.  
+- (c) Take one of those counts, then give the number, the period and the source.  
+Recommendation: (a)
+
+**Q-03 Cost of the booking problem**  
+Owner: Head of library services  
+The intake does not say what the current booking job costs, or the source of that figure.  
+- (a) Give the staff time spent on study-room bookings in a named period, and the source of that figure.  
+- (b) Give the room-hours left empty by no-shows in a named period, and the source of that figure.  
+- (c) Give both figures, each with its source.  
+- (d) Take a count of the cost, then give the figure, the period and the source.  
+Recommendation: (c)
+
+The draft is at `items/INIT-LIB-001/brief.md`. `prayog next INIT-LIB-001` named this step. `prayog check` reported the five required sections still missing, which is expected while answers are open. `prayog record` wrote the run. Seconds and cost were not reported, so both are null.
+
+outcome: needs-input

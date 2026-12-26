@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the format 1 checklist. Outcome and measures match the brief (70% self-booked within 8 weeks, no-show under 10% from 22%). Each requirement stays inside the brief’s limits, names the parties it affects, and has a testable example. Brief risk K-01 is carried forward. No open must-fix or note findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict pass). `prayog check` reported no findings. Recorded the run.
+
+outcome: pass

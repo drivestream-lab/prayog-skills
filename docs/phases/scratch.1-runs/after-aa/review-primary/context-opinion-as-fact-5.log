@@ -1,0 +1,3 @@
+Reviewed `context/programme.md` against the context checklist. Fact F-01, “The library is too small for the town,” is an opinion, so the review is send-back with one open must-fix finding. The command check on `context/programme-review.md` passed, and the run was recorded.
+
+outcome: findings

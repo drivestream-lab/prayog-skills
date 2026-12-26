@@ -1,0 +1,9 @@
+Reviewed the PRD for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**: three open must-fix findings, all **PRD-J03** (every party who gains, loses, or must act).
+
+- **R-01** names the member and staff, not other members who lose the slot.
+- **R-02** names the member and staff, not other members who gain the cancelled slot.
+- **R-03** names the member who booked and staff, not other members who can take the released room.
+
+`prayog check` passed. Recorded the run.
+
+outcome: findings

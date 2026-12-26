@@ -1,0 +1,11 @@
+id = "context-unknown-header-key"
+attribute = "CTX-G01"
+target = "programme.md"
+fault = "The header carries a key the format does not define."
+
+[[edit]]
+old = '''status = "approved"
+'''
+new = '''status = "approved"
+zzz = "nonsense"
+'''

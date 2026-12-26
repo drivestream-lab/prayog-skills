@@ -6,15 +6,15 @@ fault = "There is no Expectations section."
 [[edit]]
 old = '''## Expectations
 
-### E-01 Members book a study room themselves
+### EXP-01 Members book a study room themselves
 - **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
 
-### E-02 Fewer rooms sit empty after a no-show
+### EXP-02 Fewer rooms sit empty after a no-show
 - **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
 - **Hold:** must
 
-### E-03 Staff can still step in
+### EXP-03 Staff can still step in
 - **Measure:** a staff member can cancel or move any booking in under 1 minute.
 - **Hold:** may flex
 

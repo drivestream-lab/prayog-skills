@@ -11,8 +11,12 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from prayog import formats
+from prayog import formats, programme
 from prayog.paper import Paper, Section, Unreadable, read
+
+QUESTION = "Is this paper well formed under its format?"
+READS = "One paper and the papers its header names"
+WRITES = "Nothing"
 
 _OPTION = re.compile(r"(?:^|\s)\(([a-z])\)(?=\s|$)")
 
@@ -91,8 +95,22 @@ def _other(paper: Paper, target: str) -> tuple[dict, Section | None]:
     return ofmt, _section(other, ofmt, key)
 
 
+def _defined_header_keys(fmt: dict) -> set[str]:
+    keys: set[str] = set()
+    for attr in fmt["attribute"]:
+        if attr.get("rule") == "header-field":
+            keys.update(attr.get("fields") or [])
+    return keys
+
+
 def header_field(paper, fmt, a):
-    return [("header", f"{f!r} is missing or empty") for f in a["fields"] if not paper.header.get(f)]
+    missing = [("header", f"{f!r} is missing or empty") for f in a["fields"] if not paper.header.get(f)]
+    extra = [
+        ("header", f"{key!r} is not a header key this format defines")
+        for key in paper.header
+        if key not in _defined_header_keys(fmt)
+    ]
+    return missing + extra
 
 
 def header_vocab(paper, fmt, a):
@@ -139,8 +157,20 @@ def field_pattern(paper, fmt, a):
     if sec is None:
         return []
     pattern = re.compile(a["pattern"])
-    return [(it.id, f"{a['field']!r} does not have the required form")
-            for it in sec.items if it.fields.get(a["field"]) and not pattern.search(it.fields[a["field"]])]
+    roles = None
+    if a.get("roles"):
+        root = programme.find_root(paper.path.parent)
+        roles = programme.load(root)["roles"]
+    out = []
+    for it in sec.items:
+        value = it.fields.get(a["field"])
+        if not value:
+            continue
+        if not pattern.search(value):
+            out.append((it.id, f"{a['field']!r} does not have the required form"))
+        elif roles is not None and value.strip() not in roles:
+            out.append((it.id, f"{a['field']!r} is not a role of the programme"))
+    return out
 
 
 def ref_resolves(paper, fmt, a):
@@ -184,9 +214,41 @@ def min_items(paper, fmt, a):
     return [(formats.section_title(fmt, a["section"]), f"{count} entries, at least {a['min']} needed")]
 
 
+def counted_words(paper, fmt) -> int:
+    skip_key = None
+    for attr in fmt.get("attribute") or []:
+        if attr.get("rule") == "max-words" and attr.get("except_section"):
+            skip_key = attr["except_section"]
+            break
+    if skip_key is None:
+        try:
+            formats.section_title(fmt, "questions")
+            skip_key = "questions"
+        except Unreadable:
+            return paper.words
+    try:
+        title = formats.section_title(fmt, skip_key)
+    except Unreadable:
+        return paper.words
+    text = paper.path.read_text(encoding="utf-8")
+    end = text.find("\n+++\n", 3)
+    body = text[end + 5:] if end >= 0 else text
+    lines = body.splitlines()
+    kept = []
+    skip = False
+    heading = f"## {title}"
+    for line in lines:
+        if line.startswith("## "):
+            skip = line.strip() == heading
+        if not skip:
+            kept.append(line)
+    return len("\n".join(kept).split())
+
+
 def max_words(paper, fmt, a):
     limit = fmt["max_words"]
-    return [] if paper.words <= limit else [("paper", f"{paper.words} words, the limit is {limit}")]
+    words = counted_words(paper, fmt)
+    return [] if words <= limit else [("paper", f"{words} words, the limit is {limit}")]
 
 
 def field_count(paper, fmt, a):
@@ -208,13 +270,35 @@ def field_when(paper, fmt, a):
     if sec is None:
         return []
     when = a["when"]
-    expected = a["equals"]
-    header_hit = paper.header.get(when) == expected
+    expected = a.get("equals")
+    when_in = a.get("when_in")
+    and_present = a.get("and_present")
+    field_equals = a.get("field_equals")
+    header_when = a.get("header_when")
+    header_equals = a.get("header_equals")
+    if header_when and paper.header.get(header_when) != header_equals:
+        return []
     out = []
     for it in sec.items:
-        watch = header_hit if when in paper.header else it.fields.get(when) == expected
-        if watch and not it.fields.get(a["field"]):
+        if when in paper.header:
+            value = paper.header.get(when)
+        else:
+            value = it.fields.get(when)
+        if when_in:
+            watch = value in when_in
+        elif expected is None:
+            watch = bool(value)
+        else:
+            watch = value == expected
+        if and_present and not it.fields.get(and_present):
+            watch = False
+        if not watch:
+            continue
+        got = it.fields.get(a["field"])
+        if not got:
             out.append((it.id, f"{a['field']!r} is missing"))
+        elif field_equals and got.strip() != field_equals:
+            out.append((it.id, f"{a['field']!r} is not {field_equals}"))
     return out
 
 
@@ -281,16 +365,22 @@ def run(paper: str, as_json: bool) -> int:
             print(f"refused: {err.code}: {err.message}", file=sys.stderr)
         return 2
     except Exception as err:
-        message = f"refused: {err}"
         if as_json:
             print(json.dumps({"refused": {"code": "bad-format", "message": str(err)}}))
         else:
-            print(message, file=sys.stderr)
+            print(f"refused: bad-format: {err}", file=sys.stderr)
         return 2
+    paper, fmt = open_paper(Path(paper))
+    words = counted_words(paper, fmt)
     if as_json:
-        print(json.dumps({"findings": [f.as_dict() for f in findings]}))
+        print(json.dumps({
+            "findings": [f.as_dict() for f in findings],
+            "words": words,
+            "max_words": fmt["max_words"],
+        }))
     else:
         for finding in findings:
             print(finding.line())
+        print(f"{words} words")
         print(f"{len(findings)} finding(s)" if findings else "pass: no findings from the command's checks")
     return 1 if findings else 0

@@ -1,0 +1,9 @@
+id = "context-opinion-as-fact"
+attribute = "CTX-J01"
+target = "programme.md"
+fault = "An opinion is stated as a fact."
+quote_has = "too small"
+
+[[edit]]
+old = '''### FCT-01 The library has four branches'''
+new = '''### FCT-01 The library is too small for the town'''

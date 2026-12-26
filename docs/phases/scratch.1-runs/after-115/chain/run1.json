@@ -1,0 +1,117 @@
+{
+  "ok": false,
+  "reason": "waiting for a person",
+  "probe": "",
+  "answers": [
+    "brief.md OPQ-01: open not on record",
+    "prd.md OPQ-01: open for a person",
+    "prd.md OPQ-02: open for a person"
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "shape-item",
+    "shape-item",
+    "write-requirements",
+    "answer-questions"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "456 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "456 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "456 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "456 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "456 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "456 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 1,
+        "stdout": "BRF-M21 [mechanical] OPQ-01: 'Answer' is missing. Rule: A brief whose status is approved has an answer on every question.\n456 words\n1 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "BRF-M21 [mechanical] OPQ-01: 'Answer' is missing. Rule: A brief whose status is approved has an answer on every question.",
+          "456 words",
+          "1 finding(s)"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 1,
+        "stdout": "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.\nPRD-M06 [mechanical] EXP-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] EXP-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\nPRD-M06 [mechanical] EXP-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.\n0 words\n6 finding(s)\n",
+        "stderr": "",
+        "findings": [
+          "PRD-M01 [mechanical] Outcome: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Requirements: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M01 [mechanical] Out of scope: the section is missing or empty. Rule: The PRD has an Outcome, Requirements and Out of scope section.",
+          "PRD-M06 [mechanical] EXP-01: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] EXP-02: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "PRD-M06 [mechanical] EXP-03: nothing in this paper answers it. Rule: Every expectation in the brief is met by a requirement or named under Out of scope.",
+          "0 words",
+          "6 finding(s)"
+        ]
+      }
+    }
+  ],
+  "prd_status": "draft",
+  "ended": [
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent"
+  ],
+  "intake": "intake-1"
+}

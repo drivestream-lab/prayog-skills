@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`, round 1, verdict send-back. `prayog check` passed. Eight must-fix findings are open: the no-show target has no confirm-arrival or release step, those user-visible decisions are left open, the path from a missed booking back to another member is missing, K-01 names no live record, staff moves are not held to the brief’s booking limits, R-01 Otherwise skips length and horizon, who may not book is undecided, and bookable hours of the day are undecided.
+
+Guesses that fit no checklist line: how a member proves they hold a library card, and the exact words of each refusal.
+
+outcome: findings

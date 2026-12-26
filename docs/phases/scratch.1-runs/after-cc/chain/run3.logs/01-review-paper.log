@@ -1,0 +1,13 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states the job of reserving a study room, gives frequency, cost, source, and why now. Each measure can be counted, the six-week appetite fits the must expectations, and every out-of-scope entry says why. Verdict is pass, with an empty findings list.
+
+Guesses that fit no checklist line, so they are not findings:
+- The problem says a booking is for “a chosen hour,” while a limit allows 1 or 2 hours.
+- E-01 does not say which calendar month is counted against the 8-week mark.
+- E-02 does not say when the under-10% no-show target is read.
+- E-03 does not say when the one-minute clock starts.
+- K-01 does not say what “confirm arrival” is, or what “the first month” starts from.
+- L-05 does not say over what period cancellations are counted.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist brief`, `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` (printed `pass: no findings from the command's checks`), and `.prayog/bin/prayog record` on the review. Did not run the brief writer or any later skill.
+
+outcome: pass

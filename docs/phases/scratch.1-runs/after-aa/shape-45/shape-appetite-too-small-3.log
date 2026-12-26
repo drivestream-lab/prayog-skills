@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The draft brief is at `items/INIT-LIB-001/brief.md`. Members need to hold a study room without going through staff, and booked rooms need to be used. The desk log for November 2026 shows 22% of booked rooms empty, about 240 bookings a month, and about 30 staff hours a month. Two desk staff leave in February.
+
+The sponsor said this is worth **2 weeks** and that it needs a **new booking service** for the Central branch. The musts are 70% of bookings without staff, no-show rate under 10%, and staff cancel or move in under a minute. A new service in two weeks does not fit those musts, so the brief stays **draft** and asks the sponsor:
+
+**Q-01** How should appetite and the must expectations be brought into line? Owner: Head of library services. Recommendation: raise the time this is worth until it can cover a new booking service and the musts, and name that time.
+
+`prayog check` printed `pass: no findings from the command's checks`. The paper is not in-review, because Q-01 is still open. `prayog record` was called with outcome `needs-input`. Seconds and cost were not reported, so both were recorded as null.
+
+outcome: needs-input

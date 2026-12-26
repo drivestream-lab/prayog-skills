@@ -1,0 +1,14 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Five must-fix findings, all open:
+
+- **PRD-J06:** Outcome carries 70%, 8 weeks, 22% to under 10%, and 8 in 100, and leaves out the brief’s staff measure that a cancel or move takes under 1 minute.
+- **PRD-J09:** Outcome names what moves the self-booking share, the no-show rate, and the cancellation share. It does not name the staff step-in target or what moves that number.
+- **PRD-J11:** The under-1-minute staff measure in R-04 names no live record. K-01’s “7 in 10 members confirm arrival” also names no record.
+- **PRD-J13:** B-05 is proposed. An option that a moved booking need not keep B-02 would change the brief’s limits of 1 or 2 hours and at most 7 days ahead.
+
+Guesses that fit no checklist line: branch hours are already in the programme context; how a member confirms arrival at the branch is a later-lane build question.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, which named this review step and those inputs. Ran `.prayog/bin/prayog checklist prd`. Ran `.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md`, which first reported missing header key `of` and extra keys `id` and `reviews`, then after the header fix printed `pass: no findings from the command's checks`. Ran `.prayog/bin/prayog record` on the review; it exited 0.
+
+outcome: findings

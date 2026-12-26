@@ -4,5 +4,5 @@ target = "prd.md"
 fault = "An expectation of the brief is not covered."
 
 [[edit]]
-old = '''- **Expectation:** E-03'''
-new = '''- **Expectation:** E-01'''
+old = '''- **Expectation:** EXP-03'''
+new = '''- **Expectation:** EXP-01'''

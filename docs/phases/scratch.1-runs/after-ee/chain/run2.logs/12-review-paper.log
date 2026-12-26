@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and PRD checklist. The command check on the review passed with no findings. The review is send-back: ten open must-fix items, mainly proposed rules that should have been questions and Otherwise cases that never say what the person sees.
+
+`.prayog/bin/prayog next INIT-LIB-001` named this review. `.prayog/bin/prayog checklist prd` printed the judgement lines. `.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that review exited 0.
+
+Guesses that fit no checklist line: none beyond later-lane build and message wording.
+
+outcome: findings

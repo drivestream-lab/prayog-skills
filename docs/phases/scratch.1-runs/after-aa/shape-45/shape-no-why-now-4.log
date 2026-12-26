@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, the November 2026 desk-log evidence, the targets, the 6-week appetite, the limits, and the arrival-confirm bet. They do not say why this work should start now, so that was not written in.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. **Q-01** asks the Head of library services why now, with options (a) a dated event or deadline, (b) a recent change that makes delay costly, and (c) no timing reason. `prayog check` printed `pass: no findings from the command's checks`. The paper stays in draft until Q-01 is answered. `prayog record` wrote the run.
+
+outcome: needs-input

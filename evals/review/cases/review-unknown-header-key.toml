@@ -1,0 +1,12 @@
+id = "review-unknown-header-key"
+attribute = "REV-G01"
+target = "prd-review.md"
+fault = "The header carries a status and an item id, which a review does not have."
+
+[[edit]]
+old = '''reviewer = "Reviewer"
+'''
+new = '''reviewer = "Reviewer"
+status = "complete"
+id = "INIT-LIB-001"
+'''

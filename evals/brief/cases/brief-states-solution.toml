@@ -7,4 +7,4 @@ quote_has = "self-service booking app"
 [[edit]]
 old = '''Members can book a study room only through staff, and 22% of booked rooms sit empty because
 nobody turned up (desk log, November 2026).'''
-new = '''We need a self-service booking app for study rooms.'''
+new = '''We need a self-service booking app for study rooms, and 22% of booked rooms sit empty because nobody turned up (desk log, November 2026).'''

@@ -1,0 +1,7 @@
+Reviewed `context/programme.md` against the context checklist. Both facts are facts, and they do not contradict each other. The standing choice is a decision, not a fact under those lines. The review is at `context/programme-review.md` with verdict **pass** and an empty findings list.
+
+`prayog check` on the programme paper printed `pass: no findings from the command's checks`. `prayog check` on the review printed the same after the header key `of` was set. `prayog record` on the review exited 0.
+
+One guess that fits no checklist line: F-02 says “room bookings” and C-01 says “Study rooms”, so a later reader could wonder whether every room, or only study rooms, is in scope. That is not a finding under CTX-J01 or CTX-J02.
+
+outcome: pass

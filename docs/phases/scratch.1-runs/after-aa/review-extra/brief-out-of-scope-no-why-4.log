@@ -1,0 +1,9 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist. Verdict is **send-back**.
+
+The problem, measures, why-now, evidence, and appetite hold. The out of scope line does not:
+
+- **BRF-J06** (must fix, open): “The event hall, other branches, and fines for no-shows.” names three exclusions and gives no reason for any of them.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `check` passed; the run is recorded.
+
+outcome: findings

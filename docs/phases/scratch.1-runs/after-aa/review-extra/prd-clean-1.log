@@ -1,0 +1,5 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist. Examples are testable, requirements stay within the brief, parties are named, outcome numbers match (8 weeks, 70%, under 10% from 22%), and brief risk K-01 is carried forward. No must-fix or note findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` with verdict pass. `prayog check` reported no findings; the run was recorded.
+
+outcome: pass

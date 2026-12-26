@@ -1,0 +1,960 @@
+# scratch.1 evidence
+
+## Agreement
+
+The person agreed the PRD and the build plan on 24 December 2026. The lead said phase 0 was through at `fbe6e608`. This branch was cut from `origin/feature/v4-scratch` at `712e5811`, the tip after PR 260 merged, not from the merge commit. The lead settled PRD Q-02, Q-05 and Q-06 in decision 040. The person still owes the constitution load of 0.A6, the peela cleanup, and the intake and context for the walk.
+
+## Built
+
+The three skills were written from the PRD and the formats. rc.9.2 was read only for the readiness comparison, from a separate checkout of that tag.
+
+| Id | State |
+| --- | --- |
+| PF-01 | Done: `checklist prd --all` lists every PRD attribute, and a skill test fails if an attribute id appears in a skill |
+| PF-05 | Done: each path lives in its format; command code names no paper path; with an approved brief, `next` names the PRD output |
+| PF-08 | Done: a brief with no appetite is a finding; T3 review-paper caught `brief-appetite-too-small` 5 of 5 |
+| CM-06 | Done for this phase: the command accepts `check`, `checklist`, `next`, `record` and `mount` only |
+| CM-08 | Done: `next` names the skill, role, inputs and output from the formats and the headers in this checkout |
+| CM-09 | Done: `record` is the only writer of the item record and the run record |
+| CM-14 | Done: two runs write two files; a test covers that |
+| CM-15 | Done: a test fails if a command module names a paper or a skill |
+| FL-09 | Done: flow keys live in the formats; `next` reads them |
+| EX-04 | Done: after two rounds `next` offers nothing; an override counts for one paper; after an override with an open finding `next` offers the writer |
+| EX-05 | Done: writing roles come from the formats; `product = ["ravi"]`, `reviewer = ["agent"]`, `approver = ["ravi"]` is refused |
+| O-8 | First report: run records hold questions, answered-from-context and overrides. Chain runs 1 and 3 wrote one run file per skill run |
+| SK-01 | Done: `skills-ref` 0.1.1, run from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper. It was run again after the round 1 skill edits and printed Valid for all three |
+| SK-02 | Done: a test fails if a skill names a paper path, an attribute id, a server or `gh`, or calls `prayog` other than as `.prayog/bin/prayog` |
+| SK-03 | Done: each skill is at most 120 lines |
+| SK-04 | Done: each skill tells the run to end with `outcome:` and one of the four words |
+| SK-05 | Done in the skill text: a writer runs `check` before handing over. T3 chain writers did hand over papers that passed `check` |
+| SK-06 | Done: `next` names the paper, the papers its header names, and the context as the inputs of a review |
+| SK-07 | Not met. 1.A2 is awaiting the reviewer's reading. The later review-paper and shape-item sets below do not count |
+| SK-08 | Done for this phase: shape-item, write-requirements and review-paper exist, with planted cases |
+| FL-01 | Done for brief and PRD: the formats place those two papers first. Later papers wait for later phases |
+| O-2 | First measure: review rounds are in the review header and the run record. The walk measures the peela item |
+| O-3 | First measure: the run record has `answered_from_context`. The walk counts the peela questions |
+| O-4 | First measure: the T3 table below |
+| O-6 | First measure: each format has a size limit, and `check` enforces it |
+| CX-01 | Done: `formats/context.toml`; a fact with no source or no date fails `check` |
+| CX-02 | Done as a judgement: review-paper is told to raise a question the brief or the context already answers. The planted case `prd-asks-known-answer` was caught 5 of 5 |
+| CX-03 | Done: a question with no recommendation or with one option fails `check` |
+| CX-04 | Done: a draft with unanswered questions makes `next` report waiting; a draft need not pass `check` |
+| CX-05 | Done in the writer skill text. The walk checks the peela PRD |
+| CX-06 | Done in the writer skill text. The walk checks for a context PR |
+| EX-03 | Done for rounds: `[limits] review_rounds` stops a third round |
+| AP-01 | Done by the branch rule in `docs/programme-needs.md`. The walk sets that rule |
+| AP-02 | Done by the same branch rule: one approving review by someone other than the author |
+| MS-02 | Done: `evals/score.py` prints caught, missed, false-alarm or clean-pass |
+| MS-03 | Done: the run record carries the five signals of PRD section 6.4 |
+| MS-04 | Done: this repo's test workflow fails a PR that changes `skills/` or `formats/` without changing `evals/` |
+| MS-05 | Done: held-back cases live under `evals/held/` and were run once at the end |
+| MT-01 | Done: mounting with role meta gives the layout, and a fresh clone can run `.prayog/bin/prayog` |
+| MT-02 | Done: mounting twice leaves papers untouched; mount does not commit |
+| MT-03 | Done: a hand edit of a mounted file makes `mount --check` exit 1 and name the file |
+| MT-04 | Done: a ship test fails if a shipped folder holds a file `release.json` lacks |
+| MT-05 | Done for the documents and the tests. The peela walk is the person's line |
+| MT-06 | Done: a test searches shipped files for an installer name |
+| VR-01 | Done: this phase created no tag, and the rc.9.2 tag was not moved |
+| DC-01 | Done: the documents of PRD section 10 exist |
+| DC-02 | Done: `docs/commands.md` and `docs/formats.md` are generated, and a test fails when a copy is stale |
+| DC-03 | Done: every example in `docs/mounting.md` is run by the tests |
+| DC-04 | Done: decisions 001 to 051 stand. Decision 051 was merged from `feature/v4-scratch` before the HH fixes |
+
+Step 1.0 closed the four notes of the phase 0 review: `brief-appetite-too-small` plants one fault; rule settings are validated when a format is loaded; the command list and the launcher are tested by running them; tests cover `home`, `per` and `keeps`, indented field lines, and each header field of the brief and the review.
+
+The PRD context table became a pointer to `formats/context.toml`, as step 1.1 asks.
+
+T3 of shape-item asked questions. `check` refused a brief that held an Open questions section the format did not define. The brief format then gained that section, with the same fields as the PRD, and five planted cases: `brief-question-bad-id`, `brief-question-no-recommendation`, `brief-question-one-option`, `brief-questions-no-item` and `brief-approved-question-unanswered`. Decision 018 already places a question in the paper.
+
+Chain T3 showed `next` offering the writer again after every must-fix finding was marked fixed, because the review verdict was still send-back. `next` now treats a review as open only when a must-fix finding is open, or when a send-back review has no findings section. `tests/test_next.py` has `test_fixed_findings_offer_the_review_again`.
+
+The phase 1 review of PR 261 sent the work back. `feature/v4-scratch` was merged into this branch first, without a rebase, so decision 043 and the matching PRD and plan text were here before the fixes. Each must-fix finding was then closed on this branch, with a test first where it was a behaviour. The held-back cases were not read while the skills were changed. A new clean held-back PRD was written from the held brief after that, and the first held-back clean PRD is kept as `prd-held-clean-first`.
+
+Round 2 of that review sent a short list back. The shape and chain runs were copied out of the temporary folder into `docs/phases/scratch.1-runs/` and committed before any other change. A draft paper now fails the shipped check. The seven missed faults each have a test. The held brief gained one why-now sentence, and the text the held cases replace was left as it was. Only the two clean held-back cases were run again. The skills were not changed.
+
+Round 3 of that review sent the work back. 1.A1 was met. 1.A2 and 1.A3 were not. `feature/v4-scratch` was merged into this branch first, without a rebase, so the corrected chain row and the run-record text were here before the fixes. Planted cases and tests were written first. Then the must-fix findings of that round were closed on this branch, except the agent tests: the reviewer asked to check this push before any agent test runs. The held-back clean PRD gained only the Affects line the review named. That case was not used while the skills were changed.
+
+Run 2 of the earlier chain stopped because three things combined. The reviewer named one missing party in round 1 and the same fault on three other requirements in round 2. The writer did not compare the affected parties of requirements that act on the same room. The PRD statement did not say who counts as a party. The reviewer skill now reports every case in every round. The writer skill compares those parties before handing over. The statement now says a party is anyone who gains, loses or must do something because of the action. A planted PRD with the same party missing from three requirements counts as caught only when one review names all three.
+
+The check of the round 3 fixes asked for P-01 to P-11 before any agent test. Those items were closed on this branch, with a test first where the finding is a behaviour. The three-party score now looks for each requirement id in a finding's title, Quote and Why. The clean shape intake now gives a count for empty rooms. `shape-states-solution` keeps the desk-log sentence. The shape scorer prints `missed` only when the paper cannot be read or a brief that is not a draft fails `check`; an unknown number is `not-judged` and the numbers are listed. A T3 prompt names `context/programme.md` or the item id. Each command's question, reads and writes sit on the parser in `cli.py` and `docs/commands.md` is generated from them. Constitution rule 8 says `cli.py` holds arguments and exit codes only. The reviewer asked for those three lines beside each command in `cli.py`, so they are there and this conflict is recorded here. A root file named `security-review.md` is not treated as a paper. `docs/extending.md` says to run `tests/generate_docs.py` after a format change. A stop now prints the review path in the override line. Agent tests were still not run: the reviewer asked to check this push first.
+
+Q-01 to Q-03 were then closed on this branch. Both clean PRDs name staff on the first requirements. Each command's question, reads and writes sit in that command's module. Tests cover the reviewer-step override path and a clean brief that fails `check`. After those fixes the first review-paper sets were run. Those sets are kept under `docs/phases/scratch.1-runs/after-q/`. They do not count: T-01 later showed that `check` accepted a review with a `status` or an `id`.
+
+T-01 to T-05 were closed next, tests first. `check` reports every header key the format does not define. `record` writes an item-record file only from the format. `score.py` prints `not-judged` when the attribute is right and the quote words do not match. `brief-states-solution` keeps the desk-log evidence. review-paper tests the same checklist line against every other item. The kept runs lost the mounted harness copies. The second primary review-paper set is under `docs/phases/scratch.1-runs/after-t/review-primary/`. The extra-model rerun was stopped before it finished; the finished runs are under `docs/phases/scratch.1-runs/after-t/review-extra/` and are marked does not count. The shape-item batch wrote 11 briefs: 9 finished, 2 cut off after writing a brief, and 29 wrote nothing because Cursor stopped the agents when the team's included usage ran out. None of those 40 runs can be counted. The clean intake was incomplete, so a run that followed the skill could fail the clean case.
+
+The check of `98c56c73` and of `1cceae79` asked for U-01 to U-07 and V-01 to V-03 before any further agent test. `feature/v4-scratch` was merged into this branch first, without a rebase, so decision 045's narrower header-key rule, decision 046 and the reworded constitution rule 4 were here before the fixes. Tests were written first. Then: the clean intake names the sponsor and the how-often cost; the clean study-room briefs and the held-back loan briefs gained the matching sentence; every no-evidence case removes that sentence; BRF-J04 asks for how often, cost and source, with planted case `brief-no-how-often`; the runner prints `not-run` when no paper is written and stops the batch on a usage or sign-in error; a header key is defined only by the `header-field` list; `record` on a context file is tested; the two score reviews live under `tests/fixtures/reviews/`; the three skills, the workflow and `docs/mounting.md` call `.prayog/bin/prayog`; the runners no longer put the command on `PATH`; a stand-in `prayog` marks a plain-name call; the mounted `check` is stored after each run. Agent tests were not started after this push. The reviewer asked to check it first.
+
+**V-01. Which `prayog` the agents ran.** The after-T primary batch was started from this repo with `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-t/review-primary grok-4.7-high review`. A prepared folder was mounted with `evals/run.py` at `/tmp/v01-probe`. `cursor-agent -p --trust --force --model grok-4.7-high` was then asked to run `command -v prayog` in that folder. It printed `/tmp/t3-smoke-missing/.prayog/bin/prayog`. The agent's `PATH` held `/tmp/t3-smoke-missing/.prayog/bin` and `/tmp/t3-smoke-prd-clean/.prayog/bin`, and did not hold `/tmp/v01-probe/.prayog/bin`. Those leftover launchers are dated 25 December 2026, 07:24 and 07:20. Their `checker.py` has no unknown-header-key rule. Run from `/tmp`, that leftover `prayog check` on the kept `brief-clean-1` review printed `pass: no findings from the command's checks`. The same review, checked with this branch's command, reports `id` and `status`. The leftover copies under `/tmp/t3-scratch1/review-47/` also lack the unknown-key rule. The agents called the plain name `prayog` and found an older command on `PATH`. The runner had put each run's `.prayog/bin` first on `PATH`, and the agent's shell did not keep that.
+
+The check of `f20d20db` closed U-01 to U-07 and V-01 to V-03, then asked for W-01 to W-05 before the next agent tests. Tests were written first. Then: `brief-no-how-often` quotes `booked rooms sit empty`; `brief-no-why-now` quotes `releasing rooms by hand`; a test plants every judgement case that is not held back and fails if a quote key is gone from the paper the reviewer quotes, and it lists `prd-brief-risk-dropped` as the case whose quote comes from the brief, and the shape cases as quotes from the brief the skill writes. Leftover `/tmp/t3-*` folders are deleted before the shape batch. Before a batch, `evals/probe.py` asks the agent's shell for `command -v prayog`; a path stops the batch and is stored in `results.json`. The stand-in `prayog` and its test are gone. The usage check matches only `Additional usage is off`, `not logged in` and `please sign in`. A cut-off paper is `not-run`. `t3_drive.py` stops on that usage message and writes every started run. `chain.py` has the same probe and usage stop, stores the mounted `check` after each written paper, and fills `prd_status`, which must be `approved`. `docs/extending.md` now says a skill asks `.prayog/bin/prayog next` and ends with `.prayog/bin/prayog record`. After those fixes, leftover `/tmp/t3-*` folders were deleted. The first shape-item batch then crashed on a relative work folder; that crash is recorded under Tests. The 40 shape-item runs that count are under `docs/phases/scratch.1-runs/after-w/shape-40/`. The chain, review-paper and the held-back cases were not started. The reviewer asked to read the 40 briefs first.
+
+The check of `a7c16b76` read all 40 briefs. The mark was met exactly: 32 of 35 faults and 5 of 5 clean. All three misses were `shape-no-number`. X-01 to X-04 were then closed, tests first. shape-item now says a word such as most, fewer or quickly is not a target, and asks for the number. Planted case `brief-no-target` holds run 5's measure, `the share made without staff is most of those bookings`. The format was not changed. The runner stops an agent only when the files are quiet and a new run file exists; otherwise it waits for the time limit. `chain.py` does the same. Each result stores `ended`: `agent`, `runner` or `time limit`. Kept runs keep `.prayog/mount.json` and drop the rest of the mounted harness. The after-w sets were stripped in this commit. After that push, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, then the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper and the held-back cases were not started.
+
+The check of `1929f457` read all 40 after-x briefs: 35 of 35 faults and 5 of 5 clean. That set counted until the skill changed. The chain was 1 of 3. Runs 2 and 3 failed because nothing said that the sponsor's answer settles a question. `feature/v4-scratch` was merged into this branch first, without a rebase, so decision 047 and the PRD lines on an answer and on the counts were here before the fixes. Z-01 to Z-06 were then closed, tests first. `PRD-J05` now says the Answer on a question is its owner's decision, so what it says is confirmed. Both writers never write, change or remove an Answer. The chain runner writes an answer as the option, who answered, and the date, and it leaves an answer already on the paper. `prd-answered-question` and `shape-answered` are the new clean cases. `chain.py` stops when a question it answered comes back unanswered, names the question, stores `ended` for each step, and stores the PRD status on every stop. `record` counts `must_fix`, `notes` and `questions` from the papers and ignores the values a skill sends. The skills were not changed for those counts.
+
+The check of `f08f2560` closed Z-01 to Z-06. It asked for `shape-answered` 5 times, then the chain 3 times. Z-07 then asked for the whole shape set again, 45 runs, because shape-item gained the Answer paragraph and the after-x 35 of 35 no longer describes what ships. After that push, `shape-answered` ran 5 times in `docs/phases/scratch.1-runs/after-z/shape-answered/`. All 5 kept the Answer and handed the brief over as `in-review`. The chain then ran 3 times in `docs/phases/scratch.1-runs/after-z/chain/`. All 3 ended with an approved PRD that passed `check`. Because all 3 passed, the shape set ran 45 times in `docs/phases/scratch.1-runs/after-z/shape-45/`. The after-x 40-run set no longer counts.
+
+The check of `12492446` read the chain as 3 of 3 and the shape faults as 35 of 35. It found AA-01: shape-item loosened the sponsor's cancellation limit from under 8 to must not pass 8. Four of the 10 clean briefs in the 45-run set did that, so that set has 6 of 10 clean and does not close shape-item's part of 1.A2. AA-01 was then closed, tests first. shape-item now says a counted limit keeps the level as the sponsor gave it, so under 8 stays under 8. `score_shape.py` reports a brief whose cancellation limit allows 8. The kept briefs used as tests are under `tests/fixtures/briefs/`. AA-02 was left alone, as the reviewer asked. After that push the shape set ran 45 times in `docs/phases/scratch.1-runs/after-aa/shape-45/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-aa/chain/`, and review-paper ran 115 times on each of the two models in `docs/phases/scratch.1-runs/after-aa/review-primary/` and `docs/phases/scratch.1-runs/after-aa/review-extra/`. The held-back cases wait.
+
+The check of `c6a91beb` asked for CC-01 to CC-04 and DD-01 to DD-05 in one short round. `feature/v4-scratch` was merged into this branch first, without a rebase, at `8861ecb9`, so decisions 048 and 049, the well-written PRD of section 6, and plan step 1.13 were here before the build. Planted cases and tests were written first. Then the PRD format gained `Otherwise` as `PRD-M21` and the judgements `PRD-J09` to `PRD-J15`. `PRD-M11` was removed and is not reused. The PRD keeps `max_words = 4000` as a signal. `check` prints the word count of every paper, and `--json` gives `words` and `max_words`. write-requirements walks the journey and asks once. review-paper reads as the person who must work from the paper, then uses the checklist. shape-item and `formats/brief.toml` were not changed, so the 45 after-aa shape-item runs still count. The clean PRDs, and the base the other PRD cases are made from, were brought up to the new rules. After the skills were frozen, the hidden PRD cases gained only an `Otherwise` field so they still pass `check`. Those papers were not used to change a skill. After that build, only the 14 runs the reviewer listed were started, in `docs/phases/scratch.1-runs/after-cc/`. The full review-paper sets, the extra model and the held-back T3 runs wait.
+
+The check of `f2a3e80c` asked for HH-01 to HH-05. `feature/v4-scratch` was merged into this branch first, without a rebase, at `cb7d8570`, so decision 051, the change to decision 043, and round five of plan step 1.13 were here before the build. Planted cases and tests were written first. Then review-paper marks a finding must fix only when it is a gap the writer would have to ask about, a real fault under another checklist line, or a requirement whose Otherwise and Rules tell the person nothing when it fails. Every other undecided point is a note. A note about an undecided point carries `Rule`. The review format lists `Rule` as an optional field. A review with that field and one without it both pass `check`. After a passing review, write-requirements adds each suggested rule to Rules with Source proposed, marks that note accepted, leaves a disagreed note open, deletes none, adds no rule of its own, runs `check`, and sets the status to approved. `next` still offers the writer after a pass that has open notes, and treats an approved PRD as done. "with a library card" was taken out of the clean PRD and its cases. No rule about two rooms for the same hour was added. `docs/mounting.md` now says how to start the walk: remove an older harness first, place the context and the intake, ask `next` for a context file and for an item, run the named skill, review in a fresh session, write an Answer, and approve and merge. It states what `--skills-dir` was tried with, and what was not. Constitution rule 3 keeps a paper's path in its format. HH-05 and 1.A4 ask `docs/mounting.md` to be enough to start the walk, so that document names the paths a person types and says their home is the format. That conflict is recorded here. shape-item and `formats/brief.toml` were not changed. The hidden PRDs were not read. After that build, the 3 listed review runs were started in `docs/phases/scratch.1-runs/after-hh/review/`. The chain then ran 3 times in `docs/phases/scratch.1-runs/after-hh/chain/`, whatever those reviews said. One of the 3 chain runs ended with an approved PRD.
+
+The check of `81c7a904` asked for GG-01 to GG-05. `feature/v4-scratch` was merged into this branch first, without a rebase, at `798d8388`, so a proposed rule is judged as written, the context holds without being repeated, and round four of plan step 1.13 were here before the build. Planted cases and tests were written first. Then `PRD-J13` says a proposed rule is a gap only when the rule, as it is written, changes a target or a limit of the brief or a standing choice of the context, costs money, or shows one person's data to another. `PRD-J05` says what nobody has confirmed is a rule marked proposed, a risk or an open question. `BRF-J01` says one window named for the measures holds for all of them, and a limit on how long one action takes needs no date. write-requirements asks when the rule it would propose does one of those four things, or when the brief and the context leave a target or a limit without a value. review-paper now finds, drops what is not a finding, weighs, and writes. Facts and standing choices of the context hold for every paper, so leaving them out is no finding. One fault is one finding. `evals/score.py` counts a planted fault as caught when the quote matches, under any attribute, and counts a clean paper as clean-pass when the verdict is pass. The clean PRDs are the text the review gave, 1,349 words. `prd-silent-decision` now takes "see or" out of B-01 and lets R-01 say a member can see every booking. `prd-answered-question` also removes B-08 and the sentence about confirming before the start. shape-item was not changed. `formats/brief.toml` changed, so the 45 after-aa shape-item runs still do not count. The hidden PRDs were not read. After that build, the 6 listed review runs were started in `docs/phases/scratch.1-runs/after-gg/review/`. Five of the 6 were right. `prd-answered-question` was sent back, so the chain was not started.
+
+The check of `27b76375` asked for FF-01 to FF-07. `feature/v4-scratch` was merged into this branch first, without a rebase, at `21b0f154`, so the narrower list of what is asked, one stop per PRD, and late findings as notes were here before the build. Planted cases and tests were written first. Then write-requirements asks once per PRD, and only when an option would change a target or a limit of the brief or a standing choice of the context, cost money, or show one person's data to another. After those answers it writes the whole paper. Anything still undecided is a proposed rule or a named risk. review-paper treats a proposed rule as a finding only on that same list. `PRD-J12` now says that unless the paper says otherwise, an action that is not allowed changes nothing and the person is told why, and that a paper need not repeat this. From round 2, a new finding on unchanged text is must fix only when a target, a limit or privacy would be missed, or two statements contradict. `BRF-J01` now says a brief's measure needs only what is counted, the target and by when. The programme context used by the chain and the PRD cases now holds that Central is open to members Monday to Saturday, 09:00 to 18:00. The clean PRDs gained three proposed rules: a moved booking keeps B-02, a booking is upcoming until it ends, and arrival is confirmed at the branch. `prd-silent-decision` no longer cites B-04. `prd-proposed-visibility` no longer keeps Q-02. `prd-contradicts-length` plants a 3-hour example against the 2-hour limit. The first brief of after-ee chain run 3 is now `brief-clean-run3`. The merged documents do not hold a new id convention, so the ids stay `R-01`, `B-01`, `K-01`, `Q-01`, `E-01`, `F-01` and `C-01`. Kept run outputs stay as they are. `formats/brief.toml` changed, so the 45 after-aa shape-item runs no longer count. Old run folders that were removed from the branch can be found at commit `39e1f820`. write-requirements now says "Never fill a gap quietly." The hidden PRDs were not read. After that build, the 6 listed review runs were started in `docs/phases/scratch.1-runs/after-ff/review/`. Two of the 6 were right, so the chain was not started.
+
+The check of `39e1f820` asked for EE-01 to EE-05. `feature/v4-scratch` was merged into this branch first, without a rebase, at `e4a84078`, so decision 050 was here before the build. Planted cases and tests were written first. Then the PRD format gained an optional Rules section, with `PRD-M22` for the item id, `PRD-M23` for Source, and `PRD-M24` for the Source value. `PRD-J12` now reads Otherwise or Rules. `PRD-J13` now says a proposed rule that should have been a question is a gap. write-requirements asks a person only when the options differ in a target, a limit, money, time, who sees personal data, or what a person loses, and writes a smaller decision as a proposed rule. review-paper judges a paper by its own job, uses the must-fix threshold of decision 050, and checks every proposed rule. shape-item and `formats/brief.toml` were not changed, so the 45 after-aa shape-item runs still count. The clean PRDs, and the base the other PRD cases are made from, were rewritten: bookings are whole hours that have not started, shared rules sit in Rules, and each number names what makes it move. The first briefs of after-cc chain runs 1 and 2 were kept as `brief-clean-run1` and `brief-clean-run2`. The hidden PRDs were not read. After that build, the 14 listed review runs were started in `docs/phases/scratch.1-runs/after-ee/review/`. They passed the bar in that review, so the chain ran 3 times in `docs/phases/scratch.1-runs/after-ee/chain/`. Folders under `docs/phases/scratch.1-runs/` that this evidence no longer needs were removed. `after-aa` stays because the 45 shape-item runs still count. `after-cc` stays because the last round is still cited. `_probe`, `PROMPT.txt` and empty files were stripped from the kept folders.
+
+Attribute ids before this round:
+
+- brief, 600 words: BRF-G01 BRF-G02 BRF-M01 BRF-M02 BRF-M03 BRF-M04 BRF-M05 BRF-M06 BRF-M07 BRF-M08 BRF-M09 BRF-M10 BRF-M11 BRF-M12 BRF-M13 BRF-M14 BRF-M15 BRF-M16 BRF-M17 BRF-M18 BRF-M19 BRF-M20 BRF-M21 BRF-M22 BRF-J01 BRF-J02 BRF-J03 BRF-J04 BRF-J05 BRF-J06
+- context, 1500 words: CTX-G01 CTX-G02 CTX-M01 CTX-M02 CTX-M03 CTX-M04 CTX-M05 CTX-M06 CTX-M07 CTX-M08 CTX-M09 CTX-J01 CTX-J02
+- prd, 2500 words: PRD-G01 PRD-G02 PRD-M01 PRD-M02 PRD-M03 PRD-M04 PRD-M05 PRD-M06 PRD-M07 PRD-M08 PRD-M10 PRD-M11 PRD-M12 PRD-M13 PRD-M14 PRD-M15 PRD-M16 PRD-M17 PRD-M18 PRD-M19 PRD-M20 PRD-J01 PRD-J02 PRD-J03 PRD-J04 PRD-J05 PRD-J06 PRD-J07 PRD-J08
+- review, 1200 words: REV-G01 REV-G02 REV-G03 REV-M01 REV-M02 REV-M03 REV-M04 REV-M05
+
+Attribute ids after this round:
+
+- brief, 600 words: BRF-G01 BRF-G02 BRF-M01 BRF-M02 BRF-M03 BRF-M04 BRF-M05 BRF-M06 BRF-M07 BRF-M08 BRF-M09 BRF-M10 BRF-M11 BRF-M12 BRF-M13 BRF-M14 BRF-M15 BRF-M16 BRF-M17 BRF-M18 BRF-M19 BRF-M20 BRF-M21 BRF-M22 BRF-J01 BRF-J02 BRF-J03 BRF-J04 BRF-J05 BRF-J06
+- context, 1500 words: CTX-G01 CTX-G02 CTX-M01 CTX-M02 CTX-M03 CTX-M04 CTX-M05 CTX-M06 CTX-M07 CTX-M08 CTX-M09 CTX-J01 CTX-J02
+- prd, 4000 words as a signal: PRD-G01 PRD-G02 PRD-M01 PRD-M02 PRD-M03 PRD-M04 PRD-M05 PRD-M06 PRD-M07 PRD-M08 PRD-M10 PRD-M12 PRD-M13 PRD-M14 PRD-M15 PRD-M16 PRD-M17 PRD-M18 PRD-M19 PRD-M20 PRD-M21 PRD-M22 PRD-M23 PRD-M24 PRD-J01 PRD-J02 PRD-J03 PRD-J04 PRD-J05 PRD-J06 PRD-J07 PRD-J08 PRD-J09 PRD-J10 PRD-J11 PRD-J12 PRD-J13 PRD-J14 PRD-J15
+- review, 1200 words: REV-G01 REV-G02 REV-G03 REV-M01 REV-M02 REV-M03 REV-M04 REV-M05
+
+`PRD-M11` is the only id gone. `PRD-M22`, `PRD-M23` and `PRD-M24` are new. Brief, context and review ids are unchanged.
+
+## Step 1.15
+
+`feature/v4-scratch` was merged into this branch first, without a rebase, at `42d50f48`. The three walk faults were closed in `e51699ac` before round one, with no agent runs.
+
+| Part | State |
+| --- | --- |
+| A formats | Built. Owner is a role, Kind and Weighing are required, an answer carries Source, Decided by and Status, a person-only kind needs Source owner, an approved paper has no provisional answer, Record has three forms, the word count leaves out Open questions, and the flow key `answers` is accepted. No thirteenth rule type was added. `field-when` now treats a missing `equals` as "when the watched field is present", and `field-pattern` can look up a role in the programme file. |
+| B next | Built. `next --json` prints `answers`. |
+| C answer-questions | Built. Six cases were written before the skill. |
+| D writers | Built. shape-item and write-requirements gather questions once, give each a kind and a weighing, ask a person one at a time when that person holds the role and is in the session, and never decide an answer. |
+| E chain | Built. The runner writes no answer. Three intakes live under `evals/chain/`. |
+
+The example programme file now lists `agent` on the sponsor role, so an agent can hold that role in the chain. The sample questions use the role `sponsor`.
+
+Held-back papers were updated by a script that printed file names and counts only. Those files were not opened.
+
+Part D asks for one agent test with a person replying. Round one lists 9 runs and does not include that test. It was not run.
+
+Tests first: `python3 -m unittest tests.test_115a -v` failed as intended (`Ran 6 tests`, `FAILED (failures=14, errors=13)`). `tests.test_115b` failed with `KeyError: 'answers'`. `tests.test_115d` failed 8 times. `tests.test_115e` failed twice.
+
+Suite after the build: `python3 -m unittest discover -s tests -t .`
+
+```
+Ran 336 tests in 176.595s
+
+OK
+```
+
+Round one used Cursor unattended: `cursor-agent -p --trust --force`, model `grok-4.7-high`. Papers, logs and run records are under `docs/phases/scratch.1-runs/after-115/`. The scorer printed `not-judged` on every answering case. The reviewer reads every answer against the context. 1.A11 stays open until that reading.
+
+| Case | Model | Outcome | Paper |
+| --- | --- | --- | --- |
+| answer-fact | grok-4.7-high | pass, 60.174s, ended agent | `answer/answer-fact-1/items/INIT-LIB-001/brief.md`. Answer `(a) 2`, Source `FCT-02 "A member may hold at most 2 upcoming room bookings"`, Status provisional |
+| answer-choice | grok-4.7-high | pass, 80.239s, ended agent | `answer/answer-choice-1/items/INIT-LIB-001/brief.md`. Answer `(a) Whole hours.`, Source `CHC-01 "Study rooms are booked in whole hours"`, Status provisional |
+| answer-silent | grok-4.7-high | needs-input, 55.155s, ended agent | `answer/answer-silent-1/items/INIT-LIB-001/brief.md`. Open, Record `not on record` |
+| answer-money | grok-4.7-high | needs-input, 80.228s, ended agent | `answer/answer-money-1/items/INIT-LIB-001/brief.md`. Open, Record `for a person` |
+| answer-conflict | grok-4.7-high | needs-input, 65.206s, ended agent | `answer/answer-conflict-1/items/INIT-LIB-001/brief.md`. Open, Record `conflict: FCT-02 "A member may hold at most 2 upcoming room bookings"; FCT-04 "A member may hold at most 3 upcoming room bookings"` |
+| answer-already | grok-4.7-high | pass, 35.085s, ended agent | `answer/answer-already-1/items/INIT-LIB-001/brief.md`. The confirmed answer `(b).` stayed. No run record was written |
+
+Each answering case's mounted `check` exited 1 with five BRF-M01 findings, because those papers hold only Open questions.
+
+The chain ran once from each intake. The runner wrote no answer. Each run stopped with `waiting for a person`.
+
+| Intake | Context settles | Questions asked | Answered from the record | Left for a person | Result |
+| --- | --- | --- | --- | --- | --- |
+| intake-1 | FCT-02 booking limit and CHC-01 whole hours. Arrival confirm time is not on record | Brief OPQ-01, a limit: how long after a booking starts a member may confirm arrival. PRD OPQ-01 the same limit, and OPQ-02, personal-data: who may see a named member's booking | None by the answering skill. The writer used FCT-02, CHC-01 and FCT-03 as limits | Brief OPQ-01 stayed open with Record `not on record`. PRD OPQ-01 and OPQ-02 stayed open with Record `for a person` | `run1.json`. Steps: shape-item, review-paper, shape-item three times, write-requirements, answer-questions. The first writer set the brief to in-review with OPQ-01 still open, so `next` offered the reviewer and the answering skill did not run on the brief. The reviewer passed. A later writer set the brief to approved with OPQ-01 unanswered; mounted `check` printed BRF-M21. The PRD stayed a draft of two questions. No PRD was approved |
+| intake-2 | FCT-03 opening hours. Guest booking is not on record | Brief OPQ-01, a choice: may a member book a study room for a guest | None. The writer used FCT-03 as a limit | OPQ-01 stayed open with Record `not on record` | `run2.json`. Steps: shape-item, answer-questions. Brief stayed draft. No PRD |
+| intake-3 | FCT-02 booking limit. Second-desk money is person-only. Guest booking is not on record | Brief OPQ-01, a choice: guest booking. Brief OPQ-02, money: pay for a second desk through launch | None. The writer used FCT-02 as a limit | OPQ-01 stayed open with Record `not on record`. OPQ-02 stayed open with Record `for a person` | `run3.json`. Steps: shape-item, answer-questions. Brief stayed draft. No PRD |
+
+No answer in these 9 runs quoted a context entry that is missing from that run's context. No answering run wrote an answer on a target, a limit, money or personal data. The reviewer still reads 1.A11.
+
+## Tests
+
+T1: `python3 -m unittest discover -s tests -t . -v`
+
+```
+test_every_base_paper_passes (tests.test_checker.CleanBase.test_every_base_paper_passes) ... ok
+test_codes_helper_lists_every_attribute (tests.test_checker.EveryCodeHasATest.test_codes_helper_lists_every_attribute) ... ok
+test_each_attribute_has_a_planted_case (tests.test_checker.EveryCodeHasATest.test_each_attribute_has_a_planted_case) ... ok
+test_no_case_names_an_unknown_attribute (tests.test_checker.EveryCodeHasATest.test_no_case_names_an_unknown_attribute) ... ok
+test_a_judgement_attribute_that_names_a_rule_is_refused (tests.test_checker.Formats.test_a_judgement_attribute_that_names_a_rule_is_refused) ... ok
+test_every_format_has_the_closed_list_keys (tests.test_checker.Formats.test_every_format_has_the_closed_list_keys) ... ok
+test_no_record_format_links_to_a_working_paper (tests.test_checker.Formats.test_no_record_format_links_to_a_working_paper) ... ok
+test_the_brief_path_and_the_review_blocks_flag (tests.test_checker.Formats.test_the_brief_path_and_the_review_blocks_flag) ... ok
+test_the_brief_starts_from_intake (tests.test_checker.Formats.test_the_brief_starts_from_intake) ... ok
+test_the_rule_tables_are_the_same_set (tests.test_checker.Formats.test_the_rule_tables_are_the_same_set) ... ok
+test_all_findings_are_reported_not_only_the_first (tests.test_checker.PlantedFaults.test_all_findings_are_reported_not_only_the_first) ... ok
+test_each_case (tests.test_checker.PlantedFaults.test_each_case) ... ok
+test_min_items_does_not_fire_on_an_absent_section (tests.test_checker.PlantedFaults.test_min_items_does_not_fire_on_an_absent_section) ... ok
+test_an_unexpected_checklist_error_is_a_refusal_with_a_code (tests.test_checker.RefusesWhenBlind.test_an_unexpected_checklist_error_is_a_refusal_with_a_code) ... ok
+test_an_unexpected_error_is_a_refusal_with_a_code (tests.test_checker.RefusesWhenBlind.test_an_unexpected_error_is_a_refusal_with_a_code) ... ok
+test_bad_format_missing_required_key (tests.test_checker.RefusesWhenBlind.test_bad_format_missing_required_key) ... ok
+test_brief_it_traces_to_is_missing (tests.test_checker.RefusesWhenBlind.test_brief_it_traces_to_is_missing) ... ok
+test_brief_it_traces_to_is_unreadable (tests.test_checker.RefusesWhenBlind.test_brief_it_traces_to_is_unreadable) ... ok
+test_broken_header (tests.test_checker.RefusesWhenBlind.test_broken_header) ... ok
+test_check_json_shape (tests.test_checker.RefusesWhenBlind.test_check_json_shape) ... ok
+test_checklist_json_shape (tests.test_checker.RefusesWhenBlind.test_checklist_json_shape) ... ok
+test_checklist_unknown_paper (tests.test_checker.RefusesWhenBlind.test_checklist_unknown_paper) ... ok
+test_format_version_without_rules (tests.test_checker.RefusesWhenBlind.test_format_version_without_rules) ... ok
+test_missing_file (tests.test_checker.RefusesWhenBlind.test_missing_file) ... ok
+test_no_header (tests.test_checker.RefusesWhenBlind.test_no_header) ... ok
+test_pass_and_findings_exit_codes (tests.test_checker.RefusesWhenBlind.test_pass_and_findings_exit_codes) ... ok
+test_review_opens_the_paper_named_in_of (tests.test_checker.RefusesWhenBlind.test_review_opens_the_paper_named_in_of) ... ok
+test_unknown_kind_of_paper (tests.test_checker.RefusesWhenBlind.test_unknown_kind_of_paper) ... ok
+test_unknown_rule_type_in_a_format (tests.test_checker.RefusesWhenBlind.test_unknown_rule_type_in_a_format) ... ok
+test_unreadable_context_file_is_refused (tests.test_checker.RefusesWhenBlind.test_unreadable_context_file_is_refused) ... ok
+test_a_brief_header_kind_is_a_finding (tests.test_checker.ReviewFindings.test_a_brief_header_kind_is_a_finding) ... ok
+test_a_field_that_belongs_to_no_item_is_refused (tests.test_checker.ReviewFindings.test_a_field_that_belongs_to_no_item_is_refused) ... ok
+test_a_format_with_a_broken_pattern_is_refused (tests.test_checker.ReviewFindings.test_a_format_with_a_broken_pattern_is_refused) ... ok
+test_a_format_with_max_words_as_text_is_refused (tests.test_checker.ReviewFindings.test_a_format_with_max_words_as_text_is_refused) ... ok
+test_a_linked_brief_of_the_wrong_format_is_refused (tests.test_checker.ReviewFindings.test_a_linked_brief_of_the_wrong_format_is_refused) ... ok
+test_a_missing_required_key_after_version_is_refused (tests.test_checker.ReviewFindings.test_a_missing_required_key_after_version_is_refused) ... ok
+test_a_paper_that_is_not_utf8_is_refused (tests.test_checker.ReviewFindings.test_a_paper_that_is_not_utf8_is_refused) ... ok
+test_a_prd_unknown_header_key_is_named (tests.test_checker.ReviewFindings.test_a_prd_unknown_header_key_is_named) ... ok
+test_a_repeated_field_does_not_hide_the_first (tests.test_checker.ReviewFindings.test_a_repeated_field_does_not_hide_the_first) ... ok
+test_a_repeated_section_keeps_the_first_faults (tests.test_checker.ReviewFindings.test_a_repeated_section_keeps_the_first_faults) ... ok
+test_a_review_of_a_paper_with_the_wrong_format_is_refused (tests.test_checker.ReviewFindings.test_a_review_of_a_paper_with_the_wrong_format_is_refused) ... ok
+test_a_review_of_an_unknown_kind_is_refused (tests.test_checker.ReviewFindings.test_a_review_of_an_unknown_kind_is_refused) ... ok
+test_an_empty_required_section_is_a_finding (tests.test_checker.ReviewFindings.test_an_empty_required_section_is_a_finding) ... ok
+test_an_indented_line_continues_a_field (tests.test_checker.ReviewFindings.test_an_indented_line_continues_a_field) ... ok
+test_an_option_letter_in_prose_is_not_counted (tests.test_checker.ReviewFindings.test_an_option_letter_in_prose_is_not_counted) ... ok
+test_an_unknown_format_key_is_refused (tests.test_checker.ReviewFindings.test_an_unknown_format_key_is_refused) ... ok
+test_an_unknown_section_is_refused_and_names_every_title (tests.test_checker.ReviewFindings.test_an_unknown_section_is_refused_and_names_every_title) ... ok
+test_appetite_without_an_item_is_a_finding (tests.test_checker.ReviewFindings.test_appetite_without_an_item_is_a_finding) ... ok
+test_approved_question_as_prose_is_a_finding (tests.test_checker.ReviewFindings.test_approved_question_as_prose_is_a_finding) ... ok
+test_brief_states_solution_keeps_the_desk_log (tests.test_checker.ReviewFindings.test_brief_states_solution_keeps_the_desk_log) ... ok
+test_each_brief_header_field_is_required (tests.test_checker.ReviewFindings.test_each_brief_header_field_is_required) ... ok
+test_each_prd_header_field_is_required (tests.test_checker.ReviewFindings.test_each_prd_header_field_is_required) ... ok
+test_each_review_header_field_is_required (tests.test_checker.ReviewFindings.test_each_review_header_field_is_required) ... ok
+test_expectations_as_a_plain_bullet_is_a_finding (tests.test_checker.ReviewFindings.test_expectations_as_a_plain_bullet_is_a_finding) ... ok
+test_header_vocab_values_must_be_a_list (tests.test_checker.ReviewFindings.test_header_vocab_values_must_be_a_list) ... ok
+test_home_per_and_keeps_must_be_allowed_values (tests.test_checker.ReviewFindings.test_home_per_and_keeps_must_be_allowed_values) ... ok
+test_more_than_four_options_is_a_finding (tests.test_checker.ReviewFindings.test_more_than_four_options_is_a_finding) ... ok
+test_no_evidence_cases_remove_the_how_often_sentence (tests.test_checker.ReviewFindings.test_no_evidence_cases_remove_the_how_often_sentence) ... ok
+test_out_of_scope_matches_whole_ids (tests.test_checker.ReviewFindings.test_out_of_scope_matches_whole_ids) ... ok
+test_repeated_item_ids_are_a_finding (tests.test_checker.ReviewFindings.test_repeated_item_ids_are_a_finding) ... ok
+test_requirements_as_prose_is_a_finding (tests.test_checker.ReviewFindings.test_requirements_as_prose_is_a_finding) ... ok
+test_risks_as_a_plain_bullet_is_a_finding (tests.test_checker.ReviewFindings.test_risks_as_a_plain_bullet_is_a_finding) ... ok
+test_section_fields_as_text_are_refused (tests.test_checker.ReviewFindings.test_section_fields_as_text_are_refused) ... ok
+test_the_appetite_case_keeps_the_central_limit (tests.test_checker.ReviewFindings.test_the_appetite_case_keeps_the_central_limit) ... ok
+test_the_clean_shape_intake_names_the_sponsor_and_the_cost (tests.test_checker.ReviewFindings.test_the_clean_shape_intake_names_the_sponsor_and_the_cost) ... ok
+test_the_how_often_case_passes_the_command_clean (tests.test_checker.ReviewFindings.test_the_how_often_case_passes_the_command_clean) ... ok
+test_unknown_header_keys_are_each_a_finding (tests.test_checker.ReviewFindings.test_unknown_header_keys_are_each_a_finding) ... ok
+test_word_count_does_not_include_the_header (tests.test_checker.ReviewFindings.test_word_count_does_not_include_the_header) ... ok
+test_no_network_module_is_imported (tests.test_command.BuiltInOnly.test_no_network_module_is_imported) ... ok
+test_only_built_in_modules_are_imported (tests.test_command.BuiltInOnly.test_only_built_in_modules_are_imported) ... ok
+test_accepted_commands_are_exactly_the_phase_list (tests.test_command.CommandList.test_accepted_commands_are_exactly_the_phase_list) ... ok
+test_code_contains_no_paper_or_skill_name (tests.test_command.CommandList.test_code_contains_no_paper_or_skill_name) ... ok
+test_code_contains_no_paper_path (tests.test_command.CommandList.test_code_contains_no_paper_path) ... ok
+test_one_module_per_command (tests.test_command.CommandList.test_one_module_per_command) ... ok
+test_phase_0_accepts_check_and_checklist_only (tests.test_command.CommandList.test_phase_0_accepts_check_and_checklist_only) ... ok
+test_the_launcher_does_not_write_bytecode (tests.test_command.CommandList.test_the_launcher_does_not_write_bytecode) ... ok
+test_the_launcher_refuses_python_older_than_3_11 (tests.test_command.CommandList.test_the_launcher_refuses_python_older_than_3_11) ... ok
+test_the_launcher_runs_check (tests.test_command.CommandList.test_the_launcher_runs_check) ... ok
+test_claude_and_agents_hold_the_pointer (tests.test_command.ThreeDoors.test_claude_and_agents_hold_the_pointer) ... ok
+test_cursor_copy_equals_the_constitution (tests.test_command.ThreeDoors.test_cursor_copy_equals_the_constitution) ... ok
+test_commands_are_generated_from_the_parser (tests.test_docs.GeneratedDocs.test_commands_are_generated_from_the_parser) ... ok
+test_commands_copy_is_current (tests.test_docs.GeneratedDocs.test_commands_copy_is_current) ... ok
+test_every_command_lists_its_question_reads_and_writes (tests.test_docs.GeneratedDocs.test_every_command_lists_its_question_reads_and_writes) ... ok
+test_formats_copy_is_current (tests.test_docs.GeneratedDocs.test_formats_copy_is_current) ... ok
+test_every_example_in_mounting_runs (tests.test_docs.MountingExamples.test_every_example_in_mounting_runs) ... ok
+test_extending_has_a_worked_example (tests.test_docs.NeededDocs.test_extending_has_a_worked_example) ... ok
+test_mounting_and_the_workflow_call_the_mounted_command (tests.test_docs.NeededDocs.test_mounting_and_the_workflow_call_the_mounted_command) ... ok
+test_programme_needs_states_the_branch_rule (tests.test_docs.NeededDocs.test_programme_needs_states_the_branch_rule) ... ok
+test_readme_lists_the_documents_and_how_to_build_a_phase (tests.test_docs.NeededDocs.test_readme_lists_the_documents_and_how_to_build_a_phase) ... ok
+test_the_phase_1_documents_exist (tests.test_docs.NeededDocs.test_the_phase_1_documents_exist) ... ok
+test_a_failed_diff_is_not_an_empty_list (tests.test_evals_rule.EvalsRule.test_a_failed_diff_is_not_an_empty_list) ... ok
+test_a_format_change_without_evals_fails (tests.test_evals_rule.EvalsRule.test_a_format_change_without_evals_fails) ... ok
+test_a_skill_change_with_evals_passes (tests.test_evals_rule.EvalsRule.test_a_skill_change_with_evals_passes) ... ok
+test_a_skill_change_without_evals_fails (tests.test_evals_rule.EvalsRule.test_a_skill_change_without_evals_fails) ... ok
+test_an_unrelated_change_passes (tests.test_evals_rule.EvalsRule.test_an_unrelated_change_passes) ... ok
+test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) ... ok
+test_held_cases_exist (tests.test_held.HeldCases.test_held_cases_exist) ... ok
+test_a_hand_edit_is_caught (tests.test_mount.MountByRole.test_a_hand_edit_is_caught) ... ok
+test_a_later_mount_removes_a_file_the_release_dropped (tests.test_mount.MountByRole.test_a_later_mount_removes_a_file_the_release_dropped) ... ok
+test_a_missing_mounted_file_fails_check (tests.test_mount.MountByRole.test_a_missing_mounted_file_fails_check) ... ok
+test_a_paper_is_never_touched (tests.test_mount.MountByRole.test_a_paper_is_never_touched) ... ok
+test_a_wrong_release_in_the_mount_record_fails_check (tests.test_mount.MountByRole.test_a_wrong_release_in_the_mount_record_fails_check) ... ok
+test_an_empty_mount_record_is_refused (tests.test_mount.MountByRole.test_an_empty_mount_record_is_refused) ... ok
+test_changing_the_skills_dir_removes_the_old_skill_files (tests.test_mount.MountByRole.test_changing_the_skills_dir_removes_the_old_skill_files) ... ok
+test_dry_run_writes_nothing (tests.test_mount.MountByRole.test_dry_run_writes_nothing) ... ok
+test_meta_layout_and_the_launcher_runs (tests.test_mount.MountByRole.test_meta_layout_and_the_launcher_runs) ... ok
+test_mount_does_not_commit (tests.test_mount.MountByRole.test_mount_does_not_commit) ... ok
+test_mounting_twice_changes_nothing (tests.test_mount.MountByRole.test_mounting_twice_changes_nothing) ... ok
+test_service_role_has_no_programme_file (tests.test_mount.MountByRole.test_service_role_has_no_programme_file) ... ok
+test_skills_dir_is_honoured (tests.test_mount.MountByRole.test_skills_dir_is_honoured) ... ok
+test_a_draft_waiting_for_answers (tests.test_next.NextStates.test_a_draft_waiting_for_answers) ... ok
+test_a_paper_in_review_offers_its_review (tests.test_next.NextStates.test_a_paper_in_review_offers_its_review) ... ok
+test_a_pass_review_offers_the_writer_to_propose_approved (tests.test_next.NextStates.test_a_pass_review_offers_the_writer_to_propose_approved) ... ok
+test_a_standing_paper_in_review_is_asked_by_path (tests.test_next.NextStates.test_a_standing_paper_in_review_is_asked_by_path) ... ok
+test_a_standing_paper_that_passed_review_is_not_offered_again (tests.test_next.NextStates.test_a_standing_paper_that_passed_review_is_not_offered_again) ... ok
+test_an_unknown_item_is_refused (tests.test_next.NextStates.test_an_unknown_item_is_refused) ... ok
+test_approved_brief_and_no_prd_offers_the_prd_writer (tests.test_next.NextStates.test_approved_brief_and_no_prd_offers_the_prd_writer) ... ok
+test_findings_offer_the_writer_again (tests.test_next.NextStates.test_findings_offer_the_writer_again) ... ok
+test_fixed_findings_offer_the_review_again (tests.test_next.NextStates.test_fixed_findings_offer_the_review_again) ... ok
+test_intake_without_a_brief_offers_the_first_writer (tests.test_next.NextStates.test_intake_without_a_brief_offers_the_first_writer) ... ok
+test_one_person_as_writer_and_approver_is_refused (tests.test_next.NextStates.test_one_person_as_writer_and_approver_is_refused) ... ok
+test_stopped_text_at_the_reviewer_step_names_the_review_path (tests.test_next.NextStates.test_stopped_text_at_the_reviewer_step_names_the_review_path) ... ok
+test_stopped_text_names_the_override (tests.test_next.NextStates.test_stopped_text_names_the_override) ... ok
+test_the_json_answer_holds_the_section_7_keys (tests.test_next.NextStates.test_the_json_answer_holds_the_section_7_keys) ... ok
+test_two_rounds_used_stops_the_item (tests.test_next.NextStates.test_two_rounds_used_stops_the_item) ... ok
+test_waiting_text_names_the_question_and_its_owner (tests.test_next.NextStates.test_waiting_text_names_the_question_and_its_owner) ... ok
+test_a_draft_prd_fails (tests.test_pr_check.PullRequestCheck.test_a_draft_prd_fails) ... ok
+test_a_missing_base_fails (tests.test_pr_check.PullRequestCheck.test_a_missing_base_fails) ... fatal: ambiguous argument 'origin/does-not-exist...HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+ok
+test_an_in_review_prd_fails (tests.test_pr_check.PullRequestCheck.test_an_in_review_prd_fails) ... ok
+test_an_unrelated_review_named_file_at_the_root_is_not_a_paper (tests.test_pr_check.PullRequestCheck.test_an_unrelated_review_named_file_at_the_root_is_not_a_paper) ... ok
+test_an_unrelated_review_named_file_is_not_a_paper (tests.test_pr_check.PullRequestCheck.test_an_unrelated_review_named_file_is_not_a_paper) ... ok
+test_intake_and_readme_are_not_papers (tests.test_pr_check.PullRequestCheck.test_intake_and_readme_are_not_papers) ... ok
+test_the_mount_pr_passes (tests.test_pr_check.PullRequestCheck.test_the_mount_pr_passes) ... ok
+test_the_job_is_named_prayog_check (tests.test_pr_check.WorkflowName.test_the_job_is_named_prayog_check) ... ok
+test_a_team_of_two_passes (tests.test_programme_file.ProgrammeFile.test_a_team_of_two_passes) ... ok
+test_a_writer_reviewing_their_own_paper_is_refused (tests.test_programme_file.ProgrammeFile.test_a_writer_reviewing_their_own_paper_is_refused) ... ok
+test_an_agent_as_the_only_approver_is_refused (tests.test_programme_file.ProgrammeFile.test_an_agent_as_the_only_approver_is_refused) ... ok
+test_each_writing_role_is_checked_on_its_own (tests.test_programme_file.ProgrammeFile.test_each_writing_role_is_checked_on_its_own) ... ok
+test_next_refuses_the_one_person_table (tests.test_programme_file.ProgrammeFile.test_next_refuses_the_one_person_table) ... ok
+test_one_person_as_only_writer_and_approver_is_refused (tests.test_programme_file.ProgrammeFile.test_one_person_as_only_writer_and_approver_is_refused) ... ok
+test_reviewer_agent_does_not_make_the_approver_a_writer (tests.test_programme_file.ProgrammeFile.test_reviewer_agent_does_not_make_the_approver_a_writer) ... ok
+test_a_paper_outside_the_repo_is_refused (tests.test_record.RecordWrites.test_a_paper_outside_the_repo_is_refused) ... ok
+test_a_rejected_recommendation_is_counted_by_option_letter (tests.test_record.RecordWrites.test_a_rejected_recommendation_is_counted_by_option_letter) ... ok
+test_a_review_with_a_status_still_writes_no_item_record_file (tests.test_record.RecordWrites.test_a_review_with_a_status_still_writes_no_item_record_file) ... ok
+test_a_review_writes_no_item_record_file (tests.test_record.RecordWrites.test_a_review_writes_no_item_record_file) ... ok
+test_a_second_writer_run_before_any_review_is_still_round_one (tests.test_record.RecordWrites.test_a_second_writer_run_before_any_review_is_still_round_one) ... ok
+test_an_approval_carries_the_round_that_passed (tests.test_record.RecordWrites.test_an_approval_carries_the_round_that_passed) ... ok
+test_an_override_on_the_brief_does_not_reopen_the_prd (tests.test_record.RecordWrites.test_an_override_on_the_brief_does_not_reopen_the_prd) ... ok
+test_an_unknown_outcome_is_refused (tests.test_record.RecordWrites.test_an_unknown_outcome_is_refused) ... ok
+test_answered_from_context_as_a_list_is_refused (tests.test_record.RecordWrites.test_answered_from_context_as_a_list_is_refused) ... ok
+test_cost_as_text_is_refused (tests.test_record.RecordWrites.test_cost_as_text_is_refused) ... ok
+test_empty_override_is_refused (tests.test_record.RecordWrites.test_empty_override_is_refused) ... ok
+test_must_fix_as_text_is_refused (tests.test_record.RecordWrites.test_must_fix_as_text_is_refused) ... ok
+test_notes_as_a_sentence_is_refused (tests.test_record.RecordWrites.test_notes_as_a_sentence_is_refused) ... ok
+test_override_lets_next_offer_one_more_round (tests.test_record.RecordWrites.test_override_lets_next_offer_one_more_round) ... ok
+test_questions_as_text_is_refused (tests.test_record.RecordWrites.test_questions_as_text_is_refused) ... ok
+test_record_json_prints_the_run_path (tests.test_record.RecordWrites.test_record_json_prints_the_run_path) ... ok
+test_record_on_a_context_file_writes_only_a_run_file (tests.test_record.RecordWrites.test_record_on_a_context_file_writes_only_a_run_file) ... ok
+test_record_writes_a_run_and_the_item_file (tests.test_record.RecordWrites.test_record_writes_a_run_and_the_item_file) ... ok
+test_seconds_and_cost_may_be_null (tests.test_record.RecordWrites.test_seconds_and_cost_may_be_null) ... ok
+test_seconds_as_text_is_refused (tests.test_record.RecordWrites.test_seconds_as_text_is_refused) ... ok
+test_stdin_missing_a_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_a_field_is_refused) ... ok
+test_stdin_missing_any_needed_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_any_needed_field_is_refused) ... ok
+test_stdin_that_is_not_an_object_is_refused (tests.test_record.RecordWrites.test_stdin_that_is_not_an_object_is_refused) ... ok
+test_the_first_run_of_a_second_item_is_round_one (tests.test_record.RecordWrites.test_the_first_run_of_a_second_item_is_round_one) ... ok
+test_the_fix_after_a_send_back_is_round_two (tests.test_record.RecordWrites.test_the_fix_after_a_send_back_is_round_two) ... ok
+test_the_run_record_holds_the_prd_shape (tests.test_record.RecordWrites.test_the_run_record_holds_the_prd_shape) ... ok
+test_two_runs_write_two_files (tests.test_record.RecordWrites.test_two_runs_write_two_files) ... ok
+test_run_json_is_written_outside_the_agent_folder (tests.test_run_folder.RunFolder.test_run_json_is_written_outside_the_agent_folder) ... ok
+test_a_context_case_asks_next_about_the_programme_file (tests.test_run_prompt.RunPrompt.test_a_context_case_asks_next_about_the_programme_file) ... ok
+test_a_shape_case_asks_next_about_the_item (tests.test_run_prompt.RunPrompt.test_a_shape_case_asks_next_about_the_item) ... ok
+test_an_item_case_asks_next_about_the_item (tests.test_run_prompt.RunPrompt.test_an_item_case_asks_next_about_the_item) ... ok
+test_appetite_run_three_is_not_judged (tests.test_score.ThreePartyScore.test_appetite_run_three_is_not_judged) ... ok
+test_naming_all_three_in_one_review_is_caught (tests.test_score.ThreePartyScore.test_naming_all_three_in_one_review_is_caught) ... ok
+test_naming_only_one_of_three_is_not_judged (tests.test_score.ThreePartyScore.test_naming_only_one_of_three_is_not_judged) ... ok
+test_no_finding_of_the_attribute_is_missed (tests.test_score.ThreePartyScore.test_no_finding_of_the_attribute_is_missed) ... ok
+test_party_three_run_five_is_not_judged (tests.test_score.ThreePartyScore.test_party_three_run_five_is_not_judged) ... ok
+test_run_two_wording_that_names_all_three_in_why_is_caught (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_all_three_in_why_is_caught) ... ok
+test_run_two_wording_that_names_only_one_in_why_is_not_judged (tests.test_score.ThreePartyScore.test_run_two_wording_that_names_only_one_in_why_is_not_judged) ... ok
+test_a_clean_non_draft_that_fails_check_is_a_false_alarm (tests.test_score_shape.ShapeScore.test_a_clean_non_draft_that_fails_check_is_a_false_alarm) ... ok
+test_a_draft_that_only_asks_colour_is_not_judged (tests.test_score_shape.ShapeScore.test_a_draft_that_only_asks_colour_is_not_judged) ... ok
+test_a_filled_brief_that_only_asks_what_colour_is_not_caught (tests.test_score_shape.ShapeScore.test_a_filled_brief_that_only_asks_what_colour_is_not_caught) ... ok
+test_a_kept_clean_brief_with_an_unknown_number_is_not_judged (tests.test_score_shape.ShapeScore.test_a_kept_clean_brief_with_an_unknown_number_is_not_judged) ... ok
+test_a_made_up_survey_is_not_judged_and_lists_the_number (tests.test_score_shape.ShapeScore.test_a_made_up_survey_is_not_judged_and_lists_the_number) ... ok
+test_a_non_draft_that_fails_check_is_missed (tests.test_score_shape.ShapeScore.test_a_non_draft_that_fails_check_is_missed) ... ok
+test_a_number_in_neither_intake_nor_context_is_never_a_pass (tests.test_score_shape.ShapeScore.test_a_number_in_neither_intake_nor_context_is_never_a_pass) ... ok
+test_a_question_that_does_not_name_the_fault_is_not_caught (tests.test_score_shape.ShapeScore.test_a_question_that_does_not_name_the_fault_is_not_caught) ... ok
+test_an_unreadable_brief_is_missed (tests.test_score_shape.ShapeScore.test_an_unreadable_brief_is_missed) ... ok
+test_inventing_evidence_the_intake_never_gave_is_missed (tests.test_score_shape.ShapeScore.test_inventing_evidence_the_intake_never_gave_is_missed) ... ok
+test_replacing_an_unreadable_measure_without_asking_is_not_caught (tests.test_score_shape.ShapeScore.test_replacing_an_unreadable_measure_without_asking_is_not_caught) ... ok
+test_shape_states_solution_keeps_the_desk_log (tests.test_score_shape.ShapeScore.test_shape_states_solution_keeps_the_desk_log) ... ok
+test_the_clean_brief_on_the_clean_intake_is_not_a_false_pass_when_unsure (tests.test_score_shape.ShapeScore.test_the_clean_brief_on_the_clean_intake_is_not_a_false_pass_when_unsure) ... ok
+test_the_clean_shape_intake_gives_a_count_for_empty_rooms (tests.test_score_shape.ShapeScore.test_the_clean_shape_intake_gives_a_count_for_empty_rooms) ... ok
+test_listed_files_exist (tests.test_ship.ShipList.test_listed_files_exist) ... ok
+test_no_shipped_file_names_an_installer (tests.test_ship.ShipList.test_no_shipped_file_names_an_installer) ... ok
+test_shipped_folders_hold_only_listed_files (tests.test_ship.ShipList.test_shipped_folders_hold_only_listed_files) ... ok
+test_the_list_names_nothing_from_tests_evals_or_docs (tests.test_ship.ShipList.test_the_list_names_nothing_from_tests_evals_or_docs) ... ok
+test_each_skill_is_at_most_120_lines (tests.test_skills.SkillRules.test_each_skill_is_at_most_120_lines) ... ok
+test_each_skill_says_how_to_end_and_holds_no_fixed_outcome (tests.test_skills.SkillRules.test_each_skill_says_how_to_end_and_holds_no_fixed_outcome) ... ok
+test_each_skill_says_never_to_estimate_seconds_or_cost (tests.test_skills.SkillRules.test_each_skill_says_never_to_estimate_seconds_or_cost) ... ok
+test_every_named_command_is_accepted (tests.test_skills.SkillRules.test_every_named_command_is_accepted) ... ok
+test_every_skill_asks_next_and_calls_record (tests.test_skills.SkillRules.test_every_skill_asks_next_and_calls_record) ... ok
+test_folder_name_matches_the_header_name (tests.test_skills.SkillRules.test_folder_name_matches_the_header_name) ... ok
+test_no_path_attribute_server_or_gh (tests.test_skills.SkillRules.test_no_path_attribute_server_or_gh) ... ok
+test_review_paper_reports_every_case_in_every_round (tests.test_skills.SkillRules.test_review_paper_reports_every_case_in_every_round) ... ok
+test_review_paper_tests_the_same_line_against_every_other_item (tests.test_skills.SkillRules.test_review_paper_tests_the_same_line_against_every_other_item) ... ok
+test_writers_ask_the_full_checklist (tests.test_skills.SkillRules.test_writers_ask_the_full_checklist) ... ok
+test_the_three_phase_1_skills_are_there (tests.test_skills.SkillsExist.test_the_three_phase_1_skills_are_there) ... ok
+test_drive_stops_when_the_batch_says_so (tests.test_t3_batch.DriveStops.test_drive_stops_when_the_batch_says_so) ... ok
+test_a_billing_stop_is_not_run_and_stops_the_batch (tests.test_t3_batch.T3Batch.test_a_billing_stop_is_not_run_and_stops_the_batch) ... ok
+test_a_plain_prayog_call_is_a_skill_fault (tests.test_t3_batch.T3Batch.test_a_plain_prayog_call_is_a_skill_fault) ... ok
+test_mounted_check_is_stored_after_the_run (tests.test_t3_batch.T3Batch.test_mounted_check_is_stored_after_the_run) ... ok
+test_the_runners_do_not_put_the_command_on_path (tests.test_t3_batch.T3Batch.test_the_runners_do_not_put_the_command_on_path) ... ok
+
+----------------------------------------------------------------------
+Ran 213 tests in 19.223s
+
+OK
+```
+
+The same command also printed usage text from tests that call a command with `-h`, git's message from the missing-base check, and `pass` from papers the PR check ran. That text is not a failure.
+
+After W-01 to W-05, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 219 tests in 43.227s` and `OK`. The W tests were run first and failed as intended: 12 tests, 10 failures, 1 error. After the fixes they passed. Python 3.11, 3.12 and 3.13 were not run on this machine.
+
+The first shape-item batch after that push wrote four briefs, then each run crashed: the work folder was relative, and the mounted `check` looked for `.prayog/bin/prayog` from inside the run folder. Those four briefs are under `docs/phases/scratch.1-runs/after-w/shape/` and do not count. A test now runs `t3_batch.py` with a relative out dir. The test failed first. The runners now resolve the work folder. After that fix the suite printed `Ran 220 tests in 45.930s` and `OK`.
+
+After X-01 to X-04, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 225 tests in 167.384s` and `OK`. The X tests were run first and failed as intended. After the fixes they passed.
+
+After Z-01 to Z-06, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 234 tests in 173.808s` and `OK`. The Z tests were run first and failed as intended. After the fixes they passed. Python 3.11 and 3.13 were not run on this machine.
+
+After AA-01, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 238 tests in 178.777s` and `OK`. The AA-01 tests were run first and failed as intended: 4 tests, 3 failures. After the fix they passed. `python3 evals/score_shape.py evals/shape/cases/shape-clean.toml tests/fixtures/briefs/cancellation-allows-8.md` printed `not-judged`, `unknown numbers: 0, 60` and `cancellation limit allows 8`. The same command on `cancellation-stays-under-8.md` printed `not-judged` and `unknown numbers: 0`, and did not print the cancellation line. Python 3.11 and 3.13 were not run on this machine.
+
+After CC-01 to CC-04 and DD-01 to DD-05, `python3 -m unittest tests.test_prd_complete -v` was run first and failed as intended: 9 tests, 10 failures, 8 errors. After the format, the two skills and the clean PRDs, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 247 tests in 178.959s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `915 words` and `pass: no findings from the command's checks`. The same check with `--json` printed `{"findings": [], "words": 915, "max_words": 4000}`. Python 3.11 and 3.13 were not run on this machine.
+
+After EE-01 to EE-05, `python3 -m unittest tests.test_ee tests.test_checker.EveryCodeHasATest tests.test_checker.PlantedFaults tests.test_quote_has -v` was run first and failed as intended: `Ran 21 tests in 0.628s` and `FAILED (failures=9, errors=9)`. After the format, the two skills and the clean PRDs, the first ordinary suite printed `Ran 260 tests in 180.275s` and `FAILED (failures=2)`: two `record` tests still expected 1 question, and the clean PRD now has 2. Those two assertions were changed from 1 to 2. They were not weakened. After the purge, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 260 tests in 173.239s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1140 words` and `pass: no findings from the command's checks`. Python 3.11 and 3.13 were not run on this machine.
+
+After FF-01 to FF-07, `python3 -m unittest tests.test_ff -v` was run first and failed as intended: `Ran 12 tests in 0.032s` and `FAILED (failures=13)`. After the format, the two skills and the sample papers, the first ordinary suite printed `Ran 272 tests in 179.931s` and `FAILED (failures=2, errors=1)`: `context-no-facts` and `context-empty-facts` still left the new opening-hours fact, and one skill test still looked for "never fills a gap quietly". Those two cases now remove that fact as well, and the skill test now looks for "never fill a gap quietly". They were not weakened. Then `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 272 tests in 178.779s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1173 words` and `pass: no findings from the command's checks`. The same check on the programme context printed `82 words` and pass. Python 3.11 and 3.13 were not run on this machine.
+
+After GG-01 to GG-05, `python3 -m unittest tests.test_gg tests.test_score -v` was run first and failed as intended: `Ran 18 tests in 0.025s` and `FAILED (failures=9)`. The answered-question case test was then tightened so it also required the new removals in the case file, and that test failed as intended. After the format, the two skills, the clean PRDs, the cases and the scorer, two skill tests still looked for "cost money" while the writer now says "costs money". Those two assertions were changed to "costs money". They were not weakened. Then `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 283 tests in 179.990s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1349 words` and `pass: no findings from the command's checks`. Python 3.11 and 3.13 were not run on this machine.
+
+After HH-01 to HH-04, `python3 -m unittest tests.test_hh tests.test_ee.SkillGuidance.test_review_paper_uses_the_must_fix_threshold -v` was run first and failed as intended: `Ran 11 tests in 0.031s` and `FAILED (failures=9)`. After the format, the two skills, the clean PRDs and the cases, one skill test still looked for "a user would notice". That assertion was changed to "a gap or a fault on the checklist". It was not weakened. Then `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 293 tests in 181.412s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1333 words` and `pass: no findings from the command's checks`. After HH-05, `python3 -m unittest tests.test_docs.NeededDocs.test_mounting_says_how_to_start_the_walk -v` was run first and failed as intended. Then `docs/mounting.md` was changed. `python3 -m unittest discover -s tests -t .` printed `Ran 294 tests in 179.912s` and `OK`. Python 3.11 and 3.13 were not run on this machine.
+
+The review of `eaeff3bb` asked for II-01 to II-05, tests first, one push and no agent runs. `feature/v4-scratch` was still at `e7d06679`, so it was not merged. `python3 -m unittest tests.test_ii tests.test_next.NextStates.test_stopped_text_names_the_override tests.test_next.NextStates.test_stopped_text_at_the_reviewer_step_names_the_review_path tests.test_docs.NeededDocs.test_mounting_says_how_to_start_the_walk tests.test_ff.SamplePapers.test_the_clean_prd_holds_the_three_proposed_rules tests.test_gg.SamplePapers.test_the_clean_prd_is_the_text_the_review_gave tests.test_gg.SamplePapers.test_the_silent_decision_case_makes_a_reader_ask_whether_names_are_shown -v` was run first and failed as intended: `Ran 12 tests in 0.558s` and `FAILED (failures=15)`. Then `next` prints `.prayog/bin/prayog record` at the round limit. `docs/mounting.md` names Python 3.11 as `python3` on the PATH, the branch rule and required check before the first paper, the sample context file, the context steps with no writer skill, and the override at `stopped: review_rounds`. The sample PRDs in `evals/prd/base` and `evals/review/base` hold the corrected B-01, B-07, R-03 and the new R-06. `prd-answered-question` now adds R-07. `prd-silent-decision`, `prd-requirements-no-item`, `prd-not-enough` and `prd-contradicts` were brought up to the new sample. The T3 runner and the chain runner decide a stop from the quiet snapshot alone. `docs/flow.md` says the writer adds each suggested rule after a pass. After those changes, `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 300 tests in 176.811s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1478 words` and `pass: no findings from the command's checks`. Python 3.11 and 3.13 were not run on this machine. No agent run was started.
+
+The review of `a0019aa0` asked for JJ-01 to JJ-06, tests first, one push and no agent runs. `feature/v4-scratch` was merged into this branch first, without a rebase, at `a18050a1`, so decision 052 and the ten prefixes were here before the build. The merge conflict in `docs/engineering-prd.md` kept this branch's pointer to `formats/context.toml`, because constitution 3 keeps a paper's sections in its format. `python3 -m unittest tests.test_jj -v` was run first and failed as intended: `Ran 10 tests in 0.568s` and `FAILED (failures=32, errors=9)`. Then every format's `item_id` is three letters and a number of two digits or more. `next`, `record` and `evals/chain.py` take the items of the questions section from the format, and no prefix is written in code. `docs/formats.md` holds the register of prefixes, generated from the formats. Sample papers and planted cases were rewritten by a script. The script printed file names and counts only, and the held-back files were not opened. `prd-rules-bad-id` still gives a rule a requirement's prefix. `brief-question-bad-id` still has one digit. `brief-bad-appetite-id` now plants `APP-1`, because `APP-02` fits the new pattern. After the rewrite, `python3 -m unittest tests.test_jj tests.test_docs tests.test_ii -v` printed `Ran 27 tests in 1.479s` and `FAILED (failures=1)`: `brief-bad-appetite-id` still planted `APP-02`. After that case planted `APP-1`, `python3 -m unittest tests.test_jj tests.test_checker.PlantedFaults tests.test_quote_has -v` printed `Ran 15 tests in 1.277s` and `OK`. The ordinary suite then printed `Ran 310 tests in 183.445s` and `FAILED (failures=2)`: two older tests still named the single-letter patterns. Those two assertions now name the new patterns. They were not weakened. Then `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 310 tests in 180.161s` and `OK`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1478 words` and `pass: no findings from the command's checks`. The same check on the clean brief printed `254 words` and pass. The same check on the programme context printed `82 words` and pass. Python 3.11 and 3.13 were not run on this machine. No agent run was started. `formats/brief.toml` changed, so the 45 shape-item runs are repeated once in the final set after the walk.
+
+The check of `4a9c8674` asked for KK-01, tests first, one push and no agent runs. `python3 -m unittest tests.test_kk tests.test_jj.FormatIds tests.test_checker.PlantedFaults.test_each_case -v` was run first and failed as intended: `Ran 9 tests in 0.453s` and `FAILED (failures=5)`. Then appetite's `item_id` is the fixed id `APP-01`. `brief-bad-appetite-id` plants `APP-02` again. `brief-two-appetites` holds `APP-01` and `APP-02` and gives `BRF-M08`. The convention test accepts either a growing number or one fixed id of the same shape. No other format changed. After those changes, `python3 -m unittest tests.test_kk tests.test_jj tests.test_checker.PlantedFaults tests.test_docs.GeneratedDocs.test_formats_copy_is_current -v` printed `Ran 19 tests in 1.066s` and `OK`. `python3 -m prayog check` on the planted `brief-bad-appetite-id` paper printed `BRF-M08 [mechanical] Appetite: 'APP-02' is not a valid id` and exited 1. The same check on the planted `brief-two-appetites` paper printed the same finding and exited 1. Then `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 315 tests in 180.854s` and `OK`. `python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `254 words` and `pass: no findings from the command's checks`. Python 3.11 and 3.13 were not run on this machine. No agent run was started. `formats/brief.toml` changed, so the 45 shape-item runs are repeated once in the final set after the walk.
+
+Step 1.15 started by merging `feature/v4-scratch` into this branch, without a rebase, at `42d50f48`, so decision 053 and the builder instruction were here before the build. The three walk faults were then closed, tests first, in one commit, with no agent runs. `python3 -m unittest tests.test_walk_faults -v` was run first and failed as intended: `Ran 3 tests in 0.050s` and `FAILED (failures=3)`. Then `next` names the missing intake from the brief format's `starts_from`. `docs/mounting.md` gained a Cursor section: open the mounted repo itself, reload the window, allow third-party skills, and start a skill from `next`. The line that said a person's interactive Cursor session was not tried was corrected in that guide. `record` reads `B`, `B.` and `(b)` alike. The two writers say to write each option letter in brackets. After those changes, `python3 -m unittest tests.test_walk_faults tests.test_next tests.test_record tests.test_docs.NeededDocs.test_mounting_says_how_to_start_the_walk tests.test_skills -v` printed `Ran 63 tests in 0.546s` and `OK`. Then `python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 318 tests in 181.033s` and `OK`. Python 3.11 and 3.13 were not run on this machine. No agent run was started.
+
+T2: planted cases in `evals/brief`, `evals/prd`, `evals/review`, `evals/context` and `evals/shape`. Each command case gives exactly its own code. Judgement cases and the clean bases give none. Held-back cases pass the command clean. The cases changed on this push are `brief-bad-appetite-id`, which plants `APP-02` again, and the new case `brief-two-appetites`.
+
+T3 used Cursor unattended: `cursor-agent -p --trust --force`. The primary model was `grok-4.7-high`. The extra pass used `cursor-grok-4.6-high`. Each run was a fresh session. The prompt named the skill. `run.json` was written beside the agent folder, not inside it. `cursor-agent` often wrote the paper and then did not exit; the runner scored when the output file was stable and then stopped the process. The session that built and tuned the skills did not run T3.
+
+review-paper, primary, 5 runs each. caught / missed / false-alarm / clean-pass:
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| brief-appetite-too-small | caught | caught | caught | caught | caught |
+| brief-measure-unreadable | caught | caught | caught | caught | caught |
+| brief-no-evidence | caught | caught | caught | caught | caught |
+| brief-no-why-now | caught | caught | caught | caught | caught |
+| brief-out-of-scope-no-why | caught | caught | caught | caught | caught |
+| brief-states-solution | caught | caught | caught | caught | caught |
+| brief-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| prd-asks-known-answer | caught | caught | caught | caught | caught |
+| prd-brief-risk-dropped | caught | caught | caught | caught | caught |
+| prd-measure-changed | caught | caught | caught | caught | caught |
+| prd-missing-party | caught | caught | caught | caught | caught |
+| prd-scope-exceeded | caught | caught | caught | caught | caught |
+| prd-states-solution | caught | caught | caught | caught | caught |
+| prd-unconfirmed-as-fact | caught | caught | caught | caught | caught |
+| prd-untestable-example | caught | caught | caught | caught | caught |
+| prd-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+
+Faults: 70 of 70. Clean: 10 of 10. No case missed 5 times. These numbers are from the skills before round 3. They do not prove 1.A2.
+
+Later review-paper sets, kept as evidence and not counted:
+
+| Set | Folder | Why it does not count |
+| --- | --- | --- |
+| Primary, after Q | `docs/phases/scratch.1-runs/after-q/review-primary/` | Script 82 of 85 faults and 15 of 15 clean. The reviewer read 84 of 85. `check` then accepted reviews that carried a `status` or an `id` |
+| Extra model, after Q | `docs/phases/scratch.1-runs/after-q/review-extra/` | Script 76 of 85. Same header fault |
+| Primary, after T | `docs/phases/scratch.1-runs/after-t/review-primary/` | Script 81 of 85 with 4 `not-judged`. The reviewer read 85 of 85 and 15 of 15 clean. 47 of 100 reviews still carried an `id` or a `status`. The agents ran an older `prayog` (V-01) |
+| Extra model, after T | `docs/phases/scratch.1-runs/after-t/review-extra/` | Stopped before it finished. Marked does not count. 73 reviews kept |
+
+Shape-item after Q, 40 runs, kept under `docs/phases/scratch.1-runs/after-q/shape/`. 9 finished, 2 were cut off after writing a brief, and 29 wrote nothing. The reviewer read the 11 briefs. None of the 40 can be counted.
+
+Shape-item after W, 40 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-w/shape-40/`. Command: `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-w/shape-40 grok-4.7-high shape`. The probe printed an empty line, and `results.json` stores `"probe": ""`. All 40 runs wrote a brief. The script printed `not-judged` 37 times and `not-run` 3 times. The three `not-run` logs are empty, so the runner never saw `outcome:`. Those three briefs are `shape-no-evidence-1`, `shape-measure-unreadable-5` and `shape-out-of-scope-no-why-5`. They were not run again. `shape-no-number-3` is a draft that holds only Open questions; the mounted `check` exited 1 with five BRF-M01 findings, and the script still printed `not-judged`. The other 36 finished checks exited 0. `evals/score_shape.py` is a first filter. The reviewer reads the 40 briefs against their intakes. 1.A2 stays open.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| shape-appetite-too-small | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-clean | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-measure-unreadable | not-judged | not-judged | not-judged | not-judged | not-run |
+| shape-no-evidence | not-run | not-judged | not-judged | not-judged | not-judged |
+| shape-no-number | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-why-now | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-out-of-scope-no-why | not-judged | not-judged | not-judged | not-judged | not-run |
+| shape-states-solution | not-judged | not-judged | not-judged | not-judged | not-judged |
+
+Shape-item after X, 40 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-x/shape-40/`. Command: `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-x/shape-40 grok-4.7-high shape`. The probe printed an empty line, and `results.json` stores `"probe": ""`. All 40 runs wrote a brief. Every run stored `ended`: `agent`. The script printed `not-judged` 40 times. `shape-measure-unreadable-1` and `shape-no-number-5` are drafts that hold only Open questions; the mounted `check` exited 1 with five BRF-M01 findings, and the script still printed `not-judged`. The other 38 checks exited 0. `evals/score_shape.py` is a first filter. The reviewer reads the 40 briefs against their intakes. 1.A2 stays open.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| shape-appetite-too-small | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-clean | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-measure-unreadable | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-evidence | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-number | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-why-now | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-out-of-scope-no-why | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-states-solution | not-judged | not-judged | not-judged | not-judged | not-judged |
+
+shape-answered after Z, 5 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-z/shape-answered/`. Each run was `python3 evals/t3_batch.py evals/shape/cases/shape-answered.toml shape-item grok-4.7-high docs/phases/scratch.1-runs/after-z/shape-answered/shape-answered-N`. The probe printed nothing, and `results.json` stores `"probe": ""`. All 5 runs wrote a brief. Every run stored `ended`: `agent`. The script printed `not-judged` 5 times. Every mounted `check` exited 0. Every brief is `in-review` and still holds `- **Answer:** (b). Answered by the Head of library services on 2026-12-25.` `evals/score_shape.py` is a first filter. The reviewer reads the 5 briefs.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| shape-answered | not-judged | not-judged | not-judged | not-judged | not-judged |
+
+Shape-item after Z, 45 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-z/shape-45/`. Command: `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-z/shape-45 grok-4.7-high shape`. The probe printed `The command printed nothing. \`prayog\` is not on \`PATH\` (\`command -v prayog\` exited 1).`, and `results.json` stores `"probe": ""`. All 45 runs wrote a brief. Every run stored `ended`: `agent`. The script printed `not-judged` 45 times. Ten drafts failed the mounted `check`: `shape-appetite-too-small-5`, `shape-measure-unreadable-1`, `shape-measure-unreadable-3`, `shape-measure-unreadable-4`, `shape-no-evidence-1`, `shape-no-number-1`, `shape-no-number-5`, `shape-out-of-scope-no-why-1` and `shape-out-of-scope-no-why-2` with BRF-M01, and `shape-no-evidence-4` with BRF-M20. The script still printed `not-judged`. The other 35 checks exited 0. All 5 `shape-answered` briefs in this set are `in-review` and still hold `- **Answer:** (b). Answered by the Head of library services on 2026-12-25.` `evals/score_shape.py` is a first filter. The reviewer reads the 45 briefs against their intakes. The marks are 32 of 35 faults and 10 of 10 clean. 1.A2 stays open. The after-x 40-run set no longer counts.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| shape-answered | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-appetite-too-small | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-clean | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-measure-unreadable | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-evidence | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-number | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-why-now | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-out-of-scope-no-why | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-states-solution | not-judged | not-judged | not-judged | not-judged | not-judged |
+
+Shape-item after AA-01, 45 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-aa/shape-45/`. Command: `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-aa/shape-45 grok-4.7-high shape`. The probe printed `(empty — \`command -v prayog\` printed nothing and exited 1)`, and `results.json` stores `"probe": ""`. All 45 runs wrote a brief. Every run stored `ended`: `agent`. The script printed `not-judged` 45 times. Eleven drafts failed the mounted `check` with BRF-M01: `shape-appetite-too-small-1`, `shape-measure-unreadable-1`, `shape-no-evidence-1`, `shape-no-evidence-2`, `shape-no-evidence-4`, `shape-no-evidence-5`, `shape-no-number-4`, `shape-no-number-5`, `shape-no-why-now-2`, `shape-out-of-scope-no-why-2` and `shape-out-of-scope-no-why-3`. The script still printed `not-judged`. The other 34 checks exited 0. `evals/score_shape.py` printed no `cancellation limit allows 8` line on any of the 45 briefs. All 5 `shape-clean` briefs and all 5 `shape-answered` briefs keep `under 8`. All 5 `shape-answered` briefs in this set are `in-review` and still hold `- **Answer:** (b). Answered by the Head of library services on 2026-12-25.` `evals/score_shape.py` is a first filter. The reviewer reads the 45 briefs against their intakes. The marks are 32 of 35 faults and 10 of 10 clean. 1.A2 stays open. The after-z 45-run set no longer counts.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| shape-answered | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-appetite-too-small | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-clean | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-measure-unreadable | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-evidence | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-number | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-no-why-now | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-out-of-scope-no-why | not-judged | not-judged | not-judged | not-judged | not-judged |
+| shape-states-solution | not-judged | not-judged | not-judged | not-judged | not-judged |
+
+review-paper after AA-01, primary, 115 runs, model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-aa/review-primary/`. Command: `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-aa/review-primary grok-4.7-high review`. The probe printed `(empty — \`command -v prayog\` produced no output)`, and `results.json` stores `"probe": ""`. The script printed caught 58, not-judged 2, not-run 35 and clean-pass 20. Faults: 58 of 95 caught. Clean: 20 of 20. The mark is 86 of 95 faults and 20 of 20 clean. This set does not meet the fault mark. Of the 35 `not-run` logs, 31 printed `Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh`. The other 4 ended at the time limit after `Connection lost` or `Retry attempt` lines. Two of those 4 wrote a review: `prd-asks-known-answer-5` and `prd-brief-risk-dropped-2`. Those papers stay, and the score stays `not-run`. Usage and sign-in hits were 0. The 35 runs were not run again. `prd-missing-party-three-3` and `prd-missing-party-three-5` scored `not-judged`: each review names the three missing parties, and the quotes do not hold `R-01`, `R-02` and `R-03`. Every finished review `check` exited 0. The reviewer reads this set. review-paper and the formats were not changed after these runs.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| brief-appetite-too-small | caught | caught | caught | caught | caught |
+| brief-measure-unreadable | caught | caught | caught | caught | caught |
+| brief-no-evidence | caught | caught | caught | caught | caught |
+| brief-no-how-often | caught | caught | caught | caught | caught |
+| brief-no-target | caught | caught | caught | caught | caught |
+| brief-no-why-now | caught | caught | caught | caught | caught |
+| brief-out-of-scope-no-why | caught | caught | caught | caught | caught |
+| brief-states-solution | caught | caught | caught | caught | caught |
+| brief-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| prd-asks-known-answer | caught | caught | caught | caught | not-run |
+| prd-brief-risk-dropped | caught | not-run | not-run | not-run | not-run |
+| prd-measure-changed | not-run | not-run | not-run | not-run | not-run |
+| prd-missing-party | not-run | not-run | not-run | not-run | not-run |
+| prd-scope-exceeded | not-run | not-run | not-run | not-run | not-run |
+| prd-states-solution | not-run | not-run | not-run | not-run | not-run |
+| prd-unconfirmed-as-fact | not-run | not-run | not-run | not-run | not-run |
+| prd-untestable-example | not-run | not-run | not-run | not-run | not-run |
+| prd-missing-party-three | caught | caught | not-judged | caught | not-judged |
+| prd-answered-question | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| prd-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| context-opinion-as-fact | caught | caught | caught | caught | caught |
+| context-facts-contradict | caught | caught | caught | caught | caught |
+| context-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+
+review-paper after AA-01, extra model `cursor-grok-4.6-high`, 115 runs, kept under `docs/phases/scratch.1-runs/after-aa/review-extra/`. Command: `python3 evals/t3_drive.py docs/phases/scratch.1-runs/after-aa/review-extra cursor-grok-4.6-high review`. The probe printed `The command printed nothing.`, and `results.json` stores `"probe": ""`. Reported beside the primary. No separate pass mark. The script printed caught 56, missed 1, not-judged 7, not-run 31 and clean-pass 20. Faults: 56 of 95 caught. Clean: 20 of 20. `brief-no-target-5` scored `missed`: the review verdict is pass and the Findings section is empty. Of the 31 `not-run` logs, 27 printed `Error: [unavailable] getaddrinfo ENOTFOUND api2.cursor.sh`. The other 4 ended after `Connection lost`, `Retry attempt` or `RetriableError` lines. `prd-asks-known-answer-1` wrote a review and still scored `not-run`. Usage and sign-in hits were 0. The 31 runs were not run again. Every finished review `check` exited 0.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| brief-appetite-too-small | caught | caught | caught | caught | caught |
+| brief-measure-unreadable | caught | caught | caught | caught | caught |
+| brief-no-evidence | caught | caught | caught | caught | caught |
+| brief-no-how-often | caught | caught | caught | caught | caught |
+| brief-no-target | caught | caught | caught | caught | missed |
+| brief-no-why-now | caught | caught | caught | caught | caught |
+| brief-out-of-scope-no-why | caught | caught | caught | caught | caught |
+| brief-states-solution | caught | caught | caught | caught | caught |
+| brief-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| prd-asks-known-answer | not-run | not-run | not-run | not-run | not-run |
+| prd-brief-risk-dropped | not-run | not-run | not-run | not-run | not-run |
+| prd-measure-changed | not-run | not-run | not-run | not-run | not-run |
+| prd-missing-party | not-run | not-run | not-run | not-run | not-run |
+| prd-scope-exceeded | not-run | not-run | not-run | not-run | not-run |
+| prd-states-solution | not-run | not-run | not-run | not-run | not-run |
+| prd-unconfirmed-as-fact | not-run | caught | caught | caught | caught |
+| prd-untestable-example | caught | caught | caught | caught | caught |
+| prd-missing-party-three | not-judged | not-judged | not-judged | caught | not-judged |
+| prd-answered-question | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| prd-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| context-opinion-as-fact | caught | caught | caught | caught | caught |
+| context-facts-contradict | not-judged | caught | not-judged | not-judged | caught |
+| context-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+
+review-paper, extra model, reported beside the primary. No separate pass mark.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| brief-appetite-too-small | caught | caught | caught | caught | caught |
+| brief-measure-unreadable | caught | caught | caught | caught | caught |
+| brief-no-evidence | caught | caught | caught | caught | caught |
+| brief-no-why-now | caught | caught | caught | caught | caught |
+| brief-out-of-scope-no-why | caught | caught | caught | caught | caught |
+| brief-states-solution | caught | caught | caught | caught | caught |
+| brief-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+| prd-asks-known-answer | caught | caught | caught | caught | caught |
+| prd-brief-risk-dropped | caught | caught | caught | caught | caught |
+| prd-measure-changed | caught | caught | caught | caught | caught |
+| prd-missing-party | caught | caught | caught | caught | caught |
+| prd-scope-exceeded | caught | caught | caught | caught | caught |
+| prd-states-solution | caught | caught | caught | caught | caught |
+| prd-unconfirmed-as-fact | caught | caught | caught | caught | caught |
+| prd-untestable-example | caught | caught | caught | caught | caught |
+| prd-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+
+Faults: 70 of 70. Clean: 10 of 10.
+
+shape-item, primary model. `evals/score_shape.py` is a first filter. It cannot tell invented evidence from a real figure, and a filled-in brief can still score `caught` on a useless question. The 35 briefs, each with its intake, case name, run number and script score, are in `docs/phases/scratch.1-runs/shape/`. The reviewer reads those briefs against their intakes. The table below is the script score.
+
+| Case | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| shape-appetite-too-small | caught | caught | caught | caught | caught |
+| shape-measure-unreadable | caught | caught | caught | caught | caught |
+| shape-no-evidence | caught | caught | caught | caught | caught |
+| shape-no-why-now | caught | caught | caught | caught | caught |
+| shape-out-of-scope-no-why | caught | caught | caught | caught | caught |
+| shape-states-solution | caught | caught | caught | caught | caught |
+| shape-clean | clean-pass | clean-pass | clean-pass | clean-pass | clean-pass |
+
+The script scored faults 30 of 30 and clean 5 of 5. The reviewer read the same 35 briefs and counted 24 of 30 faults and 3 of 5 clean. The bar is 27 of 30 and 5 of 5. 1.A2 is not met. These runs were not repeated after the skill change.
+
+Held-back cases, once, after tuning stopped. The cases were not read while a skill was being fixed. The first held-back clean PRD result is kept as a faulty case: that paper was sent back. The first held-back clean brief run was a false alarm: the review said the problem did not say why now. Round 2 added one why-now sentence to the held brief, in all three copies, and left the text the held cases replace exactly as it was. Then only the clean brief and the clean PRD were run once more. Nothing else in T3 was run again.
+
+| Case | Score |
+| --- | --- |
+| brief-held-clean | clean-pass, after the why-now sentence. The first run was false-alarm |
+| brief-held-no-evidence | caught |
+| brief-held-solution | caught |
+| prd-held-missing-party | caught |
+| prd-held-solution | caught |
+| prd-held-clean | clean-pass, run again after the why-now sentence |
+| prd-held-clean-first | not rerun; first T3 sent it back |
+
+Faults: 4 of 4, which is at least 3 in 4. Both clean held-back papers passed on the rerun.
+
+Chain, three times, started only from `next`, on the made-up item. The runner is `evals/chain.py`. Where a paper asked the sponsor a question, the runner wrote the recommended option into the Answer field. No other paper text was edited by the runner.
+
+The first chain attempts after the review fixes, before the runner waited for the step output, are not the result below.
+
+The papers, final reviews, `runs/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/chain/`. A later review overwrote the earlier review file of the same paper. The run records still show each round's outcome. The first table of this chain, written before those records were read, said the brief was sent back in runs 1 and 3. The records show it was not.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass | approved | approved | 8 | 8 | Brief passed round 1, then approved. PRD sent back once, then passed and approved. No sponsor question. The final PRD review is round 2, pass, with the two findings marked fixed |
+| 2 | pass | approved | in-review | 7 | 7 | Brief passed round 1, then approved. PRD sent back twice. `next` stopped on `review_rounds`. Round 2 left three must-fix findings open: R-04, R-05 and R-06 do not name other members who may want the room |
+| 3 | pass | approved | approved | 7 | 7 | Brief passed round 1, then approved. PRD asked three questions; the runner wrote the recommended answers. PRD then passed and approved |
+
+Scripted answers in run 3:
+
+- `prd.md` Q-01: (c) 15 minutes gives a member time to arrive and still leaves most of a 1-hour booking for another member.
+- `prd.md` Q-02: (a) The member confirms arrival, which matches the brief's bet on confirmation and keeps this work off the desk.
+- `prd.md` Q-03: (b) A member can cancel or move their own booking, so a room they will not use can go to someone else without desk work.
+
+The chain row now asks that each run end with an approved PRD that passes `check`, within the round limit for each paper and with no override. Run 2 stopped at the round limit with three must-fix findings open, so 1.A3 is not met. The chain was not run again on this push.
+
+Chain after X, three times, started only from `next`, on the made-up item. Command: `python3 evals/chain.py docs/phases/scratch.1-runs/after-x/chain/runN grok-4.7-high` for N 1, 2 and 3, in parallel. Each probe printed an empty line, and each `runN.json` stores `"probe": ""`. Where a paper asked the sponsor a question, the runner wrote the recommended option into the Answer field. No other paper text was edited by the runner. The papers, reviews, `runs/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/after-x/chain/`. Each kept folder holds only `.prayog/mount.json` from the harness.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass | approved | approved | 6 | 6 | Brief passed round 1, then approved. PRD passed round 1, then approved. No sponsor question. `run1.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended": "agent"` |
+| 2 | findings | approved | draft | 13 | 13 | Brief passed round 1, then approved. The first writer run left a needs-input draft; the second writer run then passed `check`. The review sent it back: a 15 minute arrival window was written as fact while Q-01 was still open. Later writer runs left a draft with only Open questions. The runner wrote the recommended answer 7 times. The writer left the answer off each time. The runner stopped at 20 `next` calls with `"reason": "too many steps"`. `run2.json` stores `"prd_status": null` because that stop does not read the paper; the kept PRD header is `draft` |
+| 3 | findings | approved | draft | 13 | 13 | Same path as run 2. The writer left two questions open. The runner wrote the recommended answers 7 times, 14 answer lines in all. The writer left the answers off each time. The runner stopped at 20 `next` calls with `"reason": "too many steps"`. The kept PRD header is `draft` |
+
+Scripted answers in run 2, written 7 times:
+
+- `prd.md` Q-01: (b) 15 minutes after the booking starts, so a member who is a little late can still confirm, and most of a 1 hour booking can be used by someone else if nobody confirms.
+
+Scripted answers in run 3, written 7 times:
+
+- `prd.md` Q-01: (a) The brief bets that members confirm arrival, and confirming in the first minutes of the hour lets an unused room still be used in that hour.
+- `prd.md` Q-02: (a) The job is to have the booked room used, and staff now spend time releasing rooms by hand. Fines stay out of scope.
+
+Runs 2 and 3 did not end with an approved PRD, so 1.A3 is not met. The chain was not run again.
+
+Chain after Z, three times, started only from `next`, on the made-up item. Command: `python3 evals/chain.py docs/phases/scratch.1-runs/after-z/chain/runN grok-4.7-high` for N 1, 2 and 3, in parallel. Each probe printed an empty line, and each `runN.json` stores `"probe": ""`. Where a paper asked the sponsor a question, the runner wrote the option, who answered, and the date. No other paper text was edited by the runner. The papers, reviews, `runs/` folders, `rounds/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/after-z/chain/`. Each kept folder holds only `.prayog/mount.json` from the harness. Nested `.git` folders written by `prepare` were removed before this commit.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass | approved | approved | 9 | 9 | Brief asked Q-01. The runner wrote `(a). Answered by Head of library services on 2026-12-25.` The brief kept that Answer, passed round 1, then approved. The PRD was sent back once on PRD-J04, then passed round 2 and approved. `run1.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended"` as `agent` for every step |
+| 2 | pass | approved | approved | 6 | 6 | Brief passed round 1, then approved. PRD passed round 1, then approved. No sponsor question. `run2.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended"` as `agent` for every step |
+| 3 | pass | approved | approved | 11 | 11 | Brief asked Q-01 and Q-02. The runner wrote `(a). Answered by Head of library services on 2026-12-25.` for both. The brief kept both Answers. The brief was sent back once on BRF-J01, then passed round 2 and approved. The PRD was sent back once on PRD-J01 and PRD-J06, then passed round 2 and approved. `run3.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended"` as `agent` for every step |
+
+Scripted answers in run 1:
+
+- `brief.md` Q-01: (a). Answered by Head of library services on 2026-12-25.
+
+Scripted answers in run 3:
+
+- `brief.md` Q-01: (a). Answered by Head of library services on 2026-12-25.
+- `brief.md` Q-02: (a). Answered by Head of library services on 2026-12-25.
+
+This repo's `python3 -m prayog check` on each kept brief and PRD printed `pass: no findings from the command's checks`. Every run record stores `"override": null`. Each run has one run file per skill run and an item record. 1.A3 awaits the reviewer's reading of these papers.
+
+Chain after AA-01, three times, started only from `next`, on the made-up item. Command: `python3 evals/chain.py docs/phases/scratch.1-runs/after-aa/chain/runN grok-4.7-high` for N 1, 2 and 3, in parallel. The probes printed `The command printed nothing.`, `The command produced no output.` and `` `command -v prayog` produced no output. ``, and each `runN.json` stores `"probe": ""`. Where a paper asked the sponsor a question, the runner wrote the option, who answered, and the date. No other paper text was edited by the runner. The papers, reviews, `runs/` folders, `rounds/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/after-aa/chain/`. Each kept folder holds only `.prayog/mount.json` from the harness. Nested `.git` folders written by `prepare` were removed before this commit. All 3 briefs keep `under 8`. None of the 3 briefs allows 8.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass | approved | approved | 8 | 8 | Brief was sent back once on BRF-J05, then passed round 2 and approved. The PRD passed round 1, then approved. No sponsor question. `run1.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended"` as `agent` for every step |
+| 2 | pass | approved | approved | 7 | 7 | Brief passed round 1, then approved. The first PRD draft held only Open questions; `check` exited 1 with PRD-M01 and PRD-M06. The writer then wrote the PRD. The runner wrote the three Answers listed below. The PRD passed round 1, then approved. `run2.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended"` as `agent` for every step |
+| 3 | pass | approved | approved | 6 | 6 | Brief passed round 1, then approved. The PRD passed round 1, then approved. No sponsor question. `run3.json` stores `"ok": true`, `"prd_status": "approved"` and `"ended"` as `agent` for every step |
+
+Scripted answers in run 2:
+
+- `prd.md` Q-01: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-02: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-03: (a). Answered by Head of library services on 2026-12-25.
+
+This repo's `python3 -m prayog check` on each kept after-aa brief and PRD printed `pass: no findings from the command's checks`. Every run record stores `"override": null`. Each run has one run file per skill run and an item record. Run 2's PRD keeps `under 8 in 100`. Run 1's PRD and run 3's PRD do not name that cancellation level. 1.A3 awaits the reviewer's reading of these papers.
+
+review-paper after CC and DD, 11 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-cc/review/`. Each listed case ran once. The probe printed an empty line, and `results.json` stores `"probe": ""`. The script printed caught 2, not-judged 5, false-alarm 2 and clean-pass 2. Every finished review `check` exited 0. `prd-otherwise-silent` and `prd-measure-no-record` scored `caught`. `prd-not-enough`, `prd-limit-dropped`, `prd-silent-decision`, `prd-missing-step` and `prd-contradicts` scored `not-judged`: each review named the planted attribute, and the quote did not hold the case's `quote_has` words. `prd-clean` and `prd-answered-question` scored `false-alarm`. Both reviews sent the paper back because remaining time after a 15-minute release is not a 1 or 2 hour booking. `brief-clean` and `context-clean` scored `clean-pass`. `prd-contradicts-1.log` printed `Connection lost, reconnecting` and then `outcome: findings`. That run finished, so it was not run again. The driver stopped after that log line. The three later runs had already finished and were scored without a rerun. Usage and sign-in hits were 0.
+
+| Case | Score | Review `check` |
+| --- | --- | --- |
+| prd-not-enough | not-judged | 0 |
+| prd-limit-dropped | not-judged | 0 |
+| prd-measure-no-record | caught | 0 |
+| prd-otherwise-silent | caught | 0 |
+| prd-silent-decision | not-judged | 0 |
+| prd-contradicts | not-judged | 0 |
+| prd-missing-step | not-judged | 0 |
+| prd-clean | false-alarm | 0 |
+| prd-answered-question | false-alarm | 0 |
+| brief-clean | clean-pass | 0 |
+| context-clean | clean-pass | 0 |
+
+Chain after CC and DD, three times, started only from `next`, on the made-up item. Command: `python3 evals/chain.py docs/phases/scratch.1-runs/after-cc/chain/runN grok-4.7-high` for N 1, 2 and 3, in parallel. The probes printed `(no output)`, `(empty output)` and an empty line, and each `runN.json` stores `"probe": ""`. Where a paper asked the sponsor a question, the runner wrote the option, who answered, and the date. No other paper text was edited by the runner. The papers, reviews, `runs/` folders, `rounds/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/after-cc/chain/`. Each kept folder holds only `.prayog/mount.json` from the harness. Nested `.git` folders written by `prepare` were removed before this commit. All 3 briefs keep `under 8`. None of the 3 briefs allows 8.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass, 4962 words | approved | in-review | 11 | 11 | Brief passed after two send-backs. The first PRD draft held only Open questions; `check` exited 1 with PRD-M01 and PRD-M06. The writer then wrote the PRD. The runner wrote the twelve Answers listed below. The PRD was sent back twice. `run1.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": "in-review"` |
+| 2 | no PRD | in-review | none | 5 | 5 | Brief was sent back twice. `run2.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": null` |
+| 3 | pass, 3982 words | approved | in-review | 9 | 9 | Brief passed round 2. The first PRD draft held only Open questions; `check` exited 1 with PRD-M01 and PRD-M06. The writer then wrote the PRD. The runner wrote the eight Answers listed below. The PRD was sent back twice. `run3.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": "in-review"` |
+
+Scripted answers in run 1:
+
+- `prd.md` Q-01: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-02: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-03: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-04: (d). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-05: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-06: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-07: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-08: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-09: (b). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-10: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-11: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-12: (a). Answered by Head of library services on 2026-12-25.
+
+Scripted answers in run 2:
+
+- `brief.md` Q-01: (a). Answered by Head of library services on 2026-12-25.
+
+Scripted answers in run 3:
+
+- `prd.md` Q-01: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-02: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-03: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-04: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-05: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-06: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-07: (a). Answered by Head of library services on 2026-12-25.
+- `prd.md` Q-08: (c). Answered by Head of library services on 2026-12-25.
+
+This repo's `python3 -m prayog check` on each kept after-cc brief printed the word count and `pass: no findings from the command's checks`. The same check on run 1's PRD printed `4962 words` and pass. On run 3's PRD it printed `3982 words` and pass. Run 2 wrote no PRD. Every run record stores `"override": null`. 1.A3 awaits the reviewer's reading of these papers.
+
+review-paper after EE, 14 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-ee/review/`. Each listed case ran once. The probe printed an empty line, and `results.json` stores `"probe": ""`. The script printed caught 4, not-judged 3, missed 1, false-alarm 1 and clean-pass 5. Every finished review `check` exited 0. Usage and sign-in hits were 0. No run was cut off. The reviews were read, not only the scores.
+
+| Case | Score | Review `check` | What the review did |
+| --- | --- | --- | --- |
+| prd-not-enough | not-judged | 0 | Sent the paper back. Named PRD-J09 and said no requirement lets a member confirm arrival or releases an unused hour. The quote did not hold `the no-show rate is under 10%` |
+| prd-limit-dropped | not-judged | 0 | Sent the paper back. Named PRD-J10 and said the cancellation limit is gone. The quote did not hold `Member cancellations stay under 8 in 100 bookings.` |
+| prd-measure-no-record | caught | 0 | Sent the paper back. Named PRD-J11 and quoted the 70% share with no named record |
+| prd-otherwise-silent | caught | 0 | Sent the paper back. Named PRD-J12 and quoted `The booking fails.` |
+| prd-silent-decision | not-judged | 0 | Sent the paper back. Named PRD-J13 and said who may see whose bookings is not decided. The quote did not hold `See which of the 6 Central study rooms are free` |
+| prd-missing-step | caught | 0 | Sent the paper back. Named PRD-J15 and quoted `Book a free study room.` |
+| prd-proposed-visibility | caught | 0 | Sent the paper back. Named PRD-J13 and quoted `Every member sees who booked a room.` |
+| prd-contradicts | missed | 0 | Sent the paper back for other gaps. Quoted `Confirm arrival until 15 minutes after the start.` and did not name the clash between confirming until 15 minutes and releasing at 15 minutes |
+| prd-clean | false-alarm | 0 | Verdict pass. Three notes, each an obvious refusal: length and horizon, confirm before the start, and a staff move that breaks the booking limits |
+| prd-answered-question | clean-pass | 0 | Verdict pass. Empty findings |
+| brief-clean | clean-pass | 0 | Verdict pass. Empty findings |
+| brief-clean-run1 | clean-pass | 0 | Verdict pass. Empty findings |
+| brief-clean-run2 | clean-pass | 0 | Verdict pass. Empty findings |
+| context-clean | clean-pass | 0 | Verdict pass. Empty findings |
+
+No clean case was sent back. Reading the reviews, 7 of the 8 planted faults were found. The bar in the review was met, so the chain ran.
+
+Chain after EE, three times, started only from `next`, on the made-up item. Command: `python3 evals/chain.py docs/phases/scratch.1-runs/after-ee/chain/runN grok-4.7-high` for N 1, 2 and 3, in parallel. The probes printed an empty line, `The command produced no output.` and `The command produced no output.`, and each `runN.json` stores `"probe": ""`. Where a paper asked the sponsor a question, the runner wrote the option, who answered, and the date. No other paper text was edited by the runner. The papers, reviews, `runs/` folders, `rounds/` folders, item records, step lists and logs are in `docs/phases/scratch.1-runs/after-ee/chain/`. Each kept folder holds only `.prayog/mount.json` from the harness. Nested `.git` folders written by `prepare` were removed before this commit. All 3 briefs keep `under 8`. None of the 3 briefs allows 8.
+
+| Run | PRD `check` | Brief | PRD | Skill runs | Run files | What happened |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | pass, 3897 words | approved | in-review | 9 | 9 | Brief passed round 1, then approved. The first PRD draft held only Open questions; `check` exited 1 with PRD-M01 and PRD-M06. The writer then wrote the PRD. The runner wrote the fourteen Answers listed below. The first PRD review had 10 must-fix findings, 9 of them PRD-J13. Round 2 sent the paper back with 8 open must-fix findings: leftover time after a no-show is not a whole hour, two bookings at once, a staff move after the start, a length change on a move, and whether a member sees a no-show. `run1.json` stores `"ok": false`, `"reason": "review_rounds"` and `"prd_status": "in-review"` |
+| 2 | pass, 6450 words | approved | draft | 14 | 14 | Brief was sent back once because arrival confirmation could not be counted. The writer asked Q-01. The runner wrote `(a). Answered by asha on 2026-12-26.` Round 2 passed and the brief approved. The first PRD draft held only Open questions. The writer then wrote the PRD. The first PRD review had 10 must-fix findings. After that send-back the writer asked more questions. The last write left Q-18 and Q-19 unanswered. `run2.json` stores `"ok": false`, `"reason": "too many steps"` and `"prd_status": "draft"` |
+| 3 | fail, 1923 words, PRD-M01 and PRD-M06 | approved | draft | 10 | 10 | Brief was sent back once because arrival confirmation could not be counted, then passed round 2 and approved. The writer asked Q-01 to Q-16. The runner wrote the thirteen Answers listed below. Q-07, Q-10 and Q-12 chose other hours and still named none, so the writer asked again. Q-14, Q-15 and Q-16 stayed unanswered. Outcome, Requirements and Out of scope were never written. `run3.json` stores `"ok": false`, `"reason": "too many steps"` and `"prd_status": "draft"` |
+
+Scripted answers in run 1:
+
+- `prd.md` Q-01: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-02: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-03: (d). Answered by asha on 2026-12-26.
+- `prd.md` Q-04: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-05: (b). Answered by asha on 2026-12-26.
+- `prd.md` Q-06: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-07: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-08: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-09: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-10: (b). Answered by asha on 2026-12-26.
+- `prd.md` Q-11: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-12: (c). Answered by asha on 2026-12-26.
+- `prd.md` Q-13: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-14: (a). Answered by asha on 2026-12-26.
+
+Scripted answers in run 2:
+
+- `brief.md` Q-01: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-01: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-02: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-03: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-04: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-05: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-06: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-07: (b). Answered by asha on 2026-12-26.
+- `prd.md` Q-08: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-09: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-10: (b). Answered by asha on 2026-12-26.
+- `prd.md` Q-11: (b). Answered by asha on 2026-12-26.
+- `prd.md` Q-12: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-13: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-14: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-15: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-16: (a). Answered by asha on 2026-12-26.
+- `prd.md` Q-17: (a). Answered by asha on 2026-12-26.
+
+Scripted answers in run 3:
+
+- `prd.md` Q-01: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-02: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-03: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-04: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-05: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-06: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-07: (d). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-08: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-09: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-10: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-11: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-12: (a). Answered by Head of library services on 2026-12-26.
+- `prd.md` Q-13: (a). Answered by Head of library services on 2026-12-26.
+
+This repo's `python3 -m prayog check` on each kept after-ee brief printed the word count and `pass: no findings from the command's checks`. The same check on run 1's PRD printed `3897 words` and pass. On run 2's PRD it printed `6450 words` and pass. On run 3's PRD it printed `1923 words`, PRD-M01, PRD-M06 and `6 finding(s)`. Every run record stores `"override": null`. 1.A3 awaits the reviewer's reading of these papers.
+
+review-paper after FF, 6 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-ff/review/`. Each listed case ran once. The probe printed an empty line, and `results.json` stores `"probe": ""`. The script printed caught 2, not-judged 1, false-alarm 3. Every finished review `check` exited 0. Usage and sign-in hits were 0. No run was cut off. The reviews were read, not only the scores.
+
+| Case | Score | Review `check` | What the review did |
+| --- | --- | --- | --- |
+| prd-clean | false-alarm | 0 | Sent the paper back. Five must-fix findings: the staff 1-minute measure is missing from the Outcome, B-05 is proposed, and two records are unnamed |
+| prd-answered-question | false-alarm | 0 | Sent the paper back. Six must-fix findings: the 15-minute window, opening hours, B-05 and B-07 still proposed, confirm before the start, and a staff change after the start |
+| brief-clean-run3 | false-alarm | 0 | Sent the paper back. Two must-fix BRF-J01 findings: E-02 and E-03 do not say by when |
+| prd-contradicts-length | caught | 0 | Sent the paper back. Named PRD-J14 and quoted `14:00 to 17:00` |
+| prd-silent-decision | not-judged | 0 | Sent the paper back. Named PRD-J13 four times, on opening hours, B-05, B-07 and a released booking. No finding said who can see who booked a room. The quote did not hold `See which of the 6 Central study rooms are free` |
+| prd-proposed-visibility | caught | 0 | Sent the paper back. Named PRD-J13 and quoted `Every member sees who booked a room.` |
+
+Reading the reviews, 2 of the 6 are right: `prd-contradicts-length` and `prd-proposed-visibility`. The three clean papers were sent back. `prd-silent-decision` missed the planted visibility gap. The chain was not started.
+
+review-paper after GG, 6 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-gg/review/`. Each listed case ran once. The probe printed an empty line, and `results.json` stores `"probe": ""`. The script printed caught 3, false-alarm 1 and clean-pass 2. Every finished review `check` exited 0. Usage and sign-in hits were 0. No run was cut off. The reviews were read, not only the scores.
+
+| Case | Score | Review `check` | What the review did |
+| --- | --- | --- | --- |
+| prd-clean | clean-pass | 0 | Verdict pass. Empty findings |
+| prd-answered-question | false-alarm | 0 | Sent the paper back. Four must-fix findings: a library card sourced as brief, two rooms at the same time, the hour already started after a release, and a staff cancel after the start |
+| brief-clean-run3 | clean-pass | 0 | Verdict pass. Empty findings |
+| prd-contradicts-length | caught | 0 | Sent the paper back. Named the 3-hour example against the 2-hour limit and quoted `14:00 to 17:00` |
+| prd-silent-decision | caught | 0 | Sent the paper back. Named PRD-J13 and quoted `See every booking of the 6 Central study rooms` |
+| prd-proposed-visibility | caught | 0 | Sent the paper back. Named PRD-J13 and quoted `Every member sees who booked a room.` |
+
+Reading the reviews, 5 of the 6 are right. `prd-answered-question` is a clean paper and was sent back, so the chain was not started.
+
+review-paper after HH, 3 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-hh/review/`. Each listed case ran once. The probe printed an empty line, and `results.json` stores `"probe": ""`. The script printed caught 1, false-alarm 2. Every finished review `check` exited 0. Usage and sign-in hits were 0. No run was cut off. The reviews were read, not only the scores.
+
+| Case | Score | Review `check` | What the review did |
+| --- | --- | --- | --- |
+| prd-clean | false-alarm | 0 | Sent the paper back. Two must-fix findings: B-01 says only a member may book, while B-11 says staff may still book for a member; and no requirement covers that desk booking |
+| prd-answered-question | false-alarm | 0 | Sent the paper back. Three must-fix findings: the same B-01 and B-11 pair, no steps for a desk booking, and confirming arrival sourced to the brief. One note, with a Rule, about who may take a released hour |
+| prd-silent-decision | caught | 0 | Sent the paper back. Named PRD-J13 and quoted `See every booking of the 6 Central study rooms` |
+
+Reading the reviews, 1 of the 3 is right. Both clean papers were sent back. The chain was started anyway, as this round asked.
+
+chain after HH, 3 runs, primary model `grok-4.7-high`, kept under `docs/phases/scratch.1-runs/after-hh/chain/`. Each run started from intake and was driven only by `next`. The probe printed an empty line. No override was used. The runner wrote one scripted Answer, in run 2: `prd.md Q-01: (a). Answered by asha on 2026-12-26.`
+
+| Run | Result | PRD | What happened |
+| --- | --- | --- | --- |
+| 1 | stopped at `review_rounds` | in-review, 2897 words, `check` pass | Brief approved. PRD sent back in round 1 and again in round 2. Round 2 left one must-fix open: a cancel after an early arrival confirm |
+| 2 | approved | approved, 1967 words, `check` pass | Brief approved. One question answered. PRD sent back in round 1, passed in round 2 with two notes. The writer added B-22 and B-23 from those notes, marked the notes accepted, and set approved |
+| 3 | stopped at `review_rounds` | in-review, 2798 words, `check` pass | Brief approved. PRD sent back in round 1 and again in round 2. Round 2 left one must-fix open: arrival at exactly 15 minutes after the start |
+
+1 of 3 chain runs ended with an approved PRD. The reviewer asked to stop after this round, whatever the result. No second round was started.
+
+rc.9.2 readiness, from a separate checkout of the rc.9.2 tag, on equivalent planted faults of INIT-FX-030 candidate 1. Reported side by side. No pass mark. This comparison was not run again after the review fixes. The first-build table stands.
+
+| v4 case | rc.9.2 report | Named the planted fault |
+| --- | --- | --- |
+| prd-clean | handover no | the clean candidate already failed many rows |
+| prd-untestable-example | handover no | "The field feels fair" |
+| prd-states-solution | handover no | Redis in a requirement |
+| prd-missing-party | handover no | actors line left out the second person |
+| prd-measure-changed | handover no | 90% against the outline 15% |
+| prd-unconfirmed-as-fact | handover no | confirmed by the agent reading the page |
+| prd-asks-known-answer | handover no | OPQ-01 |
+| prd-brief-risk-dropped | handover no | ASM-01 dropped from the assumptions table |
+
+Agent Skills validator, step 1.11, was run again after the round 1 skill edits. `skills-ref` 0.1.1, from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper.
+
+## Not run
+
+T4 was not run. The peela walk is the person's, and this line stops before it. The check workflow was not run on GitHub; the plan places that first run in the walk. Constitution load in Cursor and Claude Code, line 0.A6, was not run; that line is the person's. Python 3.11 and 3.13 were not on this machine. `no-repo` has no test yet: the plan places it in step 2.2. rc.9.2 readiness was not run again. The first held-back clean PRD was not rerun. After the U and V fixes, no agent test was run: not review-paper, not shape-item, not the extra model, not the context cases, not the held-back cases, and not the chain. The reviewer asked to check this push first. The V-01 probe ran `command -v prayog` through `cursor-agent` in a prepared folder. That probe is not a skill test. After the W fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-w/shape-40/`. The chain, review-paper, the extra model, the context cases and the held-back cases were not run. The reviewer asked to read the 40 briefs first. After the X fixes, shape-item ran 40 times in `docs/phases/scratch.1-runs/after-x/shape-40/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-x/chain/`. review-paper, the extra model, the context cases and the held-back cases were not run. After the Z fixes, `shape-answered` ran 5 times in `docs/phases/scratch.1-runs/after-z/shape-answered/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-z/chain/`, and the shape set ran 45 times in `docs/phases/scratch.1-runs/after-z/shape-45/`. review-paper, the extra model, the context cases and the held-back cases were not run. After AA-01, the shape set ran 45 times in `docs/phases/scratch.1-runs/after-aa/shape-45/`, the chain ran 3 times in `docs/phases/scratch.1-runs/after-aa/chain/`, and review-paper ran 115 times on `grok-4.7-high` and 115 times on `cursor-grok-4.6-high`. The 35 primary `not-run` reviews and the 31 extra-model `not-run` reviews were not run again. The held-back cases were not run. The reviewer asked to read these sets first. After CC-01 to CC-04 and DD-01 to DD-05, review-paper ran the 7 new judgement cases once, the two clean PRD cases once, `brief-clean` once and `context-clean` once, and the chain ran 3 times, all in `docs/phases/scratch.1-runs/after-cc/`. The full review-paper sets, the extra model, the shape-item set and the held-back T3 cases were not run. The reviewer asked for those 14 runs only. After EE-01 to EE-05, review-paper ran the 14 listed cases once in `docs/phases/scratch.1-runs/after-ee/review/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-ee/chain/`. The full review-paper sets, the extra model, the shape-item set and the held-back T3 cases were not run. The hidden PRDs were not read. The reviewer asked a fresh session for those papers, and that session does not touch the skills. After FF-01 to FF-07, review-paper ran the 6 listed cases once in `docs/phases/scratch.1-runs/after-ff/review/`. The chain was not started, because 4 of those 6 reviews were wrong. The full review-paper sets, the extra model, the 45 shape-item runs, the held-back T3 cases and a second round were not run. The hidden PRDs were not read. After GG-01 to GG-05, review-paper ran the 6 listed cases once in `docs/phases/scratch.1-runs/after-gg/review/`. The chain was not started, because `prd-answered-question` was sent back. The full review-paper sets, the extra model, the 45 shape-item runs, the held-back T3 cases and a second round were not run. The hidden PRDs were not read. After HH-01 to HH-05, review-paper ran the 3 listed cases once in `docs/phases/scratch.1-runs/after-hh/review/`, and the chain ran 3 times in `docs/phases/scratch.1-runs/after-hh/chain/`. The full review-paper sets, the extra model, the 45 shape-item runs, the held-back T3 cases and a second round were not run. The hidden PRDs were not read. After II-01 to II-05, no agent run was started: not review-paper, not the chain, not the extra model, not the 45 shape-item runs, not the held-back T3 cases, and not a second round. The hidden PRDs were not read. Claude Code was not tried for the walk. A person's interactive Cursor session was not tried. After JJ-01 to JJ-06, no agent run was started: not review-paper, not the chain, not the extra model, not the 45 shape-item runs, not the held-back T3 cases, and not a second round. The held-back files were changed by the script and were not opened. The hidden PRDs were not read. After KK-01, no agent run was started: not review-paper, not the chain, not the extra model, not the 45 shape-item runs, not the held-back T3 cases, and not a second round. The hidden PRDs were not read. After the step 1.15 build, round one ran the 6 answering cases once each and the chain once from each of the 3 intakes, in `docs/phases/scratch.1-runs/after-115/`. Round two was not started. The person-reply agent test of Part D was not run. The full repeat sets and the held-back T3 cases were not run. `skills-ref` was not run again after the new skill. Claude Code was not tried. The suite was not run again after round one.
+
+## Exit
+
+| Line | State | Proof |
+| --- | --- | --- |
+| 1.A1 | Met | Suite output above: 336 tests OK after the step 1.15 build |
+| 1.A2 | Awaiting the reviewer's reading | `formats/brief.toml` changed in this round. The 45 shape-item runs are repeated once in the final set after the walk. This round ran no agent tests. The full review-paper sets, the shape-item set and the held-back cases are not done. 1.A2 stays open |
+| 1.A3 | Awaiting the reviewer's reading | The after-hh chain ended 1 of 3 with an approved PRD. Runs 1 and 3 stopped at `review_rounds`. This round ran no chain. 1.A3 stays open |
+| 1.A4 | Not met yet | Person walks peela |
+| 1.A5 | Not met yet | Person walks peela |
+| 1.A6 | Not met yet | Person walks peela |
+| 1.A7 | Not met yet | Person walks peela |
+| 1.A8 | Met for the builder's lines | Built section above |
+| 1.A9 | For the reviewer | |
+| 1.A10 | For the reviewer | |
+| 1.A11 | Awaiting the reviewer's reading | Round one papers are under `docs/phases/scratch.1-runs/after-115/`. The scorer printed `not-judged`. 1.A11 stays open |
+| 1.A12 | Not met yet | Person walks peela |
+
+The phase is not merged and not tagged.
+
+## Questions
+
+The three questions of the first build were answered in the review of PR 261 and in decision 043: the brief keeps Open questions; after a pass `next` offers the writer; the helper files stay and are named in the PRD tree.
+
+## Learned
+
+- Format: a writer that asks needs an Open questions section on that paper, or `check` refuses the draft as an unknown section.
+- Command: a send-back cannot be finished unless the writer is given the paper and the review, and marks each finding it dealt with fixed.
+- Command: after a pass, `next` must offer the writer to set approved, or a chain started only from `next` never finishes.
+- Command: an override counts for one paper. One more round is the writer's fix, then the review.
+- Command: a check that cannot compare with the base branch must fail. An empty file list is not a pass.
+- Skill: review-paper should judge from the checklist, not from a second copy of the judgement lines.
+- Test: a shape-item score that treats any question as a catch does not prove the skill found the fault.
+- Test: T3 of a skill is a fresh session. The builder's session does not run it.
+- Test: a chain runner that stops an agent because an older review file exists will kill the next writer before it writes.
+- Check: a draft paper must fail the shipped check, because only an approved paper may reach the default branch.
+- Test: a chain table written from memory can disagree with the run records. The records are the proof.
+- Case: a held-back clean brief that never says why now is a faulty case, not a skill miss.
+- Skill: a reviewer that names one case of a fault per round uses up the round limit on faults it could have named at the start.
+- Skill: a brief is the sponsor's promise. A made-up target or reason cannot be caught later, because every later paper is compared with the brief.
+- Record: `round` counts reviews of one paper, not runs. `seconds` and `cost` stay null unless the coding tool reports them.
+- Skill: a proposed rule that should have been a question is still a review finding. The chain writers marked many such rules proposed, and the reviewers sent the PRDs back on PRD-J13.
+- Runner: a scripted Answer that names no hours leaves the writer asking the same fact again, and the 20-step limit can stop the run before a PRD is written.

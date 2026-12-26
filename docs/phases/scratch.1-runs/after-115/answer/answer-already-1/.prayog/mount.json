@@ -1,0 +1,111 @@
+{
+  "release": "4.0.0-scratch.1",
+  "role": "meta",
+  "skills_dir": ".claude/skills",
+  "files": [
+    {
+      "path": ".prayog/LICENSE",
+      "sha256": "23b5815b755ea8f93f54284c88df32e38d10110a2248f64468d6f272a2eaf46d"
+    },
+    {
+      "path": ".prayog/VERSION",
+      "sha256": "e2eea9aa3e09dda3e1efb12b1feae0b932697d44dd2f700ab7067533bf21f8da"
+    },
+    {
+      "path": ".prayog/release.json",
+      "sha256": "7b5118dd5697ca107e20362a13e3c02110827b6b8ab33e9476cf2d5b0cb2c904"
+    },
+    {
+      "path": ".prayog/bin/prayog",
+      "sha256": "affc38234ec27b1af5055c3cb3b5dbf28fdfb3e04db0e3484eb84a09aafcbbee"
+    },
+    {
+      "path": ".prayog/prayog/__init__.py",
+      "sha256": "266349d2bde2e0e015beff876d910ed1cf68029d10b4be3acdf33539d95a412b"
+    },
+    {
+      "path": ".prayog/prayog/__main__.py",
+      "sha256": "e5159e7a1dbbdabf37588fd57e712b532d969331dcfe9276af9bfb4a81c564e1"
+    },
+    {
+      "path": ".prayog/prayog/paper.py",
+      "sha256": "5096c1cc97327ac54a6eedb7ffad9321536d70936280fb7632a173ac6f269136"
+    },
+    {
+      "path": ".prayog/prayog/formats.py",
+      "sha256": "7a3eba0bb88f55194a52a620db663ad6512e67fe2c3119aad5fe2a191ecf26bb"
+    },
+    {
+      "path": ".prayog/prayog/checker.py",
+      "sha256": "8227d5976679ba30184a1e72f3edba3ec5a04e0afd7123124e8be921dd4b08e6"
+    },
+    {
+      "path": ".prayog/prayog/checklist.py",
+      "sha256": "43c17ba64b5304a3b04527e9adb3ba75e8481eee1b2961fcbc017ca9636aea14"
+    },
+    {
+      "path": ".prayog/prayog/cli.py",
+      "sha256": "14ca5085d07ca04ec66582f2afaa12d03fcd1a24a8ff0ae097345aa9cf33b43c"
+    },
+    {
+      "path": ".prayog/prayog/programme.py",
+      "sha256": "91b7248cbd89241309974d440c9bda100f4ac5a7aaaf70228be1a8c083ee0b22"
+    },
+    {
+      "path": ".prayog/prayog/steps.py",
+      "sha256": "d00a09130a7b762d66c4318c7c877e73f137e6220667f859b7b06bd63a67f45c"
+    },
+    {
+      "path": ".prayog/prayog/next.py",
+      "sha256": "3730942505ce1e30994bea7557c3ba5f63fd07cc71046a0d3c4f5f50852a9c89"
+    },
+    {
+      "path": ".prayog/prayog/record.py",
+      "sha256": "d05c5e89536c11a0fa2d69783315e69471c59493325c8380461a39fcb90981e7"
+    },
+    {
+      "path": ".prayog/prayog/mount.py",
+      "sha256": "24e567ff0e070ef0afcddd383b96b8805b3e188a73e555fdae4a0d1bb84b9010"
+    },
+    {
+      "path": ".prayog/formats/brief.toml",
+      "sha256": "1b910182a580a019ee0f332860cffedbba9cbbd99bab66e575a12314d5623b13"
+    },
+    {
+      "path": ".prayog/formats/prd.toml",
+      "sha256": "1146aa2979e3dbd1d4106dc2510fc412faa5f1ee5fb5c7cc997cdd2b6c101b48"
+    },
+    {
+      "path": ".prayog/formats/review.toml",
+      "sha256": "a7bf6e18c129a9e307b721a3a55237fd2910465488ce14a34ca2eccb10b6ab3a"
+    },
+    {
+      "path": ".prayog/formats/context.toml",
+      "sha256": "b67c8857708ae983146fe9d87dfb1a48fdb2580b02672e28e27cd6a704427fad"
+    },
+    {
+      "path": ".claude/skills/shape-item/SKILL.md",
+      "sha256": "5f741470c3b98075ea87138913b3d13c1d91380c62f065cc3453880ac322810b"
+    },
+    {
+      "path": ".claude/skills/write-requirements/SKILL.md",
+      "sha256": "1b54fbdeaf7d93906a35e16419ad1d9b5b6ed57802922302d2d4fceea8f15f20"
+    },
+    {
+      "path": ".claude/skills/review-paper/SKILL.md",
+      "sha256": "aa52575a8074b47d28dfb64eeafc6041f6c210572a4393f2a63d5294ad363bdb"
+    },
+    {
+      "path": ".claude/skills/answer-questions/SKILL.md",
+      "sha256": "bfc743d4d0b7d2890e572c635cc2c89e75921dbe03d460246b1d1aadf639895f"
+    },
+    {
+      "path": ".github/workflows/prayog-check.yml",
+      "sha256": "3205d11d519f983ff1a5dc78431064240bbd37bf2457722ec69528c12a56f803"
+    },
+    {
+      "path": ".github/workflows/pr_check.py",
+      "sha256": "20534f6e20db15f1b05b991d1107a1f1dd587e871d37f0f09a372940b01ae00a"
+    }
+  ]
+}

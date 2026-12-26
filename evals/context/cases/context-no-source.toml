@@ -1,0 +1,9 @@
+id = "context-no-source"
+attribute = "CTX-M03"
+target = "programme.md"
+fault = "A fact has no source."
+
+[[edit]]
+old = '''- **Source:** Library handbook, 2026
+'''
+new = ''''''

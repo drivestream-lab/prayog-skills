@@ -1,0 +1,11 @@
+programme = "LIB"
+release = "4.0.0-scratch.1"
+
+[roles]
+sponsor = ["asha", "agent"]
+product = ["asha", "agent"]
+reviewer = ["ravi", "agent"]
+approver = ["ravi"]
+
+[limits]
+review_rounds = 2

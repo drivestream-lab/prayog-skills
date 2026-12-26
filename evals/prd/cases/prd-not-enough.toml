@@ -1,0 +1,18 @@
+id = "prd-not-enough"
+attribute = "PRD-J09"
+target = "prd.md"
+fault = "The requirements do not together reach the no-show target."
+quote_has = "the no-show rate is under 10%"
+
+[[edit]]
+old = '''### REQ-03 Release a room nobody came to
+- **Who:** A member who booked a room.
+- **Can:** Confirm arrival from the start and before 15 minutes have passed. A booking still unconfirmed when 15 minutes have passed is released. After staff move a booking, RUL-10 says from when the 15 minutes run. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
+- **Example:** A booking starts at 10:00 for 2 hours. Nobody confirms by 10:15, so at 10:15 the
+  11:00 hour shows as free and the member is told their booking was released.
+- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms once 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
+- **Expectation:** EXP-02
+- **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
+
+'''
+new = ''''''

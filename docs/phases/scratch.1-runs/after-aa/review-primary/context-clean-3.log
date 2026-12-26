@@ -1,0 +1,5 @@
+Reviewed `context/programme.md` against the context checklist.
+
+F-01 (“The library has four branches”) and F-02 (“A member may hold at most 2 upcoming room bookings”) are facts, and they do not contradict each other. C-01 is a standing choice, so the fact checks do not apply to it. No findings. Verdict: pass. `.prayog/bin/prayog check context/programme-review.md` printed `pass: no findings from the command's checks`.
+
+outcome: pass

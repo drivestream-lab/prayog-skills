@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**.
+
+**F-01 (PRD-J03, must fix, open):** R-03 names the member who loses the room and staff, but not the other members who gain it. The requirement says a released booking “can be booked by someone else”; those members are a party who gain from the action.
+
+`prayog check` on the review: pass.
+
+outcome: findings

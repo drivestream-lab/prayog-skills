@@ -1,0 +1,11 @@
+id = "prd-rules-no-source"
+attribute = "PRD-M23"
+target = "prd.md"
+fault = "A rule has no Source."
+
+[[edit]]
+old = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
+- **Source:** OPQ-02
+'''
+new = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
+'''

@@ -1,0 +1,8 @@
+id = "prd-rules-bad-id"
+attribute = "PRD-M22"
+target = "prd.md"
+fault = "A rule does not have its own id, RUL-01, RUL-02 and so on."
+
+[[edit]]
+old = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.'''
+new = '''### REQ-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.'''

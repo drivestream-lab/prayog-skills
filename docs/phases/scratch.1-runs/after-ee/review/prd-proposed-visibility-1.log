@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+The owner answered Q-02 as (a): a member sees only their own bookings, staff see who booked each room, and the free-room list names no member. The paper still has proposed rule B-04, “Every member sees who booked a room,” and R-02 and R-04 still say B-04 holds. That leaves who sees personal data open to two builds. R-01 also does not say what the member sees when the length is not 1 or 2 hours, or when the start is more than 7 days ahead.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

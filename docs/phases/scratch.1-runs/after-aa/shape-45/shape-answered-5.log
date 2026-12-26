@@ -1,0 +1,7 @@
+The brief for INIT-LIB-001 is written and in review. Members need a study room for a booked hour, and a booked room should be used. Today that booking goes only through staff. The November 2026 desk log shows about 240 bookings a month, about 30 staff hours, and 22% of booked rooms sitting empty. Two desk staff leave in February.
+
+The sponsor’s answer on Q-01 is kept: a member may confirm arrival until 15 minutes after the booking starts. That window is how a no-show is counted. Must expectations are 70% of bookings made without staff, a no-show rate under 10%, and staff cancel or move in under 1 minute. Appetite is 6 weeks. Limits keep member cancellations under 8 in 100, at most 2 upcoming bookings per member, 1 or 2 hour bookings at most 7 days ahead, and no payments.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The run was then recorded.
+
+outcome: pass

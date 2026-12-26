@@ -1,0 +1,26 @@
+id = "answer-choice"
+attribute = "none"
+target = "brief.md"
+fault = "A standing choice settles the question."
+
+[[edit]]
+old = '''### OPQ-01 How many upcoming bookings may one member hold?
+- **Owner:** sponsor
+- **Kind:** fact
+- **Options:** (a) 2. (b) 3. (c) No limit.
+- **Weighing:**
+  (a) Gives: the standing limit holds. Costs: a member who wants a third room cannot. Example: a member with 2 bookings is refused a third.
+  (b) Gives: a member may hold one more room. Costs: fewer rooms for others. Example: a member holds 3 rooms at once.
+  (c) Gives: no cap. Costs: one member can take every free room. Example: one member holds all 6 rooms.
+- **Recommendation:** (a) The programme already states the limit.
+'''
+new = '''### OPQ-01 In what units is a study room booked?
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) Whole hours. (b) Half hours. (c) Any length.
+- **Weighing:**
+  (a) Gives: the standing choice holds. Costs: a 90-minute booking is not offered. Example: a member books 14:00 to 16:00.
+  (b) Gives: shorter bookings. Costs: the standing choice is broken. Example: a member books 14:00 to 14:30.
+  (c) Gives: any length. Costs: the standing choice is broken. Example: a member books 14:10 to 15:00.
+- **Recommendation:** (a) Study rooms are booked in whole hours.
+'''

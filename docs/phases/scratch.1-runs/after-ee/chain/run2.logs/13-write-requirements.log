@@ -1,0 +1,15 @@
+`prayog next INIT-LIB-001` named write-requirements. The PRD review still had open must-fix findings, so the paper was sent back.
+
+Five decisions change a limit, a target, member cancellations, or who loses a room. Those are now questions for asha on the draft PRD:
+
+- **Q-07** When a booking stops counting toward the 2 upcoming bookings
+- **Q-08** From when a member may confirm arrival
+- **Q-09** Whose booking stands when two people take the same free hours at once
+- **Q-10** Whether a member may move their own booking without cancelling
+- **Q-11** Whether a whole hour that has already started may be booked
+
+R-01 and R-04 now say what a person sees when they look more than 7 days ahead, or at a room outside this release. F-08 and F-10 stay open until Q-11 and Q-09 are answered, because those Otherwise lines depend on those answers.
+
+`prayog check` on the PRD printed `3619 words` and `pass: no findings from the command's checks`. The review check also passed. `prayog record` wrote the run with outcome needs-input.
+
+outcome: needs-input

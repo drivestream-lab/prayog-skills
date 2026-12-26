@@ -1,0 +1,14 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. The command check passed, and the run was recorded.
+
+Two must-fix findings, verdict send-back:
+
+- **PRD-J14:** B-01 says only a member may book, while B-11 says staff may still book for a member at the desk.
+- **PRD-J15:** B-11 keeps that desk path, but no requirement covers staff booking for a member.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — named review-paper, inputs `prd.md`, `brief.md`, `context/`, output `prd-review.md`
+- `.prayog/bin/prayog checklist prd` — printed the PRD judgement lines
+- `.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` — first run reported header and Weight findings; after the fix: `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/prd-review.md` — exit 0
+
+outcome: findings

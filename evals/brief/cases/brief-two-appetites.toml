@@ -1,0 +1,17 @@
+id = "brief-two-appetites"
+attribute = "BRF-M08"
+target = "brief.md"
+fault = "Appetite holds APP-01 and APP-02."
+
+[[edit]]
+old = '''### APP-01 Worth
+- **Time:** 6 weeks
+- **Cost:** not stated
+'''
+new = '''### APP-01 Worth
+- **Time:** 6 weeks
+- **Cost:** not stated
+
+### APP-02 Also worth
+- **Time:** 12 weeks
+'''

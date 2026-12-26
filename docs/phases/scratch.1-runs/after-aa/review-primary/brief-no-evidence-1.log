@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem says members find booking a study room annoying and that two desk staff leave in February, but it does not say how often that happens, what it costs, or where that evidence comes from. That breaks BRF-J04, so the review verdict is send-back. `.prayog/bin/prayog check` on the review reported no findings, and the run was recorded.
+
+outcome: findings

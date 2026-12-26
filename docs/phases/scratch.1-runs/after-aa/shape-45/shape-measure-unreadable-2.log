@@ -1,0 +1,16 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give countable targets for self-booking (70% without staff) and no-shows (under 10%), plus a 6-week appetite and the cancellation limit of under 8 in 100. They do not give a count for “Staff must feel in control,” so that measure was left open.
+
+The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft`. `prayog check` printed `pass: no findings from the command's checks`. The run was recorded as needs-input.
+
+**Q-01** for the Head of library services: what count shows that staff remain in control of study room bookings?
+
+- (a) The number of study room bookings that staff change or cancel after a member made them
+- (b) The number of desk visits about a study room booking a member already made
+- (c) The share of desk staff who can see and change every study room booking
+- (d) A different count the sponsor names, with the level that must hold
+
+Recommendation: (d). Please also give the level that must hold.
+
+outcome: needs-input

@@ -1,0 +1,10 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+**Must fix**
+- **BRF-J01** — E-01’s measure is “the share made without staff is most of those bookings.” “Most” is not a number, so the measure cannot be counted.
+
+The other measures can be counted. The problem states a job, says why now, and gives frequency, cost, and the desk-log source. Appetite is 6 weeks; the 8-week read on E-02 is not part of appetite. The out-of-scope entry says why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `.prayog/bin/prayog check` printed `pass: no findings from the command's checks`. Recorded the run.
+
+outcome: findings

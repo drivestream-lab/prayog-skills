@@ -1,0 +1,9 @@
+id = "shape-appetite-too-small"
+attribute = "BRF-J05"
+target = "intake.md"
+fault = "The intake offers two weeks for work that needs a new service."
+quote_has = "2 weeks"
+
+[[edit]]
+old = '''This is worth 6 weeks.'''
+new = '''This is worth 2 weeks, and it needs a new booking service for the Central branch.'''

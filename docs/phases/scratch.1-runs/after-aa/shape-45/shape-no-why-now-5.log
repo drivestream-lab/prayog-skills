@@ -1,0 +1,19 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake and programme context give the job, the November 2026 desk-log cost, the targets, the 6-week appetite, the limits, and the arrival-confirm bet. They do not say why this work is needed now. That reason was not written in.
+
+Draft brief: `items/INIT-LIB-001/brief.md` (status `draft`). `prayog check` printed `pass: no findings from the command's checks`. The brief is not handed over while Q-01 is open.
+
+**Q-01 Why is this work needed now?**  
+Owner: Head of library services
+
+- (a) The November 2026 desk-log cost of 30 staff hours a month and 22% empty booked rooms is no longer acceptable, and that is why the work starts now.
+- (b) Members who need a study room are being turned away because booked rooms sit empty, and that is why the work starts now.
+- (c) A named date or event requires this change to be in place, and the sponsor will name that date or event in the answer.
+- (d) Another reason, which the sponsor will state in the answer.
+
+Recommendation: (a) The desk log of November 2026 already shows the cost; confirm whether that cost is why the work starts now, or name a different trigger.
+
+`prayog record` wrote the run as `needs-input`.
+
+outcome: needs-input

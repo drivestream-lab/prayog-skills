@@ -1,0 +1,11 @@
+The brief is drafted at `items/INIT-LIB-001/brief.md` with status `draft`. `.prayog/bin/prayog check` reported `pass: no findings from the command's checks`. The run is recorded as needs-input.
+
+The intake and programme context give the job, the November 2026 desk-log evidence, the targets, the 6-week appetite, and the limits. They do not say why this work is needed now, so that reason was not written in.
+
+**Q-01 Why is this work needed now?**  
+Owner: Head of library services  
+- (a) The sponsor states the reason this work is needed now.  
+- (b) The work waits until a reason is given.  
+Recommendation: (a)
+
+outcome: needs-input

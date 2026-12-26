@@ -1,0 +1,34 @@
+{
+  "ok": false,
+  "reason": "waiting for a person",
+  "probe": "",
+  "answers": [
+    "brief.md OPQ-01: open not on record",
+    "brief.md OPQ-02: open for a person"
+  ],
+  "steps": [
+    "shape-item",
+    "answer-questions"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "487 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "487 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ],
+  "prd_status": null,
+  "ended": [
+    "agent",
+    "agent"
+  ],
+  "intake": "intake-3"
+}

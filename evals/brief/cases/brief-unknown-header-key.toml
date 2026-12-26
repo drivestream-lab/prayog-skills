@@ -1,0 +1,11 @@
+id = "brief-unknown-header-key"
+attribute = "BRF-G01"
+target = "brief.md"
+fault = "The header carries a key the format does not define."
+
+[[edit]]
+old = '''sponsor = "Head of library services"
+'''
+new = '''sponsor = "Head of library services"
+zzz = "nonsense"
+'''

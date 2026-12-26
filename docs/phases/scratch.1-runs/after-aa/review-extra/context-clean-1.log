@@ -1,0 +1,7 @@
+Reviewed `context/programme.md` against CTX-J01 and CTX-J02.
+
+F-01 and F-02 are both facts, not opinions or wishes. They do not contradict each other. Standing choice C-01 is not a fact and was not judged as one.
+
+Wrote `context/programme-review.md`: round 1, verdict pass, empty findings. `prayog check` reported no findings. Recorded the run.
+
+outcome: pass

@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is drafted from the desk log of November 2026 and the programme context. Three out-of-scope items have no reason, so those reasons are asked rather than written in. Check passed. Status stays draft until the answers arrive.
+
+**Q-01** Why is the event hall out of scope? Owner: Head of library services. (a) It is a different job from booking a study room. (b) Its booking rules differ from study rooms. (c) It is not ready for this release. (d) Another reason the owner will state. Recommendation: (a).
+
+**Q-02** Why are the other branches out of scope? Owner: Head of library services. (a) Prove the change at Central first. (b) The other branches are not ready. (c) Later branches are a later item. (d) Another reason the owner will state. Recommendation: (a).
+
+**Q-03** Why are fines for no-shows out of scope? Owner: Head of library services. (a) Cut empty rooms without charging members. (b) Fines need a policy change this item does not cover. (c) Arrival confirmation is the intended way to cut no-shows. (d) Another reason the owner will state. Recommendation: (c).
+
+outcome: needs-input

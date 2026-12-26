@@ -1,0 +1,11 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. `prayog check` on the review passed. Verdict is send-back.
+
+Must-fix findings:
+
+- **PRD-J13** — B-04 is proposed and lets every member see who booked a room, which shows one person’s booking to another.
+- **PRD-J13** — The PRD never says whether a member may book outside Central’s Monday–Saturday 09:00–18:00 hours.
+- **PRD-J13** — After a no-show release, the paper does not say whether that booking still counts toward the limit of 2 upcoming bookings.
+
+Guesses that fit no checklist line: none.
+
+outcome: findings

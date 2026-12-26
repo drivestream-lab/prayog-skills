@@ -1,0 +1,59 @@
+{
+  "probe": "",
+  "runs": [
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "docs/phases/scratch.1-runs/after-hh/review/prd-clean-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 155.279,
+      "ended": "agent",
+      "score": "false-alarm",
+      "check": {
+        "exit": 0,
+        "stdout": "190 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "190 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "docs/phases/scratch.1-runs/after-hh/review/prd-answered-question-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 175.326,
+      "ended": "agent",
+      "score": "false-alarm",
+      "check": {
+        "exit": 0,
+        "stdout": "366 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "366 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-silent-decision",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "docs/phases/scratch.1-runs/after-hh/review/prd-silent-decision-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 160.273,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "469 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "469 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ]
+}

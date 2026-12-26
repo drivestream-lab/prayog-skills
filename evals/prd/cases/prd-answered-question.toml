@@ -1,0 +1,50 @@
+id = "prd-answered-question"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong. OPQ-01 is answered, and REQ-07 uses that answer."
+
+[[edit]]
+old = '''- **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
+
+## Risks
+'''
+new = '''- **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
+
+### REQ-07 Keep booking after a missed visit
+- **Who:** A member.
+- **Can:** Book a study room after missing an earlier booking, in the first release.
+- **Example:** A member who missed 1 booking on Monday books Room 2 on Tuesday and sees it listed.
+- **Otherwise:** When that member is not allowed to book, they are told so. Booking the same slot twice does not create a second booking.
+- **Expectation:** EXP-01
+- **Affects:** The member; other members, who compete for the same rooms.
+
+## Risks
+'''
+
+[[edit]]
+old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+'''
+new = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
+  frees the room. Decide again with 8 weeks of data.
+- **Answer:** (a).
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-25
+- **Status:** confirmed
+'''
+
+[[edit]]
+old = '''### RUL-08 Every booking falls within the hours Central is open: Monday to Saturday, 09:00 to 18:00.
+- **Source:** context
+
+'''
+new = ''''''
+
+[[edit]]
+old = '''When the member confirms before the start, they are told it is too early. '''
+new = ''''''
+
+[[edit]]
+old = '''Book a free study room for a member who asks at the desk. The booking is held by that member. RUL-02, RUL-03, RUL-08, RUL-09 and RUL-11 hold.'''
+new = '''Book a free study room for a member who asks at the desk. The booking is held by that member. RUL-02, RUL-03, RUL-09 and RUL-11 hold.'''
+

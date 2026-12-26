@@ -1,0 +1,9 @@
+Round 2 of the PRD review is written to `items/INIT-LIB-001/prd-review.md`. The command `next` named that paper, the brief, and the programme context. `check` reported 715 words and no findings. `record` accepted the run.
+
+The writer fixed the three round-1 must-fix items: upcoming now excludes a no-show, that definition is marked proposed, and the R-06 example uses a 2-hour booking so a later hold depends on the release. Two notes stay open: a start that has already passed can still be booked, and the paper does not say what happens when a member and staff act on the same booking at once.
+
+One new must-fix remains. At exactly 15 minutes after the start, R-05 still allows arrival confirmation, while B-13 and R-06 release the room as a no-show. The verdict is send-back.
+
+Guesses that did not match a checklist line: whether desk staff see the holder’s name; whether a staff move may change the length; whether staff may cancel or move a booking after it has started.
+
+outcome: findings

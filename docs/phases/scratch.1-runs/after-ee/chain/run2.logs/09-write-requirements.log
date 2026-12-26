@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named write-requirements. I read the approved brief, the draft PRD, and programme context. Q-01, Q-02, and Q-03 already have asha’s answers. Three further choices still change what a member loses, or the hours a room can be used, so the paper stays a draft with those questions for asha:
+
+- **Q-04** After a member confirms arrival, may staff still cancel or move that booking?
+- **Q-05** How does a member confirm arrival?
+- **Q-06** For which hours of a day may a Central study room be booked?
+
+`prayog check` reported 6 findings because Outcome, Requirements, and Out of scope are not written yet. A draft waiting on answers is left that way. The run is recorded.
+
+outcome: needs-input

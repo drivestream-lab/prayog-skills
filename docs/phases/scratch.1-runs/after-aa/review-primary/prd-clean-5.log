@@ -1,0 +1,3 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. `prayog next` named the inputs `prd.md`, `brief.md`, and `context/`. Every requirement example can be tested, the paper stays on user actions, parties are named, scope and brief numbers match, unconfirmed points stay as risks or questions, and the brief’s risk is carried over. Verdict is pass with an empty findings list. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: pass

@@ -1,0 +1,9 @@
+id = "brief-no-target"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "The measure uses a word instead of a number."
+quote_has = "most of those bookings"
+
+[[edit]]
+old = '''- **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.'''
+new = '''- **Measure:** the share made without staff is most of those bookings.'''
