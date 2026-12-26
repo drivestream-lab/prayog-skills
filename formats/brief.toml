@@ -25,7 +25,7 @@ fields = ["Measure", "Hold"]
 [[section]]
 key = "appetite"
 title = "Appetite"
-item_id = "APP-\\d{2,}"
+item_id = "APP-01"
 fields = ["Time"]
 
 [[section]]

@@ -18,7 +18,8 @@ from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 from tests.generate_docs import formats_text  # noqa: E402
 
-SHAPE = re.compile(r"^[A-Z]{3}-\\d\{2,\}$")
+GROWING = re.compile(r"^[A-Z]{3}-\\d\{2,\}$")
+FIXED = re.compile(r"^[A-Z]{3}-\d{2}$")
 OLD_ITEM = re.compile(r"(?<![A-Z])[EALKQRBCF]-\d+")
 PROGRAMME = '''
 programme = "LIB"
@@ -61,12 +62,20 @@ class FormatIds(unittest.TestCase):
                 if not pattern:
                     continue
                 with self.subTest(paper=name, section=section["key"]):
-                    self.assertRegex(pattern, SHAPE, pattern)
                     compiled = re.compile(pattern)
                     prefix = prefix_of(pattern)
-                    self.assertTrue(compiled.fullmatch(f"{prefix}-01"), pattern)
-                    self.assertTrue(compiled.fullmatch(f"{prefix}-100"), pattern)
-                    self.assertIsNone(compiled.fullmatch(f"{prefix}-1"), pattern)
+                    if GROWING.fullmatch(pattern):
+                        self.assertTrue(compiled.fullmatch(f"{prefix}-01"), pattern)
+                        self.assertTrue(compiled.fullmatch(f"{prefix}-100"), pattern)
+                        self.assertIsNone(compiled.fullmatch(f"{prefix}-1"), pattern)
+                    elif FIXED.fullmatch(pattern):
+                        self.assertEqual(pattern, f"{prefix}-01", pattern)
+                        self.assertTrue(compiled.fullmatch(f"{prefix}-01"), pattern)
+                        self.assertIsNone(compiled.fullmatch(f"{prefix}-02"), pattern)
+                        self.assertIsNone(compiled.fullmatch(f"{prefix}-1"), pattern)
+                        self.assertIsNone(compiled.fullmatch(f"{prefix}-100"), pattern)
+                    else:
+                        self.fail(f"{pattern} is neither a growing number nor one fixed id")
                     kind = section["key"]
                     if prefix in seen:
                         self.assertEqual(seen[prefix], kind, prefix)
