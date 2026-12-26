@@ -13,10 +13,32 @@ bin/prayog mount <repo> --role meta
 
 The meta role writes `prayog.toml` from the example only when that file is absent, and creates `items/`, `context/` and `runs/` if they are missing. A paper, an existing programme file and the records are never touched.
 
-After mounting:
+## An older harness
+
+If the repo already has an older harness, remove its skills from every skills folder, its submodule and its workflows first. `mount` leaves a file it did not place, so an old skill such as `write-prd` would stay beside `write-requirements`, and an agent may pick the old one.
+
+## After mounting
 
 1. Replace the example names in `prayog.toml` with this programme's people and limits.
 2. Run `.prayog/bin/prayog mount --check` from inside the repo.
 3. Commit the harness files and open a PR by the programme's own rules.
 
 On an upgrade, mount the new release, then change `release` in `prayog.toml` to the new release in the same PR. If those two disagree, the check fails. Mounting again removes a file the old mount record lists and the new release does not, including when `--skills-dir` changes.
+
+## `--skills-dir` for each coding tool
+
+This phase mounted with the default `.claude/skills`. Cursor unattended runs (`cursor-agent`) found and used the skills in that folder. Claude Code was not tried. A person's interactive Cursor session was not tried. Mounting with another `--skills-dir` was tested by the suite, and was not tried with a coding tool. A programme on another folder passes `--skills-dir`.
+
+## The first item
+
+The paper paths below are the ones a person types. Their home is each format under `formats/`.
+
+Write the programme context at `context/programme.md`, with status `in-review`. That file is reviewed and approved first. Ask for its next step with `.prayog/bin/prayog next context/programme.md`.
+
+Write the intake at `items/<id>/intake.md`. Ask for the item's next step with `.prayog/bin/prayog next <id>`.
+
+Run the skill that `next` names. In Cursor, open the mounted repo and ask the agent to use that skill. A review runs in a fresh session: do not review a paper in the session that wrote it. Claude Code was not tried.
+
+When a paper asks a question, the owner writes the Answer on that question in the paper: `- **Answer:**` and the choice, who answered, and the date. A writing skill never writes, changes or removes an Answer.
+
+After a passing review, `next` offers the writer again. The writer adds each suggested rule from a note, then sets the status to `approved`. A paper is approved when its PR has one approving review by someone other than the author, and GitHub merges it. The header status `approved` is the writer's proposal in that PR.
