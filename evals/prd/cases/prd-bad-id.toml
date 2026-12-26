@@ -4,5 +4,5 @@ target = "prd.md"
 fault = "A requirement id does not match the pattern."
 
 [[edit]]
-old = '''### R-01 Book a room'''
+old = '''### REQ-01 Book a room'''
 new = '''### X-01 Book a room'''

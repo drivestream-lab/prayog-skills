@@ -110,7 +110,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd.md").write_text(
             '+++\npaper = "prd"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
             'brief = "brief.md"\nauthor = "Product manager"\n+++\n\n'
-            "## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+            "## Open questions\n\n### OPQ-01 Limit?\n- **Owner:** Head\n"
             "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a).\n",
             encoding="utf-8",
         )
@@ -124,7 +124,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** fixed\n",
             encoding="utf-8",
@@ -139,7 +139,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -170,7 +170,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -214,7 +214,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd.md").write_text(
             '+++\npaper = "prd"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
             'brief = "brief.md"\nauthor = "Product manager"\n+++\n\n'
-            "## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+            "## Open questions\n\n### OPQ-01 Limit?\n- **Owner:** Head\n"
             "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a).\n",
             encoding="utf-8",
         )
@@ -229,7 +229,7 @@ class NextStates(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(code, 0)
         text = out.getvalue()
-        self.assertIn("Q-01", text)
+        self.assertIn("OPQ-01", text)
         self.assertIn("Head", text)
 
     def test_stopped_text_names_the_override(self):
@@ -237,7 +237,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -262,7 +262,7 @@ class NextStates(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** fixed\n",
             encoding="utf-8",

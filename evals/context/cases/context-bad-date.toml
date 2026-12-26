@@ -4,9 +4,9 @@ target = "programme.md"
 fault = "A fact date is not a date."
 
 [[edit]]
-old = '''### F-01 The library has four branches
+old = '''### FCT-01 The library has four branches
 - **Source:** Library handbook, 2026
 - **Date:** 2026-11-01'''
-new = '''### F-01 The library has four branches
+new = '''### FCT-01 The library has four branches
 - **Source:** Library handbook, 2026
 - **Date:** last November'''

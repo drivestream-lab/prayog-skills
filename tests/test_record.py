@@ -101,7 +101,7 @@ class RecordWrites(unittest.TestCase):
         review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -125,7 +125,7 @@ class RecordWrites(unittest.TestCase):
         (self.prd.parent / "brief-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 2\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 Appetite\n- **Attribute:** BRF-J05\n"
+            "### FND-01 Appetite\n- **Attribute:** BRF-J05\n"
             "- **Weight:** must fix\n- **Quote:** \"6 weeks\"\n- **Why:** Too small.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -141,7 +141,7 @@ class RecordWrites(unittest.TestCase):
         (self.prd.parent / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+            "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -243,7 +243,7 @@ class RecordWrites(unittest.TestCase):
         text = self.prd.read_text()
         if "## Open questions" not in text:
             text += (
-                "\n## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+                "\n## Open questions\n\n### OPQ-01 Limit?\n- **Owner:** Head\n"
                 "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a) Two.\n"
                 "- **Answer:** (b) Three.\n"
             )
@@ -255,7 +255,7 @@ class RecordWrites(unittest.TestCase):
         paper.write_text(
             '+++\npaper = "prd"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
             'brief = "brief.md"\nauthor = "Product manager"\n+++\n\n'
-            "## Open questions\n\n### Q-01 Limit?\n- **Owner:** Head\n"
+            "## Open questions\n\n### OPQ-01 Limit?\n- **Owner:** Head\n"
             "- **Options:** (a) Two. (b) Three.\n- **Recommendation:** (a) Two.\n"
             "- **Answer:** (b) Three.\n",
             encoding="utf-8",
@@ -354,7 +354,7 @@ class RecordWrites(unittest.TestCase):
         review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 Missing party\n- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "### FND-01 Missing party\n- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
             "- **Quote:** Staff.\n- **Why:** The member is missing.\n- **Status:** open\n",
             encoding="utf-8",
         )
@@ -397,13 +397,13 @@ class RecordWrites(unittest.TestCase):
         review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 Open must fix\n- **Attribute:** PRD-J03\n"
+            "### FND-01 Open must fix\n- **Attribute:** PRD-J03\n"
             "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** Missing party.\n"
             "- **Status:** open\n\n"
-            "### F-02 Fixed must fix\n- **Attribute:** PRD-J05\n"
+            "### FND-02 Fixed must fix\n- **Attribute:** PRD-J05\n"
             "- **Weight:** must fix\n- **Quote:** \"15 minutes\"\n- **Why:** Was open.\n"
             "- **Status:** fixed\n\n"
-            "### F-03 A note\n- **Attribute:** PRD-J07\n"
+            "### FND-03 A note\n- **Attribute:** PRD-J07\n"
             "- **Weight:** note\n- **Quote:** \"How many\"\n- **Why:** Context already answers.\n"
             "- **Status:** open\n",
             encoding="utf-8",
@@ -443,7 +443,7 @@ class RecordWrites(unittest.TestCase):
 
     def test_answered_from_context_as_a_list_is_refused(self):
         bad = dict(STDIN)
-        bad["answered_from_context"] = ["F-01"]
+        bad["answered_from_context"] = ["FND-01"]
         code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
         self.assertEqual(code, 2)
         self.assertIn("refused", err)

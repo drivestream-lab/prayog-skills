@@ -4,5 +4,5 @@ target = "prd.md"
 fault = "A rule Source is not brief, context, a question id, or proposed."
 
 [[edit]]
-old = '''- **Source:** Q-02'''
+old = '''- **Source:** OPQ-02'''
 new = '''- **Source:** handbook'''

@@ -159,7 +159,7 @@ class NextAfterPass(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### F-01 A small undecided point\n- **Attribute:** PRD-J13\n"
+            "### FND-01 A small undecided point\n- **Attribute:** PRD-J13\n"
             "- **Weight:** note\n- **Quote:** \"A member holds at most 2 upcoming bookings.\"\n"
             "- **Why:** The paper does not say whether a released booking still counts.\n"
             "- **Rule:** A released booking no longer counts toward the limit.\n"

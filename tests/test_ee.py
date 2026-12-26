@@ -67,7 +67,7 @@ class FormatRules(unittest.TestCase):
         fmt = formats.load("prd")
         rules = next(s for s in fmt["section"] if s["key"] == "rules")
         self.assertEqual(rules["title"], "Rules")
-        self.assertEqual(rules["item_id"], "B-\\d{2}")
+        self.assertEqual(rules["item_id"], "RUL-\\d{2,}")
         self.assertEqual(rules["fields"], ["Source"])
         required = next(a for a in fmt["attribute"] if a["id"] == "PRD-M01")
         self.assertNotIn("rules", required["sections"])
@@ -86,7 +86,7 @@ class FormatRules(unittest.TestCase):
         self.assertIn("brief", m24["pattern"])
         self.assertIn("context", m24["pattern"])
         self.assertIn("proposed", m24["pattern"])
-        self.assertIn("Q-", m24["pattern"])
+        self.assertIn("OPQ-", m24["pattern"])
 
     def test_j12_reads_otherwise_or_the_rules(self):
         fmt = formats.load("prd")

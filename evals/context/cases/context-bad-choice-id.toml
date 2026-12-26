@@ -4,5 +4,5 @@ target = "programme.md"
 fault = "A standing choice id does not match the pattern."
 
 [[edit]]
-old = '''### C-01 Study rooms are booked in whole hours'''
+old = '''### CHC-01 Study rooms are booked in whole hours'''
 new = '''### Choice-1 Study rooms are booked in whole hours'''

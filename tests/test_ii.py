@@ -31,25 +31,25 @@ B07 = (
 R03_CAN = (
     "Confirm arrival from the start and before 15 minutes have passed. "
     "A booking still unconfirmed when 15 minutes have passed is released. "
-    "After staff move a booking, B-10 says from when the 15 minutes run."
+    "After staff move a booking, RUL-10 says from when the 15 minutes run."
 )
 R03_OTHERWISE = (
     "When the member confirms once 15 minutes have passed, "
     "they are told the booking was released."
 )
-R06 = """### R-06 Staff book a room for a member
+R06 = """### REQ-06 Staff book a room for a member
 - **Who:** A staff member at the Central desk.
-- **Can:** Book a free study room for a member who asks at the desk. The booking is held by that member. B-02, B-03, B-08, B-09 and B-11 hold.
+- **Can:** Book a free study room for a member who asks at the desk. The booking is held by that member. RUL-02, RUL-03, RUL-08, RUL-09 and RUL-11 hold.
 - **Example:** A member with 0 upcoming bookings asks at the desk. A staff member books Room 4 for them on Friday 11:00 to 12:00. The member sees it under their bookings, and the booking record shows staff made it.
 - **Otherwise:** When the room is taken or the member already holds 2 upcoming bookings, nothing is booked and the staff member is told why.
-- **Expectation:** E-01
+- **Expectation:** EXP-01
 - **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
 """
 
 REVIEW = (
     '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
     'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-    "### F-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
+    "### FND-01 A requirement names no other party\n- **Attribute:** PRD-J03\n"
     '- **Weight:** must fix\n- **Quote:** "Staff."\n- **Why:** The member is missing.\n'
     "- **Status:** open\n"
 )
@@ -124,7 +124,7 @@ class WalkGuide(unittest.TestCase):
         self.assertIn("docs/programme-needs.md", text)
         self.assertIn("before the first paper", low)
         self.assertIn("evals/prd/base/context/programme.md", text)
-        self.assertNotIn("### F-01 The library has four branches", text)
+        self.assertNotIn("### FCT-01 The library has four branches", text)
         self.assertIn("no writer skill", low)
         self.assertIn("nothing to do", low)
         self.assertIn("by hand", low)
@@ -169,24 +169,24 @@ class SamplePrd(unittest.TestCase):
                 target = plant.plant(case, Path(tmp) / "w")
                 text = target.read_text(encoding="utf-8")
                 if name == "prd-silent-decision":
-                    self.assertNotIn("### B-04", text)
+                    self.assertNotIn("### RUL-04", text)
                     self.assertIn("See every booking of the 6 Central study rooms", text)
-                    self.assertIn("### R-06 Staff book a room for a member", text)
+                    self.assertIn("### REQ-06 Staff book a room for a member", text)
                 elif name == "prd-requirements-no-item":
-                    self.assertNotIn("### R-01", text)
-                    self.assertNotIn("### R-06", text)
+                    self.assertNotIn("### REQ-01", text)
+                    self.assertNotIn("### REQ-06", text)
                     codes = {f.code for f in checker.check(target)}
                     self.assertEqual(codes, {"PRD-M19"})
                     continue
                 elif name == "prd-answered-question":
-                    self.assertIn("### R-06 Staff book a room for a member", text)
-                    self.assertIn("### R-07 Keep booking after a missed visit", text)
-                    self.assertNotIn("### R-06 Keep booking after a missed visit", text)
-                    self.assertNotIn("### B-08", text)
-                    self.assertNotIn("B-08", text.split("### R-06", 1)[1].split("### R-07", 1)[0])
+                    self.assertIn("### REQ-06 Staff book a room for a member", text)
+                    self.assertIn("### REQ-07 Keep booking after a missed visit", text)
+                    self.assertNotIn("### REQ-06 Keep booking after a missed visit", text)
+                    self.assertNotIn("### RUL-08", text)
+                    self.assertNotIn("RUL-08", text.split("### REQ-06", 1)[1].split("### REQ-07", 1)[0])
                 elif name == "prd-not-enough":
-                    self.assertNotIn("### R-03", text)
-                    self.assertIn("### R-06 Staff book a room for a member", text)
+                    self.assertNotIn("### REQ-03", text)
+                    self.assertIn("### REQ-06 Staff book a room for a member", text)
                 elif name == "prd-contradicts":
                     self.assertIn("until 15 minutes after the start", text)
                     self.assertIn("before 15 minutes have passed", CLEAN_PRD.read_text(encoding="utf-8"))

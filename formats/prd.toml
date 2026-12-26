@@ -19,19 +19,19 @@ title = "Outcome"
 [[section]]
 key = "rules"
 title = "Rules"
-item_id = "B-\\d{2}"
+item_id = "RUL-\\d{2,}"
 fields = ["Source"]
 
 [[section]]
 key = "requirements"
 title = "Requirements"
-item_id = "R-\\d{2}"
+item_id = "REQ-\\d{2,}"
 fields = ["Who", "Can", "Example", "Otherwise", "Expectation", "Affects"]
 
 [[section]]
 key = "risks"
 title = "Risks"
-item_id = "K-\\d{2}"
+item_id = "RSK-\\d{2,}"
 fields = ["Kind"]
 
 [[section]]
@@ -41,7 +41,7 @@ title = "Out of scope"
 [[section]]
 key = "questions"
 title = "Open questions"
-item_id = "Q-\\d{2}"
+item_id = "OPQ-\\d{2,}"
 fields = ["Owner", "Options", "Recommendation"]
 
 [[attribute]]
@@ -71,7 +71,7 @@ id = "PRD-M02"
 kind = "mechanical"
 rule = "item-id"
 section = "requirements"
-statement = "Each requirement has its own id, R-01, R-02 and so on."
+statement = "Each requirement has its own id, REQ-01, REQ-02 and so on."
 
 [[attribute]]
 id = "PRD-M03"
@@ -158,7 +158,7 @@ id = "PRD-M14"
 kind = "mechanical"
 rule = "item-id"
 section = "risks"
-statement = "Each risk has its own id, K-01, K-02 and so on."
+statement = "Each risk has its own id, RSK-01, RSK-02 and so on."
 
 [[attribute]]
 id = "PRD-M15"
@@ -224,7 +224,7 @@ id = "PRD-M22"
 kind = "mechanical"
 rule = "item-id"
 section = "rules"
-statement = "Each rule has its own id, B-01, B-02 and so on."
+statement = "Each rule has its own id, RUL-01, RUL-02 and so on."
 
 [[attribute]]
 id = "PRD-M23"
@@ -240,7 +240,7 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "rules"
 field = "Source"
-pattern = "^(brief|context|proposed|Q-\\d{2})$"
+pattern = "^(brief|context|proposed|OPQ-\\d{2,})$"
 statement = "A rule Source is brief, context, a question id, or proposed."
 
 [[attribute]]

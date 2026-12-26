@@ -4,5 +4,5 @@ target = "brief.md"
 fault = "A limit item id does not match the pattern."
 
 [[edit]]
-old = '''### L-01 Cancellations'''
+old = '''### LIM-01 Cancellations'''
 new = '''### X-01 Cancellations'''

@@ -63,12 +63,16 @@ def _letter(text: str) -> str | None:
 
 
 def _question_count(paper) -> int:
-    count = 0
-    for section in paper.sections.values():
-        for item in section.items:
-            if item.id.startswith("Q-"):
-                count += 1
-    return count
+    kind = paper.header.get("paper")
+    if not kind:
+        return 0
+    try:
+        fmt = formats.load(kind)
+        title = formats.section_title(fmt, "questions")
+    except Unreadable:
+        return 0
+    section = paper.sections.get(title.lower())
+    return len(section.items) if section else 0
 
 
 def _finding_counts(paper) -> tuple[int, int]:

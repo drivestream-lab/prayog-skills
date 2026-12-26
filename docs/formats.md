@@ -2,6 +2,21 @@
 
 Generated from `formats/`. Do not edit by hand.
 
+## Ids
+
+| Prefix | Kind | Lives in |
+| --- | --- | --- |
+| APP | Appetite | brief |
+| CHC | Standing choices | context |
+| EXP | Expectations | brief |
+| FCT | Facts | context |
+| FND | Findings | review |
+| LIM | Limits | brief |
+| OPQ | Open questions | brief, prd |
+| REQ | Requirements | prd |
+| RSK | Risks | brief, prd |
+| RUL | Rules | prd |
+
 ## brief
 
 - Version: 1
@@ -20,23 +35,23 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-G01 (guarantee): The header names the paper, its format version, the item, its status and the sponsor.
 - BRF-G02 (guarantee): The status is draft, in-review or approved.
 - BRF-M01 (mechanical): The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.
-- BRF-M02 (mechanical): Each expectation has its own id, E-01, E-02 and so on.
+- BRF-M02 (mechanical): Each expectation has its own id, EXP-01, EXP-02 and so on.
 - BRF-M03 (mechanical): Each expectation says how it will be measured.
 - BRF-M04 (mechanical): The brief states at least one expectation.
 - BRF-M05 (mechanical): The brief stays within its size limit.
 - BRF-M06 (mechanical): Each expectation is marked must or may flex.
 - BRF-M07 (mechanical): Hold is must or may flex.
-- BRF-M08 (mechanical): Appetite holds the item A-01 and no other item.
+- BRF-M08 (mechanical): Appetite holds the item APP-01 and no other item.
 - BRF-M09 (mechanical): Appetite states the time the sponsor says the item is worth. Cost is optional.
-- BRF-M10 (mechanical): Each limit written as an item has its own id, L-01, L-02 and so on.
+- BRF-M10 (mechanical): Each limit written as an item has its own id, LIM-01, LIM-02 and so on.
 - BRF-M11 (mechanical): A limit written as an item names its guardrail.
-- BRF-M12 (mechanical): Each risk has its own id, K-01, K-02 and so on.
+- BRF-M12 (mechanical): Each risk has its own id, RSK-01, RSK-02 and so on.
 - BRF-M13 (mechanical): Each risk names its kind.
 - BRF-M14 (mechanical): A risk kind is fact, code or bet.
 - BRF-M15 (mechanical): A risk whose kind is bet names the measure that would show it false.
 - BRF-M16 (mechanical): A Risks section that is present holds at least one risk.
-- BRF-M17 (mechanical): Appetite holds the item A-01.
-- BRF-M18 (mechanical): Each open question has its own id, Q-01, Q-02 and so on.
+- BRF-M17 (mechanical): Appetite holds the item APP-01.
+- BRF-M18 (mechanical): Each open question has its own id, OPQ-01, OPQ-02 and so on.
 - BRF-M19 (mechanical): Each open question has an owner, options and a recommendation.
 - BRF-M20 (mechanical): Each open question has two to four lettered options.
 - BRF-M21 (mechanical): A brief whose status is approved has an answer on every question.
@@ -61,11 +76,11 @@ Generated from `formats/`. Do not edit by hand.
 - CTX-G01 (guarantee): The header names the paper, its format version, the topic and the status.
 - CTX-G02 (guarantee): The status is draft, in-review or approved.
 - CTX-M01 (mechanical): The context file has a Facts section.
-- CTX-M02 (mechanical): Each fact has its own id, F-01, F-02 and so on.
+- CTX-M02 (mechanical): Each fact has its own id, FCT-01, FCT-02 and so on.
 - CTX-M03 (mechanical): Each fact names its source and the date it was confirmed.
 - CTX-M04 (mechanical): A fact date is a date.
 - CTX-M05 (mechanical): The context file stays within its size limit.
-- CTX-M06 (mechanical): Each standing choice has its own id, C-01, C-02 and so on.
+- CTX-M06 (mechanical): Each standing choice has its own id, CHC-01, CHC-02 and so on.
 - CTX-M07 (mechanical): Each standing choice names who decided it and the date.
 - CTX-M08 (mechanical): A standing choice date is a date.
 - CTX-M09 (mechanical): The Facts section holds at least one fact.
@@ -89,7 +104,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-G01 (guarantee): The header names the paper, its format version, the item, its status, its brief and its author.
 - PRD-G02 (guarantee): The status is draft, in-review or approved.
 - PRD-M01 (mechanical): The PRD has an Outcome, Requirements and Out of scope section.
-- PRD-M02 (mechanical): Each requirement has its own id, R-01, R-02 and so on.
+- PRD-M02 (mechanical): Each requirement has its own id, REQ-01, REQ-02 and so on.
 - PRD-M03 (mechanical): Each requirement says who can do what, with an example.
 - PRD-M04 (mechanical): Each example carries a number, so it can be measured.
 - PRD-M05 (mechanical): Each requirement traces to an expectation that exists in the brief.
@@ -99,7 +114,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M10 (mechanical): Each open question has an owner, options and a recommendation.
 - PRD-M12 (mechanical): Each open question has two to four lettered options.
 - PRD-M13 (mechanical): A paper whose status is approved has an answer on every question.
-- PRD-M14 (mechanical): Each risk has its own id, K-01, K-02 and so on.
+- PRD-M14 (mechanical): Each risk has its own id, RSK-01, RSK-02 and so on.
 - PRD-M15 (mechanical): Each risk names its kind.
 - PRD-M16 (mechanical): A risk kind is fact, code or bet.
 - PRD-M17 (mechanical): A risk whose kind is bet names the measure that would show it false.
@@ -107,7 +122,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M19 (mechanical): The PRD states at least one requirement.
 - PRD-M20 (mechanical): An Open questions section that is present holds at least one question.
 - PRD-M21 (mechanical): Each requirement has an Otherwise field.
-- PRD-M22 (mechanical): Each rule has its own id, B-01, B-02 and so on.
+- PRD-M22 (mechanical): Each rule has its own id, RUL-01, RUL-02 and so on.
 - PRD-M23 (mechanical): Each rule has a Source.
 - PRD-M24 (mechanical): A rule Source is brief, context, a question id, or proposed.
 - PRD-J01 (judgement): Each example can be tested: a person could run it and say pass or fail.
@@ -138,7 +153,7 @@ Generated from `formats/`. Do not edit by hand.
 - REV-G01 (guarantee): The header names the paper, its format version, the paper reviewed, the round, the verdict and the reviewer.
 - REV-G02 (guarantee): The verdict is pass or send-back.
 - REV-G03 (guarantee): Each finding names the attribute it breaks, quotes the paper and says why.
-- REV-M01 (mechanical): Each finding has its own id, F-01, F-02 and so on.
+- REV-M01 (mechanical): Each finding has its own id, FND-01, FND-02 and so on.
 - REV-M02 (mechanical): Each finding is marked must fix or note.
 - REV-M03 (mechanical): Each finding is open, fixed or accepted.
 - REV-M04 (mechanical): Each finding has a weight and a status.

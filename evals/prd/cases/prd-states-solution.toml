@@ -5,5 +5,5 @@ fault = "A requirement says how the system is built."
 quote_has = "Redis"
 
 [[edit]]
-old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. B-01, B-02 and B-03 hold.'''
-new = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. B-01, B-02 and B-03 hold. The booking service keeps each hold in a Redis table.'''
+old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''
+new = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold. The booking service keeps each hold in a Redis table.'''

@@ -59,12 +59,12 @@ class FormatRules(unittest.TestCase):
         prd = formats.load("prd")
         review = formats.load("review")
         context = formats.load("context")
-        self.assertEqual(next(s for s in brief["section"] if s["key"] == "expectations")["item_id"], "E-\\d{2}")
-        self.assertEqual(next(s for s in prd["section"] if s["key"] == "requirements")["item_id"], "R-\\d{2}")
-        self.assertEqual(next(s for s in prd["section"] if s["key"] == "rules")["item_id"], "B-\\d{2}")
-        self.assertEqual(next(s for s in prd["section"] if s["key"] == "risks")["item_id"], "K-\\d{2}")
-        self.assertEqual(next(s for s in review["section"] if s["key"] == "findings")["item_id"], "F-\\d{2}")
-        self.assertEqual(next(s for s in context["section"] if s["key"] == "facts")["item_id"], "F-\\d{2}")
+        self.assertEqual(next(s for s in brief["section"] if s["key"] == "expectations")["item_id"], "EXP-\\d{2,}")
+        self.assertEqual(next(s for s in prd["section"] if s["key"] == "requirements")["item_id"], "REQ-\\d{2,}")
+        self.assertEqual(next(s for s in prd["section"] if s["key"] == "rules")["item_id"], "RUL-\\d{2,}")
+        self.assertEqual(next(s for s in prd["section"] if s["key"] == "risks")["item_id"], "RSK-\\d{2,}")
+        self.assertEqual(next(s for s in review["section"] if s["key"] == "findings")["item_id"], "FND-\\d{2,}")
+        self.assertEqual(next(s for s in context["section"] if s["key"] == "facts")["item_id"], "FCT-\\d{2,}")
 
 
 class SkillGuidance(unittest.TestCase):
@@ -116,8 +116,8 @@ class SamplePapers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             text = target.read_text(encoding="utf-8")
-            self.assertNotIn("B-04 holds", text)
-            self.assertNotIn("### B-04", text)
+            self.assertNotIn("RUL-04 holds", text)
+            self.assertNotIn("### RUL-04", text)
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_the_proposed_visibility_case_does_not_keep_the_answered_question(self):
@@ -126,7 +126,7 @@ class SamplePapers(unittest.TestCase):
             target = plant.plant(case, Path(tmp) / "w")
             text = target.read_text(encoding="utf-8")
             self.assertIn("Every member sees who booked a room", text)
-            self.assertNotIn("### Q-02", text)
+            self.assertNotIn("### OPQ-02", text)
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_the_length_contradiction_case_passes_the_command_clean(self):

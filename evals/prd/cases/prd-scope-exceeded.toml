@@ -5,5 +5,5 @@ fault = "A requirement goes beyond the brief."
 quote_has = "deposit by card"
 
 [[edit]]
-old = '''- **Can:** Hold upcoming bookings only up to the limit in B-03.'''
-new = '''- **Can:** Hold upcoming bookings only up to the limit in B-03, and pay a deposit by card.'''
+old = '''- **Can:** Hold upcoming bookings only up to the limit in RUL-03.'''
+new = '''- **Can:** Hold upcoming bookings only up to the limit in RUL-03, and pay a deposit by card.'''

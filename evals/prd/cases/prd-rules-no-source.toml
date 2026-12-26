@@ -4,8 +4,8 @@ target = "prd.md"
 fault = "A rule has no Source."
 
 [[edit]]
-old = '''### B-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
-- **Source:** Q-02
+old = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
+- **Source:** OPQ-02
 '''
-new = '''### B-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
+new = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
 '''

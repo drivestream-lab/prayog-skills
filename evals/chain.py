@@ -22,7 +22,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 
 from keep import keep_mount_only  # noqa: E402
-from prayog.paper import read  # noqa: E402
+from prayog import formats  # noqa: E402
+from prayog.paper import Unreadable, read  # noqa: E402
 from probe import command_v  # noqa: E402
 from t3_batch import mounted_check, run_names_in, snapshot, usage_error  # noqa: E402
 
@@ -32,7 +33,7 @@ CONTEXT = (HERE / "shape" / "base" / "context" / "programme.md").read_text(encod
 PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
 REC = re.compile(r"\*\*Recommendation:\*\*\s*(.+)")
 OWNER = re.compile(r"\*\*Owner:\*\*\s*(.+)")
-QHEAD = re.compile(r"^### (Q-\d+)\b")
+HEAD = re.compile(r"^### (\S+)\b")
 OPTION = re.compile(r"\(([a-d])\)", re.I)
 
 
@@ -72,6 +73,14 @@ def _option(text: str) -> str:
     return f"({match.group(1).lower()})" if match else text.strip()
 
 
+def _questions_title(paper: Path) -> str:
+    try:
+        kind = read(paper).header.get("paper")
+        return formats.section_title(formats.load(kind), "questions")
+    except (Unreadable, Exception):
+        return "Open questions"
+
+
 def fill_answers(paper: Path) -> list[str]:
     text = paper.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -82,9 +91,14 @@ def fill_answers(paper: Path) -> list[str]:
     out = []
     i = 0
     today = datetime.date.today().isoformat()
+    in_questions = False
+    questions_title = _questions_title(paper)
     while i < len(lines):
         line = lines[i]
-        head = QHEAD.match(line)
+        if line.startswith("## "):
+            in_questions = line[3:].strip() == questions_title
+            current = None
+        head = HEAD.match(line) if in_questions else None
         if head:
             current = head.group(1)
             rec = None
@@ -110,34 +124,24 @@ def fill_answers(paper: Path) -> list[str]:
     return answers
 
 
-def unanswered(paper: Path) -> list[str]:
+def _question_items(paper: Path):
     if not paper.is_file():
         return []
     try:
         parsed = read(paper)
+        title = formats.section_title(formats.load(parsed.header.get("paper")), "questions")
     except Exception:
         return []
-    found = []
-    for section in parsed.sections.values():
-        for item in section.items:
-            if item.id.startswith("Q-") and not item.fields.get("Answer"):
-                found.append(item.id)
-    return found
+    section = parsed.sections.get(title.lower())
+    return list(section.items) if section else []
+
+
+def unanswered(paper: Path) -> list[str]:
+    return [item.id for item in _question_items(paper) if not item.fields.get("Answer")]
 
 
 def answered_ids(paper: Path) -> list[str]:
-    if not paper.is_file():
-        return []
-    try:
-        parsed = read(paper)
-    except Exception:
-        return []
-    found = []
-    for section in parsed.sections.values():
-        for item in section.items:
-            if item.id.startswith("Q-") and item.fields.get("Answer"):
-                found.append(item.id)
-    return found
+    return [item.id for item in _question_items(paper) if item.fields.get("Answer")]
 
 
 def prd_status(out: Path) -> str | None:

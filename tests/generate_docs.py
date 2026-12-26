@@ -59,7 +59,27 @@ def formats_text() -> str:
         "",
         "Generated from `formats/`. Do not edit by hand.",
         "",
+        "## Ids",
+        "",
+        "| Prefix | Kind | Lives in |",
+        "| --- | --- | --- |",
     ]
+    lives = {}
+    kinds = {}
+    for name in formats.names():
+        fmt = formats.load(name)
+        for section in fmt.get("section") or []:
+            pattern = section.get("item_id")
+            if not pattern:
+                continue
+            prefix = pattern.split("-", 1)[0]
+            kinds[prefix] = section["title"]
+            lives.setdefault(prefix, [])
+            if fmt["paper"] not in lives[prefix]:
+                lives[prefix].append(fmt["paper"])
+    for prefix in sorted(kinds):
+        lines.append(f"| {prefix} | {kinds[prefix]} | {', '.join(lives[prefix])} |")
+    lines.append("")
     for name in formats.names():
         fmt = formats.load(name)
         lines += [

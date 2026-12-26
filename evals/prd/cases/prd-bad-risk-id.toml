@@ -4,5 +4,5 @@ target = "prd.md"
 fault = "A risk id does not match the pattern."
 
 [[edit]]
-old = '''### K-01 Members confirm arrival'''
+old = '''### RSK-01 Members confirm arrival'''
 new = '''### X-01 Members confirm arrival'''

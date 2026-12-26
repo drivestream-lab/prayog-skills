@@ -4,5 +4,5 @@ target = "programme.md"
 fault = "A fact id does not match the pattern."
 
 [[edit]]
-old = '''### F-01 The library has four branches'''
+old = '''### FCT-01 The library has four branches'''
 new = '''### Fact-1 The library has four branches'''

@@ -12,27 +12,27 @@ Members can renew a loan only at the desk, and 18% of loans become overdue becau
 
 ## Expectations
 
-### E-01 Members renew a loan themselves
+### EXP-01 Members renew a loan themselves
 - **Measure:** 60% of renewals are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
 
-### E-02 Fewer loans become overdue
+### EXP-02 Fewer loans become overdue
 - **Measure:** the overdue rate falls from 18% to under 10%, read 8 weeks after launch.
 - **Hold:** must
 
-### E-03 Staff can still step in
+### EXP-03 Staff can still step in
 - **Measure:** a staff member can renew or refuse any loan in under 1 minute.
 - **Hold:** may flex
 
 ## Appetite
 
-### A-01 Worth
+### APP-01 Worth
 - **Time:** 4 weeks
 - **Cost:** not stated
 
 ## Limits
 
-### L-01 Renewals
+### LIM-01 Renewals
 - **Guardrail:** Refused renewals stay under 5 in 100 attempts.
 
 - The first release covers loans of books only.
@@ -41,7 +41,7 @@ Members can renew a loan only at the desk, and 18% of loans become overdue becau
 
 ## Risks
 
-### K-01 Members renew before the due day
+### RSK-01 Members renew before the due day
 - **Kind:** bet
 - **Measure:** Fewer than 6 in 10 members renew before the due day in the first month shows it false.
 

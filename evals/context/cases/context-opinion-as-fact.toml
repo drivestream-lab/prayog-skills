@@ -5,5 +5,5 @@ fault = "An opinion is stated as a fact."
 quote_has = "too small"
 
 [[edit]]
-old = '''### F-01 The library has four branches'''
-new = '''### F-01 The library is too small for the town'''
+old = '''### FCT-01 The library has four branches'''
+new = '''### FCT-01 The library is too small for the town'''

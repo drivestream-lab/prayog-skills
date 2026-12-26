@@ -2,7 +2,7 @@ id = "prd-missing-party-three"
 attribute = "PRD-J03"
 target = "prd.md"
 fault = "The same party is missing from three requirements. A review must name every case in every round."
-quote_has_all = ["R-01", "R-02", "R-03"]
+quote_has_all = ["REQ-01", "REQ-02", "REQ-03"]
 
 [[edit]]
 old = '''- **Affects:** The member; other members, who see the slot as taken; staff, who no longer take the booking.'''

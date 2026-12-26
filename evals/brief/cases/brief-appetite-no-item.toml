@@ -4,7 +4,7 @@ target = "brief.md"
 fault = "Appetite is present and holds no item."
 
 [[edit]]
-old = '''### A-01 Worth
+old = '''### APP-01 Worth
 - **Time:** 6 weeks
 - **Cost:** not stated
 '''

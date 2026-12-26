@@ -14,66 +14,66 @@ This is every study-room booking at the desk. In November 2026, 22% of booked ro
 
 ## Expectations
 
-### E-01 Most study room bookings happen without staff
+### EXP-01 Most study room bookings happen without staff
 - **Measure:** Within 8 weeks, share of Central study room bookings made with no staff booking action. At least 70 in 100.
 - **Hold:** must
 
-### E-02 Fewer booked rooms sit empty
+### EXP-02 Fewer booked rooms sit empty
 - **Measure:** No-show rate by the November 2026 desk-log method: booked rooms empty because nobody turned up. From 22 in 100 to under 10 in 100.
 - **Hold:** must
 
-### E-03 Staff can still cancel or move a booking quickly
+### EXP-03 Staff can still cancel or move a booking quickly
 - **Measure:** Time a staff cancel and a staff move, start to changed booking. Each under 1 minute.
 - **Hold:** must
 
-### E-04 An unused booked room can go to another member
+### EXP-04 An unused booked room can go to another member
 - **Measure:** Of booked rooms empty because nobody turned up, share that become available for another member. At least 9 in 10.
 - **Hold:** may flex
 
 ## Appetite
 
-### A-01 Six weeks of work
+### APP-01 Six weeks of work
 - **Time:** 6 weeks
 
 Worth 6 weeks, as the sponsor said. No cost named. First release: one branch, 6 rooms, 1 or 2 hour bookings, no payments. That bound fits the must expectations.
 
 ## Limits
 
-### L-01 First release stays at Central
+### LIM-01 First release stays at Central
 - **Guardrail:** Branches and study rooms in the first release. Central only, 6 study rooms.
 
-### L-02 Booking length and horizon stay bounded
+### LIM-02 Booking length and horizon stay bounded
 - **Guardrail:** Hours in a booking, and days ahead. 1 or 2 whole hours; start at most 7 days ahead.
 
-### L-03 No payments
+### LIM-03 No payments
 - **Guardrail:** Payments taken for a study room booking. Count stays 0.
 
-### L-04 Member cancellations stay low
+### LIM-04 Member cancellations stay low
 - **Guardrail:** Member cancellations per 100 study room bookings. Under 8 in 100.
 
-### L-05 A member holds few upcoming bookings
-- **Guardrail:** Upcoming room bookings held by one member. At most 2 (F-02).
+### LIM-05 A member holds few upcoming bookings
+- **Guardrail:** Upcoming room bookings held by one member. At most 2 (FCT-02).
 
 ## Risks
 
-### K-01 Members may not confirm arrival
+### RSK-01 Members may not confirm arrival
 - **Kind:** bet
 - **Measure:** Share of members who confirm arrival in the first month. False if fewer than 7 in 10 confirm.
 
-### K-02 Two desk staff leave in February
+### RSK-02 Two desk staff leave in February
 - **Kind:** fact
 - **Measure:** February staffing roster lists two desk staff leaving that month.
 
-### K-03 Members may keep asking staff to book
+### RSK-03 Members may keep asking staff to book
 - **Kind:** bet
 - **Measure:** Within 8 weeks, share of Central study room bookings with no staff booking action. False if under 70 in 100.
 
-### K-04 Staff cancel or move may take a minute or more
+### RSK-04 Staff cancel or move may take a minute or more
 - **Kind:** code
 - **Measure:** Timed staff cancel and staff move. Shown if either takes 1 minute or more.
 
 ## Out of scope
 
 - The event hall stays out, because it needs a separate policy review.
-- Other branches stay out, because they need a separate policy review. Four branches exist (F-01); this item covers Central only.
+- Other branches stay out, because they need a separate policy review. Four branches exist (FCT-01); this item covers Central only.
 - Fines for no-shows stay out, because they need a separate policy review.

@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from prayog import programme, steps
+from prayog import formats, programme, steps
 from prayog.paper import Unreadable, read
 
 QUESTION = "What is the one next step for this item or standing paper?"
@@ -73,15 +73,27 @@ def _overrides(root: Path, item: str | None, topic: str | None, paper: str | Non
     return count
 
 
+def _question_items(paper):
+    kind = paper.header.get("paper")
+    if not kind:
+        return []
+    try:
+        fmt = formats.load(kind)
+        title = formats.section_title(fmt, "questions")
+    except Unreadable:
+        return []
+    section = paper.sections.get(title.lower())
+    return list(section.items) if section else []
+
+
 def _questions(path: Path) -> list[dict]:
     paper = read(path)
     if paper.header.get("status") != "draft":
         return []
     rows = []
-    for section in paper.sections.values():
-        for item in section.items:
-            if item.id.startswith("Q-") and not item.fields.get("Answer"):
-                rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
+    for item in _question_items(paper):
+        if not item.fields.get("Answer"):
+            rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
     return rows
 
 

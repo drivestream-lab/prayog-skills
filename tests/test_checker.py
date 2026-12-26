@@ -73,7 +73,7 @@ class PlantedFaults(unittest.TestCase):
     def test_all_findings_are_reported_not_only_the_first(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/prd/cases/prd-no-author.toml", Path(tmp) / "w")
-            text = target.read_text().replace("- **Expectation:** E-03", "- **Expectation:** E-09")
+            text = target.read_text().replace("- **Expectation:** EXP-03", "- **Expectation:** EXP-09")
             target.write_text(text)
             codes = {f.code for f in checker.check(target)}
             self.assertEqual(codes, {"PRD-G01", "PRD-M05", "PRD-M06"})
@@ -353,7 +353,7 @@ class ReviewFindings(unittest.TestCase):
             path = self.planted_brief(tmp)
             text = path.read_text()
             path.write_text(text.replace(
-                "### A-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not stated\n",
+                "### APP-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not stated\n",
                 "To be agreed.\n",
             ))
             self.assertIn("BRF-M17", self.codes(path))
@@ -362,7 +362,7 @@ class ReviewFindings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_brief(tmp)
             text = path.read_text()
-            start = text.index("### E-01")
+            start = text.index("### EXP-01")
             end = text.index("## Appetite")
             path.write_text(text[:start] + "- To be written.\n\n" + text[end:])
             self.assertIn("BRF-M04", self.codes(path))
@@ -372,7 +372,7 @@ class ReviewFindings(unittest.TestCase):
             path = self.planted_brief(tmp)
             text = path.read_text()
             path.write_text(text.replace(
-                "### K-01 Members confirm arrival\n- **Kind:** bet\n- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.\n",
+                "### RSK-01 Members confirm arrival\n- **Kind:** bet\n- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.\n",
                 "- None known.\n",
             ))
             self.assertIn("BRF-M16", self.codes(path))
@@ -381,12 +381,12 @@ class ReviewFindings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_prd(tmp)
             text = path.read_text()
-            start = text.index("### R-01")
+            start = text.index("### REQ-01")
             end = text.index("## Risks")
             path.write_text(
                 text[:start] + "TBD\n\n" + text[end:].replace(
                     "- Payments.\n",
-                    "- Payments.\n- E-01, E-02 and E-03.\n",
+                    "- Payments.\n- EXP-01, EXP-02 and EXP-03.\n",
                 )
             )
             self.assertIn("PRD-M19", self.codes(path))
@@ -395,7 +395,7 @@ class ReviewFindings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_prd(tmp)
             text = path.read_text().replace('status = "in-review"', 'status = "approved"')
-            start = text.index("### Q-01")
+            start = text.index("### OPQ-01")
             path.write_text(text[:start] + "Should a member who misses bookings lose self-booking?\n")
             self.assertIn("PRD-M20", self.codes(path))
 
@@ -405,10 +405,10 @@ class ReviewFindings(unittest.TestCase):
             text = path.read_text()
             first = (
                 "## Requirements\n\n"
-                "### R-9 Broken\n"
+                "### REQ-9 Broken\n"
                 "- **Can:** Book a room.\n"
                 "- **Example:** 1 booking.\n"
-                "- **Expectation:** E-01\n"
+                "- **Expectation:** EXP-01\n"
                 "- **Affects:** The member.\n\n"
             )
             path.write_text(text.replace("## Requirements\n", first, 1))
@@ -491,7 +491,7 @@ class ReviewFindings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_prd(tmp)
             text = path.read_text()
-            path.write_text(text.replace("### R-02 See and cancel own bookings", "### R-01 See and cancel own bookings", 1))
+            path.write_text(text.replace("### REQ-02 See and cancel own bookings", "### REQ-01 See and cancel own bookings", 1))
             self.assertIn("PRD-M02", self.codes(path))
 
     def test_more_than_four_options_is_a_finding(self):
@@ -557,8 +557,8 @@ class ReviewFindings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_prd(tmp)
             text = path.read_text()
-            text = text.replace("- **Expectation:** E-03\n", "- **Expectation:** E-01\n", 1)
-            text = text.replace("- Payments.\n", "- Payments.\n- E-030 is a later idea.\n", 1)
+            text = text.replace("- **Expectation:** EXP-03\n", "- **Expectation:** EXP-01\n", 1)
+            text = text.replace("- Payments.\n", "- Payments.\n- EXP-030 is a later idea.\n", 1)
             path.write_text(text)
             self.assertIn("PRD-M06", self.codes(path))
 

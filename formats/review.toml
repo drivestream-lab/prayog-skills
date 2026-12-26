@@ -14,7 +14,7 @@ blocks = true
 [[section]]
 key = "findings"
 title = "Findings"
-item_id = "F-\\d{2}"
+item_id = "FND-\\d{2,}"
 fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule"]
 
 [[attribute]]
@@ -45,7 +45,7 @@ id = "REV-M01"
 kind = "mechanical"
 rule = "item-id"
 section = "findings"
-statement = "Each finding has its own id, F-01, F-02 and so on."
+statement = "Each finding has its own id, FND-01, FND-02 and so on."
 
 [[attribute]]
 id = "REV-M02"

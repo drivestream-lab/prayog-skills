@@ -4,10 +4,10 @@ target = "prd.md"
 fault = "A requirement names an expectation that is not in the brief."
 
 [[edit]]
-old = "- **Expectation:** E-03"
-new = "- **Expectation:** E-09"
+old = "- **Expectation:** EXP-03"
+new = "- **Expectation:** EXP-09"
 
 [[edit]]
 old = "- Payments."
 new = '''- Payments.
-- E-03 is named here so coverage still holds.'''
+- EXP-03 is named here so coverage still holds.'''

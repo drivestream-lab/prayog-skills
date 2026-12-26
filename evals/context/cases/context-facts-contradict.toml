@@ -5,9 +5,9 @@ fault = "Two facts contradict each other."
 quote_has = "three branches"
 
 [[edit]]
-old = '''### F-02 A member may hold at most 2 upcoming room bookings
+old = '''### FCT-02 A member may hold at most 2 upcoming room bookings
 - **Source:** Library policy, 2026
 - **Date:** 2026-11-01'''
-new = '''### F-02 The library has three branches
+new = '''### FCT-02 The library has three branches
 - **Source:** Desk notice, 2026
 - **Date:** 2026-11-01'''

@@ -12,47 +12,47 @@ A library member who needs a study room must get that room held for a chosen tim
 
 ## Expectations
 
-### E-01 Members book study rooms without staff
+### EXP-01 Members book study rooms without staff
 - **Hold:** must
 - **Measure:** Within 8 weeks of the first release, at least 70 in 100 study room bookings at the Central branch are made by a member without staff. Count bookings made without staff and all study room bookings at that branch in those 8 weeks.
 
-### E-02 Booked rooms are used
+### EXP-02 Booked rooms are used
 - **Hold:** must
 - **Measure:** Within 8 weeks of the first release, fewer than 10 in 100 booked study rooms at the Central branch sit empty because nobody turned up. Count booked rooms that sat empty for no-show and all booked study rooms at that branch in those 8 weeks. The desk log of November 2026 recorded 22 in 100.
 
-### E-03 Staff can cancel or move a booking
+### EXP-03 Staff can cancel or move a booking
 - **Hold:** must
 - **Measure:** A staff member can cancel or move a study room booking in under 1 minute. Time the staff action from start to finish.
 
 ## Appetite
 
-### A-01 Time the sponsor says this is worth
+### APP-01 Time the sponsor says this is worth
 - **Time:** 6 weeks
 - **Cost:** none named
 
 ## Limits
 
-### L-01 Member cancellations
+### LIM-01 Member cancellations
 - **Guardrail:** Member cancellations stay under 8 in 100 study room bookings. Count member cancellations and study room bookings; the rate must not pass 8 in 100.
 
-### L-02 Length of a booking
+### LIM-02 Length of a booking
 - **Guardrail:** A study room booking is 1 hour or 2 hours, in whole hours. Count the hours of each booking; a booking must not be shorter than 1 hour or longer than 2 hours.
 
-### L-03 How far ahead a room may be booked
+### LIM-03 How far ahead a room may be booked
 - **Guardrail:** A study room may be booked at most 7 days ahead. Count the days from the booking to the start of the slot; that count must not pass 7.
 
-### L-04 No payments
+### LIM-04 No payments
 - **Guardrail:** A study room booking takes no payment. Count payments taken for study room bookings; that count must stay 0.
 
-### L-05 Upcoming bookings a member may hold
+### LIM-05 Upcoming bookings a member may hold
 - **Guardrail:** A member may hold at most 2 upcoming study room bookings. Count upcoming bookings held by each member; that count must not pass 2. Source: Library policy, 2026.
 
-### L-06 First release stays at Central
+### LIM-06 First release stays at Central
 - **Guardrail:** The first release covers only the 6 study rooms at the Central branch. Count study rooms outside those 6 that the first release books; that count must stay 0.
 
 ## Risks
 
-### K-01 Members confirm arrival
+### RSK-01 Members confirm arrival
 - **Kind:** bet
 - **What is uncertain:** It is still a bet whether members will confirm arrival.
 - **Measure:** If fewer than 7 in 10 members confirm arrival in the first month, this bet is false.

@@ -14,13 +14,13 @@ blocks = false
 [[section]]
 key = "facts"
 title = "Facts"
-item_id = "F-\\d{2}"
+item_id = "FCT-\\d{2,}"
 fields = ["Source", "Date"]
 
 [[section]]
 key = "choices"
 title = "Standing choices"
-item_id = "C-\\d{2}"
+item_id = "CHC-\\d{2,}"
 fields = ["Decided by", "Date"]
 
 [[attribute]]
@@ -50,7 +50,7 @@ id = "CTX-M02"
 kind = "mechanical"
 rule = "item-id"
 section = "facts"
-statement = "Each fact has its own id, F-01, F-02 and so on."
+statement = "Each fact has its own id, FCT-01, FCT-02 and so on."
 
 [[attribute]]
 id = "CTX-M03"
@@ -80,7 +80,7 @@ id = "CTX-M06"
 kind = "mechanical"
 rule = "item-id"
 section = "choices"
-statement = "Each standing choice has its own id, C-01, C-02 and so on."
+statement = "Each standing choice has its own id, CHC-01, CHC-02 and so on."
 
 [[attribute]]
 id = "CTX-M07"

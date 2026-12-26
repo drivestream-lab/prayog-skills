@@ -1,7 +1,7 @@
 """Read a paper: a TOML header between +++ lines, then Markdown with fixed shapes.
 
     ## Section title
-    ### R-01 Item title
+    ### REQ-01 Item title
     - **Field:** value
     - a plain bullet
 

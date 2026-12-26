@@ -50,7 +50,7 @@ class ChainAnswers(unittest.TestCase):
         paper = folder / "prd.md"
         paper.write_text(
             "## Open questions\n\n"
-            "### Q-01 When to confirm arrival\n"
+            "### OPQ-01 When to confirm arrival\n"
             "- **Owner:** Head of library services\n"
             "- **Options:** (a) 10 minutes (b) 15 minutes\n"
             "- **Recommendation:** (b) 15 minutes after the booking starts.\n",
@@ -73,7 +73,7 @@ class ChainAnswers(unittest.TestCase):
         kept = "- **Answer:** (b). Answered by the Head of library services on 2026-12-25."
         paper.write_text(
             "## Open questions\n\n"
-            "### Q-01 When to confirm arrival\n"
+            "### OPQ-01 When to confirm arrival\n"
             "- **Owner:** Head of library services\n"
             "- **Options:** (a) 10 minutes (b) 15 minutes\n"
             "- **Recommendation:** (b) 15 minutes after the booking starts.\n"

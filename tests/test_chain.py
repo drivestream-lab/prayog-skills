@@ -133,7 +133,7 @@ class ChainRunner(unittest.TestCase):
                 "\n"
                 "## Open questions\n"
                 "\n"
-                "### Q-01 When to confirm arrival\n"
+                "### OPQ-01 When to confirm arrival\n"
                 "- **Owner:** Head of library services\n"
                 "- **Options:** (a) 10 minutes (b) 15 minutes\n"
                 "- **Recommendation:** (b) 15 minutes after the booking starts.\n"
@@ -150,7 +150,7 @@ class ChainRunner(unittest.TestCase):
                 "\n"
                 "## Open questions\n"
                 "\n"
-                "### Q-01 When to confirm arrival\n"
+                "### OPQ-01 When to confirm arrival\n"
                 "- **Owner:** Head of library services\n"
                 "- **Options:** (a) 10 minutes (b) 15 minutes\n"
                 "- **Recommendation:** (b) 15 minutes after the booking starts.\n"
@@ -172,7 +172,7 @@ class ChainRunner(unittest.TestCase):
         )
         data = json.loads(proc.stdout)
         self.assertFalse(data.get("ok"), data)
-        self.assertIn("Q-01", data.get("reason", ""), data)
+        self.assertIn("OPQ-01", data.get("reason", ""), data)
         self.assertNotEqual(data.get("reason"), "too many steps", data)
         self.assertIn("prd_status", data)
         ended = data.get("ended")

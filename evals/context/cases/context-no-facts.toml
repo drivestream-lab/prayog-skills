@@ -6,15 +6,15 @@ fault = "There is no Facts section."
 [[edit]]
 old = '''## Facts
 
-### F-01 The library has four branches
+### FCT-01 The library has four branches
 - **Source:** Library handbook, 2026
 - **Date:** 2026-11-01
 
-### F-02 A member may hold at most 2 upcoming room bookings
+### FCT-02 A member may hold at most 2 upcoming room bookings
 - **Source:** Library policy, 2026
 - **Date:** 2026-11-01
 
-### F-03 Central is open to members Monday to Saturday, 09:00 to 18:00
+### FCT-03 Central is open to members Monday to Saturday, 09:00 to 18:00
 - **Source:** Head of library services, 2026
 - **Date:** 2026-11-01
 

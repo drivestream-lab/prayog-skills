@@ -5,11 +5,11 @@ fault = "The appetite is two weeks, and the must expectations need a new booking
 quote_has = "2 weeks"
 
 [[edit]]
-old = '''### E-01 Members book a study room themselves
+old = '''### EXP-01 Members book a study room themselves
 - **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
 '''
-new = '''### E-01 Members book a study room themselves, on a new booking service for the Central branch
+new = '''### EXP-01 Members book a study room themselves, on a new booking service for the Central branch
 - **Measure:** 70% of study room bookings at Central are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
 '''
