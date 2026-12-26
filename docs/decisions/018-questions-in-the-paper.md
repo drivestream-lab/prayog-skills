@@ -20,3 +20,7 @@ In the peela walks on rc.9.2, answers given in chat were lost between runs and a
 ## Added 25 December 2026
 
 An answer is the owner's decision and counts as confirmed. Only the owner gives it, and a writing skill never writes, changes or removes one. In 2 of 3 chain runs of phase 1 the reviewer called the sponsor's answer "an answer nobody confirmed", and the writer then deleted it and asked again 7 times. That is the loop of the rc.9.2 walks coming back through a different door.
+
+## Changed 26 December 2026
+
+A skill never decides, changes or removes an answer, but a writing skill records the reply of an owner who is in the session, and an answering skill may answer provisionally from the context. See decision 053.

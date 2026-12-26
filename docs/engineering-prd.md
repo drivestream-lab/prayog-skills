@@ -27,7 +27,7 @@ The comparison baseline is walk 2 of INIT-PEL-002 on rc.9.2: 5 readiness rounds,
 
 ### In scope
 
-- 14 skills, packaged to the Agent Skills standard.
+- 15 skills, packaged to the Agent Skills standard.
 - A format file for every paper that people or agents write: brief, PRD, impact, design, contract, spec, release, close, review, challenge and context file. The records that the command writes (item record, run record, wave record, mount record) are JSON with a fixed shape in section 6 and have no format file.
 - One `prayog` command with eight focused actions (section 7), and a mounting process any installer can use (section 8).
 - The flow from brief to release, shown on one GitHub board per programme.
@@ -149,7 +149,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | SK-05 | A writing skill runs `prayog check` on its paper before handing over | A PRD handed to review never has a command finding | 1 |
 | SK-06 | A reviewing skill reads only the paper, the papers its header names, the context and the checklist | `next` names exactly these as the inputs of a review, the run record stores that list, and the test run hands a review a folder holding nothing else | 1 |
 | SK-07 | review-paper catches planted judgement faults | On the judgement cases, at least 9 in 10 are caught across 5 runs each, and the clean case passes 5 of 5 | 1 |
-| SK-08 | The 14 skills exist: shape-item, write-requirements, map-impact, write-design, write-contract, write-spec, build-task, write-release, close-item, challenge-paper, review-paper, review-change, verify-wave, unblock-item | Each has planted cases, and each is used at least once in the peela run | 1 to 5 |
+| SK-08 | The 15 skills exist: shape-item, write-requirements, answer-questions, map-impact, write-design, write-contract, write-spec, build-task, write-release, close-item, challenge-paper, review-paper, review-change, verify-wave, unblock-item | Each has planted cases, and each is used at least once in the peela run | 1 to 5 |
 
 ### Flow and board
 
@@ -323,19 +323,39 @@ A PRD has no Assumptions section. What is not yet known is a risk, with one of t
 
 A risk the PRD carries over from the brief keeps the brief's id, and a new risk takes the next free number. An approved paper keeps the ids it was written with, so a later format with new prefixes applies to new papers only. The ids of this document's own requirements, assumptions and questions (`PF-10`, `A-03`, `Q-08`) are not paper ids and do not change.
 
-A question to a person is an item of the paper’s Open questions section. Its answer is written into the same item, so the record is the same however the question reached the person.
+A question to its owner is an item of the paper’s Open questions section. Its answer is written into the same item, so the record is the same whether a person or an agent holds the owner's role, and however the question reached them.
 
 ```markdown
 ## Open questions
 
 ### OPQ-01 Release an unused room
-- **Owner:** Sponsor
+- **Owner:** sponsor
 - **Options:** (a) after 15 minutes; (b) after 30 minutes; (c) never.
+- **Weighing:**
+  (a) Gives: most unused rooms come back within the hour. Costs: someone 16 minutes late loses the room. Example: booked for 10:00, free again at 10:15.
+  (b) Gives: almost nobody loses a room they meant to use. Costs: half of each unused hour is still lost. Example: free again at 10:30.
+  (c) Gives: nothing changes for anyone. Costs: one room in five stays empty, against EXP-01.
 - **Recommendation:** (a), because one room in five is booked and never used.
-- **Answer:** (a). Answered by the sponsor on 2026-12-24.
+- **Answer:** (a).
+- **Source:** CHC-03 "A booked room that is not used goes back to everyone quickly."
+- **Decided by:** sponsor, by an agent, 2026-12-24
+- **Status:** provisional
 ```
 
-`Owner`, `Options` and `Recommendation` are required by the format. Options are lettered, `(a)`, `(b)`, and there are two to four. `Answer` is absent until the question is answered. An answer is its owner's decision and counts as confirmed from the moment it is written: no reviewer treats it as unconfirmed. Only the owner gives it. A writing skill never writes, changes or removes an answer; it writes the paper from it. A reviewer who thinks an answer is wrong raises a finding for the owner, and the answer stays. A paper whose status is `approved` must have an answer on every question, and `check` enforces that with the `field-when` rule.
+`Owner`, `Options`, `Weighing` and `Recommendation` are required by the format. `Owner` is a role of `prayog.toml`, never a person's name, so that `next` can tell who answers. Options are lettered, `(a)`, `(b)`, and there are two to four.
+
+**A question that can be decided.** `Weighing` says for each option what it gives, what it costs, measured against the targets and limits of the brief, and one example of what a user would see. A person cannot choose well from bare options, and an agent in the owner's role cannot match bare options to anything on record. Writing it also removes weak questions: when every option costs the same, it is a proposed rule and not a question, and an option that breaks a limit is not an option. The command checks that the field is there. The reviewer judges whether each option has its gain, its cost and its example.
+
+**An answer shows where it came from.** `Answer` is absent until the question is answered, and it comes with three more fields. `Source` is the fact or standing choice that settles it, by id with the words quoted, or `owner` when the owner decided in person. `Decided by` is the role, who held it, and the date. `Status` is `provisional` or `confirmed`. Who approved is not a field: it is the approving review of the paper's PR, as everywhere else. Keeping the three apart matters because an agent that finds a policy and applies it has supplied information, and has not become the person accountable for the choice.
+
+**Who may write an answer.** No skill ever decides an answer, and none changes or removes one that is there.
+
+- The owner in person. When a person holds the owner's role and is in the session, the writing skill puts the questions of the paper to them one by one, each with its weighing and recommendation, and writes down the reply as given: `Source: owner`, `Status: confirmed`. Recording what the owner said is not deciding for them. When nobody is there, the skill leaves the questions in the paper and stops, and asks them when it is next run with the person present.
+- The answering skill, when the roles table lets an agent hold the owner's role. It answers only from the facts and standing choices of the context, quotes the one it used, and writes `Status: provisional`. It leaves a question open for a person when the record is silent, when two entries disagree, or when the question changes a target or limit of the brief, costs money, or shows one person's data to another, whatever the record seems to say.
+
+A provisional answer stands for the work that follows, and the owner confirms or overturns it in one place: the writing skill shows the provisional answers together, and the person's word sets each to `confirmed` or replaces it. A paper whose status is `approved` must have an answer on every question and none of them provisional, and `check` enforces both with the `field-when` rule. Whether standing rules may ever let an agent confirm is question Q-17, for scratch.6. A reviewer who thinks an answer is wrong raises a finding for the owner, and the answer stays.
+
+All questions of a paper are still gathered once, before drafting (CX-04). One by one is only how that one batch is put to a person. An answer the owner says holds from now on is proposed as a standing choice in the context, by PR, so that the next item does not ask it again. The Open questions section is left out of every paper's word count: the limit protects the next lane's reader, and the questions are written for the owner.
 
 **Status.** The header's `status` is written by the writer of the paper, never by a command.
 
@@ -500,6 +520,7 @@ A format also says where its paper sits in the flow. The keys below are a closed
 | `keeps` | Yes | | `record`, `working` or `standing` |
 | `needs` | No | none | The capabilities the step needs. Empty in every format until scratch.2 |
 | `blocks` | No | `false` | For a paper written about another paper: whether an open must-fix finding in it sends that paper back. True for a review, false for a challenge |
+| `answers` | No | none | The skill that answers the paper's open questions when an agent holds their owner's role. Without it the questions wait for a person |
 
 `needs` and `blocks` are named now, before any code, because without them the solution lane would have to teach `next` which skill wants the code graph and that a challenge is not a review, by name. That would break FL-10. Any later lane that seems to need a new key gets it by a change to this table first.
 
@@ -832,8 +853,10 @@ Outcome O-8 is computed from the records alone: questions put to a person and ov
 {"skill": "write-requirements", "role": "product", "paper": "prd",
  "inputs": ["items/INIT-PEL-002/brief.md", "context/"],
  "output": "items/INIT-PEL-002/prd.md",
- "capabilities": [], "waiting_for_answers": false, "stopped": null}
+ "capabilities": [], "waiting_for_answers": false, "answers": null, "stopped": null}
 ```
+
+When the paper waits for answers, `answers` says who gives them: `{"skill": "answer-questions", "role": "sponsor", "holder": "agent"}`. The skill's name comes from the key `answers` of the paper's format, the tenth flow key, and the role from the questions' `Owner`. `holder` is `agent` when the roles table lists `agent` for that role and no run of the answering skill is yet recorded for this paper. Otherwise it is `person`, and `next` lists the questions still open or provisional. So an agent answers first what the record settles, and a person sees only the rest.
 
 `skill` is null when there is nothing to do. `stopped` names the limit that stopped the item, such as `review_rounds`. The inputs are computed from the format keys alone. For a writer: the `after` papers, and the context folder. When the writer's own paper already exists, the inputs also hold that paper and its review, so a send-back is fixed from the findings and not rewritten from nothing. The writer sets `Status` to `fixed` on each finding it dealt with, and the reviewer's next round confirms it or sets it back to `open`. For a paper written about another, such as a review: that paper, the papers its header names, and the context folder. The checklist is not an input file: the skill asks `checklist` for it. An argument that contains `/` names a standing paper by its path, and anything else is an item id. Whether the file exists does not decide it.
 
