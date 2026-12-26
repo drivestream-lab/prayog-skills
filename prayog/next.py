@@ -97,7 +97,49 @@ def _questions(path: Path) -> list[dict]:
     return rows
 
 
-def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None, questions=None) -> dict:
+def _answering_recorded(root: Path, item: str | None, paper: str | None, skill: str) -> bool:
+    runs = root / "runs"
+    if not runs.is_dir() or not skill:
+        return False
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if data.get("skill") == skill and data.get("item") == item and data.get("paper") == paper:
+            return True
+    return False
+
+
+def _listed_questions(path: Path) -> list[dict]:
+    paper = read(path)
+    rows = []
+    for item in _question_items(paper):
+        status = item.fields.get("Status", "")
+        if not item.fields.get("Answer") or status == "provisional":
+            rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
+    return rows
+
+
+def _answers_for(root: Path, path: Path, fmt: dict, prog: dict) -> dict | None:
+    skill = fmt.get("answers")
+    if not skill or not path.is_file():
+        return None
+    rows = _listed_questions(path)
+    if not rows:
+        return None
+    role = rows[0]["owner"]
+    holders = prog.get("roles", {}).get(role, [])
+    paper = read(path)
+    item = paper.header.get("id")
+    kind = paper.header.get("paper")
+    holder = "person"
+    if isinstance(holders, list) and "agent" in holders and not _answering_recorded(root, item, kind, skill):
+        holder = "agent"
+    return {"skill": skill, "role": role, "holder": holder}
+
+
+def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None, questions=None, answers=None) -> dict:
     return {
         "skill": skill,
         "role": role,
@@ -106,6 +148,7 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "output": output,
         "capabilities": list(capabilities or []),
         "waiting_for_answers": waiting,
+        "answers": answers,
         "stopped": stopped,
         "questions": list(questions or []),
         "override": (
@@ -214,6 +257,9 @@ def decide(root: Path, arg: str) -> dict:
             answer = _offer_writer(fmt, root, item, all_fmts)
             answer["waiting_for_answers"] = bool(questions)
             answer["questions"] = questions
+            answer["answers"] = _answers_for(root, path, fmt, prog)
+            if answer["answers"] and answer["answers"]["holder"] == "person":
+                answer["questions"] = _listed_questions(path)
             return answer
         if status == "in-review" and about:
             written = _about_path(path, about)
@@ -264,10 +310,14 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("override"):
             print(f"override: {answer['override']}")
         return 0
-    if answer["waiting_for_answers"]:
-        print("waiting for answers")
+    answers = answer.get("answers")
+    if answer["waiting_for_answers"] or (answers and answers.get("holder") == "person"):
+        if answer["waiting_for_answers"]:
+            print("waiting for answers")
         if answer.get("paper"):
             print(f"paper: {answer['paper']}")
+        if answers:
+            print(f"answers: {answers['skill']} ({answers['role']}) holder: {answers['holder']}")
         for row in answer.get("questions") or []:
             print(f"{row['id']} owner: {row['owner']}")
         return 0

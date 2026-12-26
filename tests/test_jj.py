@@ -234,7 +234,7 @@ class SampleAndCases(unittest.TestCase):
 
     def test_each_planted_case_still_gives_exactly_its_own_finding(self):
         for path in sorted((ROOT / "evals").glob("**/cases/*.toml")):
-            if "held" in path.parts or "shape" in path.parts:
+            if "held" in path.parts or "shape" in path.parts or "answer" in path.parts:
                 continue
             case = plant.load(path)
             with self.subTest(case=case["id"]), tempfile.TemporaryDirectory() as tmp:

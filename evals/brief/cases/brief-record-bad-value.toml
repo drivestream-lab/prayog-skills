@@ -1,0 +1,26 @@
+id = "brief-record-bad-value"
+attribute = "BRF-M33"
+target = "brief.md"
+fault = "Record has a value the format does not allow."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 Raise the appetite
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
+- **Weighing:**
+  (a) Gives: the must expectations can be built. Costs: two more weeks. Example: launch in week 8.
+  (b) Gives: the 6-week appetite holds. Costs: a must is flexed. Example: one must ships later.
+- **Recommendation:** (a) The must expectations need more than 6 weeks.
+- **Record:** maybe later
+'''

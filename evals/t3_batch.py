@@ -27,8 +27,11 @@ USAGE = re.compile(r"Additional usage is off|not logged in|please sign in", re.I
 
 
 def output_of(folder: Path, skill: str) -> Path | None:
-    if skill == "shape-item":
+    if skill in ("shape-item", "answer-questions"):
         found = list(folder.rglob("brief.md"))
+        if found:
+            return found[0]
+        found = list(folder.rglob("prd.md"))
         return found[0] if found else None
     found = list(folder.rglob("*-review.md"))
     return found[0] if found else None
@@ -146,10 +149,12 @@ def main() -> None:
         raise SystemExit(2 if stop else 0)
     if skill == "shape-item":
         row["score"] = score_shape(case, paper)
+    elif skill == "answer-questions":
+        row["score"] = "not-judged"
     else:
         row["score"] = score_review(case, paper)
     row["check"] = mounted_check(out, paper)
-    if row["check"]["exit"] != 0 and row["score"] in ("caught", "clean-pass"):
+    if skill != "answer-questions" and row["check"]["exit"] != 0 and row["score"] in ("caught", "clean-pass"):
         row["score"] = "check-fail"
     keep_mount_only(out)
     print(json.dumps(row))

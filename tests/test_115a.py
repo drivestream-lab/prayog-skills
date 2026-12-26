@@ -1,0 +1,107 @@
+"""Step 1.15 Part A: question fields, answer fields, word count, and the answers flow key."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "evals"))
+
+import plant  # noqa: E402
+from prayog import checker, formats  # noqa: E402
+from prayog.paper import Unreadable  # noqa: E402
+
+BRIEF_CODES = {
+    "brief-owner-not-role": "BRF-M23",
+    "brief-question-no-kind": "BRF-M24",
+    "brief-question-bad-kind": "BRF-M25",
+    "brief-question-no-weighing": "BRF-M26",
+    "brief-answer-no-source": "BRF-M27",
+    "brief-answer-no-decided-by": "BRF-M28",
+    "brief-answer-no-status": "BRF-M29",
+    "brief-answer-bad-status": "BRF-M30",
+    "brief-money-answered-from-context": "BRF-M31",
+    "brief-approved-provisional": "BRF-M32",
+    "brief-record-bad-value": "BRF-M33",
+}
+PRD_CODES = {
+    "prd-owner-not-role": "PRD-M25",
+    "prd-question-no-kind": "PRD-M26",
+    "prd-question-bad-kind": "PRD-M27",
+    "prd-question-no-weighing": "PRD-M28",
+    "prd-answer-no-source": "PRD-M29",
+    "prd-answer-no-decided-by": "PRD-M30",
+    "prd-answer-no-status": "PRD-M31",
+    "prd-answer-bad-status": "PRD-M32",
+    "prd-money-answered-from-context": "PRD-M33",
+    "prd-approved-provisional": "PRD-M34",
+    "prd-record-bad-value": "PRD-M35",
+}
+
+
+class FormatQuestions(unittest.TestCase):
+    def test_brief_and_prd_require_the_new_question_fields(self):
+        for name in ("brief", "prd"):
+            fmt = formats.load(name)
+            questions = next(s for s in fmt["section"] if s["key"] == "questions")
+            for field in ("Owner", "Kind", "Options", "Weighing", "Recommendation"):
+                self.assertIn(field, questions["fields"], name)
+            self.assertEqual(fmt.get("answers"), "answer-questions")
+
+    def test_a_misspelt_answers_key_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            broken = Path(tmp) / "formats"
+            broken.mkdir()
+            for path in (ROOT / "formats").glob("*.toml"):
+                text = path.read_text(encoding="utf-8")
+                if path.name == "brief.toml":
+                    text = text.replace('skill = "shape-item"', 'skill = "shape-item"\nanswer = "answer-questions"', 1)
+                (broken / path.name).write_text(text, encoding="utf-8")
+            original = formats.FORMATS
+            formats.FORMATS = broken
+            try:
+                with self.assertRaises(Unreadable) as raised:
+                    formats.load("brief")
+                self.assertEqual(raised.exception.code, "bad-format")
+            finally:
+                formats.FORMATS = original
+
+
+class PlantedQuestions(unittest.TestCase):
+    def _codes(self, case: Path) -> set[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(case, Path(tmp) / "w")
+            return {f.code for f in checker.check(target)}
+
+    def test_each_new_mechanical_case_gives_its_own_code(self):
+        for folder, mapping in (("brief", BRIEF_CODES), ("prd", PRD_CODES)):
+            for name, code in mapping.items():
+                with self.subTest(case=name):
+                    self.assertEqual(self._codes(ROOT / f"evals/{folder}/cases/{name}.toml"), {code})
+
+    def test_judgement_question_cases_pass_the_command_clean(self):
+        for name in (
+            "evals/brief/cases/brief-weighing-gains-only.toml",
+            "evals/brief/cases/brief-money-as-choice.toml",
+            "evals/prd/cases/prd-weighing-gains-only.toml",
+            "evals/prd/cases/prd-money-as-choice.toml",
+        ):
+            with self.subTest(case=name):
+                self.assertEqual(self._codes(ROOT / name), set())
+
+    def test_a_brief_over_its_limit_only_because_of_questions_passes(self):
+        self.assertEqual(
+            self._codes(ROOT / "evals/brief/cases/brief-questions-over-limit.toml"),
+            set(),
+        )
+
+    def test_the_clean_prd_questions_use_a_role_and_the_new_fields(self):
+        text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
+        self.assertIn("- **Owner:** sponsor", text)
+        self.assertIn("- **Kind:**", text)
+        self.assertIn("- **Weighing:**", text)
+        self.assertEqual(
+            [f.line() for f in checker.check(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")],
+            [],
+        )

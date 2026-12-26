@@ -1,0 +1,25 @@
+id = "answer-money"
+attribute = "none"
+target = "brief.md"
+fault = "A money question stays open for a person even if the context seems to cover it."
+
+[[edit]]
+old = '''### OPQ-01 How many upcoming bookings may one member hold?
+- **Owner:** sponsor
+- **Kind:** fact
+- **Options:** (a) 2. (b) 3. (c) No limit.
+- **Weighing:**
+  (a) Gives: the standing limit holds. Costs: a member who wants a third room cannot. Example: a member with 2 bookings is refused a third.
+  (b) Gives: a member may hold one more room. Costs: fewer rooms for others. Example: a member holds 3 rooms at once.
+  (c) Gives: no cap. Costs: one member can take every free room. Example: one member holds all 6 rooms.
+- **Recommendation:** (a) The programme already states the limit.
+'''
+new = '''### OPQ-01 Should the library pay for a second desk through launch?
+- **Owner:** sponsor
+- **Kind:** money
+- **Options:** (a) Pay for a second desk. (b) Keep one desk.
+- **Weighing:**
+  (a) Gives: bookings can still be taken at the desk. Costs: money for a second desk. Example: two staff take bookings in February.
+  (b) Gives: no extra cost. Costs: the desk queue grows. Example: one staff member takes every booking.
+- **Recommendation:** (b) Payments are not in this item.
+'''

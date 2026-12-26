@@ -46,7 +46,7 @@ Write the intake at `items/<id>/intake.md`. Ask for the item's next step with `.
 
 Run the skill that `next` names. In Cursor, open the mounted repo and ask the agent to use that skill. A review runs in a fresh session: do not review a paper in the session that wrote it. Claude Code was not tried.
 
-When a paper asks a question, the owner writes the Answer on that question in the paper: `- **Answer:**` and the choice, who answered, and the date. A writing skill never writes, changes or removes an Answer.
+When a paper asks a question, the answer is written on that question: the choice, its source, who decided, and whether it is provisional or confirmed. A writing skill never decides an answer. When a person holds the owner's role and is in the session, the writing skill asks one question at a time and records the reply. When an agent holds the role, next names the answering skill.
 
 After a passing review, `next` offers the writer again. The writer adds each suggested rule from a note, then sets the status to `approved`. A paper is approved when its PR has one approving review by someone other than the author, and GitHub merges it. The header status `approved` is the writer's proposal in that PR.
 

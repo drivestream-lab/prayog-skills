@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FORMATS = ROOT / "formats"
 KINDS = ("guarantee", "mechanical", "judgement")
 REQUIRED = ("paper", "version", "path", "max_words", "skill", "role", "home", "per", "keeps", "attribute")
-OPTIONAL = ("after", "starts_from", "needs", "blocks", "section")
+OPTIONAL = ("after", "starts_from", "needs", "blocks", "section", "answers")
 ALLOWED = set(REQUIRED) | set(OPTIONAL)
 HOMES = ("meta", "solution-design", "service", "same")
 PERS = ("item", "repo", "contract", "paper", "programme")
@@ -69,6 +69,8 @@ def load(paper: str) -> dict:
         raise Unreadable("bad-format", f"{path.name}: keeps is not one of {', '.join(KEEPS)}")
     if "starts_from" in fmt and not isinstance(fmt["starts_from"], str):
         raise Unreadable("bad-format", f"{path.name}: starts_from must be a path")
+    if "answers" in fmt and not isinstance(fmt["answers"], str):
+        raise Unreadable("bad-format", f"{path.name}: answers must be a skill name")
     if "after" in fmt and not isinstance(fmt["after"], list):
         raise Unreadable("bad-format", f"{path.name}: after must be a list")
     fmt.setdefault("needs", [])
@@ -137,7 +139,7 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         "min-items": ("section", "min"),
         "max-words": (),
         "field-count": ("section", "field", "min", "max"),
-        "field-when": ("section", "field", "when", "equals"),
+        "field-when": ("section", "field", "when"),
     }[rule]
     for key in needed:
         if key not in attr:
@@ -157,8 +159,12 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
             raise Unreadable("bad-format", f"{path.name}: {ident} field-count needs integer min and max")
     if rule == "min-items" and not isinstance(attr.get("min"), int):
         raise Unreadable("bad-format", f"{path.name}: {ident} min-items needs an integer min")
-    if rule == "field-when" and not isinstance(attr.get("equals"), str):
+    if rule == "field-when" and "equals" in attr and not isinstance(attr.get("equals"), str):
         raise Unreadable("bad-format", f"{path.name}: {ident} equals must be a word")
+    if rule == "field-when" and "when_in" in attr and (
+        not isinstance(attr["when_in"], list) or not all(isinstance(x, str) for x in attr["when_in"])
+    ):
+        raise Unreadable("bad-format", f"{path.name}: {ident} when_in must be a list of words")
     if rule == "header-vocab" and not isinstance(attr.get("field"), str):
         raise Unreadable("bad-format", f"{path.name}: {ident} field must be a name")
 

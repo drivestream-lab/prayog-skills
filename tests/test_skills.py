@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from prayog.cli import main  # noqa: E402
 
 SKILLS = ROOT / "skills"
-PHASE_1 = ("shape-item", "write-requirements", "review-paper")
+PHASE_1 = ("shape-item", "write-requirements", "review-paper", "answer-questions")
 COMMANDS = ("check", "checklist", "next", "record", "mount")
 ATTRIBUTE = re.compile(r"\b[A-Z]{3}-[GMJ]\d{2}\b")
 PATHISH = re.compile(
@@ -24,7 +24,7 @@ def skill_files() -> list[Path]:
 
 
 class SkillsExist(unittest.TestCase):
-    def test_the_three_phase_1_skills_are_there(self):
+    def test_the_phase_1_skills_are_there(self):
         names = {p.parent.name for p in skill_files()}
         for name in PHASE_1:
             self.assertIn(name, names)
@@ -104,11 +104,11 @@ class SkillRules(unittest.TestCase):
         self.assertIn("under 8 stays under 8", text)
         self.assertNotIn("the level it must not pass", text)
 
-    def test_writers_never_write_change_or_remove_an_answer(self):
+    def test_writers_never_decide_an_answer(self):
         for name in ("shape-item", "write-requirements"):
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
             with self.subTest(skill=name):
-                self.assertIn("never write, change or remove an answer", text)
+                self.assertIn("never decide an answer", text)
                 self.assertIn("owner", text)
 
     def test_each_skill_says_how_to_end_and_holds_no_fixed_outcome(self):

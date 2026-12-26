@@ -3,7 +3,7 @@ programme = "LIB"
 release = "4.0.0-scratch.1"
 
 [roles]
-sponsor = ["asha"]
+sponsor = ["asha", "agent"]
 product = ["asha", "agent"]
 reviewer = ["ravi", "agent"]
 approver = ["ravi"]

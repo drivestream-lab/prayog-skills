@@ -27,7 +27,10 @@ old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and th
 '''
 new = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
-- **Answer:** (a). Answered by the Head of library services on 2026-12-25.
+- **Answer:** (a).
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-25
+- **Status:** confirmed
 '''
 
 [[edit]]

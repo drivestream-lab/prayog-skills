@@ -59,6 +59,10 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
 ## Open questions
 
 ### OPQ-01 Should a member who returns 3 loans late in a month lose self-renewal for a while?
-- **Owner:** Head of library services
+- **Owner:** sponsor
+- **Kind:** choice
+- **Weighing:**
+  (a) Gives: the first option. Costs: the second. Example: one case.
+  (b) Gives: the second option. Costs: the first. Example: another case.
 - **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 late returns.
 - **Recommendation:** (a). Decide again with 8 weeks of data.

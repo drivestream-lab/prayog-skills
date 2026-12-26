@@ -1,0 +1,25 @@
+id = "brief-weighing-gains-only"
+attribute = "BRF-J07"
+target = "brief.md"
+fault = "A weighing gives only gains."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 Raise the appetite
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
+- **Weighing:**
+  (a) Gives: the must expectations can be built.
+  (b) Gives: the 6-week appetite holds.
+- **Recommendation:** (a) The must expectations need more than 6 weeks.
+'''

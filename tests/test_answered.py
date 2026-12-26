@@ -1,5 +1,4 @@
 """Answered questions stay answered: the planted cases and the chain runner."""
-import datetime
 import sys
 import tempfile
 import unittest
@@ -25,7 +24,8 @@ class AnsweredCases(unittest.TestCase):
             paper = read(target)
             questions = paper.sections["open questions"].items
             self.assertTrue(questions[0].fields.get("Answer"))
-            self.assertIn("Answered by", questions[0].fields["Answer"])
+            self.assertEqual(questions[0].fields.get("Source"), "owner")
+            self.assertEqual(questions[0].fields.get("Status"), "confirmed")
             reqs = " ".join(item.title for item in paper.sections["requirements"].items)
             self.assertIn("missed", reqs.lower())
 
@@ -38,50 +38,21 @@ class AnsweredCases(unittest.TestCase):
             paper = read(brief)
             self.assertEqual(paper.header.get("status"), "draft")
             answer = paper.sections["open questions"].items[0].fields.get("Answer", "")
-            self.assertIn("Answered by", answer)
+            self.assertTrue(answer)
+            self.assertEqual(paper.sections["open questions"].items[0].fields.get("Source"), "owner")
+            self.assertEqual(paper.sections["open questions"].items[0].fields.get("Status"), "confirmed")
             self.assertTrue((out / "items" / "INIT-LIB-001" / "intake.md").is_file())
 
 
 class ChainAnswers(unittest.TestCase):
-    def test_the_runner_writes_who_answered_and_the_date(self):
-        from chain import fill_answers
-
-        folder = Path(tempfile.mkdtemp())
-        paper = folder / "prd.md"
-        paper.write_text(
-            "## Open questions\n\n"
-            "### OPQ-01 When to confirm arrival\n"
-            "- **Owner:** Head of library services\n"
-            "- **Options:** (a) 10 minutes (b) 15 minutes\n"
-            "- **Recommendation:** (b) 15 minutes after the booking starts.\n",
-            encoding="utf-8",
-        )
-        given = fill_answers(paper)
-        text = paper.read_text(encoding="utf-8")
-        today = datetime.date.today().isoformat()
-        self.assertTrue(given)
-        self.assertIn(
-            f"- **Answer:** (b). Answered by Head of library services on {today}.",
-            text,
-        )
+    def test_the_runner_writes_no_answer(self):
+        text = (ROOT / "evals/chain.py").read_text(encoding="utf-8")
+        self.assertNotIn("def fill_answers", text)
+        self.assertNotIn("- **Answer:**", text)
 
     def test_the_runner_does_not_remove_an_answer_already_on_the_paper(self):
-        from chain import fill_answers
-
-        folder = Path(tempfile.mkdtemp())
-        paper = folder / "prd.md"
-        kept = "- **Answer:** (b). Answered by the Head of library services on 2026-12-25."
-        paper.write_text(
-            "## Open questions\n\n"
-            "### OPQ-01 When to confirm arrival\n"
-            "- **Owner:** Head of library services\n"
-            "- **Options:** (a) 10 minutes (b) 15 minutes\n"
-            "- **Recommendation:** (b) 15 minutes after the booking starts.\n"
-            f"{kept}\n",
-            encoding="utf-8",
-        )
-        fill_answers(paper)
-        self.assertIn(kept, paper.read_text(encoding="utf-8"))
+        text = (ROOT / "evals/chain.py").read_text(encoding="utf-8")
+        self.assertIn("answered question came back unanswered", text)
 
 
 if __name__ == "__main__":

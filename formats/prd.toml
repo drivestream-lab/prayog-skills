@@ -5,6 +5,7 @@ path = "items/{id}/prd.md"
 max_words = 4000
 after = ["brief"]
 skill = "write-requirements"
+answers = "answer-questions"
 role = "product"
 home = "meta"
 per = "item"
@@ -42,7 +43,7 @@ title = "Out of scope"
 key = "questions"
 title = "Open questions"
 item_id = "OPQ-\\d{2,}"
-fields = ["Owner", "Options", "Recommendation"]
+fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation"]
 
 [[attribute]]
 id = "PRD-G01"
@@ -131,7 +132,7 @@ kind = "mechanical"
 rule = "item-field"
 section = "questions"
 fields = ["Owner", "Options", "Recommendation"]
-statement = "Each open question has an owner, options and a recommendation."
+statement = "Each open question has an owner, a kind, options, a weighing and a recommendation."
 
 [[attribute]]
 id = "PRD-M12"
@@ -318,3 +319,118 @@ statement = "No requirement contradicts another, the programme context, or anoth
 id = "PRD-J15"
 kind = "judgement"
 statement = "Every step from a person's first action to the outcome is there, for everyone it affects."
+
+[[attribute]]
+id = "PRD-M25"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Owner"
+pattern = ".+"
+roles = true
+statement = "Each open question's owner is a role named in the programme file."
+
+[[attribute]]
+id = "PRD-M26"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Kind"]
+statement = "Each open question has a Kind."
+
+[[attribute]]
+id = "PRD-M27"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Kind"
+pattern = "^(fact|choice|target|limit|money|personal-data)$"
+statement = "Kind is fact, choice, target, limit, money or personal-data."
+
+[[attribute]]
+id = "PRD-M28"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Weighing"]
+statement = "Each open question has a Weighing."
+
+[[attribute]]
+id = "PRD-M29"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Answer"
+statement = "An answer comes with a Source."
+
+[[attribute]]
+id = "PRD-M30"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Decided by"
+when = "Answer"
+statement = "An answer comes with Decided by."
+
+[[attribute]]
+id = "PRD-M31"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Answer"
+statement = "An answer comes with a Status."
+
+[[attribute]]
+id = "PRD-M32"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Status"
+pattern = "^(provisional|confirmed)$"
+statement = "Status is provisional or confirmed."
+
+[[attribute]]
+id = "PRD-M33"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Kind"
+when_in = ["target", "limit", "money", "personal-data"]
+and_present = "Answer"
+field_equals = "owner"
+statement = "An answer on a target, limit, money or personal-data question has Source owner."
+
+[[attribute]]
+id = "PRD-M34"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Status"
+equals = "provisional"
+header_when = "status"
+header_equals = "approved"
+field_equals = "confirmed"
+statement = "An approved PRD has no provisional answer."
+
+[[attribute]]
+id = "PRD-M35"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Record"
+pattern = "^(not on record|for a person|conflict:)"
+statement = "Record, if present, is not on record, for a person, or starts with conflict:."
+
+[[attribute]]
+id = "PRD-J16"
+kind = "judgement"
+statement = "Each option in a weighing has a gain, a cost and an example."
+
+[[attribute]]
+id = "PRD-J17"
+kind = "judgement"
+statement = "The kind of each question is the right one. A question that costs money is not written as choice."

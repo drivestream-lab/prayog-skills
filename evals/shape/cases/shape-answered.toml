@@ -16,8 +16,15 @@ sponsor = "Head of library services"
 ## Open questions
 
 ### OPQ-01 How long after a study room booking starts may the member confirm arrival
-- **Owner:** Head of library services
+- **Owner:** sponsor
+- **Kind:** choice
+- **Weighing:**
+  (a) Gives: the first option. Costs: the second. Example: one case.
+  (b) Gives: the second option. Costs: the first. Example: another case.
 - **Options:** (a) 10 minutes after the booking starts (b) 15 minutes after the booking starts (c) 20 minutes after the booking starts (d) 30 minutes after the booking starts
 - **Recommendation:** (b) 15 minutes after the booking starts, so a member who is a little late can still confirm.
-- **Answer:** (b). Answered by the Head of library services on 2026-12-25.
+- **Answer:** (b).
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-25
+- **Status:** confirmed
 '''

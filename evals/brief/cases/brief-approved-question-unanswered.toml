@@ -11,7 +11,11 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 ## Open questions
 
 ### OPQ-01 Raise the appetite
-- **Owner:** Head of library services
+- **Owner:** sponsor
+- **Kind:** choice
+- **Weighing:**
+  (a) Gives: the first option. Costs: the second. Example: one case.
+  (b) Gives: the second option. Costs: the first. Example: another case.
 - **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
 - **Recommendation:** (a) The must expectations need more than 6 weeks.
 '''

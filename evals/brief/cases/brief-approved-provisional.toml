@@ -1,0 +1,25 @@
+id = "brief-approved-provisional"
+attribute = "BRF-M32"
+target = "brief.md"
+fault = "An approved brief has a provisional answer."
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 Raise the appetite
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) Raise the appetite to 8 weeks. (b) Keep 6 weeks and flex a must.
+- **Weighing:**
+  (a) Gives: the must expectations can be built. Costs: two more weeks. Example: launch in week 8.
+  (b) Gives: the 6-week appetite holds. Costs: a must is flexed. Example: one must ships later.
+- **Recommendation:** (a) The must expectations need more than 6 weeks.
+- **Answer:** (a).
+- **Source:** owner
+- **Decided by:** sponsor, by an agent, 2026-12-26
+- **Status:** provisional
+'''

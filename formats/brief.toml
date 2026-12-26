@@ -5,6 +5,7 @@ path = "items/{id}/brief.md"
 max_words = 600
 starts_from = "items/{id}/intake.md"
 skill = "shape-item"
+answers = "answer-questions"
 role = "product"
 home = "meta"
 per = "item"
@@ -48,7 +49,7 @@ title = "Out of scope"
 key = "questions"
 title = "Open questions"
 item_id = "OPQ-\\d{2,}"
-fields = ["Owner", "Options", "Recommendation"]
+fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation"]
 
 [[attribute]]
 id = "BRF-G01"
@@ -99,7 +100,8 @@ statement = "The brief states at least one expectation."
 id = "BRF-M05"
 kind = "mechanical"
 rule = "max-words"
-statement = "The brief stays within its size limit."
+except_section = "questions"
+statement = "The brief stays within its size limit. The Open questions section is not counted."
 
 [[attribute]]
 id = "BRF-M06"
@@ -211,7 +213,7 @@ kind = "mechanical"
 rule = "item-field"
 section = "questions"
 fields = ["Owner", "Options", "Recommendation"]
-statement = "Each open question has an owner, options and a recommendation."
+statement = "Each open question has an owner, a kind, options, a weighing and a recommendation."
 
 [[attribute]]
 id = "BRF-M20"
@@ -270,3 +272,118 @@ statement = "The appetite fits the must expectations. Time to read a measure aft
 id = "BRF-J06"
 kind = "judgement"
 statement = "Each out of scope entry says why."
+
+[[attribute]]
+id = "BRF-M23"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Owner"
+pattern = ".+"
+roles = true
+statement = "Each open question's owner is a role named in the programme file."
+
+[[attribute]]
+id = "BRF-M24"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Kind"]
+statement = "Each open question has a Kind."
+
+[[attribute]]
+id = "BRF-M25"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Kind"
+pattern = "^(fact|choice|target|limit|money|personal-data)$"
+statement = "Kind is fact, choice, target, limit, money or personal-data."
+
+[[attribute]]
+id = "BRF-M26"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Weighing"]
+statement = "Each open question has a Weighing."
+
+[[attribute]]
+id = "BRF-M27"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Answer"
+statement = "An answer comes with a Source."
+
+[[attribute]]
+id = "BRF-M28"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Decided by"
+when = "Answer"
+statement = "An answer comes with Decided by."
+
+[[attribute]]
+id = "BRF-M29"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Answer"
+statement = "An answer comes with a Status."
+
+[[attribute]]
+id = "BRF-M30"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Status"
+pattern = "^(provisional|confirmed)$"
+statement = "Status is provisional or confirmed."
+
+[[attribute]]
+id = "BRF-M31"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Kind"
+when_in = ["target", "limit", "money", "personal-data"]
+and_present = "Answer"
+field_equals = "owner"
+statement = "An answer on a target, limit, money or personal-data question has Source owner."
+
+[[attribute]]
+id = "BRF-M32"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Status"
+equals = "provisional"
+header_when = "status"
+header_equals = "approved"
+field_equals = "confirmed"
+statement = "An approved brief has no provisional answer."
+
+[[attribute]]
+id = "BRF-M33"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Record"
+pattern = "^(not on record|for a person|conflict:)"
+statement = "Record, if present, is not on record, for a person, or starts with conflict:."
+
+[[attribute]]
+id = "BRF-J07"
+kind = "judgement"
+statement = "Each option in a weighing has a gain, a cost and an example."
+
+[[attribute]]
+id = "BRF-J08"
+kind = "judgement"
+statement = "The kind of each question is the right one. A question that costs money is not written as choice."

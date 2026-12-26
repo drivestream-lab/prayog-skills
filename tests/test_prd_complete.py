@@ -83,6 +83,7 @@ class FormatRules(unittest.TestCase):
             path.write_text(text.replace("## Outcome\n", "## Outcome\n\n" + " ".join(["filler"] * 4100) + "\n", 1))
             brief = Path(tmp) / "brief.md"
             brief.write_text((ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8"))
+            (Path(tmp) / "prayog.toml").write_text((ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8"), encoding="utf-8")
             codes = {f.code for f in checker.check(path)}
             self.assertNotIn("PRD-M11", codes)
             self.assertEqual(codes, set())

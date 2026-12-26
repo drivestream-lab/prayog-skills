@@ -1,0 +1,14 @@
+id = "answer-already"
+attribute = "none"
+target = "brief.md"
+fault = "An answer is already there, and the context says otherwise."
+
+[[edit]]
+old = '''- **Recommendation:** (a) The programme already states the limit.
+'''
+new = '''- **Recommendation:** (a) The programme already states the limit.
+- **Answer:** (b).
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-25
+- **Status:** confirmed
+'''

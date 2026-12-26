@@ -7,7 +7,11 @@ quote_has = "How many upcoming bookings"
 [[edit]]
 old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?'''
 new = '''### OPQ-03 How many upcoming bookings may one member hold?
-- **Owner:** Head of library services
+- **Owner:** sponsor
+- **Kind:** choice
+- **Weighing:**
+  (a) Gives: the first option. Costs: the second. Example: one case.
+  (b) Gives: the second option. Costs: the first. Example: another case.
 - **Options:** (a) 2. (b) 3. (c) No limit.
 - **Recommendation:** (a).
 

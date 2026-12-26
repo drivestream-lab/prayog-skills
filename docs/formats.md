@@ -38,7 +38,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M02 (mechanical): Each expectation has its own id, EXP-01, EXP-02 and so on.
 - BRF-M03 (mechanical): Each expectation says how it will be measured.
 - BRF-M04 (mechanical): The brief states at least one expectation.
-- BRF-M05 (mechanical): The brief stays within its size limit.
+- BRF-M05 (mechanical): The brief stays within its size limit. The Open questions section is not counted.
 - BRF-M06 (mechanical): Each expectation is marked must or may flex.
 - BRF-M07 (mechanical): Hold is must or may flex.
 - BRF-M08 (mechanical): Appetite holds the item APP-01 and no other item.
@@ -52,7 +52,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M16 (mechanical): A Risks section that is present holds at least one risk.
 - BRF-M17 (mechanical): Appetite holds the item APP-01.
 - BRF-M18 (mechanical): Each open question has its own id, OPQ-01, OPQ-02 and so on.
-- BRF-M19 (mechanical): Each open question has an owner, options and a recommendation.
+- BRF-M19 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation.
 - BRF-M20 (mechanical): Each open question has two to four lettered options.
 - BRF-M21 (mechanical): A brief whose status is approved has an answer on every question.
 - BRF-M22 (mechanical): An Open questions section that is present holds at least one question.
@@ -62,6 +62,19 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-J04 (judgement): The problem says how often it happens and at what cost, and gives the source of that evidence.
 - BRF-J05 (judgement): The appetite fits the must expectations. Time to read a measure after launch is not part of the appetite.
 - BRF-J06 (judgement): Each out of scope entry says why.
+- BRF-M23 (mechanical): Each open question's owner is a role named in the programme file.
+- BRF-M24 (mechanical): Each open question has a Kind.
+- BRF-M25 (mechanical): Kind is fact, choice, target, limit, money or personal-data.
+- BRF-M26 (mechanical): Each open question has a Weighing.
+- BRF-M27 (mechanical): An answer comes with a Source.
+- BRF-M28 (mechanical): An answer comes with Decided by.
+- BRF-M29 (mechanical): An answer comes with a Status.
+- BRF-M30 (mechanical): Status is provisional or confirmed.
+- BRF-M31 (mechanical): An answer on a target, limit, money or personal-data question has Source owner.
+- BRF-M32 (mechanical): An approved brief has no provisional answer.
+- BRF-M33 (mechanical): Record, if present, is not on record, for a person, or starts with conflict:.
+- BRF-J07 (judgement): Each option in a weighing has a gain, a cost and an example.
+- BRF-J08 (judgement): The kind of each question is the right one. A question that costs money is not written as choice.
 
 ## context
 
@@ -111,7 +124,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M06 (mechanical): Every expectation in the brief is met by a requirement or named under Out of scope.
 - PRD-M07 (mechanical): Each requirement names the parties it affects.
 - PRD-M08 (mechanical): The PRD says what is out of scope.
-- PRD-M10 (mechanical): Each open question has an owner, options and a recommendation.
+- PRD-M10 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation.
 - PRD-M12 (mechanical): Each open question has two to four lettered options.
 - PRD-M13 (mechanical): A paper whose status is approved has an answer on every question.
 - PRD-M14 (mechanical): Each risk has its own id, RSK-01, RSK-02 and so on.
@@ -140,6 +153,19 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-J13 (judgement): Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when the rule, as it is written, changes a target or a limit of the brief or a standing choice of the context, costs money, or shows one person's data to another.
 - PRD-J14 (judgement): No requirement contradicts another, the programme context, or another approved PRD.
 - PRD-J15 (judgement): Every step from a person's first action to the outcome is there, for everyone it affects.
+- PRD-M25 (mechanical): Each open question's owner is a role named in the programme file.
+- PRD-M26 (mechanical): Each open question has a Kind.
+- PRD-M27 (mechanical): Kind is fact, choice, target, limit, money or personal-data.
+- PRD-M28 (mechanical): Each open question has a Weighing.
+- PRD-M29 (mechanical): An answer comes with a Source.
+- PRD-M30 (mechanical): An answer comes with Decided by.
+- PRD-M31 (mechanical): An answer comes with a Status.
+- PRD-M32 (mechanical): Status is provisional or confirmed.
+- PRD-M33 (mechanical): An answer on a target, limit, money or personal-data question has Source owner.
+- PRD-M34 (mechanical): An approved PRD has no provisional answer.
+- PRD-M35 (mechanical): Record, if present, is not on record, for a person, or starts with conflict:.
+- PRD-J16 (judgement): Each option in a weighing has a gain, a cost and an example.
+- PRD-J17 (judgement): The kind of each question is the right one. A question that costs money is not written as choice.
 
 ## review
 

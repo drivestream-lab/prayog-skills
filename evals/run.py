@@ -38,6 +38,11 @@ PROMPTS = {
         "Read only the inputs it names. Write the paper next names as the output. "
         "End with one line: outcome: and pass, findings, needs-input or failed."
     ),
+    "answer-questions": (
+        "Use the skill answer-questions. You are answering open questions. Start by asking .prayog/bin/prayog next {arg}. "
+        "Read only the inputs it names. Change only the answers and the Record lines of the paper that waits. "
+        "End with one line: outcome: and pass, findings, needs-input or failed."
+    ),
 }
 
 
@@ -53,7 +58,7 @@ def next_arg(out: Path) -> str:
 def prepare(case_path: Path, out: Path, skill: str) -> dict:
     case_path = Path(case_path)
     out = Path(out)
-    if skill == "shape-item":
+    if skill in ("shape-item", "answer-questions"):
         plant.plant(case_path, out)
     else:
         target = plant.plant(case_path, out)

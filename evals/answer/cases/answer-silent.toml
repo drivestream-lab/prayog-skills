@@ -1,0 +1,25 @@
+id = "answer-silent"
+attribute = "none"
+target = "brief.md"
+fault = "The context is silent on the question."
+
+[[edit]]
+old = '''### OPQ-01 How many upcoming bookings may one member hold?
+- **Owner:** sponsor
+- **Kind:** fact
+- **Options:** (a) 2. (b) 3. (c) No limit.
+- **Weighing:**
+  (a) Gives: the standing limit holds. Costs: a member who wants a third room cannot. Example: a member with 2 bookings is refused a third.
+  (b) Gives: a member may hold one more room. Costs: fewer rooms for others. Example: a member holds 3 rooms at once.
+  (c) Gives: no cap. Costs: one member can take every free room. Example: one member holds all 6 rooms.
+- **Recommendation:** (a) The programme already states the limit.
+'''
+new = '''### OPQ-01 May a member book a room for a guest?
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) No, only for themselves. (b) Yes, if the guest is named.
+- **Weighing:**
+  (a) Gives: the booking stays with the member. Costs: a guest cannot hold a room. Example: a member books Room 2 for their own study.
+  (b) Gives: a guest can use a room. Costs: the holder and the user may differ. Example: a member books Room 2 and names a guest.
+- **Recommendation:** (a) A booking is held by the member who made it.
+'''
