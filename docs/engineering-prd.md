@@ -330,6 +330,7 @@ A question to its owner is an item of the paper’s Open questions section. Its 
 
 ### OPQ-01 Release an unused room
 - **Owner:** sponsor
+- **Kind:** choice
 - **Options:** (a) after 15 minutes; (b) after 30 minutes; (c) never.
 - **Weighing:**
   (a) Gives: most unused rooms come back within the hour. Costs: someone 16 minutes late loses the room. Example: booked for 10:00, free again at 10:15.
@@ -342,16 +343,18 @@ A question to its owner is an item of the paper’s Open questions section. Its 
 - **Status:** provisional
 ```
 
-`Owner`, `Options`, `Weighing` and `Recommendation` are required by the format. `Owner` is a role of `prayog.toml`, never a person's name, so that `next` can tell who answers. Options are lettered, `(a)`, `(b)`, and there are two to four.
+`Owner`, `Kind`, `Options`, `Weighing` and `Recommendation` are required by the format. `Owner` is a role of `prayog.toml`, never a person's name, so that `next` can tell who answers. Options are lettered, `(a)`, `(b)`, and there are two to four.
 
 **A question that can be decided.** `Weighing` says for each option what it gives, what it costs, measured against the targets and limits of the brief, and one example of what a user would see. A person cannot choose well from bare options, and an agent in the owner's role cannot match bare options to anything on record. Writing it also removes weak questions: when every option costs the same, it is a proposed rule and not a question, and an option that breaks a limit is not an option. The command checks that the field is there. The reviewer judges whether each option has its gain, its cost and its example.
+
+**What an agent may not decide is data, not a sentence in a skill.** `Kind` is one of `fact`, `choice`, `target`, `limit`, `money` and `personal-data`. A `fact` asks what is so. A `choice` asks for a preference inside the targets and limits already given. The other four change a target or a limit of the brief, cost money, or show one person's data to another. The format lists those four as kinds only a person answers, and `check` reports an answer on such a question whose `Source` is not `owner`. So an agent that answers one is caught by the command and not by its own good sense. The writer sets the kind, and the reviewer judges whether it is the right one: a `money` question written as a `choice` is a must-fix finding. The list lives in the format today because no programme differs yet. Q-17 decides whether a programme may change it.
 
 **An answer shows where it came from.** `Answer` is absent until the question is answered, and it comes with three more fields. `Source` is the fact or standing choice that settles it, by id with the words quoted, or `owner` when the owner decided in person. `Decided by` is the role, who held it, and the date. `Status` is `provisional` or `confirmed`. Who approved is not a field: it is the approving review of the paper's PR, as everywhere else. Keeping the three apart matters because an agent that finds a policy and applies it has supplied information, and has not become the person accountable for the choice.
 
 **Who may write an answer.** No skill ever decides an answer, and none changes or removes one that is there.
 
 - The owner in person. When a person holds the owner's role and is in the session, the writing skill puts the questions of the paper to them one by one, each with its weighing and recommendation, and writes down the reply as given: `Source: owner`, `Status: confirmed`. Recording what the owner said is not deciding for them. When nobody is there, the skill leaves the questions in the paper and stops, and asks them when it is next run with the person present.
-- The answering skill, when the roles table lets an agent hold the owner's role. It answers only from the facts and standing choices of the context, quotes the one it used, and writes `Status: provisional`. It leaves a question open for a person when the record is silent, when two entries disagree, or when the question changes a target or limit of the brief, costs money, or shows one person's data to another, whatever the record seems to say.
+- The answering skill, when the roles table lets an agent hold the owner's role. It answers only from the facts and standing choices of the context, quotes the one it used, and writes `Status: provisional`. It leaves a question open for a person when the record is silent, when two entries disagree, or when the question's kind is one only a person answers, whatever the record seems to say. On every question it leaves open it writes the field `Record`, so that the reason is not lost: `not on record`, or `conflict:` with the ids and quoted words of the entries that disagree, or `for a person`. A conflict is a fault in the context that someone must repair, and `not on record` is a gap that the owner's answer may fill for good. The format checks the three forms of the field.
 
 A provisional answer stands for the work that follows, and the owner confirms or overturns it in one place: the writing skill shows the provisional answers together, and the person's word sets each to `confirmed` or replaces it. A paper whose status is `approved` must have an answer on every question and none of them provisional, and `check` enforces both with the `field-when` rule. Whether standing rules may ever let an agent confirm is question Q-17, for scratch.6. A reviewer who thinks an answer is wrong raises a finding for the owner, and the answer stays.
 

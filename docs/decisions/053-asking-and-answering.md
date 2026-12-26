@@ -29,3 +29,13 @@ Agreed: 26 December 2026, by the person, in discussion: agents walk the product 
 ## What is left for later
 
 What each role is accountable for and may decide beyond answering, and the owner and freshness of a business fact. Both bear on every lane and are designed with the solution lane. Not tried: whether each coding tool lets a skill wait for a reply in the middle of a run in the same way.
+
+## Added 26 December 2026, 18:36 IST
+
+Agreed by the person ("Yes on both") after testing this decision against the person's own earlier requirements for a skill engineering framework.
+
+7. Every question states its `Kind`. The kinds only a person answers (target, limit, money, personal-data) are listed in the format, and `check` reports an agent's answer on one. Before this, the limit on the answering agent was a sentence in its skill, which is a request and not a control.
+8. A question the answering skill leaves open says why in `Record`: not on record, a conflict with both entries named, or for a person. Before this, a conflict found by the agent was lost the moment it stopped.
+
+Also found by that test and not yet decided: five of fifteen skills write no paper and so have no format to hold their place in the flow (Q-26, to settle before the solution lane and not at scratch.4); no planted case tempts a skill to do another skill's work.
+
