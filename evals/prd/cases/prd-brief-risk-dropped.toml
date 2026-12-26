@@ -9,7 +9,7 @@ old = '''## Risks
 
 ### K-01 Members confirm arrival
 - **Kind:** bet
-- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month, counted from the booking records, shows it false.
 
 '''
 new = ''''''

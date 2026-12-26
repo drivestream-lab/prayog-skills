@@ -244,7 +244,7 @@ statement = "An Open questions section that is present holds at least one questi
 [[attribute]]
 id = "BRF-J01"
 kind = "judgement"
-statement = "A measure names what is counted, the target and by when. The step that produces the number, and where it is recorded, belong to the next paper."
+statement = "A measure names what is counted, the target and by when. One window named for the measures holds for all of them. A limit on how long one action takes needs no date. The step that produces the number, and where it is recorded, belong to the next paper."
 
 [[attribute]]
 id = "BRF-J02"

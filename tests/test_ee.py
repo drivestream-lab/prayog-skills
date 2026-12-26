@@ -110,7 +110,7 @@ class SkillGuidance(unittest.TestCase):
         self.assertIn("target", text)
         self.assertIn("limit", text)
         self.assertIn("standing choice", text)
-        self.assertIn("cost money", text)
+        self.assertIn("costs money", text)
         self.assertIn("one person's data", text)
         self.assertIn("proposed", text)
         self.assertIn("rules", text)

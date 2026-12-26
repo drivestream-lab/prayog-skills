@@ -36,12 +36,14 @@ class FormatRules(unittest.TestCase):
         j13 = next(a for a in fmt["attribute"] if a["id"] == "PRD-J13")
         text = j13["statement"].lower()
         self.assertIn("proposed", text)
+        self.assertIn("as it is written", text)
         self.assertIn("target", text)
         self.assertIn("limit", text)
         self.assertIn("standing choice", text)
         self.assertIn("money", text)
         self.assertIn("one person's data", text)
         self.assertNotIn("what a person loses", text)
+        self.assertNotIn("an option would change", text)
 
     def test_a_brief_measure_needs_what_is_counted_the_target_and_by_when(self):
         fmt = formats.load("brief")
@@ -70,7 +72,7 @@ class SkillGuidance(unittest.TestCase):
         text = (ROOT / "skills/write-requirements/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("asks once", text)
         self.assertIn("standing choice", text)
-        self.assertIn("cost money", text)
+        self.assertIn("costs money", text)
         self.assertIn("one person's data", text)
         self.assertIn("complete", text)
         self.assertIn("simplest rule", text)
@@ -102,9 +104,9 @@ class SamplePapers(unittest.TestCase):
 
     def test_the_clean_prd_holds_the_three_proposed_rules(self):
         text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
-        self.assertIn("A moved booking keeps B-02", text)
-        self.assertIn("upcoming until it ends", text)
-        self.assertIn("Arrival is confirmed at the branch", text)
+        self.assertIn("A moved booking keeps its length and still meets every rule for a booking.", text)
+        self.assertIn("upcoming until it ends, is cancelled or is released", text)
+        self.assertIn("confirms arrival, at the branch, within 15 minutes from the start", text)
         self.assertIn("**Source:** proposed", text)
         review = (ROOT / "evals/review/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
         self.assertEqual(text, review)

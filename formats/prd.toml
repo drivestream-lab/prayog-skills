@@ -266,7 +266,7 @@ statement = "No requirement goes beyond the scope and limits the brief set."
 [[attribute]]
 id = "PRD-J05"
 kind = "judgement"
-statement = "Nothing unconfirmed is stated as fact: what nobody has confirmed is a risk or an open question. The Answer on a question is its owner's decision, so what it says is confirmed."
+statement = "Nothing unconfirmed is stated as fact: what nobody has confirmed is a rule marked proposed, a risk or an open question. The Answer on a question is its owner's decision, so what it says is confirmed."
 
 [[attribute]]
 id = "PRD-J06"
@@ -307,7 +307,7 @@ statement = "For every requirement it is clear, from its Otherwise or from the R
 [[attribute]]
 id = "PRD-J13"
 kind = "judgement"
-statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when an option would change a target or a limit of the brief, change a standing choice of the context, cost money, or show one person's data to another."
+statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when the rule, as it is written, changes a target or a limit of the brief or a standing choice of the context, costs money, or shows one person's data to another."
 
 [[attribute]]
 id = "PRD-J14"

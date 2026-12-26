@@ -10,10 +10,11 @@ Members book study rooms at the Central branch themselves, and rooms nobody uses
 other members. Within 8 weeks of launch, 70% of study room bookings are made without staff,
 counted from the booking records, and the no-show rate is under 10%, down from 22%, counted
 from those same records. Member cancellations stay under 8 in 100 bookings, counted from the
-booking records. The share made without staff moves when a member books a room without asking
-staff. The no-show rate moves when a member confirms arrival, or a released whole hour that
-has not started is booked by someone else. The cancellation share moves when a member cancels
-a booking.
+booking records. Staff cancel or move any booking in under 1 minute, counted from the times in
+the booking records. The share made without staff goes up when a member books a room without
+asking staff. The no-show rate goes down when a member who booked comes, or cancels before the
+start because the room would be released. The cancellation share goes up when a member cancels a
+booking. The staff time goes down when staff can find and change a booking in one place.
 
 '''
 new = ''''''

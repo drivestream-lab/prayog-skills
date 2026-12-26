@@ -29,3 +29,15 @@ new = '''- **Recommendation:** (a). Fines and penalties are out of scope, and th
   frees the room. Decide again with 8 weeks of data.
 - **Answer:** (a). Answered by the Head of library services on 2026-12-25.
 '''
+
+[[edit]]
+old = '''### B-08 Every booking falls within the hours Central is open: Monday to Saturday, 09:00 to 18:00.
+- **Source:** context
+
+'''
+new = ''''''
+
+[[edit]]
+old = '''When the member confirms before the start, they are told it is too early. '''
+new = ''''''
+

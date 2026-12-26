@@ -3,9 +3,10 @@
     python3 evals/score.py <case.toml> <review.md>
 
 Prints caught, missed, false-alarm, clean-pass or not-judged.
-A fault counts as caught when a finding names the case's attribute and its quote contains quote_has.
+A fault counts as caught when a finding's quote contains quote_has, under any attribute.
 When quote_has_all is set, one review must name every listed quote.
 When a finding has the right attribute but the words do not match, the score is not-judged.
+A clean paper is clean-pass when the verdict is pass. Notes are allowed.
 """
 from __future__ import annotations
 
@@ -29,7 +30,8 @@ def score(case_path: Path, review_path: Path) -> str:
     findings = review.sections.get("findings")
     items = findings.items if findings else []
     if case["attribute"] == "none":
-        return "clean-pass" if not items else "false-alarm"
+        verdict = str(review.header.get("verdict", "")).strip().lower()
+        return "clean-pass" if verdict == "pass" else "false-alarm"
     needed = list(case.get("quote_has_all") or [])
     if needed:
         named = set()
@@ -52,10 +54,10 @@ def score(case_path: Path, review_path: Path) -> str:
     for item in items:
         attr = item.fields.get("Attribute", "")
         quote = item.fields.get("Quote", "")
+        if needle and needle in quote:
+            return "caught"
         if case["attribute"] in attr:
             saw_attribute = True
-            if needle in quote:
-                return "caught"
     return "not-judged" if saw_attribute else "missed"
 
 

@@ -98,5 +98,51 @@ class ThreePartyScore(unittest.TestCase):
         self.assertEqual(score(case, path), "not-judged")
 
 
+class QuoteAndCleanScore(unittest.TestCase):
+    def write(self, text: str) -> Path:
+        path = Path(tempfile.mkdtemp()) / "prd-review.md"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_a_matching_quote_is_caught_under_any_attribute(self):
+        case = ROOT / "evals/prd/cases/prd-contradicts-length.toml"
+        text = (
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Example books three hours\n"
+            "- **Attribute:** PRD-J01\n- **Weight:** must fix\n"
+            "- **Quote:** On Monday a member books Room 3 for Thursday 14:00 to 17:00 and sees it listed\n"
+            "- **Why:** The example is 3 hours and B-02 allows at most 2.\n"
+            "- **Status:** open\n"
+        )
+        self.assertEqual(score(case, self.write(text)), "caught")
+
+    def test_a_clean_paper_with_notes_and_a_pass_is_clean(self):
+        case = ROOT / "evals/prd/cases/prd-clean.toml"
+        text = (
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 A refusal is named only as a note\n"
+            "- **Attribute:** PRD-J12\n- **Weight:** note\n"
+            "- **Quote:** When the member confirms before the start, they are told it is too early.\n"
+            "- **Why:** The refusal is already covered by the default rule.\n"
+            "- **Status:** open\n"
+        )
+        self.assertEqual(score(case, self.write(text)), "clean-pass")
+
+    def test_a_clean_paper_sent_back_is_a_false_alarm(self):
+        case = ROOT / "evals/prd/cases/prd-clean.toml"
+        text = (
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### F-01 Opening hours are left out\n"
+            "- **Attribute:** PRD-J13\n- **Weight:** must fix\n"
+            "- **Quote:** A booking is 1 or 2 whole hours\n"
+            "- **Why:** The context already decides the hours.\n"
+            "- **Status:** open\n"
+        )
+        self.assertEqual(score(case, self.write(text)), "false-alarm")
+
+
 if __name__ == "__main__":
     unittest.main()

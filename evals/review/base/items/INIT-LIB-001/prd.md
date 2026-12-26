@@ -13,10 +13,11 @@ Members book study rooms at the Central branch themselves, and rooms nobody uses
 other members. Within 8 weeks of launch, 70% of study room bookings are made without staff,
 counted from the booking records, and the no-show rate is under 10%, down from 22%, counted
 from those same records. Member cancellations stay under 8 in 100 bookings, counted from the
-booking records. The share made without staff moves when a member books a room without asking
-staff. The no-show rate moves when a member confirms arrival, or a released whole hour that
-has not started is booked by someone else. The cancellation share moves when a member cancels
-a booking.
+booking records. Staff cancel or move any booking in under 1 minute, counted from the times in
+the booking records. The share made without staff goes up when a member books a room without
+asking staff. The no-show rate goes down when a member who booked comes, or cancels before the
+start because the room would be released. The cancellation share goes up when a member cancels a
+booking. The staff time goes down when staff can find and change a booking in one place.
 
 ## Rules
 
@@ -32,13 +33,25 @@ a booking.
 ### B-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
 - **Source:** Q-02
 
-### B-05 A moved booking keeps B-02.
+### B-05 A moved booking keeps its length and still meets every rule for a booking.
 - **Source:** proposed
 
-### B-06 A booking is upcoming until it ends.
+### B-06 A booking is upcoming until it ends, is cancelled or is released.
 - **Source:** proposed
 
-### B-07 Arrival is confirmed at the branch.
+### B-07 Only the member who booked confirms arrival, at the branch, within 15 minutes from the start.
+- **Source:** proposed
+
+### B-08 Every booking falls within the hours Central is open: Monday to Saturday, 09:00 to 18:00.
+- **Source:** context
+
+### B-09 A booking is made only for hours that have not started.
+- **Source:** proposed
+
+### B-10 Staff may cancel or move a booking until it ends. After a move, arrival already confirmed stays confirmed. Otherwise the 15 minutes run from the new start or from the move, whichever is later.
+- **Source:** proposed
+
+### B-11 Staff may still book a room for a member who asks at the desk, under the same rules.
 - **Source:** proposed
 
 ## Requirements
@@ -66,7 +79,7 @@ a booking.
 - **Can:** Confirm arrival from the start until 15 minutes after the start. A booking still unconfirmed when 15 minutes have passed is released. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
 - **Example:** A booking starts at 10:00 for 2 hours. Nobody confirms by 10:15, so at 10:15 the
   11:00 hour shows as free and the member is told their booking was released.
-- **Otherwise:** When the member confirms after 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
+- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms after 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
 - **Expectation:** E-02
 - **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
 
@@ -91,7 +104,7 @@ a booking.
 
 ### K-01 Members confirm arrival
 - **Kind:** bet
-- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month, counted from the booking records, shows it false.
 
 ## Out of scope
 
