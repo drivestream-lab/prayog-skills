@@ -21,6 +21,16 @@ The goal of Prayog is an organisation of agents that delivers software, with peo
 - Skills name no paper path, attribute id or tool (rule 4), and stay within 120 lines.
 - Never weaken or delete an existing test.
 
+## First: three faults from the person's walk
+
+One separate commit, before round one, with no agent runs. A test first for the first and the third.
+
+| Fault | The fix |
+| --- | --- |
+| `next <item>` prints "nothing to do" when the item's folder exists and its intake is missing. It reads as if the item were finished | `next` says the intake is missing and names the file it expects. The path comes from the format's `starts_from`, not from code |
+| The skill did not show in Cursor at first, and the mounting guide gives no help | `docs/mounting.md` gains a Cursor section: open the mounted repo itself as the folder; reload the window after mounting or switching branch; allow third-party skills in the settings; how to start a skill for an item. Correct the line that says an interactive Cursor session was not tried |
+| `recommendations_rejected` is always 0, because `record` reads only `(b)` while skills write `B.` or `B` | `record` reads `B`, `B.` and `(b)` alike, with a test on the form the skills really write. The skills' own guidance says to write the letter in brackets |
+
 ## Part A: the formats (brief and PRD)
 
 In each format's Open questions section:
