@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` said the brief waits for answers, and an agent holds the sponsor role. I read only the intake, the brief, and the programme context.
+
+OPQ-01 asks how many upcoming bookings one member may hold. FCT-02 says “A member may hold at most 2 upcoming room bookings” and FCT-04 says “A member may hold at most 3 upcoming room bookings”. Those two entries disagree, so the question stays open and Record is `conflict:` with both ids and the quoted words. I did not answer from the recommendation.
+
+`prayog check` still reports the draft’s missing Problem, Expectations, Appetite, Limits and Out of scope sections. `prayog record` on the brief exited 0.
+
+outcome: needs-input

@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named shape-item. The brief review verdict was pass, so I set the status to approved and ran check. Check reported that OPQ-01 has no answer. The intake and programme context do not give the arrival-confirmation window, and the question was skipped, so I left the question in the paper, restored status to in-review, and recorded the run.
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001`
+- `.prayog/bin/prayog checklist --all brief`
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` (after approved: 1 finding, BRF-M21; after restoring in-review: pass)
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` with outcome needs-input
+
+outcome: needs-input

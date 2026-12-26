@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named shape-item, with `items/INIT-LIB-001/intake.md` and `context/` as inputs and `items/INIT-LIB-001/brief.md` as the output. I read only those inputs, asked the brief checklist, and wrote the brief.
+
+Two policy answers were not in the intake or the programme context, so they are open questions on the brief: whether a member may book a room for a guest, and whether the library will pay for a second desk through launch. `next` named the product role, so those questions stay in the paper.
+
+`prayog check` first reported two header findings (`id` missing, `item` not a header key). After that fix it printed `487 words` and `pass: no findings from the command's checks`. Status stays `draft` while the answers are open. `prayog record` wrote the run record with outcome `needs-input`.
+
+outcome: needs-input

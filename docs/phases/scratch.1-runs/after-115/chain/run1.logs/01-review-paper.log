@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem, measures, appetite, limits, out-of-scope reasons, and OPQ-01 weighing all hold. Context facts and standing choices are not contradicted. Wrote a pass review to `items/INIT-LIB-001/brief-review.md`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+Guesses that fit no checklist line, so they are not findings: whether a booking must end by 18:00 or only start in that window; over what period LIM-04 counts cancellations; how a member confirms arrival (left to the next paper).
+
+outcome: pass
