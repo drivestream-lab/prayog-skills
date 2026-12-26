@@ -56,3 +56,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 050 | [Rules, proposed decisions, and when a gap is must fix](050-when-a-review-ends.md) |
 | 051 | [Small undecided points are filled without another review](051-small-points-without-re-review.md) |
 | 052 | [One id convention for every paper](052-ids.md) |
+| 053 | [Asking and answering work the same for people and for agents](053-asking-and-answering.md) |
