@@ -1053,6 +1053,7 @@ These are known gaps, left open on purpose. Each is settled in the design step o
 | Q-13 | Whether one task is one PR | scratch.4 |
 | Q-14 | The shape of a planted case for a code change and for a journey, where such cases live, and how `score.py` scores them | scratch.4 |
 | Q-26 | Where the step of a skill that writes no paper is declared: build-task, review-change, verify-wave and unblock-item have no format to carry their flow keys. It will be data under `formats/` or in the wave record, never a file beside the skill (decision 044) | scratch.4 |
+| Q-27 | Where a service repo says how its code is built, tested and checked, so that build-task and review-change need not guess. rc.9.2 kept this in a profile per technology (13 files). It will be data the repo owns, in TOML, and is designed with Q-26 | scratch.4 |
 | Q-20 | The sections and attributes of the release and close formats. To include: the guardrails of the brief as what the release watches, each bet with what real use showed, and in the close paper a trace from every requirement to its merged PRs, computed by the command | scratch.5 |
 | Q-21 | What `next` does when an item outgrows its appetite, designed together with the three sizes of Q-01 | scratch.5 |
 | Q-24 | Kinds of item beyond an initiative: a fix, an incident, a breached guardrail coming back from production, a retirement. Designed with the three sizes of Q-01 | scratch.5 |
