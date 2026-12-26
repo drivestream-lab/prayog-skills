@@ -1,0 +1,11 @@
+Reviewed `prd` for INIT-LIB-001 against the brief and programme context. `check` on the review passed. `record` wrote the run.
+
+Three must-fix findings, verdict send-back:
+
+1. **PRD-J15** — Members are never told they must confirm arrival, or in which window. They are told only after a no-show has already ended the booking, so the path to E-02 is missing that step.
+2. **PRD-J09** — A member can cancel after the start (the booking is still upcoming), but E-02 only says a cancel *before* the start is not sat empty. A tester cannot count that case.
+3. **PRD-J14** — After arrival, the booking is still upcoming, so the member may cancel it, while B-16 says a used booking ends at its end time.
+
+Guesses that fit no checklist line: how arrival is confirmed at the room, and the exact wording of messages. Those belong to a later lane.
+
+outcome: findings

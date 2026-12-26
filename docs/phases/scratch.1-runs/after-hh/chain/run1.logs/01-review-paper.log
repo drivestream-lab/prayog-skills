@@ -1,0 +1,9 @@
+`prayog next` named review-paper for INIT-LIB-001. I read the brief and the programme context, judged the brief against the brief checklist, and wrote `items/INIT-LIB-001/brief-review.md` as a pass for round 1.
+
+The problem states the job, why now, frequency, cost, and source. Both measures name what is counted, the target, and the shared 8-week window. Appetite fits the must expectations and keeps the reading window out of the 6 weeks. Each out-of-scope entry says why. Limits that cite programme facts and the standing choice match the context.
+
+Guesses that fit no checklist line, so they are not findings: L-02 gives a cancellation rate and a level but no window; E-01’s target of 70% does not say whether that is a floor; how a booking counts as made without staff, and how arrival or a no-show is observed, belong to later papers.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` printed `2 words` and `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that review exited 0.
+
+outcome: pass

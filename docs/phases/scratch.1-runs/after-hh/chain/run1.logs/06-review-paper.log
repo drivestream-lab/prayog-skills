@@ -1,0 +1,3 @@
+Reviewed the PRD for INIT-LIB-001 in round 2. The three round-1 findings stay fixed. One new must-fix is open: after an early arrival confirm, the paper both allows a cancel before the start and says the booking stays held until its end time. Two notes are open. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` accepted the run.
+
+outcome: findings

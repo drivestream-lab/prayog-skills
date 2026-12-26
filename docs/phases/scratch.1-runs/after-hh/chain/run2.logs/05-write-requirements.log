@@ -1,0 +1,13 @@
+The review sent the PRD back. I fixed F-01 by splitting “start on the hour” into a proposed rule, and F-03 by counting no-shows only from bookings still held at the start. F-02 stays open: staff seeing which member holds a booking shows one person’s data to another, so that needs an answer.
+
+**Q-01** (owner: asha). Can desk staff see which member holds a study-room booking?
+
+- (a) Desk staff at Central see every booking of the 6 rooms, including which member holds it, so they can find a booking by member and cancel or move it.
+- (b) Desk staff at Central see the room, date, start and length of every booking, and see which member holds it only when that member asks staff to book, cancel or move that booking.
+- (c) Desk staff at Central see the room, date, start and length of every booking, and do not see which member holds it.
+
+Recommendation: (a).
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. The paper is a draft until Q-01 is answered.
+
+outcome: needs-input

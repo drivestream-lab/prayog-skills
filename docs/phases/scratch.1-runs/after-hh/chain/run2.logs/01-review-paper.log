@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and programme context. The problem states the job, why now, frequency, cost, and source. Each measure names what is counted and the target; the 8-week window covers the measures that need a date, and the staff-time limit needs none. Appetite fits the must expectations. Out-of-scope entries each say why. Limits match the standing facts and choices in context. No must-fix findings and no notes.
+
+Guesses that fit no checklist line: L-05 gives a cancellation rate with no window of its own; E-01 says `target 70%` without `at least`; February has no year.
+
+Wrote `items/INIT-LIB-001/brief-review.md` with verdict pass. `.prayog/bin/prayog check` printed `pass: no findings from the command's checks`. Recorded the run.
+
+outcome: pass

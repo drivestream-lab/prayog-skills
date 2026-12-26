@@ -1,0 +1,14 @@
+Reviewed `prd.md` against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Must fix:
+- **PRD-J14:** B-01 says only a member may book; B-11 says staff may still book for a member.
+- **PRD-J13:** R-01 lets a member see every booking of the six rooms; B-01 lets a member see only free rooms. The paper does not say whether one member sees another member’s booking.
+- **PRD-J15:** Staff must cancel or move any booking, but no step lets staff see a booking or a free room.
+- **PRD-J14:** R-03 releases a booking 15 minutes after the start; B-10 runs that window from the new start or the move, whichever is later.
+
+Note:
+- **PRD-J09:** The paper does not say whether a booking released at 15 minutes still counts as a no-show.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. The run was recorded.
+
+outcome: findings
