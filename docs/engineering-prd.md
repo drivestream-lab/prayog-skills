@@ -365,7 +365,7 @@ The test is met through these attributes. The list says what each one is and who
 | 6 | No silent decision a user would notice: the states a thing can be in and who moves it, who may see what, what is kept and for how long | Tech lead, builder |
 | 7 | Consistent: no requirement contradicts another, the programme context, or another approved PRD | Everyone |
 | 8 | The whole journey: every step from a person's first action to the outcome, for everyone it affects | Tech lead, tester |
-| 9 | Honest: nothing unconfirmed is stated as fact, and every unknown is named with its kind or its owner | Everyone |
+| 9 | Honest: nothing unconfirmed is stated as fact. What nobody confirmed is a rule marked proposed, a risk with its kind, or an open question with its owner | Everyone |
 | 10 | Measurable: each outcome says what record it is counted from | Whoever closes the item |
 | 11 | About what, not how: no repos, services, tables or technologies | Tech lead |
 | 12 | One meaning per term | Everyone |
@@ -391,9 +391,11 @@ Attributes 12 and 14 and the states of attribute 6 are carried by the Rules sect
 
 The writer asks once per PRD, all questions together. It asks again only when a review raises a must-fix finding that is on that list of four. Whatever is still open after that becomes a proposed rule or a named risk, never another stop. Every option of a question is complete, so that its letter alone settles the matter, and no option breaks a limit of the brief or a standing choice. The recommended option is the simplest rule that reaches the targets.
 
+A proposed rule is judged as it is written. It is a finding only when the rule itself does one of those four things. That some other option, which the writer did not take, would have done one of them is no fault of the rule: some rejected option always breaks a limit.
+
 The list is short on purpose. Its first form also named time and what a person loses, and those fit almost any decision: the second round of plan step 1.13 asked 14, 19 and 16 questions per PRD in up to six stops, and every proposed rule was sent back as something that should have been asked.
 
-**What need not be written.** Unless the paper says otherwise, an action that is not allowed changes nothing, and the person is told why. A PRD does not repeat this in every requirement, and its absence is not a gap.
+**What need not be written.** Unless the paper says otherwise, an action that is not allowed changes nothing, and the person is told why. A PRD does not repeat this in every requirement, and its absence is not a gap. The facts and the standing choices of the programme context hold for every paper without being repeated, so a paper that does not restate one has no gap. A brief that names one window for its measures means it for all of them, and a limit on how long one action takes needs no date.
 
 **Rules.** What holds for more than one requirement is written once, in an optional section Rules: who may act, limits, the states of a thing and what moves them, who sees what. Each rule is an item with a `Source`: the brief, the context, the id of a question, or `proposed`. A requirement points to a rule and does not repeat it. This is where states, the meaning of a term and "each fact once" are settled: the PRDs of the first round reached 4,982 and 4,002 words because the same rules were repeated in every requirement.
 

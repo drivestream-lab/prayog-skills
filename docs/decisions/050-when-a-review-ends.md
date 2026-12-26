@@ -32,3 +32,11 @@ Point 3 now reads: the writer asks only when an option would change a target or 
 
 Added: an action that is not allowed changes nothing and the person is told why, unless the paper says otherwise, so a PRD need not repeat it. From the second review round, a new finding on unchanged text is must fix only for a missed target, limit or privacy rule, or a contradiction. A measure in a brief needs what is counted, the target and by when; the step that produces the number belongs to the PRD.
 
+## Changed again 26 December 2026, after round three
+
+Round three: 2 of 6 reviews were right, and the builder stopped before the chain. The wording "when an option would change" made every proposed rule a finding, because some option the writer rejected always breaks a limit.
+
+A proposed rule is judged as written: it is a finding only when the rule itself changes a target or limit of the brief or a standing choice, costs money, or shows one person's data to another. The facts and standing choices of the context hold for every paper without being repeated. What nobody confirmed may be a rule marked proposed, as well as a risk or a question, and the PRD's attribute on unconfirmed facts says so. A brief that names one window for its measures means it for all, and a limit on how long one action takes needs no date.
+
+Four rounds of wording in two days is itself a signal. If round four does not approve the chain, the next step is not a fifth wording but a look at whether the sample item and its planted papers are what is wrong.
+
