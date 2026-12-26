@@ -1,0 +1,25 @@
+# 050. Rules, proposed decisions, and when a gap is must fix
+
+Agreed: 25 December 2026, by the lead, from the first round of plan step 1.13. It changes one thing the person agreed in decision 049, so the person is told: a small decision may be made by the writer if it is marked.
+
+## Choice
+
+1. A gap is must fix only when the next person could reasonably build two different things a user would notice, or a target, a limit or someone's privacy would be missed. An obvious refusal is a note.
+2. A PRD may have a section Rules, for what holds for more than one requirement. Each rule has a source: brief, context, a question id, or proposed.
+3. The writer asks a person only when options differ in a target, a limit, money, time, who sees personal data or what a person loses. A smaller decision it makes itself as a rule marked proposed, and the approver accepts or changes it with the PRD. A fact now has four possible sources, not three.
+4. A paper is judged by its own job. What the next paper is there to decide is not a gap.
+
+## Options tested
+
+- Keep decision 049 as written and let the rounds run.
+- Ask every decision as a question.
+- Let the writer decide small things without marking them.
+- Let the writer decide small things and mark them.
+
+## Evidence
+
+Round one, three chain runs on the made-up item. Two runs wrote PRDs the reviewer could build from, so the attributes work. None was approved. After all 9 and 14 findings of the first review were fixed, the second review raised 8 and 7 new ones, 10 of the 15 on unchanged text. 23 of 38 findings were of one kind: what does a person who is not a member see. The PRDs were 4,982 and 4,002 words because shared rules were repeated in every requirement. 12 and 8 questions reached the sponsor.
+
+That is the loop of the rc.9.2 walks: review without an end, and a sponsor asked about details. A threshold ends the review. A Rules section removes the repetition and gives states and shared terms a home. Marked proposals cut the questions while keeping every decision in sight: what the person asked for was no silent gap, and a rule marked proposed in one list that the approver accepts is not silent. Unmarked decisions were rejected for that reason.
+
+Not known: whether writers will mark as proposed something that should have been asked. The reviewer judges that against the list in point 3, and the walk on peela will show it.

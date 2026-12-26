@@ -374,7 +374,7 @@ The test is met through these attributes. The list says what each one is and who
 
 These add to what the formats already check, and nothing is taken away. Every attribute of the brief stays, with its appetite of time and cost, its expectations marked must or may flex, its limits and guardrails and its risks, and so does every attribute of the PRD. One changes its weight and none is removed: the PRD's size, as said below.
 
-Attributes 12, 13 and 14, and whether states need a section of their own, are not yet in the format. They are decided from the PRDs that the rounds of plan step 1.13 produce.
+Attributes 12 and 14 and the states of attribute 6 are carried by the Rules section described below. Attribute 13 is not yet in the format, and is decided from the PRDs that the rounds of plan step 1.13 produce.
 
 | A PRD must not hold | It belongs to |
 | --- | --- |
@@ -383,15 +383,21 @@ Attributes 12, 13 and 14, and whether states need a section of their own, are no
 | The exact wording of a screen or message, unless the sponsor decided it | The spec |
 | A number only the code can give, such as a response time budget | A risk of kind `code`, settled in a later lane |
 | The history of how each decision was reached, or a copy of itself in another form | Nowhere. The answers stay in Open questions, and git holds the history |
-| A default nobody chose, for what happens on an error or how long data is kept | Nowhere. It is asked, or named as a risk |
+| A decision nobody can see was made: a default written into a requirement as if it were given | Nowhere. It is asked, named as a risk, or written as a rule marked `proposed` |
 
-**Where each fact comes from.** Every fact in a PRD has one of three sources: the brief and the context, the sponsor through a question with options, or nobody yet, in which case it is a named risk. The writer sorts every gap into one of the three and never fills one quietly.
+**Where each fact comes from.** Every fact in a PRD has one of four sources: the brief and the context; the sponsor, through a question with options; the writer, as a decision marked `proposed`; or nobody yet, in which case it is a named risk. The writer sorts every gap into one of the four and never fills one quietly.
+
+**What is asked and what is proposed.** The writer asks a person only when the options differ in something that person would want to decide: a target, a limit, money, time, who sees personal data, or what a person loses. A smaller decision the writer makes itself, writes as a rule with `Source: proposed`, and the approver accepts or changes it when approving the PRD. So every decision the writer made stands in one list in the paper, and approving the paper is accepting that list. The first round of plan step 1.13 asked the sponsor 12 and 8 questions on a made-up item with a clear intake, most of them of the kind "what does a person who is not a member see". Asking all of those does not respect the sponsor's time, and hiding them would be the silent gap again.
+
+**Rules.** What holds for more than one requirement is written once, in an optional section Rules: who may act, limits, the states of a thing and what moves them, who sees what. Each rule is an item with a `Source`: the brief, the context, the id of a question, or `proposed`. A requirement points to a rule and does not repeat it. This is where states, the meaning of a term and "each fact once" are settled: the PRDs of the first round reached 4,982 and 4,002 words because the same rules were repeated in every requirement.
+
+**What counts as a gap.** A paper is judged by its own job. What the next paper exists to decide is not a gap in this one. And a gap is must fix only when the next person could reasonably build two different things that a user would notice, or when a target, a limit or someone's privacy would be missed. An obvious refusal that nobody would build differently is a note. Without this threshold a review does not end: in the first round, after every finding was fixed, the second review raised 8 and 7 new findings, 10 of the 15 on text that had not changed.
 
 **How the writer works.** It walks the journey from the first action to the outcome. At each step it asks what moves the target, what can go wrong, what changes state, and who sees it. Before it asks a person anything it goes through a fixed list of areas, the attributes above, and marks each as clear, partial or missing. Questions come only from what is partial or missing. They are asked in one round, the costliest first, aiming for five or fewer and never hiding one to stay under five.
 
 **How the reviewer works.** It reads the paper first as the person who must build from it, and notes every place it would have to guess. Only then does it go through the checklist. A checklist alone finds what the list names: in the first rounds of scratch.1 the reviewer caught every planted fault and passed three weak PRDs, one of which lets a member confirm arrival until 10:15 and releases the room at 10:15. A place where the reader must guess is a finding under the attribute it belongs to.
 
-`Otherwise` carries attribute 5. The reviewer reads it against a fixed list of situations: the condition is not met, the person is not allowed, it is done twice or by two people at once, something it depends on is not there, it is undone. Each is decided, does not apply, or is named as a risk.
+`Otherwise` carries attribute 5. The reviewer reads it against a fixed list of situations: the condition is not met, the person is not allowed, it is done twice or by two people at once, something it depends on is not there, it is undone. Each is decided in `Otherwise` or by a rule, does not apply, or is named as a risk.
 
 **Size is a signal for a PRD, not a gate.** Completeness comes first. `check` prints the word count of every paper. The PRD's format keeps a number, and its format has no `max-words` rule, so no PRD is refused or sent back for its length alone. Above the number the reviewer says whether the length is content or repetition, and repetition is a finding under attribute 14. The real fault was never length: 28% of the rc.9.2 PRD of peela was a manifest repeating the paper (decisions 048 and 049).
 

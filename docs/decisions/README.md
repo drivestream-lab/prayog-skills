@@ -53,3 +53,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 047 | [The command counts findings and questions](047-the-command-counts.md) |
 | 048 | [When a PRD is complete](048-a-complete-prd.md). Extended by 049, which replaces its word limit |
 | 049 | [The attributes of a well written PRD, and size as a signal](049-attributes-of-a-prd.md) |
+| 050 | [Rules, proposed decisions, and when a gap is must fix](050-when-a-review-ends.md) |
