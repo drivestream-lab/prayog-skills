@@ -9,7 +9,7 @@ Start by asking `.prayog/bin/prayog next` for the item. Do only the step it name
 
 If the inputs include a review of this paper and a must-fix finding is still open, fix the paper from those findings. Set Status to fixed on each finding you dealt with, and change nothing else in the review.
 
-If the inputs include a review whose verdict is pass, change only the status to approved, run `.prayog/bin/prayog check`, and call `.prayog/bin/prayog record`.
+If the inputs include a review whose verdict is pass, add each suggested rule from a note to Rules, word for word or shorter, with Source proposed, and mark that note accepted. Leave a note you disagree with open for the approver. Delete none. Add no rule of its own. Change nothing else, run `.prayog/bin/prayog check`, set the status to approved, and call `.prayog/bin/prayog record`.
 
 Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named.
 

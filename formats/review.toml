@@ -15,7 +15,7 @@ blocks = true
 key = "findings"
 title = "Findings"
 item_id = "F-\\d{2}"
-fields = ["Attribute", "Weight", "Quote", "Why", "Status"]
+fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule"]
 
 [[attribute]]
 id = "REV-G01"

@@ -118,12 +118,13 @@ class SkillGuidance(unittest.TestCase):
 
     def test_review_paper_uses_the_must_fix_threshold(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
-        self.assertIn("two different things", text)
-        self.assertIn("a user would notice", text)
-        self.assertIn("privacy", text)
-        self.assertIn("note", text)
+        self.assertIn("must fix only when", text)
+        self.assertIn("ask about", text)
+        self.assertIn("one person's data", text)
+        self.assertIn("every other undecided point is a note", text)
         self.assertIn("not allowed", text)
         self.assertIn("need not repeat", text)
+        self.assertNotIn("two different things", text)
 
     def test_review_paper_judges_a_paper_by_its_own_job(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()

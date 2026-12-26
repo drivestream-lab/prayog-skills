@@ -21,7 +21,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 
 ## Rules
 
-### B-01 Only a member with a library card may see free rooms, book, see or cancel their own bookings, or confirm arrival. Staff at the Central desk may cancel or move any booking.
+### B-01 Only a member may see free rooms, book, see or cancel their own bookings, or confirm arrival. Staff at the Central desk may cancel or move any booking.
 - **Source:** brief
 
 ### B-02 A booking is 1 or 2 whole hours, starts on the hour, and is at most 7 days ahead, in the 6 Central study rooms.
@@ -57,7 +57,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 ## Requirements
 
 ### R-01 Book a room
-- **Who:** A member with a library card.
+- **Who:** A member.
 - **Can:** See which of the 6 Central study rooms are free, then book a free study room. B-01, B-02 and B-03 hold.
 - **Example:** On Monday a member books Room 3 for Thursday 14:00 to 16:00 and sees it listed
   under their bookings. A second member who tries the same slot is told it is taken.
@@ -66,7 +66,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 - **Affects:** The member; other members, who see the slot as taken; staff, who no longer take the booking.
 
 ### R-02 See and cancel own bookings
-- **Who:** A member with a library card.
+- **Who:** A member.
 - **Can:** See their upcoming bookings and cancel any of them before it starts. B-04 holds.
 - **Example:** A member with 2 upcoming bookings cancels one. The list shows 1 booking, and the
   slot is free for others within 1 minute.
@@ -93,7 +93,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 - **Affects:** Staff; the member whose booking changes, who is told by email; other members, who lose that room.
 
 ### R-05 Booking limit
-- **Who:** A member with a library card.
+- **Who:** A member.
 - **Can:** Hold upcoming bookings only up to the limit in B-03.
 - **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.
 - **Otherwise:** When the member already holds 2 upcoming bookings, they are told the limit is 2. A third booking is not held. Asking twice does not create a third booking.

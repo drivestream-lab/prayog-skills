@@ -1,0 +1,18 @@
+id = "review-note-with-rule"
+attribute = "none"
+target = "prd-review.md"
+fault = "Nothing is wrong. A note carries a Rule field."
+
+[[edit]]
+old = '''## Findings
+'''
+new = '''## Findings
+
+### F-01 A small undecided point
+- **Attribute:** PRD-J13
+- **Weight:** note
+- **Quote:** "A member holds at most 2 upcoming bookings."
+- **Why:** The paper does not say whether a released booking still counts.
+- **Rule:** A released booking no longer counts toward the limit.
+- **Status:** open
+'''

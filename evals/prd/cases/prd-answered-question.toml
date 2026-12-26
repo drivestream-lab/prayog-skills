@@ -11,7 +11,7 @@ old = '''- **Affects:** The member; other members, who get a fairer share of roo
 new = '''- **Affects:** The member; other members, who get a fairer share of rooms.
 
 ### R-06 Keep booking after a missed visit
-- **Who:** A member with a library card.
+- **Who:** A member.
 - **Can:** Book a study room after missing an earlier booking, in the first release.
 - **Example:** A member who missed 1 booking on Monday books Room 2 on Tuesday and sees it listed.
 - **Otherwise:** When that member is not allowed to book, they are told so. Booking the same slot twice does not create a second booking.

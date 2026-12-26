@@ -128,7 +128,7 @@ class SkillGuidance(unittest.TestCase):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("as the person who must work from it", text)
         self.assertIn("guess", text)
-        self.assertIn("a user would notice", text)
+        self.assertIn("a gap or a fault on the checklist", text)
         self.assertLess(text.index("guess"), text.index(".prayog/bin/prayog checklist"))
 
 
