@@ -15,6 +15,10 @@ status = "approved"
 - **Source:** Library policy, 2026
 - **Date:** 2026-11-01
 
+### F-03 Central is open to members Monday to Saturday, 09:00 to 18:00
+- **Source:** Head of library services, 2026
+- **Date:** 2026-11-01
+
 ## Standing choices
 
 ### C-01 Study rooms are booked in whole hours

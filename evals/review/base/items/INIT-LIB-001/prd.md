@@ -32,6 +32,15 @@ a booking.
 ### B-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
 - **Source:** Q-02
 
+### B-05 A moved booking keeps B-02.
+- **Source:** proposed
+
+### B-06 A booking is upcoming until it ends.
+- **Source:** proposed
+
+### B-07 Arrival is confirmed at the branch.
+- **Source:** proposed
+
 ## Requirements
 
 ### R-01 Book a room

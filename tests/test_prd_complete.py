@@ -121,7 +121,7 @@ class SkillGuidance(unittest.TestCase):
         self.assertIn("journey", text)
         self.assertIn("clear, partial or missing", text)
         self.assertIn("costliest", text)
-        self.assertIn("never fills a gap quietly", text)
+        self.assertIn("never fill a gap quietly", text)
         self.assertIn("otherwise", text)
 
     def test_review_paper_reads_as_the_next_person_first(self):

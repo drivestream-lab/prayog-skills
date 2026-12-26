@@ -244,7 +244,7 @@ statement = "An Open questions section that is present holds at least one questi
 [[attribute]]
 id = "BRF-J01"
 kind = "judgement"
-statement = "Each measure can really be counted."
+statement = "A measure names what is counted, the target and by when. The step that produces the number, and where it is recorded, belong to the next paper."
 
 [[attribute]]
 id = "BRF-J02"

@@ -12,6 +12,14 @@ old = '''### B-04 A member sees only their own bookings. Staff see who booked ea
 new = ''''''
 
 [[edit]]
+old = '''See their upcoming bookings and cancel any of them before it starts. B-04 holds.'''
+new = '''See their upcoming bookings and cancel any of them before it starts.'''
+
+[[edit]]
+old = '''Cancel any booking, or move it to another free room or time. B-04 holds.'''
+new = '''Cancel any booking, or move it to another free room or time.'''
+
+[[edit]]
 old = '''
 ### Q-02 Who may see who booked a room?
 - **Owner:** Head of library services

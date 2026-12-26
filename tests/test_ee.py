@@ -109,12 +109,12 @@ class SkillGuidance(unittest.TestCase):
         text = (ROOT / "skills/write-requirements/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("target", text)
         self.assertIn("limit", text)
-        self.assertIn("money", text)
-        self.assertIn("time", text)
-        self.assertIn("personal data", text)
-        self.assertIn("what a person loses", text)
+        self.assertIn("standing choice", text)
+        self.assertIn("cost money", text)
+        self.assertIn("one person's data", text)
         self.assertIn("proposed", text)
         self.assertIn("rules", text)
+        self.assertNotIn("what a person loses", text)
 
     def test_review_paper_uses_the_must_fix_threshold(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
@@ -122,7 +122,8 @@ class SkillGuidance(unittest.TestCase):
         self.assertIn("a user would notice", text)
         self.assertIn("privacy", text)
         self.assertIn("note", text)
-        self.assertIn("refusal", text)
+        self.assertIn("not allowed", text)
+        self.assertIn("need not repeat", text)
 
     def test_review_paper_judges_a_paper_by_its_own_job(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
@@ -132,7 +133,8 @@ class SkillGuidance(unittest.TestCase):
     def test_review_paper_checks_every_proposed_rule(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("proposed", text)
-        self.assertIn("should have been a question", text)
+        self.assertIn("standing choice", text)
+        self.assertIn("one person's data", text)
 
 
 class CleanPrd(unittest.TestCase):

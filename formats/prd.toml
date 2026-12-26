@@ -302,12 +302,12 @@ statement = "Each measure and counted limit says what record it is counted from 
 [[attribute]]
 id = "PRD-J12"
 kind = "judgement"
-statement = "For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out."
+statement = "For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out. Unless the paper says otherwise, an action that is not allowed changes nothing and the person is told why. A paper need not repeat this."
 
 [[attribute]]
 id = "PRD-J13"
 kind = "judgement"
-statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed that should have been a question is a gap."
+statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when an option would change a target or a limit of the brief, change a standing choice of the context, cost money, or show one person's data to another."
 
 [[attribute]]
 id = "PRD-J14"

@@ -41,7 +41,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M20 (mechanical): Each open question has two to four lettered options.
 - BRF-M21 (mechanical): A brief whose status is approved has an answer on every question.
 - BRF-M22 (mechanical): An Open questions section that is present holds at least one question.
-- BRF-J01 (judgement): Each measure can really be counted.
+- BRF-J01 (judgement): A measure names what is counted, the target and by when. The step that produces the number, and where it is recorded, belong to the next paper.
 - BRF-J02 (judgement): The problem states a job and not a solution.
 - BRF-J03 (judgement): The problem says why now.
 - BRF-J04 (judgement): The problem says how often it happens and at what cost, and gives the source of that evidence.
@@ -121,8 +121,8 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-J09 (judgement): The requirements together are enough to reach each target, and each target names what makes its number move. If one more thing must happen, it is a requirement, a risk or a question.
 - PRD-J10 (judgement): Every limit of the brief is kept: a requirement holds it, or the Outcome says how it is counted and at what level.
 - PRD-J11 (judgement): Each measure and counted limit says what record it is counted from once the item is live.
-- PRD-J12 (judgement): For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out.
-- PRD-J13 (judgement): Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed that should have been a question is a gap.
+- PRD-J12 (judgement): For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out. Unless the paper says otherwise, an action that is not allowed changes nothing and the person is told why. A paper need not repeat this.
+- PRD-J13 (judgement): Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when an option would change a target or a limit of the brief, change a standing choice of the context, cost money, or show one person's data to another.
 - PRD-J14 (judgement): No requirement contradicts another, the programme context, or another approved PRD.
 - PRD-J15 (judgement): Every step from a person's first action to the outcome is there, for everyone it affects.
 
