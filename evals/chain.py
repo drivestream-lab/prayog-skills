@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from keep import keep_mount_only  # noqa: E402
 from prayog.paper import read  # noqa: E402
 from probe import command_v  # noqa: E402
-from t3_batch import mounted_check, run_files, usage_error  # noqa: E402
+from t3_batch import mounted_check, run_names_in, snapshot, usage_error  # noqa: E402
 
 ITEM = "INIT-LIB-001"
 INTAKE = (HERE / "shape" / "base" / "items" / ITEM / "intake.md").read_text(encoding="utf-8")
@@ -160,7 +160,7 @@ def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) 
     env = os.environ.copy()
     target = cwd / output if output else None
     before = target.stat().st_mtime if target and target.is_file() else None
-    before_runs = {path.resolve() for path in run_files(cwd)}
+    before_runs = run_names_in(snapshot(cwd))
     with log.open("w") as fh:
         proc = subprocess.Popen(
             ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt],
@@ -171,7 +171,7 @@ def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) 
         stable = 0
         while time.time() < deadline:
             time.sleep(5)
-            snap = tuple(sorted((p.name, p.stat().st_mtime) for p in cwd.rglob("*") if p.is_file()))
+            snap = snapshot(cwd)
             if snap == last:
                 stable += 1
             else:
@@ -183,7 +183,7 @@ def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) 
                 target and target.is_file()
                 and (before is None or target.stat().st_mtime != before)
             )
-            new_run = any(path.resolve() not in before_runs for path in run_files(cwd))
+            new_run = any(name not in before_runs for name in run_names_in(snap))
             if stable >= 6 and wrote and new_run:
                 proc.terminate()
                 try:

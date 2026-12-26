@@ -5,8 +5,8 @@ fault = "The PRD does not say who can see who booked a room."
 quote_has = "See every booking of the 6 Central study rooms"
 
 [[edit]]
-old = '''### B-01 Only a member may see free rooms, book, see or cancel their own bookings, or confirm arrival. Staff at the Central desk may cancel or move any booking.'''
-new = '''### B-01 Only a member may see free rooms, book, cancel their own bookings, or confirm arrival. Staff at the Central desk may cancel or move any booking.'''
+old = '''### B-01 Every booking is held by one member, who may see it and cancel it. Staff at the Central desk may cancel or move any booking.'''
+new = '''### B-01 Every booking is held by one member, who may cancel it. Staff at the Central desk may cancel or move any booking.'''
 
 [[edit]]
 old = '''### B-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.

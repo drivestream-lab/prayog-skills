@@ -21,7 +21,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 
 ## Rules
 
-### B-01 Only a member may see free rooms, book, see or cancel their own bookings, or confirm arrival. Staff at the Central desk may cancel or move any booking.
+### B-01 Every booking is held by one member, who may see it and cancel it. Staff at the Central desk may cancel or move any booking.
 - **Source:** brief
 
 ### B-02 A booking is 1 or 2 whole hours, starts on the hour, and is at most 7 days ahead, in the 6 Central study rooms.
@@ -39,7 +39,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 ### B-06 A booking is upcoming until it ends, is cancelled or is released.
 - **Source:** proposed
 
-### B-07 Only the member who booked confirms arrival, at the branch, within 15 minutes from the start.
+### B-07 Only the member who booked confirms arrival, at the branch, from the start and before 15 minutes have passed.
 - **Source:** proposed
 
 ### B-08 Every booking falls within the hours Central is open: Monday to Saturday, 09:00 to 18:00.
@@ -76,10 +76,10 @@ booking. The staff time goes down when staff can find and change a booking in on
 
 ### R-03 Release a room nobody came to
 - **Who:** A member who booked a room.
-- **Can:** Confirm arrival from the start until 15 minutes after the start. A booking still unconfirmed when 15 minutes have passed is released. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
+- **Can:** Confirm arrival from the start and before 15 minutes have passed. A booking still unconfirmed when 15 minutes have passed is released. After staff move a booking, B-10 says from when the 15 minutes run. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
 - **Example:** A booking starts at 10:00 for 2 hours. Nobody confirms by 10:15, so at 10:15 the
   11:00 hour shows as free and the member is told their booking was released.
-- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms after 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
+- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms once 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
 - **Expectation:** E-02
 - **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
 
@@ -99,6 +99,14 @@ booking. The staff time goes down when staff can find and change a booking in on
 - **Otherwise:** When the member already holds 2 upcoming bookings, they are told the limit is 2. A third booking is not held. Asking twice does not create a third booking.
 - **Expectation:** E-01
 - **Affects:** The member; other members, who get a fairer share of rooms.
+
+### R-06 Staff book a room for a member
+- **Who:** A staff member at the Central desk.
+- **Can:** Book a free study room for a member who asks at the desk. The booking is held by that member. B-02, B-03, B-08, B-09 and B-11 hold.
+- **Example:** A member with 0 upcoming bookings asks at the desk. A staff member books Room 4 for them on Friday 11:00 to 12:00. The member sees it under their bookings, and the booking record shows staff made it.
+- **Otherwise:** When the room is taken or the member already holds 2 upcoming bookings, nothing is booked and the staff member is told why.
+- **Expectation:** E-01
+- **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
 
 ## Risks
 

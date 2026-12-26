@@ -106,7 +106,7 @@ class SamplePapers(unittest.TestCase):
         text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
         self.assertIn("A moved booking keeps its length and still meets every rule for a booking.", text)
         self.assertIn("upcoming until it ends, is cancelled or is released", text)
-        self.assertIn("confirms arrival, at the branch, within 15 minutes from the start", text)
+        self.assertIn("confirms arrival, at the branch, from the start and before 15 minutes have passed", text)
         self.assertIn("**Source:** proposed", text)
         review = (ROOT / "evals/review/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
         self.assertEqual(text, review)

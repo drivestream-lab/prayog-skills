@@ -1,16 +1,16 @@
 id = "prd-answered-question"
 attribute = "none"
 target = "prd.md"
-fault = "Nothing is wrong. Q-01 is answered, and R-06 uses that answer."
+fault = "Nothing is wrong. Q-01 is answered, and R-07 uses that answer."
 
 [[edit]]
-old = '''- **Affects:** The member; other members, who get a fairer share of rooms.
+old = '''- **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
 
 ## Risks
 '''
-new = '''- **Affects:** The member; other members, who get a fairer share of rooms.
+new = '''- **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
 
-### R-06 Keep booking after a missed visit
+### R-07 Keep booking after a missed visit
 - **Who:** A member.
 - **Can:** Book a study room after missing an earlier booking, in the first release.
 - **Example:** A member who missed 1 booking on Monday books Room 2 on Tuesday and sees it listed.
@@ -40,4 +40,8 @@ new = ''''''
 [[edit]]
 old = '''When the member confirms before the start, they are told it is too early. '''
 new = ''''''
+
+[[edit]]
+old = '''Book a free study room for a member who asks at the desk. The booking is held by that member. B-02, B-03, B-08, B-09 and B-11 hold.'''
+new = '''Book a free study room for a member who asks at the desk. The booking is held by that member. B-02, B-03, B-09 and B-11 hold.'''
 

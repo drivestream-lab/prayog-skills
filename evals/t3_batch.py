@@ -77,11 +77,16 @@ def mounted_check(folder: Path, paper: Path) -> dict:
     }
 
 
-def run_files(folder: Path) -> list[Path]:
-    runs = folder / "runs"
-    if not runs.is_dir():
-        return []
-    return [path for path in runs.rglob("*.json") if path.is_file()]
+def snapshot(folder: Path) -> tuple[tuple[str, float], ...]:
+    folder = folder.resolve()
+    return tuple(sorted(
+        (str(path.relative_to(folder)).replace("\\", "/"), path.stat().st_mtime)
+        for path in folder.rglob("*") if path.is_file()
+    ))
+
+
+def run_names_in(snap: tuple[tuple[str, float], ...]) -> set[str]:
+    return {name for name, _mtime in snap if name.endswith(".json") and name.startswith("runs/")}
 
 
 def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> str:
@@ -97,7 +102,7 @@ def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> s
         stable = 0
         while time.time() < deadline:
             time.sleep(5)
-            snap = tuple(sorted((p.name, p.stat().st_mtime) for p in folder.rglob("*") if p.is_file()))
+            snap = snapshot(folder)
             if snap == last:
                 stable += 1
             else:
@@ -105,7 +110,7 @@ def run_agent(folder: Path, prompt: str, model: str, log: Path, skill: str) -> s
                 last = snap
             if proc.poll() is not None:
                 return "agent"
-            if stable >= 6 and output_of(folder, skill) is not None and run_files(folder):
+            if stable >= 6 and output_of(folder, skill) is not None and run_names_in(snap):
                 proc.terminate()
                 try:
                     proc.wait(timeout=10)

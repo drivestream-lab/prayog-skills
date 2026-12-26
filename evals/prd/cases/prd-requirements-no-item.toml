@@ -24,10 +24,10 @@ old = '''### R-01 Book a room
 
 ### R-03 Release a room nobody came to
 - **Who:** A member who booked a room.
-- **Can:** Confirm arrival from the start until 15 minutes after the start. A booking still unconfirmed when 15 minutes have passed is released. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
+- **Can:** Confirm arrival from the start and before 15 minutes have passed. A booking still unconfirmed when 15 minutes have passed is released. After staff move a booking, B-10 says from when the 15 minutes run. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
 - **Example:** A booking starts at 10:00 for 2 hours. Nobody confirms by 10:15, so at 10:15 the
   11:00 hour shows as free and the member is told their booking was released.
-- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms after 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
+- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms once 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
 - **Expectation:** E-02
 - **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
 
@@ -47,6 +47,14 @@ old = '''### R-01 Book a room
 - **Otherwise:** When the member already holds 2 upcoming bookings, they are told the limit is 2. A third booking is not held. Asking twice does not create a third booking.
 - **Expectation:** E-01
 - **Affects:** The member; other members, who get a fairer share of rooms.
+
+### R-06 Staff book a room for a member
+- **Who:** A staff member at the Central desk.
+- **Can:** Book a free study room for a member who asks at the desk. The booking is held by that member. B-02, B-03, B-08, B-09 and B-11 hold.
+- **Example:** A member with 0 upcoming bookings asks at the desk. A staff member books Room 4 for them on Friday 11:00 to 12:00. The member sees it under their bookings, and the booking record shows staff made it.
+- **Otherwise:** When the room is taken or the member already holds 2 upcoming bookings, nothing is booked and the staff member is told why.
+- **Expectation:** E-01
+- **Affects:** Staff; the member who holds the booking; other members, who see the slot as taken.
 '''
 new = '''TBD
 '''

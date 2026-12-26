@@ -253,7 +253,7 @@ class NextStates(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(code, 0)
         self.assertIn("review_rounds", out.getvalue())
-        self.assertIn('prayog record', out.getvalue())
+        self.assertIn(".prayog/bin/prayog record", out.getvalue())
         self.assertIn("--override", out.getvalue())
         self.assertIn("prd-review.md", out.getvalue())
 
@@ -278,7 +278,7 @@ class NextStates(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(code, 0)
         self.assertIn("review_rounds", out.getvalue())
-        self.assertIn("prayog record", out.getvalue())
+        self.assertIn(".prayog/bin/prayog record", out.getvalue())
         self.assertIn("--override", out.getvalue())
         self.assertIn("prd-review.md", out.getvalue())
 

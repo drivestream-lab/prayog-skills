@@ -97,8 +97,8 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "stopped": stopped,
         "questions": list(questions or []),
         "override": (
-            f'prayog record {output} --override "<reason>"' if stopped and output else
-            ('prayog record <paper> --override "<reason>"' if stopped else None)
+            f'.prayog/bin/prayog record {output} --override "<reason>"' if stopped and output else
+            ('.prayog/bin/prayog record <paper> --override "<reason>"' if stopped else None)
         ),
     }
 

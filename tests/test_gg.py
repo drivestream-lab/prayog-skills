@@ -73,7 +73,7 @@ class SamplePapers(unittest.TestCase):
         self.assertIn("counted from the booking records, shows it false", text)
         self.assertIn("A moved booking keeps its length and still meets every rule for a booking.", text)
         self.assertIn("A booking is upcoming until it ends, is cancelled or is released.", text)
-        self.assertIn("Only the member who booked confirms arrival, at the branch, within 15 minutes from the start.", text)
+        self.assertIn("Only the member who booked confirms arrival, at the branch, from the start and before 15 minutes have passed.", text)
         self.assertIn("Every booking falls within the hours Central is open", text)
         self.assertIn("When the member confirms before the start, they are told it is too early.", text)
         self.assertEqual([f.line() for f in checker.check(CLEAN_PRD)], [])
@@ -85,7 +85,7 @@ class SamplePapers(unittest.TestCase):
             text = target.read_text(encoding="utf-8")
             self.assertNotIn("### B-04", text)
             self.assertNotIn("### Q-02", text)
-            self.assertNotIn("see or cancel their own bookings", text)
+            self.assertNotIn("who may see it and cancel it", text)
             self.assertIn("See every booking of the 6 Central study rooms, then book a free study room.", text)
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
