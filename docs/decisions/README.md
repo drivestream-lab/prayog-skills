@@ -55,3 +55,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 049 | [The attributes of a well written PRD, and size as a signal](049-attributes-of-a-prd.md) |
 | 050 | [Rules, proposed decisions, and when a gap is must fix](050-when-a-review-ends.md) |
 | 051 | [Small undecided points are filled without another review](051-small-points-without-re-review.md) |
+| 052 | [One id convention for every paper](052-ids.md) |

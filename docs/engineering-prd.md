@@ -277,17 +277,17 @@ author = "Product manager"
 
 ## Requirements
 
-### R-01 Allocate a driver
+### REQ-01 Allocate a driver
 - **Who:** A rider who has requested a ride.
 - **Can:** Get a driver allocated without a dispatcher.
 - **Example:** At peak, a request made at 18:05:00 has a driver by 18:05:30.
 - **Otherwise:** With no driver free nearby, the rider is told so and may wait or cancel. With allocation down, a dispatcher assigns by hand.
-- **Expectation:** E-01
+- **Expectation:** EXP-01
 - **Affects:** The rider; the allocated driver; drivers not chosen.
 
 ## Risks
 
-### K-01 Drivers accept automatic offers
+### RSK-01 Drivers accept automatic offers
 - **Kind:** bet
 - **Measure:** Fewer than 7 in 10 offers accepted in the first month shows it false.
 
@@ -306,12 +306,29 @@ A PRD has no Assumptions section. What is not yet known is a risk, with one of t
 | `- **Field:** value` | A field of the item above. Indented lines continue it |
 | `- text` outside an item | A plain entry of the section |
 
+**Ids.** An item id is three capital letters, a hyphen and a number of at least two digits that may grow past 99: `REQ-01`, `REQ-100`. One prefix means one kind of thing in every paper, and no two formats use a prefix for different things. A test fails if they do, or if a format's `item_id` does not fit this shape. The pattern of an id is written only in its format file, and the register in `docs/formats.md` is generated from the formats.
+
+| Prefix | Kind | Lives in |
+| --- | --- | --- |
+| EXP | expectation | brief |
+| APP | appetite | brief |
+| LIM | limit | brief |
+| RSK | risk | brief, PRD |
+| OPQ | open question | brief, PRD |
+| REQ | requirement | PRD |
+| RUL | rule | PRD |
+| FND | finding | review |
+| FCT | fact | context file |
+| CHC | standing choice | context file |
+
+A risk the PRD carries over from the brief keeps the brief's id, and a new risk takes the next free number. An approved paper keeps the ids it was written with, so a later format with new prefixes applies to new papers only. The ids of this document's own requirements, assumptions and questions (`PF-10`, `A-03`, `Q-08`) are not paper ids and do not change.
+
 A question to a person is an item of the paper’s Open questions section. Its answer is written into the same item, so the record is the same however the question reached the person.
 
 ```markdown
 ## Open questions
 
-### Q-01 Release an unused room
+### OPQ-01 Release an unused room
 - **Owner:** Sponsor
 - **Options:** (a) after 15 minutes; (b) after 30 minutes; (c) never.
 - **Recommendation:** (a), because one room in five is booked and never used.
@@ -421,8 +438,8 @@ The review's sections, attributes, size limit, path and place in the flow are in
 
 | Section | Required | Holds | Checked by the command |
 | --- | --- | --- | --- |
-| Facts | Yes | Items `F-01`. A one-line statement as the title, fields `Source` and `Date` | Both fields present. `Date` is a date |
-| Standing choices | No | Items `C-01`. Fields `Decided by` and `Date` | Both fields present |
+| Facts | Yes | Items `FCT-01`. A one-line statement as the title, fields `Source` and `Date` | Both fields present. `Date` is a date |
+| Standing choices | No | Items `CHC-01`. Fields `Decided by` and `Date` | Both fields present |
 
 The reviewer judges two things: each fact is a fact and not an opinion or a wish, and no fact contradicts another context file.
 
@@ -451,7 +468,7 @@ max_words = 4000
 [[section]]
 key = "requirements"
 title = "Requirements"
-item_id = "R-\\d{2}"
+item_id = "REQ-\\d{2,}"
 fields = ["Who", "Can", "Example", "Expectation", "Affects"]
 
 [[attribute]]
