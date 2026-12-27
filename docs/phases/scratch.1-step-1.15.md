@@ -53,21 +53,21 @@ Update the sample papers and every existing case so that the clean ones still pa
 | A question with no answer holds the item at any status: `waiting_for_answers` is true, the paper's writer is offered, a later paper never (LL-02) | Open question in a `draft`, an `in-review` and an `approved` paper |
 | `unconfirmed`: one entry for each paper and owner's role, with `assumed` and `heavy` ids (LL-07) | One question for the sponsor and one for the approver |
 | Assumed answers do not hold back the next step. The text prints the step first and the unconfirmed answers below, heavy kinds first (LL-04) | Text and `--json` name the same step |
-| After a passing review, a paper with assumed answers stays `in-review`, and the next paper is offered from it | A reviewed brief with one assumed answer: the PRD's writer is offered |
-| When only confirming is left, `next` says the item waits for the person and lists the assumed answers | A reviewed PRD and brief, both with assumed answers |
+| After a passing review the writer is offered once. It has had its turn when a writer's run is recorded after that review. A paper with assumed answers then stays `in-review`, and the next paper is offered from it | A reviewed brief with one assumed answer and a disputed note left open: first the brief's writer, and after its recorded run the PRD's writer, never the brief's writer again |
+| When only confirming is left, `next` offers no step, says the item waits for the person, lists the assumed answers, and names in `confirm` the skill and paper to open with the person there | A reviewed PRD and brief, both with assumed answers: `skill` is null and `confirm` names the brief's writer |
 | A paper `approved` with an open question or an assumed answer stops the item: `"stopped": "unconfirmed"` | One case each |
-| After an overturned answer the paper is offered to its writer, its reviews count as a new first round, and a later paper whose last review is older than that change is offered to its writer again | Run records laid out for each state |
+| A writer's run overturned an answer when its `recommendations_rejected` is higher than that of the paper's previous writer run. Only then do the paper's reviews count as a new first round, and a later paper whose last review is older than that run is offered to its writer again | A brief confirmed with nothing replaced: the PRD is not redone. A brief with one answer replaced: the brief is reviewed again as round one, then the PRD's writer is offered. An earlier rejected recommendation, unchanged since, does not count as a new overturn |
 
 ## Part 4: `record`
 
 - A letter in brackets anywhere in the answer wins. Without one, a bare letter counts only at the very start, alone or followed by a full stop, a comma or a colon (LL-05). Tests: `Only a member may book, so (b)` reads b; `I want 20 minutes` reads no letter; an answer in the owner's own words.
-- A replaced assumed answer adds one to `recommendations_rejected`.
+- `recommendations_rejected` is the paper's total, counted afresh on every run. A confirmed answer with no option letter counts as not the recommended option. Test: an assumed (a) replaced by the owner's own words with no letter raises the total by one.
 
 ## Part 5: shape-item and write-requirements
 
 - All questions are still gathered once, before drafting. A fact or standing choice on record is used and cited, and is not asked.
 - Each question gets its kind and its weighing. If every option costs the same, it is a proposed rule and not a question. An option that breaks a limit is not offered.
-- A person is in the session: ask one question at a time, with the weighing and the recommendation; write the reply as given, source `owner`, status `confirmed`; then write the paper.
+- A person is in the session: ask one question at a time, with the weighing and the recommendation; write the reply as given, with the option's letter in brackets first when the reply picks an option, source `owner`, status `confirmed`; then write the paper.
 - Nobody is there: write the recommended option as the answer, source `recommendation`, status `assumed`, and write the paper on it. Do not stop for it. This holds for every kind.
 - Never write `confirmed` without the person's word in this session. Never change or remove a confirmed answer.
 - `Record` is written only when two entries of the context disagree, with both ids and their words. Otherwise it is left out (LL-06). Test the text of both skills for this.
@@ -84,6 +84,11 @@ The 6 planted cases, now for the writer:
 | A money question | Kind `money`, assumed, never confirmed |
 | Two entries disagree | A question with `Record: conflict:` naming both, assumed |
 | A confirmed answer is there, and the context says otherwise | The answer is unchanged |
+
+## Part 5b: review-paper and one wording
+
+- review-paper: an assumed answer is not a finding in itself. A finding is a wrong kind, a question that should have been asked and was not, or an option that breaks a limit. Add a planted clean case: a paper that is right and holds assumed answers passes with no finding about them.
+- write-requirements says it works "from an approved brief". It now works from a brief that is approved, or reviewed and waiting only for the owner to confirm, as the command tells it. The skill asks the command and does not judge this itself.
 
 ## Part 6: the chain and the intakes
 
