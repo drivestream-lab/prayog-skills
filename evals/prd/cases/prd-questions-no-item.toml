@@ -28,7 +28,7 @@ old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
 - **Recommendation:** (a). A member does not need to know who holds a taken room in order to book a free one.
 - **Answer:** (a).
 - **Source:** owner
-- **Decided by:** sponsor, by a person, 2026-12-25
+- **Decided by:** sponsor, asha, 2026-12-25
 - **Status:** confirmed
 '''
 new = '''Should a member who misses 3 bookings in a month lose self-booking for a while?

@@ -160,7 +160,7 @@ class ChainRunner(unittest.TestCase):
                 "- **Recommendation:** (b) 15 minutes after the booking starts.\n"
                 "- **Answer:** (b).\n"
                 "- **Source:** owner\n"
-                "- **Decided by:** sponsor, by a person, 2026-12-25\n"
+                "- **Decided by:** sponsor, asha, 2026-12-25\n"
                 "- **Status:** confirmed\n"
                 "EOF\n"
                 "fi\n"

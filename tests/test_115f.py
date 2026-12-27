@@ -63,7 +63,7 @@ class RecordLetters(unittest.TestCase):
             f"- **Recommendation:** {recommendation}\n"
             f"- **Answer:** {answer}\n"
             "- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-27\n"
+            "- **Decided by:** sponsor, asha, 2026-12-27\n"
             f"- **Status:** {status}\n",
             encoding="utf-8",
         )

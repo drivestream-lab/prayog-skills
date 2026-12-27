@@ -78,6 +78,8 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M34 (mechanical): Source is owner or recommendation.
 - BRF-M35 (mechanical): A confirmed answer has Source owner.
 - BRF-M36 (mechanical): An assumed answer has Source recommendation.
+- BRF-M37 (mechanical): A Record line that is not a field of a question is a finding.
+- BRF-M38 (mechanical): Decided by is the role, who held it, and the date.
 
 ## context
 
@@ -140,7 +142,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M21 (mechanical): Each requirement has an Otherwise field.
 - PRD-M22 (mechanical): Each rule has its own id, RUL-01, RUL-02 and so on.
 - PRD-M23 (mechanical): Each rule has a Source.
-- PRD-M24 (mechanical): A rule Source is brief, context, a question id, or proposed.
+- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, or proposed.
 - PRD-J01 (judgement): Each example can be tested: a person could run it and say pass or fail.
 - PRD-J02 (judgement): The PRD states what users can do, not how it is built: no repos, services, tables or technologies.
 - PRD-J03 (judgement): Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action.
@@ -172,6 +174,8 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M36 (mechanical): Source is owner or recommendation.
 - PRD-M37 (mechanical): A confirmed answer has Source owner.
 - PRD-M38 (mechanical): An assumed answer has Source recommendation.
+- PRD-M39 (mechanical): A Record line that is not a field of a question is a finding.
+- PRD-M40 (mechanical): Decided by is the role, who held it, and the date.
 
 ## review
 
@@ -190,3 +194,4 @@ Generated from `formats/`. Do not edit by hand.
 - REV-M03 (mechanical): Each finding is open, fixed or accepted.
 - REV-M04 (mechanical): Each finding has a weight and a status.
 - REV-M05 (mechanical): The review stays within its size limit.
+- REV-M06 (mechanical): A finding of the consistency attribute carries Situation.

@@ -18,13 +18,19 @@ CASES = (
     "answer-conflict",
     "answer-already",
 )
+NEW_CASES = (
+    "answer-money-nobody",
+    "answer-conflict-question",
+)
 
 
 class WriterCases(unittest.TestCase):
     def test_the_six_writer_cases_exist(self):
         folder = ROOT / "evals/answer/cases"
         found = sorted(p.stem for p in folder.glob("*.toml"))
-        self.assertEqual(found, sorted(CASES))
+        self.assertEqual(found, sorted(CASES + NEW_CASES))
+        for name in CASES:
+            self.assertTrue((folder / f"{name}.toml").is_file(), name)
 
     def test_the_answering_skill_is_gone(self):
         self.assertFalse((ROOT / "skills" / "answer-questions").exists())

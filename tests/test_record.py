@@ -53,6 +53,11 @@ class RecordWrites(unittest.TestCase):
         item.mkdir(parents=True)
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", item / "brief.md")
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", item / "prd.md")
+        (item / "brief-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
         shutil.copy(ROOT / "evals/context/base/context/programme.md", self.root / "context" / "programme.md")
         self.prd = item / "prd.md"
 
@@ -148,6 +153,11 @@ class RecordWrites(unittest.TestCase):
         )
         brief.write_text(
             brief.read_text().replace('status = "in-review"', 'status = "approved"'),
+            encoding="utf-8",
+        )
+        (self.prd.parent / "brief-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 2\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
             encoding="utf-8",
         )
         out = io.StringIO()

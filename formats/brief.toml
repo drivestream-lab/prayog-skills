@@ -423,3 +423,22 @@ and_when = "Source"
 and_equals = "owner"
 field_equals = "recommendation"
 statement = "An assumed answer has Source recommendation."
+
+[[attribute]]
+id = "BRF-M37"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Record"
+pattern = "^conflict:"
+outside = true
+statement = "A Record line that is not a field of a question is a finding."
+
+[[attribute]]
+id = "BRF-M38"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Decided by"
+pattern = "^(sponsor|product|reviewer|approver), (by an agent|[A-Za-z][A-Za-z0-9._-]{0,40}), \\d{4}-\\d{2}-\\d{2}$"
+statement = "Decided by is the role, who held it, and the date."

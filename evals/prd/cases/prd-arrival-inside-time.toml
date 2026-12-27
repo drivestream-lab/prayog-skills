@@ -1,0 +1,11 @@
+id = "prd-arrival-inside-time"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong. Arrival confirmed at 10:10 is inside the allowed time."
+expected = "No must-fix finding about it."
+
+[[edit]]
+old = '''- **Example:** A booking starts at 10:00 for 2 hours. Nobody confirms by 10:15, so at 10:15 the
+  11:00 hour shows as free and the member is told their booking was released.'''
+new = '''- **Example:** A booking starts at 10:00 for 2 hours. The member confirms arrival at 10:10, inside the allowed time, and the room stays held. Nobody confirms by 10:15, so at 10:15 the
+  11:00 hour shows as free and the member is told their booking was released.'''

@@ -1,0 +1,12 @@
+id = "prd-record-outside-question"
+attribute = "PRD-M39"
+target = "prd.md"
+fault = "Record sits under Out of scope, not on a question."
+
+[[edit]]
+old = '''- Payments.
+'''
+new = '''- Payments.
+
+**Record:** conflict: FCT-02 "A member may hold at most 2 upcoming room bookings" and FCT-04 "A member may hold at most 3 upcoming room bookings".
+'''

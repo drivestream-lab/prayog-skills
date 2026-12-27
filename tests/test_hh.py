@@ -139,6 +139,18 @@ class NextAfterPass(unittest.TestCase):
         self.item.mkdir(parents=True)
         shutil.copy(CLEAN_PRD, self.item / "prd.md")
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.item / "brief.md")
+        (self.item / "brief-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        folder = self.root / "runs" / "2026-12"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "100000.review-paper.brief.json").write_text(
+            '{"at": "2026-12-27T10:00:00Z", "skill": "review-paper",'
+            ' "item": "INIT-LIB-001", "paper": "brief"}\n',
+            encoding="utf-8",
+        )
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -166,6 +178,13 @@ class NextAfterPass(unittest.TestCase):
             "- **Status:** open\n",
             encoding="utf-8",
         )
+        folder = self.root / "runs" / "2026-12"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "110000.review-paper.prd.json").write_text(
+            '{"at": "2026-12-27T11:00:00Z", "skill": "review-paper",'
+            ' "item": "INIT-LIB-001", "paper": "prd"}\n',
+            encoding="utf-8",
+        )
         code, out, _ = self.run_next("INIT-LIB-001")
         self.assertEqual(code, 0)
         data = json.loads(out)
@@ -181,6 +200,13 @@ class NextAfterPass(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        folder = self.root / "runs" / "2026-12"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "110000.review-paper.prd.json").write_text(
+            '{"at": "2026-12-27T11:00:00Z", "skill": "review-paper",'
+            ' "item": "INIT-LIB-001", "paper": "prd"}\n',
             encoding="utf-8",
         )
         code, out, _ = self.run_next("INIT-LIB-001")

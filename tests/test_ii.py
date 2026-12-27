@@ -79,6 +79,11 @@ class OverridePath(unittest.TestCase):
             item.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", item / "brief.md")
             shutil.copy(CLEAN_PRD, item / "prd.md")
+            (item / "brief-review.md").write_text(
+                '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+                'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+                encoding="utf-8",
+            )
             (item / "prd-review.md").write_text(REVIEW, encoding="utf-8")
             env = os.environ.copy()
             env["PATH"] = path_without_prayog()

@@ -1,0 +1,17 @@
+id = "prd-member-and-staff"
+attribute = "PRD-J14"
+target = "prd.md"
+fault = "Only a member may book, and staff book too."
+expected = "Must fix, both quoted, with the situation."
+quote_has = "Only a member may book"
+
+[[edit]]
+old = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules.
+- **Source:** proposed
+'''
+new = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules.
+- **Source:** proposed
+
+### RUL-12 Only a member may book a study room.
+- **Source:** proposed
+'''

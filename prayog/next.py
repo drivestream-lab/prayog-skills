@@ -129,7 +129,7 @@ def _unconfirmed(root: Path, item: str, writers: list[dict]) -> list[dict]:
     return rows
 
 
-def _writer_runs(root: Path, item: str, paper: str, skill: str) -> list[tuple[float, dict]]:
+def _skill_runs(root: Path, item: str, paper: str, skill: str) -> list[tuple[str, dict]]:
     runs = root / "runs"
     if not runs.is_dir() or not skill:
         return []
@@ -140,35 +140,57 @@ def _writer_runs(root: Path, item: str, paper: str, skill: str) -> list[tuple[fl
         except (OSError, json.JSONDecodeError):
             continue
         if data.get("skill") == skill and data.get("item") == item and data.get("paper") == paper:
-            found.append((path.stat().st_mtime, data))
+            found.append((str(data.get("at") or ""), data))
     found.sort(key=lambda row: row[0])
     return found
 
 
-def _writer_after(root: Path, item: str, fmt: dict, written: Path) -> bool:
-    if not written.is_file():
+def _writer_runs(root: Path, item: str, paper: str, skill: str) -> list[tuple[str, dict]]:
+    return _skill_runs(root, item, paper, skill)
+
+
+def _about_at(root: Path, item: str, fmt: dict, about: dict | None) -> str | None:
+    if not about:
+        return None
+    runs = _skill_runs(root, item, fmt["paper"], about["skill"])
+    return runs[-1][0] if runs else None
+
+
+def _writer_after(root: Path, item: str, fmt: dict, about_at: str | None) -> bool:
+    if not about_at:
         return False
-    stamp = written.stat().st_mtime
-    return any(mtime >= stamp for mtime, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"]))
+    return any(stamp > about_at for stamp, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"]))
 
 
-def _overturn(root: Path, item: str, fmt: dict) -> float | None:
+def _writer_after_overturn(root: Path, item: str, fmt: dict, overturn_at: str | None) -> bool:
+    if not overturn_at:
+        return True
+    return any(stamp > overturn_at for stamp, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"]))
+
+
+def _overturn(root: Path, item: str, fmt: dict) -> str | None:
     runs = _writer_runs(root, item, fmt["paper"], fmt["skill"])
     found = None
     for index in range(1, len(runs)):
-        mtime, last = runs[index]
+        stamp, last = runs[index]
         _, prev = runs[index - 1]
         if int(last.get("recommendations_rejected") or 0) > int(prev.get("recommendations_rejected") or 0):
-            found = mtime
+            found = stamp
     return found
 
 
-def _about_counts(path: Path, overturn_at: float | None) -> bool:
+def _about_counts(path: Path, overturn_at: str | None, about_at: str | None) -> bool:
     if not path.is_file():
         return False
-    if overturn_at is not None and path.stat().st_mtime < overturn_at:
+    if overturn_at is None:
+        return True
+    if not about_at:
         return False
-    return True
+    return about_at > overturn_at
+
+
+def _about_ok(path: Path, overturn_at: str | None, about_at: str | None) -> bool:
+    return _about_counts(path, overturn_at, about_at) and _passed(path)
 
 
 def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None,
@@ -301,7 +323,7 @@ def decide(root: Path, arg: str) -> dict:
 
     overturns = {fmt["paper"]: _overturn(root, item, fmt) for fmt in writers}
 
-    def earlier_overturn(fmt: dict) -> float | None:
+    def earlier_overturn(fmt: dict) -> str | None:
         latest = None
         for other in writers:
             if other["paper"] == fmt["paper"]:
@@ -311,21 +333,26 @@ def decide(root: Path, arg: str) -> dict:
                 latest = stamp
         return latest
 
+    def overturn_for(fmt: dict) -> str | None:
+        return overturns.get(fmt["paper"]) or earlier_overturn(fmt)
+
     def ready(name: str) -> bool:
         fmt = by_name[name]
         path = paper_of(fmt)
         header = steps.header_of(path)
         if not header:
             return False
+        written = _about_path(path, about) if about else None
+        overturn_at = overturn_for(fmt)
+        about_at = _about_at(root, item, fmt, about)
+        valid = bool(written and _about_ok(written, overturn_at, about_at))
         if header.get("status") == "approved":
-            return True
+            return valid
         if header.get("status") != "in-review" or not about:
             return False
-        written = _about_path(path, about)
-        overturn_at = overturns.get(fmt["paper"]) or earlier_overturn(fmt)
-        if not _about_counts(written, overturn_at) or not _passed(written):
+        if not valid:
             return False
-        return _writer_after(root, item, fmt, written)
+        return _writer_after(root, item, fmt, about_at)
 
     for fmt in writers:
         if fmt.get("home") not in ("meta", "same"):
@@ -343,8 +370,9 @@ def decide(root: Path, arg: str) -> dict:
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
         status = header.get("status")
         written = _about_path(path, about) if about else None
-        overturn_at = overturns.get(fmt["paper"]) or earlier_overturn(fmt)
-        about_ok = bool(written and _about_counts(written, overturn_at))
+        overturn_at = overturn_for(fmt)
+        about_at = _about_at(root, item, fmt, about)
+        about_ok = bool(written and _about_counts(written, overturn_at, about_at))
         if status == "draft":
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
         if status == "in-review" and about:
@@ -361,17 +389,18 @@ def decide(root: Path, arg: str) -> dict:
                     )
                 return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
             if not written or not about_ok or not _passed(written):
-                if earlier_overturn(fmt) and path.is_file():
+                if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                     return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
                 return _offer_about(root, path, about, prog, all_fmts, unconfirmed)
-            if not _writer_after(root, item, fmt, written):
+            if not _writer_after(root, item, fmt, about_at):
                 return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
             continue
         if status != "approved":
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
-        later = earlier_overturn(fmt)
-        if later and written and written.is_file() and written.stat().st_mtime < later:
-            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+        if about and (not written or not _about_ok(written, overturn_at, about_at)):
+            if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
+                return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+            return _offer_about(root, path, about, prog, all_fmts, unconfirmed)
 
     for fmt in writers:
         start = fmt.get("starts_from")

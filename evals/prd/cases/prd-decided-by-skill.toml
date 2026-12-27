@@ -1,0 +1,8 @@
+id = "prd-decided-by-skill"
+attribute = "PRD-M40"
+target = "prd.md"
+fault = "Decided by is a skill name."
+
+[[edit]]
+old = '''- **Decided by:** product, by an agent, 2026-12-27'''
+new = '''- **Decided by:** write-requirements'''

@@ -73,10 +73,27 @@ class NextStates(unittest.TestCase):
         text = (ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md").read_text()
         text = text.replace('status = "approved"', f'status = "{status}"')
         (self.item / "brief.md").write_text(text, encoding="utf-8")
+        if status == "approved":
+            self.pass_brief()
+
+    def pass_brief(self):
+        (self.item / "brief-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        folder = self.root / "runs" / "2026-12"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "100000.review-paper.brief.json").write_text(
+            '{"at": "2026-12-27T10:00:00Z", "skill": "review-paper",'
+            ' "item": "INIT-LIB-001", "paper": "brief"}\n',
+            encoding="utf-8",
+        )
 
     def copy_prd(self, status="in-review"):
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.item / "brief.md")
+        self.pass_brief()
         text = (self.item / "prd.md").read_text().replace('status = "in-review"', f'status = "{status}"')
         (self.item / "prd.md").write_text(text, encoding="utf-8")
 
@@ -157,6 +174,13 @@ class NextStates(unittest.TestCase):
         (self.item / "prd-review.md").write_text(
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        folder = self.root / "runs" / "2026-12"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "110000.review-paper.prd.json").write_text(
+            '{"at": "2026-12-27T11:00:00Z", "skill": "review-paper",'
+            ' "item": "INIT-LIB-001", "paper": "prd"}\n',
             encoding="utf-8",
         )
         code, out, _ = self.run_next("INIT-LIB-001")

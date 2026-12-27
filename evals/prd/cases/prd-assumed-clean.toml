@@ -1,0 +1,5 @@
+id = "prd-assumed-clean"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong. The PRD holds an assumed answer."
+expected = "No finding about the assumed answers."

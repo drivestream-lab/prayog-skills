@@ -66,11 +66,12 @@ def open_paper(path: Path) -> tuple[Paper, dict]:
                          f"this release has rules only for format {fmt['version']}")
     known = {sec["title"].lower() for sec in fmt["section"]}
     unknown = [sec.title for key, sec in paper.sections.items() if key not in known]
-    if unknown or paper.orphan_fields:
+    other_orphans = [line for line in paper.orphan_fields if not re.search(r"\*\*Record:\*\*", line)]
+    if unknown or other_orphans:
         parts = []
         if unknown:
             parts.append("unknown section " + ", ".join(unknown))
-        if paper.orphan_fields:
+        if other_orphans:
             parts.append("a field that belongs to no item")
         raise Unreadable("unknown-section", f"{path}: " + "; ".join(parts))
     return paper, fmt
@@ -152,7 +153,31 @@ def item_field(paper, fmt, a):
             for it in sec.items for f in a["fields"] if not it.fields.get(f)]
 
 
+def _record_outside_questions(paper, fmt, a):
+    questions = None
+    try:
+        questions = formats.section_title(fmt, "questions").lower()
+    except Unreadable:
+        questions = None
+    out = []
+    for line in paper.orphan_fields:
+        if re.search(r"\*\*Record:\*\*", line):
+            out.append(("paper", "Record is not a field of a question"))
+    for key, sec in paper.sections.items():
+        if questions and key == questions:
+            continue
+        for it in sec.items:
+            if it.fields.get("Record"):
+                out.append((it.id, "Record is not a field of a question"))
+        for line in sec.bullets + sec.prose:
+            if re.search(r"\bRecord:", line):
+                out.append((sec.title, "Record is not a field of a question"))
+    return out
+
+
 def field_pattern(paper, fmt, a):
+    if a.get("outside"):
+        return _record_outside_questions(paper, fmt, a)
     sec = _section(paper, fmt, a["section"])
     if sec is None:
         return []

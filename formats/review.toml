@@ -15,7 +15,7 @@ blocks = true
 key = "findings"
 title = "Findings"
 item_id = "FND-\\d{2,}"
-fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule"]
+fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation"]
 
 [[attribute]]
 id = "REV-G01"
@@ -78,3 +78,13 @@ id = "REV-M05"
 kind = "mechanical"
 rule = "max-words"
 statement = "The review stays within its size limit."
+
+[[attribute]]
+id = "REV-M06"
+kind = "mechanical"
+rule = "field-when"
+section = "findings"
+field = "Situation"
+when = "Attribute"
+equals = "PRD-J14"
+statement = "A finding of the consistency attribute carries Situation."

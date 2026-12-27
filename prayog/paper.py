@@ -49,6 +49,7 @@ class Paper:
 
 
 _FIELD = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
+_RECORD = re.compile(r"^(?:- )?\*\*Record:\*\*\s*(.*)$")
 _BULLET = re.compile(r"^- (.+)$")
 
 
@@ -95,9 +96,9 @@ def read(path: Path) -> Paper:
             if _FIELD.match(line):
                 orphan_fields.append(line.strip())
             continue
-        elif m := _FIELD.match(line):
-            last = m.group(1).strip()
-            value = m.group(2).strip()
+        elif (m := _FIELD.match(line)) or (m := _RECORD.match(line)):
+            last = m.group(1).strip() if m.re is _FIELD else "Record"
+            value = (m.group(2) if m.re is _FIELD else m.group(1)).strip()
             if item is None:
                 orphan_fields.append(line.strip())
             elif last in item.fields:

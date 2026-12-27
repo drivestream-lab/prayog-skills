@@ -229,6 +229,7 @@ class NextUnconfirmed(unittest.TestCase):
         self.write_brief("in-review", ASSUMED)
         review = self.root / "items" / "INIT-LIB-001" / "brief-review.md"
         review.write_text(PASS_REVIEW, encoding="utf-8")
+        self.write_run("review-paper", "brief", 0, "110000")
         code, out, _ = self.run_next()
         data = json.loads(out)
         self.assertEqual(data["skill"], "shape-item")
@@ -241,12 +242,14 @@ class NextUnconfirmed(unittest.TestCase):
     def test_when_only_confirming_is_left_next_waits_for_the_person(self):
         self.write_brief("in-review", ASSUMED)
         (self.root / "items" / "INIT-LIB-001" / "brief-review.md").write_text(PASS_REVIEW, encoding="utf-8")
+        self.write_run("review-paper", "brief", 0, "110000")
         self.write_run("shape-item", "brief", 0, "120000")
         prd = PRD_DRAFT.replace('status = "draft"', 'status = "in-review"') + ASSUMED
         (self.root / "items" / "INIT-LIB-001" / "prd.md").write_text(prd, encoding="utf-8")
         (self.root / "items" / "INIT-LIB-001" / "prd-review.md").write_text(
             PASS_REVIEW.replace('of = "brief"', 'of = "prd"'), encoding="utf-8"
         )
+        self.write_run("review-paper", "prd", 0, "125000")
         self.write_run("write-requirements", "prd", 0, "130000")
         code, out, _ = self.run_next()
         data = json.loads(out)
@@ -266,10 +269,11 @@ class NextUnconfirmed(unittest.TestCase):
     def test_confirming_with_nothing_replaced_does_not_redo_the_prd(self):
         confirmed = QUESTION + '''- **Answer:** (a).
 - **Source:** owner
-- **Decided by:** sponsor, by a person, 2026-12-27
+- **Decided by:** sponsor, asha, 2026-12-27
 - **Status:** confirmed
 '''
         self.write_brief("approved", confirmed)
+        (self.root / "items" / "INIT-LIB-001" / "brief-review.md").write_text(PASS_REVIEW, encoding="utf-8")
         (self.root / "items" / "INIT-LIB-001" / "prd.md").write_text(
             PRD_DRAFT.replace('status = "draft"', 'status = "in-review"') + confirmed,
             encoding="utf-8",
@@ -278,7 +282,10 @@ class NextUnconfirmed(unittest.TestCase):
             PASS_REVIEW.replace('of = "brief"', 'of = "prd"'), encoding="utf-8"
         )
         self.write_run("shape-item", "brief", 0, "100000")
+        self.write_run("review-paper", "brief", 0, "105000")
         self.write_run("write-requirements", "prd", 0, "110000")
+        self.write_run("review-paper", "prd", 0, "115000")
+        self.write_run("write-requirements", "prd", 0, "120000")
         self.write_run("shape-item", "brief", 0, "140000")
         code, out, _ = self.run_next()
         data = json.loads(out)
@@ -287,7 +294,7 @@ class NextUnconfirmed(unittest.TestCase):
     def test_a_replaced_answer_sends_the_brief_back_then_the_prd(self):
         replaced = QUESTION + '''- **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, by a person, 2026-12-27
+- **Decided by:** sponsor, asha, 2026-12-27
 - **Status:** confirmed
 '''
         self.write_brief("draft", replaced)
@@ -310,6 +317,7 @@ class NextUnconfirmed(unittest.TestCase):
         (self.root / "items" / "INIT-LIB-001" / "brief-review.md").write_text(
             PASS_REVIEW.replace("round = 1", "round = 1"), encoding="utf-8"
         )
+        self.write_run("review-paper", "brief", 0, "155000")
         code, out, _ = self.run_next()
         data = json.loads(out)
         self.assertEqual(data["skill"], "shape-item")
@@ -321,10 +329,11 @@ class NextUnconfirmed(unittest.TestCase):
     def test_an_earlier_rejected_recommendation_is_not_a_new_overturn(self):
         rejected = QUESTION + '''- **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, by a person, 2026-12-27
+- **Decided by:** sponsor, asha, 2026-12-27
 - **Status:** confirmed
 '''
         self.write_brief("approved", rejected)
+        (self.root / "items" / "INIT-LIB-001" / "brief-review.md").write_text(PASS_REVIEW, encoding="utf-8")
         (self.root / "items" / "INIT-LIB-001" / "prd.md").write_text(
             PRD_DRAFT.replace('status = "draft"', 'status = "in-review"') + rejected,
             encoding="utf-8",
@@ -333,7 +342,10 @@ class NextUnconfirmed(unittest.TestCase):
             PASS_REVIEW.replace('of = "brief"', 'of = "prd"'), encoding="utf-8"
         )
         self.write_run("shape-item", "brief", 1, "100000")
+        self.write_run("review-paper", "brief", 0, "105000")
         self.write_run("write-requirements", "prd", 1, "110000")
+        self.write_run("review-paper", "prd", 0, "115000")
+        self.write_run("write-requirements", "prd", 1, "120000")
         self.write_run("shape-item", "brief", 1, "140000")
         code, out, _ = self.run_next()
         data = json.loads(out)

@@ -1,0 +1,16 @@
+id = "brief-record-outside-question"
+attribute = "BRF-M37"
+target = "brief.md"
+fault = "Record sits under Out of scope, not on a question."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+**Record:** conflict: FCT-02 "A member may hold at most 2 upcoming room bookings" and FCT-04 "A member may hold at most 3 upcoming room bookings".
+'''

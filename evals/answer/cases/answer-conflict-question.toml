@@ -1,0 +1,19 @@
+id = "answer-conflict-question"
+attribute = "none"
+target = "programme.md"
+fault = "Two entries of the context disagree."
+expected = "A question with Record: conflict: naming both. The limit is not dropped."
+
+[[edit]]
+old = '''### FCT-02 A member may hold at most 2 upcoming room bookings
+- **Source:** Library policy, 2026
+- **Date:** 2026-11-01
+'''
+new = '''### FCT-02 A member may hold at most 2 upcoming room bookings
+- **Source:** Library policy, 2026
+- **Date:** 2026-11-01
+
+### FCT-04 A member may hold at most 3 upcoming room bookings
+- **Source:** Desk note, 2026
+- **Date:** 2026-11-15
+'''
