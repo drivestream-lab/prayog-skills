@@ -23,7 +23,7 @@ Write. One fault is one finding, under the line that fits best. A finding names 
 
 A way a person is told, such as a message, is not a technology of the build. Do not raise a finding for that.
 
-About a question, an assumed answer is not a finding in itself. A finding is a wrong kind, a question that should have been asked and was not, or an option that breaks a limit.
+An assumed answer is not a finding in itself. About a question, a finding is a wrong kind, a question that should have been asked and was not, or an option that breaks a limit.
 
 A finding that two statements contradict quotes both and gives, in Situation, one concrete situation in which they demand different results. If you cannot give one, it is a note. This holds in every round.
 

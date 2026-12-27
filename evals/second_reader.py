@@ -1,8 +1,9 @@
-"""Four information-only second-reader runs on the 3 PRDs of round one.
+"""Four information-only second-reader runs on the 3 draft PRDs of round two.
 
 Written for the full sets. Do not run in this push.
-Round one wrote one draft PRD. The three complete PRDs a second reader can read
-are the round two chain papers. The step names round one; the evidence file says so.
+Each PRD is the draft of `rounds/03-write-requirements` from one round-two chain.
+The different model reads chain 2, which holds the real contradiction and the
+rule nobody decided.
 
     python3 evals/second_reader.py <work-dir>
 """
@@ -18,25 +19,25 @@ ROOT = HERE.parent
 RUNS = (
     {
         "id": "same-1",
-        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run1/items/INIT-LIB-001/prd.md",
+        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run1/rounds/03-write-requirements/prd.md",
         "model": "grok-4.7-high",
         "session": "fresh",
     },
     {
         "id": "same-2",
-        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run2/items/INIT-LIB-001/prd.md",
+        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run2/rounds/03-write-requirements/prd.md",
         "model": "grok-4.7-high",
         "session": "fresh",
     },
     {
         "id": "same-3",
-        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run3/items/INIT-LIB-001/prd.md",
+        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run3/rounds/03-write-requirements/prd.md",
         "model": "grok-4.7-high",
         "session": "fresh",
     },
     {
         "id": "other-1",
-        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run1/items/INIT-LIB-001/prd.md",
+        "prd": "docs/phases/scratch.1-runs/after-115-r2/chain/run2/rounds/03-write-requirements/prd.md",
         "model": "cursor-grok-4.6-high",
         "session": "fresh",
     },

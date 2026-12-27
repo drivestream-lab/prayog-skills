@@ -7,6 +7,8 @@ description: Write the requirements paper from a brief that next names. Use when
 
 Start by asking `.prayog/bin/prayog next` for the item. Do only the step it names. Read only the inputs it lists.
 
+When next offers no step and its confirm names this skill, show the assumed answers one by one as described below, then check and record.
+
 If the inputs include a review of this paper and a must-fix finding is still open, fix the paper from those findings. Set Status to fixed on each finding you dealt with, and change nothing else in the review.
 
 If the inputs include a review whose verdict is pass, add each suggested rule from a note to Rules, word for word or shorter, with Source proposed, and mark that note accepted. Leave a note you disagree with open for the approver. Delete none. Add no rule of its own. Change nothing else, run `.prayog/bin/prayog check`, set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed, and call `.prayog/bin/prayog record`.

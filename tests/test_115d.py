@@ -7,6 +7,17 @@ SKILLS = ROOT / "skills"
 
 
 class WriterAsking(unittest.TestCase):
+    def test_when_next_offers_confirm_the_named_skill_shows_the_assumed_answers(self):
+        for name in ("shape-item", "write-requirements"):
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            top = "\n".join(text.splitlines()[:16]).lower()
+            with self.subTest(skill=name):
+                self.assertIn("confirm", top)
+                self.assertIn("no step", top)
+                self.assertIn("one by one", top)
+                self.assertIn("check", top)
+                self.assertIn("record", top)
+
     def test_writers_give_each_question_a_kind_and_a_weighing(self):
         for name in ("shape-item", "write-requirements"):
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
@@ -93,7 +104,7 @@ class WriterAsking(unittest.TestCase):
 
     def test_review_paper_does_not_treat_an_assumed_answer_as_a_finding(self):
         text = (SKILLS / "review-paper" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("About a question,", text)
+        self.assertIn("An assumed answer is not a finding in itself. About a question,", text)
         self.assertIn("not a finding", text.lower())
 
     def test_review_paper_asks_for_a_situation_on_a_contradiction(self):

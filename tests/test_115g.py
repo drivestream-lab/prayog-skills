@@ -266,6 +266,43 @@ class NextAfterOverturn(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(data["skill"], "review-paper", data)
 
+    def test_qq02_a_later_brief_overturn_puts_the_approved_prd_behind(self):
+        self.write_brief("approved", CONFIRMED)
+        (self.item() / "brief-review.md").write_text(PASS_BRIEF, encoding="utf-8")
+        self.write_prd("approved", CONFIRMED)
+        (self.item() / "prd-review.md").write_text(PASS_PRD, encoding="utf-8")
+        self.write_run("shape-item", "brief", 0, "100000")
+        self.write_run("review-paper", "brief", 0, "101000")
+        self.write_run("shape-item", "brief", 0, "102000")
+        self.write_run("write-requirements", "prd", 0, "103000")
+        self.write_run("review-paper", "prd", 0, "104000")
+        self.write_run("write-requirements", "prd", 0, "105000")
+
+        self.write_prd("draft", REPLACED)
+        self.write_run("write-requirements", "prd", 1, "110000")
+        self.write_prd("in-review", REPLACED)
+        self.write_run("write-requirements", "prd", 1, "111000")
+        (self.item() / "prd-review.md").write_text(PASS_PRD.replace("round = 1", "round = 2"), encoding="utf-8")
+        self.write_run("review-paper", "prd", 0, "112000")
+        self.write_run("write-requirements", "prd", 1, "113000")
+        self.write_prd("approved", REPLACED)
+
+        self.write_brief("approved", REPLACED)
+        self.write_run("shape-item", "brief", 1, "120000")
+        code, data, err = self.run_next()
+        self.assertEqual(code, 0, err)
+        self.assertIsNotNone(data["skill"], data)
+        self.assertNotEqual(data.get("paper"), None)
+
+        (self.item() / "brief-review.md").write_text(PASS_BRIEF.replace("round = 1", "round = 2"), encoding="utf-8")
+        self.write_run("review-paper", "brief", 0, "121000")
+        self.write_run("shape-item", "brief", 1, "122000")
+        self.write_brief("approved", REPLACED)
+        code, data, err = self.run_next()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(data["skill"], "write-requirements", data)
+        self.assertNotEqual(data["skill"], None)
+
     def test_pp01_approved_with_no_review_offers_the_reviewer(self):
         self.write_brief("approved", CONFIRMED)
         self.write_run("shape-item", "brief", 0, "100000")

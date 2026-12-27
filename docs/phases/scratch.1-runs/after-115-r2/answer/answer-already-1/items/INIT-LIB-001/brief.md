@@ -74,5 +74,5 @@ A member needs a study room for a set hour, and can get one only by asking desk 
 - **Recommendation:** (a) The programme already states the limit.
 - **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-25
+- **Decided by:** sponsor, by a person, 2026-12-25
 - **Status:** confirmed

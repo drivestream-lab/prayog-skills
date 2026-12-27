@@ -334,7 +334,13 @@ def decide(root: Path, arg: str) -> dict:
         return latest
 
     def overturn_for(fmt: dict) -> str | None:
-        return overturns.get(fmt["paper"]) or earlier_overturn(fmt)
+        own = overturns.get(fmt["paper"])
+        earlier = earlier_overturn(fmt)
+        if own is None:
+            return earlier
+        if earlier is None:
+            return own
+        return own if own > earlier else earlier
 
     def ready(name: str) -> bool:
         fmt = by_name[name]

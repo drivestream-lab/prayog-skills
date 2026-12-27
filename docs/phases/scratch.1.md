@@ -1032,7 +1032,7 @@ T4 was not run. The peela walk is the person's, and this line stops before it. T
 
 | Line | State | Proof |
 | --- | --- | --- |
-| 1.A1 | Met | Suite output in Step 1.15 third push: 369 tests OK |
+| 1.A1 | Met | Suite output in QQ review fixes: 372 tests OK |
 | 1.A2 | Awaiting the reviewer's reading | `formats/brief.toml` changed in this round. The 45 shape-item runs are repeated once in the final set after the walk. Round two ran the 6 writer cases, not the full shape set. The full review-paper sets, the shape-item set and the held-back cases are not done. 1.A2 stays open |
 | 1.A3 | Awaiting the reviewer's reading | The after-hh chain ended 1 of 3 with an approved PRD. Runs 1 and 3 stopped at `review_rounds`. Round two ran the 1.A11 chain, which is not the chain of 1.A3. 1.A3 stays open |
 | 1.A4 | Not met yet | Person walks peela |
@@ -1042,10 +1042,198 @@ T4 was not run. The peela walk is the person's, and this line stops before it. T
 | 1.A8 | Met for the builder's lines | Built section above |
 | 1.A9 | For the reviewer | |
 | 1.A10 | For the reviewer | |
-| 1.A11 | Not met after two rounds | Pass mark unchanged. Round two: 4 of 6 cases right, 1 of 3 chains ended with a PRD that passed review. The third push fixed the listed faults and ran no agent. 1.A11 is to be proved in the full sets of step 7a |
+| 1.A11 | Not met after two rounds | Pass mark unchanged. Round two: 4 of 6 cases right, 1 of 3 chains ended with a PRD that passed review. The third push and the QQ fixes ran no agent. 1.A11 is to be proved in the full sets of step 7a |
 | 1.A12 | Not met yet | Person walks peela |
 
 The phase is not merged and not tagged.
+
+## QQ review fixes
+
+The latest review on PR 261 asked for QQ-01 to QQ-06, a test first for QQ-01 to QQ-03, one push, zero rounds and zero agent runs. Work stayed on `scratch.1/product-lane` at `405ce9f5`. `feature/v4-scratch` was not merged in this push. Held-back files were not opened. `evals/second_reader.py` was rewritten and not run.
+
+Tests for QQ-01 to QQ-03 were written first. `python3 -m unittest tests.test_115h.FormatChecks.test_decided_by_accepts_a_digit_name_and_a_name_with_a_space tests.test_115h.FormatChecks.test_each_new_mechanical_case_gives_its_own_code tests.test_115g.NextAfterOverturn.test_qq02_a_later_brief_overturn_puts_the_approved_prd_behind tests.test_115d.WriterAsking.test_when_next_offers_confirm_the_named_skill_shows_the_assumed_answers tests.test_115d.WriterAsking.test_review_paper_does_not_treat_an_assumed_answer_as_a_finding -v` printed `Ran 5 tests in 0.152s` and `FAILED (failures=8)`. The four Decided by names gave `BRF-M38` or `PRD-M40`. After the PRD was overturned and reviewed, and the brief was then overturned, reviewed and approved, `next` printed `skill` `None`. Both writer skills lacked the confirm path near the top. The review-paper sentence still started with `About a question,`. The three planted Decided by faults still gave their own codes.
+
+| Id | State | Test |
+| --- | --- | --- |
+| QQ-01 | Fixed | Clean cases `brief-decided-by-digit`, `brief-decided-by-space`, `prd-decided-by-digit` and `prd-decided-by-space` pass `check`. Planted `agent` alone, a skill name, and no date still give `BRF-M38` or `PRD-M40` |
+| QQ-02 | Fixed | `tests/test_115g.py` `test_qq02_a_later_brief_overturn_puts_the_approved_prd_behind` |
+| QQ-03 | Fixed | `tests/test_115d.py` `test_when_next_offers_confirm_the_named_skill_shows_the_assumed_answers` |
+| QQ-04 | Fixed | Both answer-already briefs restored from `567a8087`. No test reads them |
+| QQ-05 | Fixed | review-paper: `An assumed answer is not a finding in itself. About a question,` |
+| QQ-06 | Script written, not run | `evals/second_reader.py` names `rounds/03-write-requirements/prd.md` of the three round-two chains. The different model reads chain 2 |
+
+### Suite
+
+```
+python3 -m unittest discover -s tests
+................................................................................................................................................................................................................................................................254 words
+pass: no findings from the command's checks
+.fatal: ambiguous argument 'origin/does-not-exist...HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+.254 words
+pass: no findings from the command's checks
+1331 words
+pass: no findings from the command's checks
+..................................................................................................................
+----------------------------------------------------------------------
+Ran 372 tests in 184.236s
+
+OK
+mounted 4.0.0-scratch.1 as meta
+items/INIT-LIB-001/prd.md: status draft cannot sit on the default branch
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+items/INIT-LIB-001/prd.md: status in-review cannot sit on the default branch
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+mounted 4.0.0-scratch.1 as meta
+usage: prayog next [-h] [--json] item
+
+positional arguments:
+  item
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog checklist [-h] [--all] [--json] kind
+
+positional arguments:
+  kind
+
+options:
+  -h, --help  show this help message and exit
+  --all       include what the command checks
+  --json
+usage: prayog check [-h] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog record [-h] [--override OVERRIDE] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help           show this help message and exit
+  --override OVERRIDE
+  --json
+usage: prayog next [-h] [--json] item
+
+positional arguments:
+  item
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog check [-h] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog record [-h] [--override OVERRIDE] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help           show this help message and exit
+  --override OVERRIDE
+  --json
+usage: prayog checklist [-h] [--all] [--json] kind
+
+positional arguments:
+  kind
+
+options:
+  -h, --help  show this help message and exit
+  --all       include what the command checks
+  --json
+usage: prayog check [-h] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog record [-h] [--override OVERRIDE] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help           show this help message and exit
+  --override OVERRIDE
+  --json
+usage: prayog next [-h] [--json] item
+
+positional arguments:
+  item
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog check [-h] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog record [-h] [--override OVERRIDE] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help           show this help message and exit
+  --override OVERRIDE
+  --json
+usage: prayog checklist [-h] [--all] [--json] kind
+
+positional arguments:
+  kind
+
+options:
+  -h, --help  show this help message and exit
+  --all       include what the command checks
+  --json
+usage: prayog check [-h] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help  show this help message and exit
+  --json
+usage: prayog record [-h] [--override OVERRIDE] [--json] paper
+
+positional arguments:
+  paper
+
+options:
+  -h, --help           show this help message and exit
+  --override OVERRIDE
+  --json
+```
+
+The help text, the mount lines and the PR-check lines are from the tests, not from a failed suite.
+
+No agent run was started. The second-reader script was not run. The peela walk was not started.
 
 ## Questions
 
