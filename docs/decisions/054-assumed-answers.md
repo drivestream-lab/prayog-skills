@@ -26,3 +26,7 @@ Agreed: 27 December 2026, by the person, on a decision card: "Continue, I confir
 ## What it costs
 
 A wrong assumption is rework, and the person learns of it only at the end. Three things keep that in sight: the heavy kinds are listed first, every assumed answer is shown with its weighing before anything is approved, and each overturned answer is counted in the run record. If the count is high on real items, the answer is better context, since a question exists only where the context was silent.
+
+## Changed 27 December 2026
+
+Point 1 no longer depends on whether somebody is there: the writer always assumes first and asks for confirmation last. See decision 055.
