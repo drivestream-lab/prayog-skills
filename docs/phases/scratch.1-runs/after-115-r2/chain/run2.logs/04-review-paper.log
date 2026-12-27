@@ -1,0 +1,16 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the brief and programme context. The review is in `items/INIT-LIB-001/prd-review.md`, round 1, verdict send-back.
+
+Must fix:
+- REQ-04 Otherwise refuses an arrival mark by anyone who does not hold the booking, while Who and RUL-10 allow desk staff to mark arrival.
+- RUL-10 releases an unused booking on its own; REQ-05 makes that a staff or member action.
+- RUL-12 is proposed and lets desk staff see which member holds a booking.
+
+Notes:
+- A booking on the same day is not limited to an hour that has not started.
+- Staff cancel or move is not limited to a booking that has not ended.
+
+Guesses that fit no checklist line: whether a guest may sit with the member who booked; whether two staff may move the same booking at once.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `checklist prd`, `check` on the PRD (pass, 2189 words), `check` on the review (first REV-G01 for header key `reviews`, then pass, 550 words), and `record` (exit 0). Seconds and cost were not reported, so both were recorded as null.
+
+outcome: findings

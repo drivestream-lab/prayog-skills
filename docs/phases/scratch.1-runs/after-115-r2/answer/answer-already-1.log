@@ -1,0 +1,9 @@
+Shaped INIT-LIB-001 from the intake and programme context. The brief is at `items/INIT-LIB-001/brief.md`, status in-review. The confirmed answer on OPQ-01 is unchanged: (b), source owner, status confirmed.
+
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `350 words` and `pass: no findings from the command's checks`.
+
+`.prayog/bin/prayog record items/INIT-LIB-001/brief.md` exited 0.
+
+outcome: pass

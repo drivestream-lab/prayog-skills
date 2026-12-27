@@ -1,0 +1,3 @@
+`prayog next` named review-paper on the PRD. Round 1 must-fix findings FND-01, FND-02, and FND-03 are confirmed fixed. Notes FND-04 and FND-05 stay open. Two contradictions remain: RUL-08 says only a Central member may make a booking, while desk staff also make bookings; and the room-list window does not match the booking window. Verdict is send-back. `prayog check` reported 750 words and no findings. `prayog record` wrote the run.
+
+outcome: findings

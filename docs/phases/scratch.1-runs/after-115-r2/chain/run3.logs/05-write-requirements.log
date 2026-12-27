@@ -1,0 +1,5 @@
+The review sent the PRD back. I fixed the three must-fix findings, marked them fixed, and left the two notes open. Check on the PRD printed `1963 words` and `pass: no findings from the command's checks`. Record completed with exit 0.
+
+Staff seeing which member holds a booking is now open question OPQ-01. Nobody answered in this session, so the recommended option is assumed: staff see the member. Members are now told when staff move a booking or book a room for them.
+
+outcome: pass

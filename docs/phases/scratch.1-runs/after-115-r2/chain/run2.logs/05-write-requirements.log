@@ -1,0 +1,9 @@
+`next` named write-requirements for INIT-LIB-001. The review was a send-back with three open must-fix findings, so those were fixed on the PRD and marked fixed on the review. Notes FND-04 and FND-05 were left open.
+
+- FND-01: REQ-04 Otherwise now keeps a desk-staff arrival mark and refuses only someone who is neither the holder nor desk staff.
+- FND-02: REQ-05 now releases an unused booking on its own at 15 minutes, matching RUL-10.
+- FND-03: staff seeing the member is now OPQ-02. Nobody answered in this session, so the recommended option was assumed.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `2246 words` and `pass: no findings from the command's checks`. Record completed.
+
+outcome: pass

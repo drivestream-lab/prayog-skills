@@ -1,0 +1,7 @@
+Reviewed `prd.md` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. Round 1’s arrival-in-the-room fault is fixed and accepted. Staff cancel or move after a booking has started is still an open note. One new must-fix remains: EXP-02 counts a no-show when start has passed and arrival is not yet confirmed, while the rules still allow confirmation until 15 minutes after start.
+
+Guesses that fit no checklist line: how the paper knows a person is in the room; whether staff must act to release a no-show room after RUL-15 already ends the booking; whether the member must agree before staff move a booking.
+
+`.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` was called on the review.
+
+outcome: findings

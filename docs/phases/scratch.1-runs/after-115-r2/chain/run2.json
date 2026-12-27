@@ -1,0 +1,123 @@
+{
+  "ok": false,
+  "reason": "review_rounds",
+  "probe": "",
+  "answers": [
+    "brief.md OPQ-01: (b) A study room booking is only for the member who books it. source: recommendation status: assumed kind: choice",
+    "prd.md OPQ-01: (c) A member sees whether a room is free or booked, and sees a name only on a booking that is their own. source: recommendation status: assumed kind: personal-data",
+    "prd.md OPQ-02: (a) Desk staff see the member, room, start, length and state of a Central study room booking. source: recommendation status: assumed kind: personal-data"
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "write-requirements",
+    "review-paper",
+    "write-requirements",
+    "review-paper"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "583 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "583 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "583 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "583 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2189 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2189 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "550 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "550 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2246 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2246 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "750 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "750 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ],
+  "prd_status": "in-review",
+  "ended": [
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent"
+  ],
+  "intake": "intake-2"
+}

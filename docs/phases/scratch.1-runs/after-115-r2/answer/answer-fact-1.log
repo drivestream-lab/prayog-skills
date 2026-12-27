@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md`. It takes the job, the November 2026 desk-log figures, the 8-week measures, the 6-week appetite, the sponsor limits, the arrival-confirmation bet, and the out-of-scope items from the intake, and it uses FCT-01, FCT-02, FCT-03, and CHC-01 from the programme context. No open questions were needed.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `400 words` and `pass: no findings from the command's checks`. Status is in-review. `prayog record` was called on the paper.
+
+outcome: pass

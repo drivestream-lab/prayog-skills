@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md`, status `in-review`. It uses the desk log of November 2026, the Head of library services, and programme entries FCT-01, FCT-02, FCT-03 and CHC-01. No policy question was left open: the intake and context already give the targets, limits and sources.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `395 words` and `pass: no findings from the command's checks`. `prayog record` on that paper exited 0.
+
+outcome: pass

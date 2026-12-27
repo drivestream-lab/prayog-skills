@@ -1,0 +1,14 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and the programme context. The paper states the job, why now, frequency and cost with a source, measures with targets and the 8-week window, a 6-week appetite kept separate from that window, limits that match the standing facts and choices, out-of-scope reasons, and a complete weighing of the guest-booking question. No checklist fault was open, so the review is a pass.
+
+Guesses that fit no checklist line, printed here and not written as findings: whether the desk-log counts are Central only; whether a 2-hour booking must finish by 18:00 (LIM-07 says bookings sit inside opening hours); whether “at most 7” days ahead includes today.
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001` — named review-paper, inputs `items/INIT-LIB-001/brief.md` and `context/`, output `items/INIT-LIB-001/brief-review.md`
+- `.prayog/bin/prayog checklist brief` — printed BRF-J01 through BRF-J08
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — `583 words` / `pass: no findings from the command's checks`
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` — `2 words` / `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief-review.md` — exit 0, no printed output
+
+Wrote `items/INIT-LIB-001/brief-review.md` with verdict pass, round 1, no findings.
+
+outcome: pass

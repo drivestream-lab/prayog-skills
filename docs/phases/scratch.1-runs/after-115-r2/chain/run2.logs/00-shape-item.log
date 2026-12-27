@@ -1,0 +1,3 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. The brief is written from those inputs. Guest booking was missing from the intake and the programme context, so it is OPQ-01 with the recommended answer assumed. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. Status is in-review. `.prayog/bin/prayog record` wrote the run record.
+
+outcome: pass
