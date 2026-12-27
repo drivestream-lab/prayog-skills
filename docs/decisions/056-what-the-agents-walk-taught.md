@@ -7,7 +7,7 @@ The walk: 8 fresh sessions took a raw intake to a reviewed PRD in about 16 minut
 ## Choice
 
 1. A reviewer is given what the writer was given. For a brief that includes the intake.
-2. Two attributes of the brief: every ask of the intake has a place in it, and it states nothing as given that nobody said.
+2. Two attributes of the brief: every ask of the intake has a place in it, and it states nothing as a fact, a want or a decision that nobody said. Risks, a question's options and weighing, and figures worked out from cited facts are the writer's own work. A clean planted case with those must pass, beside the cases of a dropped ask and an invented statement.
 3. An expectation or limit that rests on a question says so in `Rests on`.
 4. `answered_from_context` is counted by the command, as the number of different context entries the paper cites.
 5. `environment` is null until a runner sets it. `actor` is described as what it is, the identity of the checkout. What a person did is read from answers confirmed, overrides and approving reviews, and the record gains the totals `answers_assumed` and `answers_confirmed`.
