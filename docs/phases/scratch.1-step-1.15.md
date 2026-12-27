@@ -29,6 +29,7 @@ So this push is fixes and tests only. **Start no agent run.**
 | MM-01 | A later paper is behind until its writer has a run after the overturn. Then its reviewer is next. The writer is not offered again | The whole path: overturn the brief's answer, brief reviewed and approved, PRD's writer once, PRD's reviewer, then `waiting for the person` or an approved PRD |
 | MM-02 | The order of events comes from the `at` of the run records only, for writer runs and review runs. Never from the times of files | Set the files' times in the wrong order: the same step. A fresh clone of a finished item: the same step |
 | MM-03 | `next` offers the reviewer whenever the last overturn is newer than the last review, also when the status says `approved` | A paper whose answer was replaced and whose status was set to `approved` in the same run |
+| PP-01 | For any paper of an item marked `approved` whose latest review has not passed, or is older than the last overturn, or does not exist, `next` offers the reviewer | Every answer confirmed in the writer's first run, status `approved`, no review: the reviewer is offered |
 
 ## Part 2: the formats
 
@@ -48,6 +49,7 @@ Update the sample papers and every existing case so that the clean ones still pa
 - If no reply comes, the run is already saved. The `outcome:` line is the last line either way.
 - Remove every sentence that depends on "a person is in the session" or "nobody is there". Test the text of both skills for those phrases.
 - **A conflict is always a question (NN-02).** Two entries that disagree always become a question with `Record: conflict:` naming both. Never a silent choice, never a dropped limit.
+- **When to set `approved` (PP-01):** only when the paper's latest review has passed and is newer than the last overturn. A confirmation that comes before that, such as at the end of the first run, leaves the paper `in-review`. Test the text of both skills.
 - **After a replaced answer (MM-03):** the paper goes back to `draft`, is changed, is handed over as `in-review`, and is not set to `approved` in that run. Test the text of both skills.
 - **`Decided by` (NN-04):** the shape above, with the role the skill runs in, "by an agent" or the person's name, and the date.
 - **A rule's source (NN-05, NN-06):** a rule says `brief` only when the brief says what the rule says. A rule that rests on an assumed answer names the paper and the question.
