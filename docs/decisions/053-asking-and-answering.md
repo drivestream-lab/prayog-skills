@@ -39,3 +39,6 @@ Agreed by the person ("Yes on both") after testing this decision against the per
 
 Also found by that test and not yet decided: five of fifteen skills write no paper and so have no format to hold their place in the flow (Q-26, to settle before the solution lane and not at scratch.4); no planted case tempts a skill to do another skill's work.
 
+## Changed 27 December 2026
+
+Points 3, 4 and 5 are replaced by decision 054: there is no answering skill, and with nobody there the writer goes on with assumed answers. Points 1, 2, 6 and the question's `Kind` stand. `Record` is kept for a conflict only.

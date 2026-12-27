@@ -57,3 +57,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 051 | [Small undecided points are filled without another review](051-small-points-without-re-review.md) |
 | 052 | [One id convention for every paper](052-ids.md) |
 | 053 | [Asking and answering work the same for people and for agents](053-asking-and-answering.md) |
+| 054 | [With nobody there the lane goes on with assumed answers](054-assumed-answers.md) |

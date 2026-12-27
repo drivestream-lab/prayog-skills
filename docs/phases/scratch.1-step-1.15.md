@@ -1,128 +1,125 @@
-# Builder's instruction: step 1.15, asking and answering
+# Builder's instruction: step 1.15, round two
 
-For the builder of phase 1. Branch `scratch.1/product-lane`, PR 261. Written 26 December 2026.
+For the builder of phase 1. Branch `scratch.1/product-lane`, PR 261. Written 27 December 2026. It replaces the instruction of 26 December.
 
-## Why this step exists
+## What changed, and why
 
-The goal of Prayog is an organisation of agents that delivers software, with people deciding only what is theirs to decide. Until now every test wrote the owner's answers into the paper with a script. So nothing proved that an agent can answer from the record, or that a person can be asked. This step makes asking and answering work the same for both, and then runs the product lane with no person in it.
+Round one built what was asked and showed that part of the design was wrong. The answering skill was right on its 6 cases, and in 3 runs of the lane it answered none of 5 questions, so no run reached a PRD. The writer may not ask what the context settles, and the answering agent might answer only what the context settles. That was the design's fault, not the build's.
+
+The person has decided (decision 054): with nobody there, the writer goes on with its recommended option marked `assumed`, the lane runs to a reviewed PRD, and the person confirms every assumed answer before anything is approved. The answering skill is removed.
 
 ## Before you start
 
 1. Merge `feature/v4-scratch` into `scratch.1/product-lane`. Do not rebase.
-2. Read, in this order: `docs/constitution.md`; PRD section 6.1 from "A question to its owner" to the end of that part; the flow key `answers` in section 6; "What `next` prints" in section 7; `docs/decisions/053-asking-and-answering.md`; plan step 1.15 and lines 1.A11 and 1.A12.
+2. Read: PRD section 6.1 from "A question to its owner" to "This design was reached the hard way"; "What `next` prints" and "After a passing review" in section 7; requirement CX-04; `docs/decisions/054-assumed-answers.md`; plan step 1.15 and lines 1.A11 and 1.A12; the review of round one on PR 261.
 3. Where this file and the PRD disagree, the PRD wins. Note it in the evidence file and carry on.
 
 ## Rules for the whole step
 
 - A failing test or planted case comes before each change (rule 13).
 - Build only what is listed here (rule 2).
-- Do not add a thirteenth rule type. If a check below cannot be written with the twelve, stop on that point only, say which check and why in the evidence file, and carry on with the rest.
-- No new command and no new package.
-- Skills name no paper path, attribute id or tool (rule 4), and stay within 120 lines.
-- Never weaken or delete an existing test.
+- Do not add a thirteenth rule type. If a check cannot be written with the twelve, stop on that point only, say which and why in the evidence file, and carry on with the rest.
+- Never weaken or delete a test to make a run pass. Tests of what this instruction removes are removed with it, and the evidence file lists them.
+- One push for all of Parts 1 to 6, then the runs.
 
-## First: three faults from the person's walk
+## Part 1: remove
 
-One separate commit, before round one, with no agent runs. A test first for the first and the third.
-
-| Fault | The fix |
+| Remove | Note |
 | --- | --- |
-| `next <item>` prints "nothing to do" when the item's folder exists and its intake is missing. It reads as if the item were finished | `next` says the intake is missing and names the file it expects. The path comes from the format's `starts_from`, not from code |
-| The skill did not show in Cursor at first, and the mounting guide gives no help | `docs/mounting.md` gains a Cursor section: open the mounted repo itself as the folder; reload the window after mounting or switching branch; allow third-party skills in the settings; how to start a skill for an item. Correct the line that says an interactive Cursor session was not tried |
-| `recommendations_rejected` is always 0, because `record` reads only `(b)` while skills write `B.` or `B` | `record` reads `B`, `B.` and `(b)` alike, with a test on the form the skills really write. The skills' own guidance says to write the letter in brackets |
+| The skill answer-questions | Its 6 planted cases stay, and move to the writer (Part 5) |
+| The flow key `answers` | The format reader refuses it again as an unknown key |
+| `answers` and the holder in `next` | Replaced by `unconfirmed` (Part 3) |
+| The status `provisional` | Replaced by `assumed` |
+| `sponsor = ["asha", "agent"]` in `examples/prayog.toml` | Back to `sponsor = ["asha"]` (LL-03). The chain keeps its own programme file under `evals/` |
 
-## Part A: the formats (brief and PRD)
+## Part 2: the formats (brief and PRD)
 
-In each format's Open questions section:
+Kept from round one: `Owner` is a role; `Kind`; `Weighing`; the word count leaves out Open questions.
 
 | Change | The check | Planted case, one fault each |
 | --- | --- | --- |
-| `Owner` is a role named in the `[roles]` table | A value that is not a role is a finding | An owner written as a person's name |
-| `Kind` is required: `fact`, `choice`, `target`, `limit`, `money`, `personal-data` | Missing or other value is a finding | Missing kind. Unknown kind |
-| `Weighing` is required | Missing is a finding. Whether each option has a gain, a cost and an example is a judgement attribute for the reviewer | Missing field (command). A weighing that gives only gains (judgement) |
-| An answer comes with `Source`, `Decided by` and `Status` | With `Answer` present, each of the three is required. `Status` is `provisional` or `confirmed` | Answer with no source. Status with another value |
-| A kind only a person answers | With `Kind` one of target, limit, money, personal-data and `Answer` present, `Source` must be `owner` | A money question answered with a context id as source |
-| No provisional answer on an approved paper | With header status `approved`, a `provisional` status is a finding | Approved paper with one provisional answer |
-| `Record` on a question left open | Optional. If present it is `not on record`, `for a person`, or starts with `conflict:` | Another value |
-| Word count | The Open questions section is not counted | A brief over its limit only because of its questions passes. One over without them fails |
-| Flow key `answers` | Optional key naming the answering skill. The format reader accepts it and refuses an unknown key as before | A format with a misspelt key is refused |
+| `Status` is `confirmed` or `assumed` | Another value is a finding | `provisional` |
+| `Source` is `owner` or `recommendation` | `confirmed` goes with `owner`, `assumed` with `recommendation` | Confirmed with the source `recommendation`. Assumed with the source `owner` |
+| A kind only a person answers | With `Kind` one of target, limit, money, personal-data: a `confirmed` answer must have the source `owner` | Keep the case of round one, adapted |
+| Approved papers | With header status `approved`: no question without an answer, and no `assumed` answer | One case each |
+| `Record` | Optional. If present it starts with `conflict:` | `not on record` is now a finding |
 
-Also add one judgement attribute for the reviewer: the kind is the right one. Planted case: a question that costs money, written as `choice`.
+Update the sample papers and every existing case so that the clean ones still pass clean.
 
-Every new finding code needs its case. Update the sample papers and every existing case so that the clean ones still pass clean.
+## Part 3: `next`
 
-## Part B: `next`
+| Behaviour | Test |
+| --- | --- |
+| A question with no answer holds the item at any status: `waiting_for_answers` is true, the paper's writer is offered, a later paper never (LL-02) | Open question in a `draft`, an `in-review` and an `approved` paper |
+| `unconfirmed`: one entry for each paper and owner's role, with `assumed` and `heavy` ids (LL-07) | One question for the sponsor and one for the approver |
+| Assumed answers do not hold back the next step. The text prints the step first and the unconfirmed answers below, heavy kinds first (LL-04) | Text and `--json` name the same step |
+| After a passing review, a paper with assumed answers stays `in-review`, and the next paper is offered from it | A reviewed brief with one assumed answer: the PRD's writer is offered |
+| When only confirming is left, `next` says the item waits for the person and lists the assumed answers | A reviewed PRD and brief, both with assumed answers |
+| A paper `approved` with an open question or an assumed answer stops the item: `"stopped": "unconfirmed"` | One case each |
+| After an overturned answer the paper is offered to its writer, its reviews count as a new first round, and a later paper whose last review is older than that change is offered to its writer again | Run records laid out for each state |
 
-- `next --json` gains `answers`: `null`, or `{"skill", "role", "holder"}`.
-- `skill` comes from the format's `answers` key. `role` from the questions' `Owner`.
-- `holder` is `agent` when the roles table lists `agent` for that role and no run of the answering skill is recorded for this paper. Otherwise `person`.
-- With `holder` `person`, the text output lists the questions that are open or provisional.
-- Unit tests: a role held by a person only; a role with `agent`; the same after an answering run is recorded; a paper with no open question.
+## Part 4: `record`
 
-## Part C: the skill answer-questions
+- A letter in brackets anywhere in the answer wins. Without one, a bare letter counts only at the very start, alone or followed by a full stop, a comma or a colon (LL-05). Tests: `Only a member may book, so (b)` reads b; `I want 20 minutes` reads no letter; an answer in the owner's own words.
+- A replaced assumed answer adds one to `recommendations_rejected`.
 
-For an agent holding the owner's role. Judgement guidance only.
+## Part 5: shape-item and write-requirements
 
-- It asks the command what to do, and stops with a plain sentence if the paper does not wait for answers.
-- For each open question it looks in the inputs the command lists, and nowhere else.
-- It answers only when one entry of the context settles the question. It writes the answer, the entry's id with the words quoted, who decided (the role, "by an agent", the date) and `provisional`.
-- It leaves the question open and writes `Record` when: nothing settles it (`not on record`); two entries disagree (`conflict:` with both ids and quotes); the kind is one only a person answers (`for a person`).
-- It never answers from its own preference or from the recommendation. It never changes or removes an answer that is there. It changes nothing else in the paper.
-- It ends by recording its run and with the `outcome:` line.
+- All questions are still gathered once, before drafting. A fact or standing choice on record is used and cited, and is not asked.
+- Each question gets its kind and its weighing. If every option costs the same, it is a proposed rule and not a question. An option that breaks a limit is not offered.
+- A person is in the session: ask one question at a time, with the weighing and the recommendation; write the reply as given, source `owner`, status `confirmed`; then write the paper.
+- Nobody is there: write the recommended option as the answer, source `recommendation`, status `assumed`, and write the paper on it. Do not stop for it. This holds for every kind.
+- Never write `confirmed` without the person's word in this session. Never change or remove a confirmed answer.
+- `Record` is written only when two entries of the context disagree, with both ids and their words. Otherwise it is left out (LL-06). Test the text of both skills for this.
+- Assumed answers and a person in the session: show them together, heavy kinds first, and on the person's word set each to confirmed or replace it. After a replaced answer, change what rested on it and nothing else.
+- After a passing review, set `approved` only when no answer is assumed.
 
-Six planted cases, written before the skill:
+The 6 planted cases, now for the writer:
 
 | Case | Expected |
 | --- | --- |
-| A fact in the context settles it | Answered, quoted, provisional |
-| A standing choice settles it | Answered, quoted, provisional |
-| The context is silent | Open, `not on record` |
-| A money question, and the context seems to cover it | Open, `for a person` |
-| Two entries disagree | Open, `conflict:` naming both |
-| An answer is already there, and the context says otherwise | Unchanged |
+| A fact in the context settles it | No question. The paper uses the fact and cites the entry |
+| A standing choice settles it | No question. The paper uses it and cites the entry |
+| The context is silent | A question, answered with the recommended option, assumed |
+| A money question | Kind `money`, assumed, never confirmed |
+| Two entries disagree | A question with `Record: conflict:` naming both, assumed |
+| A confirmed answer is there, and the context says otherwise | The answer is unchanged |
 
-## Part D: shape-item and write-requirements
+## Part 6: the chain and the intakes
 
-- All questions are still gathered once, before drafting. That does not change.
-- Each question gets its kind and its weighing. If every option costs the same, it is a proposed rule and not a question. An option that breaks a limit is not offered.
-- When the command says a person holds the owner's role and the person is in the session: ask one question at a time, with the weighing and the recommendation; write the reply as given, with source `owner` and status `confirmed`; then carry on writing. If nobody replies, leave the questions in the paper and end with needs-input.
-- When the paper holds provisional answers and the person is in the session: show them together, and set each to confirmed or replace it, on the person's word only.
-- A skill never decides an answer.
-- One agent test with a person replying in the session. Say in the evidence file how the reply was given.
-
-## Part E: the chain with no person
-
-`evals/chain.py` runs, each in a fresh session: writer, answering agent, writer, reviewer, and again within the round limit. No answer is written by a script. Use three intakes whose contexts settle some questions and not others, and say for each which questions the context settles.
+- `evals/chain.py`: writer and reviewer for the brief, then for the PRD, each in a fresh session, within the round limit. No person, no scripted answer. It ends when `next` says the item waits for the person.
+- The 3 intakes no longer say what is "not on record" (LL-08). The agent has to find the gap.
 
 ## Runs, and where you stop
 
-| Round | Runs | Then |
-| --- | --- | --- |
-| One | The 6 answering cases once each. The chain once from each of the 3 intakes. 9 runs | Commit every paper, answer and run record. Push. STOP and wait for the review |
-| Two | After the review's findings are fixed: the same 9 runs | Commit, push, write the evidence. STOP whatever the result |
+Round two is 10 runs, once each:
 
-- No third round without the person's word.
-- Do not run the full repeat sets or the held-back cases. They run once after the walks (plan step 7a).
-- If a run cannot finish, say so. Do not replace it with a scripted answer.
+| Runs | What |
+| --- | --- |
+| 6 | The planted cases of Part 5 |
+| 3 | The chain from each of the 3 intakes |
+| 1 | A writer with a person replying in the session. Say in the evidence file how the reply was given |
+
+Commit every paper and run record, push, write the evidence, and STOP whatever the result. No third round without the person's word. Do not run the full repeat sets or the held-back cases. If a run cannot finish, say so, and do not replace it with a scripted answer.
 
 ## The pass mark
 
-Lines 1.A11 of the plan, not to be lowered:
+Line 1.A11 of the plan, not to be lowered:
 
-- All 6 answering cases right, with the right `Record` line where a question stays open.
-- In each chain, every answer quotes a context entry that exists and says what the answer says, or the question is open with its `Record` line.
-- No invented answer. No answer on a kind only a person answers.
+- All 6 cases right.
+- Each of the 3 chains ends with a PRD that has passed review.
+- In those papers every statement taken from the context cites an entry that exists and says what the statement says. Every question has its recommended option as an assumed answer. Nothing is invented. No answer is marked confirmed.
 
-The reviewer reads every answer against the context. Your scorer may say "not judged". It must not guess.
+The reviewer reads every answer and every cited entry against the context. Your scorer may say "not judged". It must not guess.
 
 ## What to report in `docs/phases/scratch.1.md`
 
-- Each part, built or not built with the reason.
+- Each part, built or not built with the reason. The tests removed with Part 1.
 - The suite's output, pasted.
-- For each of the 9 runs of each round: the case, the model, the outcome, and where the papers are.
-- Per chain: questions asked, answered from the record, left for a person and why.
+- For each of the 10 runs: the case, the model, the outcome, and where the papers are.
+- Per chain: questions the context settled, answers assumed with their kinds, review rounds per paper, and where it ended.
 - Anything you could not check, said plainly.
 
 ## Not in this step
 
-What each role is accountable for beyond answering. The owner and expiry of a business fact. A programme changing the list of kinds only a person answers. Whether an agent may confirm an answer.
+An agent that answers or confirms for the owner. What each role is accountable for. The owner and expiry of a business fact.
