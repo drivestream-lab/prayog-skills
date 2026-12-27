@@ -1,4 +1,4 @@
-"""Step 1.15 Part A: question fields, answer fields, word count, and the answers flow key."""
+"""Step 1.15 round two Part 2: assumed answers, source pairing, Record, no answers key."""
 import sys
 import tempfile
 import unittest
@@ -22,8 +22,11 @@ BRIEF_CODES = {
     "brief-answer-no-status": "BRF-M29",
     "brief-answer-bad-status": "BRF-M30",
     "brief-money-answered-from-context": "BRF-M31",
-    "brief-approved-provisional": "BRF-M32",
+    "brief-approved-assumed": "BRF-M32",
     "brief-record-bad-value": "BRF-M33",
+    "brief-answer-bad-source": "BRF-M34",
+    "brief-confirmed-from-recommendation": "BRF-M35",
+    "brief-assumed-from-owner": "BRF-M36",
 }
 PRD_CODES = {
     "prd-owner-not-role": "PRD-M25",
@@ -35,28 +38,35 @@ PRD_CODES = {
     "prd-answer-no-status": "PRD-M31",
     "prd-answer-bad-status": "PRD-M32",
     "prd-money-answered-from-context": "PRD-M33",
-    "prd-approved-provisional": "PRD-M34",
+    "prd-approved-assumed": "PRD-M34",
     "prd-record-bad-value": "PRD-M35",
+    "prd-answer-bad-source": "PRD-M36",
+    "prd-confirmed-from-recommendation": "PRD-M37",
+    "prd-assumed-from-owner": "PRD-M38",
 }
 
 
 class FormatQuestions(unittest.TestCase):
-    def test_brief_and_prd_require_the_new_question_fields(self):
+    def test_brief_and_prd_require_the_question_fields_and_refuse_answers(self):
         for name in ("brief", "prd"):
             fmt = formats.load(name)
             questions = next(s for s in fmt["section"] if s["key"] == "questions")
             for field in ("Owner", "Kind", "Options", "Weighing", "Recommendation"):
                 self.assertIn(field, questions["fields"], name)
-            self.assertEqual(fmt.get("answers"), "answer-questions")
+            self.assertNotIn("answers", fmt)
 
-    def test_a_misspelt_answers_key_is_refused(self):
+    def test_an_answers_key_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             broken = Path(tmp) / "formats"
             broken.mkdir()
             for path in (ROOT / "formats").glob("*.toml"):
                 text = path.read_text(encoding="utf-8")
                 if path.name == "brief.toml":
-                    text = text.replace('skill = "shape-item"', 'skill = "shape-item"\nanswer = "answer-questions"', 1)
+                    text = text.replace(
+                        'skill = "shape-item"',
+                        'skill = "shape-item"\nanswers = "answer-questions"',
+                        1,
+                    )
                 (broken / path.name).write_text(text, encoding="utf-8")
             original = formats.FORMATS
             formats.FORMATS = broken
@@ -86,6 +96,7 @@ class PlantedQuestions(unittest.TestCase):
             "evals/brief/cases/brief-money-as-choice.toml",
             "evals/prd/cases/prd-weighing-gains-only.toml",
             "evals/prd/cases/prd-money-as-choice.toml",
+            "evals/review/cases/brief-assumed-clean.toml",
         ):
             with self.subTest(case=name):
                 self.assertEqual(self._codes(ROOT / name), set())
@@ -101,7 +112,16 @@ class PlantedQuestions(unittest.TestCase):
         self.assertIn("- **Owner:** sponsor", text)
         self.assertIn("- **Kind:**", text)
         self.assertIn("- **Weighing:**", text)
+        self.assertNotIn("provisional", text)
         self.assertEqual(
             [f.line() for f in checker.check(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md")],
             [],
         )
+
+    def test_provisional_is_a_bad_status(self):
+        text = (ROOT / "evals/brief/cases/brief-answer-bad-status.toml").read_text(encoding="utf-8")
+        self.assertIn("provisional", text)
+
+    def test_not_on_record_is_a_bad_record(self):
+        text = (ROOT / "evals/brief/cases/brief-record-bad-value.toml").read_text(encoding="utf-8")
+        self.assertIn("not on record", text)

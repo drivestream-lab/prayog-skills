@@ -1,7 +1,11 @@
-id = "brief-approved-provisional"
-attribute = "BRF-M32"
+id = "brief-confirmed-from-recommendation"
+attribute = "BRF-M35"
 target = "brief.md"
-fault = "An approved brief has a provisional answer."
+fault = "A confirmed answer has Source recommendation."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
 
 [[edit]]
 old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
@@ -19,7 +23,7 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
   (b) Gives: the 6-week appetite holds. Costs: a must is flexed. Example: one must ships later.
 - **Recommendation:** (a) The must expectations need more than 6 weeks.
 - **Answer:** (a).
-- **Source:** owner
-- **Decided by:** sponsor, by an agent, 2026-12-26
-- **Status:** provisional
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-26
+- **Status:** confirmed
 '''

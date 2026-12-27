@@ -9,7 +9,7 @@ Start by asking `.prayog/bin/prayog next` for the item. Do only the step it name
 
 If the inputs include a review of this paper and a must-fix finding is still open, fix the paper from those findings. Set Status to fixed on each finding you dealt with, and change nothing else in the review.
 
-If the inputs include a review whose verdict is pass, change only the status to approved, run `.prayog/bin/prayog check`, and call `.prayog/bin/prayog record`.
+If the inputs include a review whose verdict is pass, add each suggested rule from a note if the paper has a place for it, mark that note accepted, and leave a note you disagree with open. Change nothing else. Run `.prayog/bin/prayog check`. Set the status to approved only when no answer is assumed. Call `.prayog/bin/prayog record`.
 
 Every item is full until a later release says otherwise. Do not judge size.
 
@@ -24,11 +24,13 @@ Write a brief that answers six things:
 - Risks: what is already uncertain. Each is a fact a person can check now, code only the programme can show, or a bet only real use settles. A bet names the measure that would show it false.
 - Out of scope: what will not be done, and why.
 
-When the intake and the context do not give a target, a reason or a source, ask for it. Never write one in. A word such as most, fewer or quickly is not a target. Ask for the number, even when the word seems clear. Never cite the intake as its own evidence. Do not ask a person what the intake or the programme context already answers. If a policy answer is still missing, write it as a question with an owner, a kind, two to four options, a weighing and a recommendation. Write each option letter in brackets. If every option costs the same, write a proposed rule and not a question. Do not offer an option that breaks a limit. Ask every such question together, before drafting the rest.
+When the intake and the context do not give a target, a reason or a source, ask for it. Never write one in. A word such as most, fewer or quickly is not a target. Ask for the number, even when the word seems clear. Never cite the intake as its own evidence. Do not ask a person what the intake or the programme context already answers. A fact or standing choice on record is used and cited, and is not asked. If a policy answer is still missing, write it as a question with an owner, a kind, two to four options, a weighing and a recommendation. Write each option letter in brackets. If every option costs the same, write a proposed rule and not a question. Do not offer an option that breaks a limit. Ask every such question together, before drafting the rest.
 
-When next says a person holds the owner's role and the person is in the session, ask one question at a time, with the weighing and the recommendation. Write the reply as given, with source owner and status confirmed, then carry on. If nobody replies, leave the questions in the paper and end with needs-input. When the paper holds provisional answers and the person is in the session, show them together and set each to confirmed or replace it, on the person's word only. A draft that is waiting for answers need not pass check. Do not hand over a brief that still has no source.
+When a person is in the session, ask one question at a time, with the weighing and the recommendation. Write the reply as given, with the option's letter in brackets first when the reply picks an option, source owner, status confirmed, then write the paper. When nobody is there, write the recommended option as the answer, source recommendation, status assumed, and write the paper on it. Do not stop for it. This holds for every kind. Never write confirmed without the person's word in this session. Never change or remove a confirmed answer.
 
-Never decide an answer. Never change or remove an answer that is there, except to record the owner's reply or to confirm a provisional answer on the person's word. When the answers are in, keep each answer, use it, and write the brief.
+Record is written only when two entries of the context disagree, starting with conflict: and naming both ids and their words. Otherwise leave Record out.
+
+When the paper holds assumed answers and a person is in the session, show them together, heavy kinds first, and on the person's word set each to confirmed or replace it. After a replaced answer, change what rested on it and nothing else.
 
 When the paper is written, run `.prayog/bin/prayog check` on it. Fix every finding the command reports. Hand over only when check passes. Set the status to in-review in the same change.
 

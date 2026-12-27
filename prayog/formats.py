@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FORMATS = ROOT / "formats"
 KINDS = ("guarantee", "mechanical", "judgement")
 REQUIRED = ("paper", "version", "path", "max_words", "skill", "role", "home", "per", "keeps", "attribute")
-OPTIONAL = ("after", "starts_from", "needs", "blocks", "section", "answers")
+OPTIONAL = ("after", "starts_from", "needs", "blocks", "section")
 ALLOWED = set(REQUIRED) | set(OPTIONAL)
 HOMES = ("meta", "solution-design", "service", "same")
 PERS = ("item", "repo", "contract", "paper", "programme")
@@ -69,8 +69,6 @@ def load(paper: str) -> dict:
         raise Unreadable("bad-format", f"{path.name}: keeps is not one of {', '.join(KEEPS)}")
     if "starts_from" in fmt and not isinstance(fmt["starts_from"], str):
         raise Unreadable("bad-format", f"{path.name}: starts_from must be a path")
-    if "answers" in fmt and not isinstance(fmt["answers"], str):
-        raise Unreadable("bad-format", f"{path.name}: answers must be a skill name")
     if "after" in fmt and not isinstance(fmt["after"], list):
         raise Unreadable("bad-format", f"{path.name}: after must be a list")
     fmt.setdefault("needs", [])
@@ -165,6 +163,10 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         not isinstance(attr["when_in"], list) or not all(isinstance(x, str) for x in attr["when_in"])
     ):
         raise Unreadable("bad-format", f"{path.name}: {ident} when_in must be a list of words")
+    if rule == "field-when" and "and_in" in attr and (
+        not isinstance(attr["and_in"], list) or not all(isinstance(x, str) for x in attr["and_in"])
+    ):
+        raise Unreadable("bad-format", f"{path.name}: {ident} and_in must be a list of words")
     if rule == "header-vocab" and not isinstance(attr.get("field"), str):
         raise Unreadable("bad-format", f"{path.name}: {ident} field must be a name")
 

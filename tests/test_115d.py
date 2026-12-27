@@ -1,4 +1,4 @@
-"""Step 1.15 Part D: writers ask a person and never decide an answer."""
+"""Step 1.15 round two Parts 5 and 5b: writers assume, review-paper, Record."""
 import unittest
 from pathlib import Path
 
@@ -22,15 +22,50 @@ class WriterAsking(unittest.TestCase):
                 self.assertIn("source", text)
                 self.assertIn("confirmed", text)
 
-    def test_writers_never_decide_an_answer(self):
+    def test_with_nobody_there_writers_assume_the_recommendation(self):
         for name in ("shape-item", "write-requirements"):
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
             with self.subTest(skill=name):
-                self.assertIn("never decide an answer", text)
-                self.assertNotIn("never write, change or remove an answer", text)
+                self.assertIn("assumed", text)
+                self.assertIn("recommendation", text)
+                self.assertIn("nobody", text)
 
-    def test_writers_show_provisional_answers_together(self):
+    def test_writers_never_confirm_without_the_person(self):
         for name in ("shape-item", "write-requirements"):
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
             with self.subTest(skill=name):
-                self.assertIn("provisional", text)
+                self.assertIn("never", text)
+                self.assertIn("confirmed", text)
+                self.assertNotIn("never decide an answer", text)
+
+    def test_writers_leave_record_out_except_for_a_conflict(self):
+        for name in ("shape-item", "write-requirements"):
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=name):
+                self.assertIn("conflict:", text)
+                self.assertNotIn("not on record", text.lower())
+                self.assertNotIn("for a person", text.lower())
+
+    def test_writers_show_assumed_answers_together_heavy_first(self):
+        for name in ("shape-item", "write-requirements"):
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
+            with self.subTest(skill=name):
+                self.assertIn("assumed", text)
+                self.assertIn("heavy", text)
+
+    def test_writers_approve_only_when_no_answer_is_assumed(self):
+        for name in ("shape-item", "write-requirements"):
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
+            with self.subTest(skill=name):
+                self.assertIn("approved", text)
+                self.assertIn("assumed", text)
+
+    def test_write_requirements_works_from_a_reviewed_brief(self):
+        text = (SKILLS / "write-requirements" / "SKILL.md").read_text(encoding="utf-8").lower()
+        self.assertNotIn("from an approved brief", text)
+        self.assertIn("next", text)
+
+    def test_review_paper_does_not_treat_an_assumed_answer_as_a_finding(self):
+        text = (SKILLS / "review-paper" / "SKILL.md").read_text(encoding="utf-8").lower()
+        self.assertIn("assumed", text)
+        self.assertIn("not a finding", text)

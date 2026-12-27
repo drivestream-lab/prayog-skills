@@ -23,7 +23,7 @@ Every command exits 0 for pass, 1 for findings and 2 for refused, and takes `--j
 ## `next`
 
 - Question: What is the one next step for this item or standing paper?
-- Reads: Paper headers, reviews, records, formats, the programme file
+- Reads: Paper headers, records, formats, the programme file
 - Writes: Nothing
 - Does: name the one next step for an item or a standing paper
 - Arguments: `item`, `--json`

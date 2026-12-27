@@ -6,5 +6,9 @@ fault = "An open question has no recommendation."
 [[edit]]
 old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
+- **Answer:** (a).
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-27
+- **Status:** assumed
 '''
 new = ''''''

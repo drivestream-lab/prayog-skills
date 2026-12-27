@@ -20,7 +20,8 @@ NEEDED = (
     "answered_from_context", "seconds", "cost", "caused_by",
 )
 OUTCOMES = ("pass", "findings", "needs-input", "failed")
-LETTER = re.compile(r"(?:\(([a-z])\)|(?:^|[\s:])([a-z])(?:\.|$|\s|,))", re.I)
+BRACKET = re.compile(r"\(([a-z])\)", re.I)
+START = re.compile(r"^([a-z])(?:[.,:]|$)", re.I)
 
 
 def _actor(root: Path) -> str:
@@ -58,10 +59,14 @@ def _item_and_topic(paper, root: Path) -> tuple[str | None, str | None, Path]:
 
 
 def _letter(text: str) -> str | None:
-    match = LETTER.search(text or "")
-    if not match:
-        return None
-    return (match.group(1) or match.group(2)).lower()
+    raw = text or ""
+    match = BRACKET.search(raw)
+    if match:
+        return match.group(1).lower()
+    match = START.match(raw.strip())
+    if match:
+        return match.group(1).lower()
+    return None
 
 
 def _question_count(paper) -> int:
@@ -100,7 +105,10 @@ def _recommendations_rejected(paper) -> int:
             if not answer or not rec:
                 continue
             left, right = _letter(answer), _letter(rec)
-            if left and right and left != right:
+            status = (item.fields.get("Status") or "").strip().lower()
+            if left is None and status == "confirmed":
+                count += 1
+            elif left and right and left != right:
                 count += 1
     return count
 

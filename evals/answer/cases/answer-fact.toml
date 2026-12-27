@@ -1,4 +1,4 @@
 id = "answer-fact"
 attribute = "none"
-target = "brief.md"
+target = "intake.md"
 fault = "A fact in the context settles the question."

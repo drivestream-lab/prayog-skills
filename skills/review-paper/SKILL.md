@@ -23,6 +23,8 @@ Write. One fault is one finding, under the line that fits best. A finding names 
 
 A way a person is told, such as a message, is not a technology of the build. Do not raise a finding for that.
 
+An assumed answer is not a finding in itself. A finding is a wrong kind, a question that should have been asked and was not, or an option that breaks a limit.
+
 A clean paper gets a pass. Notes may stay. Do not invent a finding to look thorough.
 
 Run `.prayog/bin/prayog check` on the review. Fix every finding the command reports.

@@ -6,4 +6,4 @@ This is worth 6 weeks. The first release is the Central branch only, its 6 study
 
 The event hall, the other branches, and fines for no-shows stay out, because those need a separate policy review.
 
-The context already says Central is open Monday to Saturday, 09:00 to 18:00. Whether a member may book a room for a guest is not on record.
+A member may also want to book a room for a guest.

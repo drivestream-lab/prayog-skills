@@ -7,5 +7,3 @@ This is worth 6 weeks. The first release is the Central branch only, its 6 study
 The event hall, the other branches, and fines for no-shows stay out, because those need a separate policy review.
 
 It is still a bet whether members will confirm arrival. If fewer than 7 in 10 confirm in the first month, that bet is false.
-
-The context already says a member may hold at most 2 upcoming room bookings, and that study rooms are booked in whole hours. How long after a booking starts a member may confirm arrival is not on record.

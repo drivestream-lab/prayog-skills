@@ -273,6 +273,9 @@ def field_when(paper, fmt, a):
     expected = a.get("equals")
     when_in = a.get("when_in")
     and_present = a.get("and_present")
+    and_when = a.get("and_when")
+    and_equals = a.get("and_equals")
+    and_in = a.get("and_in")
     field_equals = a.get("field_equals")
     header_when = a.get("header_when")
     header_equals = a.get("header_equals")
@@ -292,10 +295,16 @@ def field_when(paper, fmt, a):
             watch = value == expected
         if and_present and not it.fields.get(and_present):
             watch = False
+        if and_when and and_in and it.fields.get(and_when) not in and_in:
+            watch = False
+        elif and_when and and_equals is not None and it.fields.get(and_when) != and_equals:
+            watch = False
         if not watch:
             continue
         got = it.fields.get(a["field"])
         if not got:
+            if field_equals:
+                continue
             out.append((it.id, f"{a['field']!r} is missing"))
         elif field_equals and got.strip() != field_equals:
             out.append((it.id, f"{a['field']!r} is not {field_equals}"))

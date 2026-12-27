@@ -1,7 +1,7 @@
 id = "brief-answer-bad-status"
 attribute = "BRF-M30"
 target = "brief.md"
-fault = "An answer Status is not provisional or confirmed."
+fault = "An answer Status is provisional."
 
 [[edit]]
 old = '''status = "approved"'''
@@ -25,5 +25,5 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 - **Answer:** (a).
 - **Source:** owner
 - **Decided by:** sponsor, by a person, 2026-12-26
-- **Status:** draft
+- **Status:** provisional
 '''

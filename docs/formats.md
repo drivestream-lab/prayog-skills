@@ -69,12 +69,15 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M27 (mechanical): An answer comes with a Source.
 - BRF-M28 (mechanical): An answer comes with Decided by.
 - BRF-M29 (mechanical): An answer comes with a Status.
-- BRF-M30 (mechanical): Status is provisional or confirmed.
-- BRF-M31 (mechanical): An answer on a target, limit, money or personal-data question has Source owner.
-- BRF-M32 (mechanical): An approved brief has no provisional answer.
-- BRF-M33 (mechanical): Record, if present, is not on record, for a person, or starts with conflict:.
+- BRF-M30 (mechanical): Status is assumed or confirmed.
+- BRF-M31 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
+- BRF-M32 (mechanical): An approved brief has no assumed answer.
+- BRF-M33 (mechanical): Record, if present, starts with conflict:.
 - BRF-J07 (judgement): Each option in a weighing has a gain, a cost and an example.
 - BRF-J08 (judgement): The kind of each question is the right one. A question that costs money is not written as choice.
+- BRF-M34 (mechanical): Source is owner or recommendation.
+- BRF-M35 (mechanical): A confirmed answer has Source owner.
+- BRF-M36 (mechanical): An assumed answer has Source recommendation.
 
 ## context
 
@@ -160,12 +163,15 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M29 (mechanical): An answer comes with a Source.
 - PRD-M30 (mechanical): An answer comes with Decided by.
 - PRD-M31 (mechanical): An answer comes with a Status.
-- PRD-M32 (mechanical): Status is provisional or confirmed.
-- PRD-M33 (mechanical): An answer on a target, limit, money or personal-data question has Source owner.
-- PRD-M34 (mechanical): An approved PRD has no provisional answer.
-- PRD-M35 (mechanical): Record, if present, is not on record, for a person, or starts with conflict:.
+- PRD-M32 (mechanical): Status is assumed or confirmed.
+- PRD-M33 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
+- PRD-M34 (mechanical): An approved PRD has no assumed answer.
+- PRD-M35 (mechanical): Record, if present, starts with conflict:.
 - PRD-J16 (judgement): Each option in a weighing has a gain, a cost and an example.
 - PRD-J17 (judgement): The kind of each question is the right one. A question that costs money is not written as choice.
+- PRD-M36 (mechanical): Source is owner or recommendation.
+- PRD-M37 (mechanical): A confirmed answer has Source owner.
+- PRD-M38 (mechanical): An assumed answer has Source recommendation.
 
 ## review
 

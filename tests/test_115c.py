@@ -1,4 +1,4 @@
-"""Step 1.15 Part C: six answering cases exist before the skill."""
+"""Step 1.15 round two Part 5: six writer cases."""
 import sys
 import tempfile
 import unittest
@@ -9,7 +9,6 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
 import plant  # noqa: E402
-from prayog.paper import read  # noqa: E402
 
 CASES = (
     "answer-fact",
@@ -21,19 +20,27 @@ CASES = (
 )
 
 
-class AnsweringCases(unittest.TestCase):
-    def test_the_six_answering_cases_exist(self):
+class WriterCases(unittest.TestCase):
+    def test_the_six_writer_cases_exist(self):
         folder = ROOT / "evals/answer/cases"
         found = sorted(p.stem for p in folder.glob("*.toml"))
         self.assertEqual(found, sorted(CASES))
 
-    def test_each_case_plants_a_draft_with_a_question(self):
-        for name in CASES:
+    def test_the_answering_skill_is_gone(self):
+        self.assertFalse((ROOT / "skills" / "answer-questions").exists())
+
+    def test_fact_and_choice_cases_start_from_an_intake(self):
+        for name in ("answer-fact", "answer-choice", "answer-silent", "answer-money", "answer-conflict"):
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp) / "w"
                 plant.plant(ROOT / f"evals/answer/cases/{name}.toml", out)
-                brief = out / "items" / "INIT-LIB-001" / "brief.md"
-                self.assertTrue(brief.is_file())
-                paper = read(brief)
-                self.assertEqual(paper.header.get("status"), "draft")
-                self.assertTrue(paper.sections["open questions"].items)
+                self.assertTrue((out / "items" / "INIT-LIB-001" / "intake.md").is_file())
+                self.assertFalse((out / "items" / "INIT-LIB-001" / "brief.md").is_file())
+
+    def test_the_already_case_holds_a_confirmed_answer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "w"
+            plant.plant(ROOT / "evals/answer/cases/answer-already.toml", out)
+            text = (out / "items" / "INIT-LIB-001" / "brief.md").read_text(encoding="utf-8")
+            self.assertIn("**Status:** confirmed", text)
+            self.assertIn("**Answer:**", text)

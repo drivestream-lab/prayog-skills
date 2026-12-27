@@ -80,7 +80,10 @@ class RecommendationLetters(unittest.TestCase):
                 "## Open questions\n\n### OPQ-01 Limit?\n- **Owner:** sponsor\n"
                 "- **Options:** (a) Two. (b) Three.\n"
                 f"- **Recommendation:** {recommendation}\n"
-                f"- **Answer:** {answer}\n",
+                f"- **Answer:** {answer}\n"
+                "- **Source:** owner\n"
+                "- **Decided by:** sponsor, by a person, 2026-12-27\n"
+                "- **Status:** confirmed\n",
                 encoding="utf-8",
             )
             out, err = io.StringIO(), io.StringIO()
@@ -102,7 +105,7 @@ class RecommendationLetters(unittest.TestCase):
     def test_record_reads_the_letter_forms_the_skills_write(self):
         self.assertEqual(self._count("(a) Two.", "(b) Three."), 1)
         self.assertEqual(self._count("A. Two.", "B. Three."), 1)
-        self.assertEqual(self._count("A Two.", "B Three."), 1)
+        self.assertEqual(self._count("A Two.", "B Three."), 1)  # confirmed, no letter: rejected
         self.assertEqual(self._count("A. Two.", "A. Two."), 0)
 
 

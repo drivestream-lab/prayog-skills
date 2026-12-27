@@ -1,11 +1,7 @@
-id = "prd-approved-provisional"
-attribute = "PRD-M34"
+id = "prd-answer-bad-source"
+attribute = "PRD-M36"
 target = "prd.md"
-fault = "An approved PRD has a provisional answer."
-
-[[edit]]
-old = '''status = "in-review"'''
-new = '''status = "approved"'''
+fault = "Source is neither owner nor recommendation."
 
 [[edit]]
 old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?
@@ -17,6 +13,10 @@ old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
   (b) Gives: fewer unused rooms. Costs: a member loses self-booking for 2 weeks. Example: after 3 misses, booking is paused.
 - **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
+- **Answer:** (a).
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-27
+- **Status:** assumed
 '''
 new = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?
 - **Owner:** sponsor
@@ -28,7 +28,7 @@ new = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
 - **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
 - **Answer:** (a).
-- **Source:** owner
-- **Decided by:** sponsor, by an agent, 2026-12-26
-- **Status:** provisional
+- **Source:** context
+- **Decided by:** product, by an agent, 2026-12-26
+- **Status:** assumed
 '''

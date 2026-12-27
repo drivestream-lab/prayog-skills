@@ -2,8 +2,7 @@
 
     python3 evals/chain.py <out-dir> <model> [intake-1|intake-2|intake-3]
 
-The runner writes no answer. When next says an agent holds the owner's role, it
-runs the answering skill. It lists each answer the papers hold at the end.
+The runner writes no answer. It ends when next says the item waits for the person.
 """
 from __future__ import annotations
 
@@ -27,7 +26,7 @@ from t3_batch import mounted_check, run_names_in, snapshot, usage_error  # noqa:
 
 ITEM = "INIT-LIB-001"
 CONTEXT = (HERE / "shape" / "base" / "context" / "programme.md").read_text(encoding="utf-8")
-PROGRAMME = (ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8")
+PROGRAMME = (HERE / "chain" / "prayog.toml").read_text(encoding="utf-8")
 INTAKES = {
     "intake-1": HERE / "chain" / "intake-1.md",
     "intake-2": HERE / "chain" / "intake-2.md",
@@ -94,7 +93,11 @@ def paper_answers(out: Path) -> list[str]:
             answer = item.fields.get("Answer")
             if answer:
                 source = item.fields.get("Source", "")
-                rows.append(f"{paper.name} {item.id}: {answer} source: {source}")
+                status = item.fields.get("Status", "")
+                kind = item.fields.get("Kind", "")
+                rows.append(
+                    f"{paper.name} {item.id}: {answer} source: {source} status: {status} kind: {kind}"
+                )
             else:
                 record = item.fields.get("Record", "")
                 rows.append(f"{paper.name} {item.id}: open {record}".rstrip())
@@ -109,6 +112,23 @@ def prd_status(out: Path) -> str | None:
         return read(prd).header.get("status")
     except Exception:
         return None
+
+
+def prd_passed(out: Path) -> bool:
+    review = out / "items" / ITEM / "prd-review.md"
+    if not review.is_file():
+        return False
+    try:
+        paper = read(review)
+    except Exception:
+        return False
+    if paper.header.get("verdict") != "pass":
+        return False
+    findings = paper.sections.get("findings")
+    for item in findings.items if findings else []:
+        if item.fields.get("Weight") == "must fix" and item.fields.get("Status") == "open":
+            return False
+    return True
 
 
 def run_agent(cwd: Path, skill: str, model: str, log: Path, output: str | None) -> str:
@@ -183,37 +203,6 @@ def run(out: Path, model: str, intake: str = "intake-1") -> dict:
                 "prd_status": prd_status(out), "ended": ended, "intake": intake,
             }
         data = json.loads(nxt.stdout)
-        answers_info = data.get("answers") or {}
-        if data.get("waiting_for_answers") and answers_info.get("holder") == "agent":
-            skill = answers_info["skill"]
-            steps.append(skill)
-            started = time.time()
-            log = logs / f"{n:02d}-{skill}.log"
-            ended.append(run_agent(out, skill, model, log, data.get("output")))
-            if usage_error(log):
-                keep_mount_only(out)
-                return {
-                    "ok": False, "reason": "usage or sign-in error", "probe": found,
-                    "answers": paper_answers(out), "steps": steps, "checks": checks,
-                    "prd_status": prd_status(out),
-                    "stop_batch": True, "ended": ended, "intake": intake,
-                }
-            written = out / data["output"] if data.get("output") else None
-            if written and written.is_file():
-                filled[str(written)] = answered_ids(written)
-            kept = out / "rounds" / f"{n:02d}-{skill}"
-            kept.mkdir(parents=True, exist_ok=True)
-            for paper in (out / "items" / ITEM).glob("*.md"):
-                (kept / paper.name).write_text(paper.read_text(encoding="utf-8"), encoding="utf-8")
-            (kept / "seconds.txt").write_text(str(round(time.time() - started, 3)) + "\n", encoding="utf-8")
-            continue
-        if data.get("waiting_for_answers") and answers_info.get("holder") == "person":
-            keep_mount_only(out)
-            return {
-                "ok": False, "reason": "waiting for a person", "probe": found,
-                "answers": paper_answers(out), "steps": steps, "checks": checks,
-                "prd_status": prd_status(out), "ended": ended, "intake": intake,
-            }
         if data.get("stopped"):
             keep_mount_only(out)
             return {
@@ -221,7 +210,7 @@ def run(out: Path, model: str, intake: str = "intake-1") -> dict:
                 "answers": paper_answers(out), "steps": steps, "checks": checks,
                 "prd_status": prd_status(out), "ended": ended, "intake": intake,
             }
-        if not data.get("skill"):
+        if data.get("confirm") and not data.get("skill"):
             prd = out / "items" / ITEM / "prd.md"
             check = prayog(out, "check", str(prd)) if prd.is_file() else None
             runs = list((out / "runs").rglob("*.json"))
@@ -229,17 +218,24 @@ def run(out: Path, model: str, intake: str = "intake-1") -> dict:
             held = paper_answers(out)
             keep_mount_only(out)
             return {
-                "ok": bool(
-                    prd.is_file() and check and check.returncode == 0 and status == "approved"
-                ),
+                "ok": bool(prd.is_file() and check and check.returncode == 0 and prd_passed(out)),
+                "reason": "waiting for the person",
                 "probe": found,
                 "answers": held,
                 "steps": steps,
                 "checks": checks,
                 "runs": len(runs),
                 "prd_status": status,
+                "confirm": data.get("confirm"),
                 "ended": ended,
                 "intake": intake,
+            }
+        if not data.get("skill"):
+            keep_mount_only(out)
+            return {
+                "ok": False, "reason": "nothing to do", "probe": found,
+                "answers": paper_answers(out), "steps": steps, "checks": checks,
+                "prd_status": prd_status(out), "ended": ended, "intake": intake,
             }
         skill = data["skill"]
         steps.append(skill)

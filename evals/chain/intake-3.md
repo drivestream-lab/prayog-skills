@@ -2,8 +2,8 @@ This comes from the Head of library services, who sponsors it. Members can book 
 
 We want members to book study rooms themselves, and fewer booked rooms to sit empty. Within 8 weeks, 70% of study room bookings should be made without staff, and the no-show rate should fall from 22% to under 10%. Staff must still be able to cancel or move a booking in under a minute.
 
-This is worth 6 weeks. The first release is the Central branch only, its 6 study rooms. A booking is 1 or 2 hours, at most 7 days ahead. No payments. Member cancellations must stay under 8 in 100 bookings. Paying for a second desk through launch is still open, and that cost is not on record.
+This is worth 6 weeks. The first release is the Central branch only, its 6 study rooms. A booking is 1 or 2 hours, at most 7 days ahead. No payments. Member cancellations must stay under 8 in 100 bookings. Paying for a second desk through launch is still open.
 
 The event hall, the other branches, and fines for no-shows stay out, because those need a separate policy review.
 
-The context already says a member may hold at most 2 upcoming room bookings. Whether a member may book a room for a guest is not on record.
+A member may also want to book a room for a guest.

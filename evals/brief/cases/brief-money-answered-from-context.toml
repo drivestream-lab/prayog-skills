@@ -1,7 +1,7 @@
 id = "brief-money-answered-from-context"
 attribute = "BRF-M31"
 target = "brief.md"
-fault = "A money question is answered with a context id as Source."
+fault = "A confirmed money answer has a Source that is not owner."
 
 [[edit]]
 old = '''status = "approved"'''
@@ -23,7 +23,7 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
   (b) Gives: the 6-week appetite holds. Costs: a must is flexed. Example: one must ships later.
 - **Recommendation:** (a) The must expectations need more than 6 weeks.
 - **Answer:** (a).
-- **Source:** CHC-01 "Study rooms are booked in whole hours"
-- **Decided by:** sponsor, by an agent, 2026-12-26
-- **Status:** provisional
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-26
+- **Status:** confirmed
 '''
