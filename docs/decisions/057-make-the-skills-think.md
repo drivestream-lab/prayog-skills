@@ -9,7 +9,7 @@ The person, on being asked to confirm the assumed answers of the agents' walk: "
 ## Choice
 
 1. A skill says what it needs to know and fetches nothing. The agent or the person brings it. Constitution rule 4, TL-01 and TL-02 change.
-2. The context files stay the one truth and the company graph a copy. What is brought is written in the paper with its source: a context id, a code fact by repo, path and commit, or else a risk of kind fact, which never settles a target, limit, money or personal-data question.
+2. The context files stay the one truth and the company graph a copy. What is brought is written in the paper with its source: a context id; a code fact by repo, path and commit; what a person in the session says, as `said:` with role, name and date, which is used as a fact and which an agent never writes for itself; or else, for what an agent found elsewhere, a risk of kind fact, which never settles a target, limit, money or personal-data question.
 3. The writer states what it understood before it writes, and stops there only when whoever started it asked for that. It never guesses whether someone is there. This adds a step before the single path of decision 055 and does not bring back its branch.
 4. Each expectation carries its `Sum`. Each recommendation carries its `Reason`, or says `no basis found`.
 5. A requirement changes something for someone.
