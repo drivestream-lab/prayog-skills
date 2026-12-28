@@ -4,13 +4,13 @@ Settled 28 December 2026. Four walks of INIT-PEL-004 at 80cbfdeb, with and witho
 
 ## Choice
 
-1. What a programme knows is true where the programme keeps it. This replaces point 2 of decision 057 ("the context files stay the one truth and the company graph a copy"). Three conditions: whatever answers returns the entry word for word with a stable id, source and date, or says not known; what a paper relies on, and every "not known", is copied into a context file for the item, which the reviewer is given; a knowledge agent decides nothing and is never a person's word.
-2. A writer hands over and stops. The run record holds `started_by` as a claim, and a review started by its writer is not counted.
-3. A confirmed answer is replaced only with the field `Replaced`, which keeps the old words, the role and the date.
-4. A limit nobody can define yet passes the PRD's review as not known, when it names what is recorded, who finds out and by when. Approval stays held.
-5. When every must-fix of the last allowed review is new, one check of those fixes is allowed, by a separate session. A returned finding or a failed fix still ends the paper.
-6. The PRD has a required section Journey: one case from start to end, and for each person what they see, when, and otherwise.
-7. Small repairs: a behaviour may belong to several limits; rounds are counted from the run records.
+1. What a programme knows is true where the programme keeps it. This replaces point 2 of decision 057 ("the context files stay the one truth and the company graph a copy"). Three conditions: whatever answers returns the entry word for word with a stable id, source and date, or says not known; what a paper relies on, and every "not known", stands in the paper word for word as `brought: "<words>", <id or no id>, <date>`; a knowledge agent decides nothing and is never a person's word.
+2. A writer hands over and stops. The review skill refuses to run in the session that wrote the paper. No field records who started a run, because no script can know it.
+3. A confirmed answer is replaced only with the field `Replaced`, which keeps each earlier answer in full with its decider and date. Both ways out of `answer-lost` are closed.
+4. A limit nobody can define yet passes the PRD's review as not known, when a question marks it so and names who finds out, and the paper says what is recorded meanwhile. Approval stays held.
+5. When every must-fix of the last allowed review is new, one more review is allowed, once, by a separate session. EX-03 says so. A returned finding or a failed fix still ends the paper.
+6. The journey leaves a trace: a table of persons against moments in the writer's output, made again by the reviewer from the paper alone.
+7. Small repairs: a behaviour may belong to several limits; `Decided by` takes any role of the programme file; a moved review file stops `next`.
 
 ## Evidence
 
@@ -29,7 +29,9 @@ It cannot prove who started a session. `started_by` is what the caller says. The
 
 - A fixed weight for each attribute in the format, proposed by the design lead. Left out: reviewers differed in what they noticed more than in how they weighed it.
 - More reviewers per round. The same test shows they add little.
-- A new kind of paper for what was fetched. The context format already holds a fact with its source and date, so a context file for the item is used.
+- A new kind of paper, or a context file for each item, for what was fetched. A source form in the paper is enough, writes no second file, and keeps the words where they are used.
+- A field `started_by` in the run record, and a date by which a not-known limit is answered. Both were in the first push of this decision and were taken out: the first records a claim nobody can check, the second adds nothing since approval waits anyway.
+- A required section Journey in the PRD. It would be a new attribute and new cases, which the person asked not to grow.
 
 ## Not known
 

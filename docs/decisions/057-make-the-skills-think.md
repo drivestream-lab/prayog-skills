@@ -40,4 +40,4 @@ Both walks ran on one model, so how much is the model and how much the skills is
 
 ## Changed by decision 063
 
-Point 2 no longer holds as written. What a programme knows is true where the programme keeps it, and what a paper relies on is copied into a context file for the item.
+Point 2 no longer holds as written. What a programme knows is true where the programme keeps it, and what a paper relies on stands in the paper as `brought:`.
