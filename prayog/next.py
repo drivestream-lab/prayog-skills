@@ -174,12 +174,25 @@ def _unconfirmed(root: Path, item: str, writers: list[dict]) -> list[dict]:
         if not path.is_file():
             continue
         heavy_kinds = _heavy_kinds(fmt)
+        prev = record._prev_run(root, item, fmt["paper"])
+        was = {
+            row.get("question")
+            for row in (prev or {}).get("confirmed") or []
+            if row.get("question")
+        }
         by_role: dict[str, dict] = {}
         for question in _assumed_items(path):
             role = question.fields.get("Owner", "")
             entry = by_role.setdefault(
                 role,
-                {"paper": fmt["paper"], "role": role, "assumed": [], "heavy": [], "asked": []},
+                {
+                    "paper": fmt["paper"],
+                    "role": role,
+                    "assumed": [],
+                    "heavy": [],
+                    "asked": [],
+                    "was_confirmed": [],
+                },
             )
             asked = {
                 "id": question.id,
@@ -191,6 +204,8 @@ def _unconfirmed(root: Path, item: str, writers: list[dict]) -> list[dict]:
                 entry["heavy"].append(question.id)
             else:
                 entry["assumed"].append(question.id)
+            if question.id in was:
+                entry["was_confirmed"].append(question.id)
         rows.extend(by_role.values())
     return rows
 
@@ -493,12 +508,6 @@ def decide(root: Path, arg: str) -> dict:
                 return _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
-            blocking = _blocking_not_known(path, fmt)
-            if blocking:
-                return _answer(
-                    None, blocking[0]["role"], fmt["paper"], [], str(path.relative_to(root)),
-                    unconfirmed=unconfirmed, not_known=not_known, waits_for=blocking[0]["role"],
-                )
             continue
         if status != "approved":
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
@@ -552,6 +561,7 @@ def _print_unconfirmed(rows: list[dict]) -> None:
                 light.append((qid, row))
         for qid, row in heavy + light:
             print(f"{qid} {row['paper']} owner: {row['role']}")
+        _print_was_confirmed(rows)
         return
     heavy_ids = {qid for row in rows for qid in row.get("heavy") or []}
     ordered = [pair for pair in asked if pair[0]["id"] in heavy_ids]
@@ -560,6 +570,13 @@ def _print_unconfirmed(rows: list[dict]) -> None:
         title = item.get("title") or item["id"]
         answer = item.get("answer") or ""
         print(f"{item['id']} {row['paper']} owner: {row['role']}: {title}. Assumed: {answer}")
+    _print_was_confirmed(rows)
+
+
+def _print_was_confirmed(rows: list[dict]) -> None:
+    named = [qid for row in rows for qid in row.get("was_confirmed") or []]
+    if named:
+        print("Was confirmed, now assumed: " + ", ".join(named))
 
 
 def _print_not_known(rows: list[dict]) -> None:

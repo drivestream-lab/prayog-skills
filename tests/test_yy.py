@@ -290,19 +290,19 @@ class NextYY(unittest.TestCase):
         confirm = data.get("confirm")
         self.assertFalse(confirm)
 
-    def test_when_only_not_known_holds_approval_next_waits_for_that_role(self):
+    def test_when_only_not_known_holds_approval_next_lets_the_prd_start(self):
+        # Requirement changed in 1.19 (PRD 6.1): not-known lets the next paper start.
         self.add_question("target", "sponsor")
         self.write_review_pass()
         code, out, err = self.run_next(as_json=False)
         self.assertEqual(code, 0, err)
-        low = out.lower()
-        self.assertIn("wait", low)
-        self.assertIn("sponsor", low)
-        self.assertNotIn("write-requirements", low)
+        self.assertIn("write-requirements", out)
+        self.assertIn("sponsor", out)
         code, raw, err = self.run_next()
         data = json.loads(raw)
-        self.assertIsNone(data.get("skill"))
-        self.assertNotEqual(data.get("paper"), "prd")
+        self.assertEqual(data.get("skill"), "write-requirements")
+        rows = data.get("not_known") or []
+        self.assertTrue(any(row.get("id") == "OPQ-01" for row in rows), data)
 
     def test_a_not_known_fact_with_a_risk_holds_nothing_back(self):
         self.add_question("fact", "sponsor", risk=True)

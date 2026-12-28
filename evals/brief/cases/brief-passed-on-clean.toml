@@ -28,4 +28,18 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 - **Source:** owner
 - **Decided by:** sponsor, by a person, 2026-12-28, passed on by product
 - **Status:** confirmed
+
+### OPQ-02 How the 70% is counted
+- **Owner:** product
+- **Kind:** choice
+- **Options:** (a) Count every booking a member makes without asking staff. (b) Count only bookings made in the app.
+- **Weighing:**
+  (a) Gives: a booking at the desk kiosk still counts. Costs: staff must mark who made it. Example: a member books at the kiosk, counted as without staff.
+  (b) Gives: a count from one record. Costs: a kiosk booking looks like staff. Example: a kiosk booking is not counted.
+- **Recommendation:** (a) The target is bookings without staff, not one channel.
+- **Reason:** The intake asks for bookings made without staff.
+- **Answer:** (a).
+- **Source:** owner
+- **Decided by:** product, by a person, 2026-12-28
+- **Status:** confirmed
 '''

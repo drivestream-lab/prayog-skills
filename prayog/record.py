@@ -210,6 +210,23 @@ def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
     return found[-1][2]
 
 
+def _answer_tokens(text: str) -> list[str]:
+    found = []
+    for raw in (text or "").split():
+        token = raw.strip(".,;:()[]\"'").lower()
+        if token:
+            found.append(token)
+    return found
+
+
+def _words_still_confirmed(old: str, paper) -> bool:
+    have = set()
+    for row in _confirmed_answers(paper):
+        have.update(_answer_tokens(row.get("words") or ""))
+    need = _answer_tokens(old)
+    return bool(need) and all(token in have for token in need)
+
+
 def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
     if not prev:
         return []
@@ -219,9 +236,12 @@ def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
         item = current.get(row.get("question"))
         words = (item.fields.get("Answer") if item else "") or ""
         status = ((item.fields.get("Status") if item else "") or "").strip().lower()
-        if words == (row.get("words") or ""):
+        old = row.get("words") or ""
+        if words == old:
             continue
         if status == "confirmed" and words:
+            continue
+        if item is None and _words_still_confirmed(old, paper):
             continue
         lost.append(row)
     return lost

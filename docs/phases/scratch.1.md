@@ -1789,3 +1789,54 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. `evals/person_reply.py` was tested with a fake agent and was not run against a real agent, so the live JSON form was not confirmed by a run. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is no third push of this step. The test-file rename was not started: the review did not ask for it.
+
+## Step 1.19: what walk 8 taught
+
+The review of `02a82e1f` asked for step 1.19, tests first, one push and no agent runs. `feature/v4-scratch` was merged into this branch first, without a rebase, at `ab0925cd`, so `9f4630c4` and decision 062 were here before the change. The merge was clean. The planted-case count was 258 before the change and 258 after. No case was added. The cases named in the review were changed.
+
+Tests were written first. `python3 -m unittest tests.test_119 tests.test_yy.NextYY.test_when_only_not_known_holds_approval_next_lets_the_prd_start` then printed `Ran 22 tests in 0.265s` and `FAILED (failures=24)`.
+
+### Built
+
+C1. BRF-J08 and PRD-J17 now say that a question about a detail inside a target already set is of kind choice and owned by product, unless the context says otherwise, and that a question has one owner. `brief-passed-on-clean` and `prd-answer-agrees-clean` each gained a second question: a detail of the target, kind choice, owner product, confirmed by product. Both still pass `check`.
+
+C2. BRF-J10 names every source: the intake, the context, a confirmed answer, a `said:` line or a `code:` line. Its last sentence stayed. BRF-J11 takes a `said:` as given unless the context or the code contradicts it. After a fix, a writer takes out only a number, time or promise that it added and no source gives. A person's fact gets its `said:` line. `review-paper` lists in one note every `said:` that a target, a limit or money rests on, with Rule `no change`. A writer marks that note accepted and changes nothing. `brief-said-clean` now puts `about 4 minutes (said: product, 2026-12-20)` in the Sum of EXP-03. The planted paper passes `check`.
+
+C3. Both writers show two clashing confirmed answers first, word for word, and do not change the measure before the owner replies. An answer with two deciders is split into two questions. BRF-J16 and PRD-J20 say that two confirmed answers that clash are one finding that names both, and does not say which holds. `record` does not report a confirmed answer as lost when that question is gone and every word still stands in other confirmed answers.
+
+C4. After a passed review, a `not-known` answer lets the next paper start, as an assumed one does. It is listed with its role at every step. The wait is reported only when nothing else is left. An approved paper still holds no `not-known` target. An answer that an earlier run recorded as confirmed and the paper now holds as assumed is listed as `was_confirmed` and printed as `Was confirmed, now assumed:`. `test_when_only_not_known_holds_approval_next_waits_for_that_role` now tests the new wording, as `test_when_only_not_known_holds_approval_next_lets_the_prd_start`. The requirement changed in PRD 6.1. The test was not weakened. Both states are tested: the PRD not yet written, and nothing else left. One test names a reopened answer. One test checks that a never-confirmed answer is not named so.
+
+C5. `shape-item` step 2 says that an ask that is a result is an expectation, with a question on how the sponsor would judge it, and that a behaviour says what happens in one situation. Step 4 says that a limit set against today carries today's figure when the context has it. BRF-J17 covers a target or a result. `brief-target-as-behaviour` was left as it is.
+
+C6. The two open asks left the `evals/brief/base` intake. They stand only in `brief-behaviour-open-clean`, with `place`. `brief-target-invites-opposite` now says 0% in the intake, with `place`, and in the Sum.
+
+### Deleted sentences, and where each went
+
+| Deleted sentence | Where it went |
+| --- | --- |
+| A detail inside a target already set is kind choice, owner product, unless the context says otherwise. | The statements of BRF-J08 and PRD-J17 |
+| One without is taken out and becomes a question. | Fixes after a review, both writers: only what the writer added and no source gives is taken out; a person's fact gets its `said:` line |
+| The brief states nothing as a fact, a want or a decision that neither the intake nor the context says. | BRF-J10: nothing that no source gives |
+| A fact that is not in the context is written with said: role, date or code: repo/path@commit. | BRF-J11: a fact in neither the intake nor the context |
+| A target of the sponsor is never written only as a behaviour item. | BRF-J17: a target or a result |
+
+The listed C5 sentence used the word `nobody`. An existing test fails if a writer holds that word, because writers must not ask whether a person is there. The skill says `when no one has said`. The rest of the listed sentence is there.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 507 tests in 183.451s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `455 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
