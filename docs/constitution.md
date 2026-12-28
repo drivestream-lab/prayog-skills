@@ -9,7 +9,7 @@ write the conflict in the phase's evidence file. Do not work around it.
 2. Build only what the current phase of docs/build-plan.md lists.
 
 ## One home for each rule
-3. A paper's sections, attributes, size limit, path and place in the flow are
+3. A paper's sections, attributes, path and place in the flow are
    written only in its file under formats/. Never repeat them in a skill, in code or in a document
    that is not generated.
 4. A skill holds judgement guidance only. It never names the path of a paper,
@@ -50,8 +50,9 @@ write the conflict in the phase's evidence file. Do not work around it.
     ship.
 
 ## Size
-20. A skill is at most 120 lines. A format's paper has a word count: a limit
-    the command enforces, or a signal the reviewer must answer.
+20. No count of words or lines stops a paper or a skill. The command prints
+    the count as information. The fault is repetition and filler, which a
+    reviewer finds by reading, and a paper or skill that fails its purpose.
 21. Prefer deleting to adding. Do not add an option, a field or a layer that no
     requirement asks for.
 

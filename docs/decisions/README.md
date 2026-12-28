@@ -61,3 +61,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 055 | [One path for asking, a contradiction is proved, and the walk comes now](055-one-path-and-proved-contradictions.md) |
 | 056 | [What the agents' first walk on peela changed](056-what-the-agents-walk-taught.md) |
 | 057 | [The skills must make an agent think, and the agent brings the knowledge](057-make-the-skills-think.md) |
+| 058 | [No count of words or lines stops a paper or a skill](058-no-word-or-line-limits.md) |

@@ -136,7 +136,7 @@ The reviewer reads the PR against the documents and looks for what the tests can
 | Every constitution rule | "Rule 4: write-requirements names the folder of the PRD" |
 | Whether each test proves what it claims | "The mount test passes on an empty folder and never mounts over existing papers" |
 | Whether the planted faults are fair | "Case prd-states-solution is caught by the word 'database' alone. A real paper would not be so plain" |
-| Rules that have two homes | "The size limit is in the format and again in the skill" |
+| Rules that have two homes | "The fields of a question are in the format and again in the skill" |
 | Anything built that the phase did not ask for | "`next` reads lane settings, which belong to phase 6" |
 | The evidence file against what was really run | "T3 is reported for 5 runs per case and the table shows 3" |
 
@@ -308,7 +308,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | T3 | shape-item on its judgement cases, 5 runs each | 9 in 10, clean 5 of 5 |
 | T3 | The chain shape-item, write-requirements, review-paper on the made-up item, started only from `next`, 3 times. Where a paper asks the sponsor a question, the runner may write a scripted sponsor answer into that question's `Answer` field, and the evidence file lists each answer it gave | Each run ends with an approved PRD that passes `check`, reached within the round limit for each paper, a complete item record and one run record file per skill run, with no file edited by hand. A run that stops at the round limit, or needs an override, fails |
 | T3 | The same planted faults put to rc.9.2's readiness check, run from a separate checkout of the rc.9.2 tag (PRD Q-06) | Reported side by side. No pass mark |
-| T4 | The person mounts on peela-meta from a checkout of the phase's branch, using `docs/mounting.md` alone, sets the branch rule from `docs/programme-needs.md`, and walks INIT-PEL-002 from its intake to an approved PRD | Mounting needed no help beyond the document. Brief and PRD approved in at most 2 rounds each, the brief within its size limit and the PRD's word count reported, with fewer than 14 questions to the owner and none that the context answers. One policy answer is proposed as a change to `context/`. Baseline: 5 rounds, 14 questions, 73 KB |
+| T4 | The person mounts on peela-meta from a checkout of the phase's branch, using `docs/mounting.md` alone, sets the branch rule from `docs/programme-needs.md`, and walks INIT-PEL-002 from its intake to an approved PRD | Mounting needed no help beyond the document. Brief and PRD approved in at most 2 rounds each, the word count of each reported, with fewer than 14 questions to the owner and none that the context answers. One policy answer is proposed as a change to `context/`. Baseline: 5 rounds, 14 questions, 73 KB |
 
 **Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
 
@@ -318,7 +318,7 @@ The commands arrive like this, and the command test of each phase uses this list
 | 1.A2 | review-paper and shape-item each catch at least 9 in 10 planted judgement faults over 5 runs per case, pass every clean case 5 of 5, and miss no case 5 times. Held-back cases: at least 3 in 4 | The T3 table in the evidence file, with model and tool named | Builder |
 | 1.A3 | The chain from intake to PRD runs 3 times on the made-up item, started only from `next`. Each run ends with an approved PRD that passes `check`, within the round limit for each paper and with no override, with a complete item record, one run file per skill run and no file edited by hand. A lane that cannot finish its own made-up item will not finish a real one | The T3 part of the evidence file | Builder |
 | 1.A4 | The harness mounts on peela-meta from `docs/mounting.md` with no other help, and `mount --check` passes | The walk | Person |
-| 1.A5 | On peela, the INIT-PEL-002 intake becomes an approved brief and PRD in at most 2 review rounds each. The brief is within its size limit, and the PRD's word count is reported with the reviewer's reading of it | The walk, with round counts from `runs/` | Person |
+| 1.A5 | On peela, the INIT-PEL-002 intake becomes an approved brief and PRD in at most 2 review rounds each. The word count of each paper is reported, and no finding of repetition is open | The walk, with round counts from `runs/` | Person |
 | 1.A6 | Fewer than 14 questions reach the owner, none of them answered by the context, and one policy answer is proposed as a change to `context/` | The walk, counted from the papers' Open questions | Person |
 | 1.A7 | A person who was not involved can tell the state of INIT-PEL-002 from `next` alone | The walk | Person |
 | 1.A8 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |
@@ -483,7 +483,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | 5.A2 | write-release, close-item and unblock-item each reach 9 in 10 over 5 runs, clean 5 of 5 | The T3 table in the evidence file | Builder |
 | 5.A3 | On peela, every wave of INIT-PEL-002 is merged, and the initiative is released and closed. It changed at least three repos. Each learning has exactly one home: skill, format, context or command | The walk | Person |
 | 5.A4 | One small fix runs the short path only and is merged | The walk | Person |
-| 5.A10 | Over the whole initiative: no paper took more than 2 review rounds (O-2), every paper is within its size limit (O-6), the board check reports zero differences (O-5), and the questions answered from context are reported per paper (O-3) | `runs/` in peela-meta, `check` and `board` | Person |
+| 5.A10 | Over the whole initiative: no paper took more than 2 review rounds (O-2), no finding of repetition is open on an approved paper (O-6), the board check reports zero differences (O-5), and the questions answered from context are reported per paper (O-3) | `runs/` in peela-meta, `check` and `board` | Person |
 | 5.A5 | All 14 skills have been used at least once on peela | `runs/` in peela-meta | Person |
 | 5.A6 | `prayog` accepts exactly the eight commands of PRD section 7 | `tests/test_command.py` | Builder |
 | 5.A7 | Every requirement id the phase lists is marked done, or not done with a reason the person accepts | The "Built" part of the evidence file | Person |

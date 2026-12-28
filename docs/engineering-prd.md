@@ -17,7 +17,7 @@ v4.0.0 is done when all of these hold on the peela programme, for one initiative
 | O-3 | Questions answered from the programme context, not by a person | Reported per run. No target until there is a baseline |
 | O-4 | Planted faults caught by review-paper, review-change and verify-wave | At least 9 in 10, with every clean case passed |
 | O-5 | The board matches the papers at every stage | Zero differences reported by the board check |
-| O-6 | Size of each paper | Within the limit in its format |
+| O-6 | No paper repeats itself or pads | No finding of repetition is open on an approved paper. The word count of each paper is reported |
 | O-7 | A programme on the previous release upgrades without rewriting an approved paper | Shown once on peela |
 | O-8 | What an item asks of people: questions put to a person, approvals, and overrides | Reported per item from the run records. No target until there is a baseline. In a fleet of agents this is the scarce thing |
 
@@ -80,7 +80,7 @@ A skill’s text is the same in all four. The differences live in one settings f
 
 | Part | What it is | Lives in | Depends on |
 | --- | --- | --- | --- |
-| Formats | One TOML file per kind of paper: its sections, attributes, size limit and path | `formats/` in the harness | Nothing |
+| Formats | One TOML file per kind of paper: its sections, attributes and path | `formats/` in the harness | Nothing |
 | Papers | Markdown files with a TOML header, one folder per item | The programme’s repos | Formats |
 | Command | `prayog`, one Python program using only the built-in library | `prayog/` in the harness | Formats |
 | Skills | 14 folders, each a `SKILL.md` | `skills/` in the harness | Command, formats |
@@ -107,10 +107,10 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 
 | Id | Requirement | Acceptance example | Rel |
 | --- | --- | --- | --- |
-| PF-01 | Every kind of paper has one format file stating its sections, attributes, size limit and path | `prayog checklist prd --all` lists every attribute of the PRD format, and a test fails if any attribute id appears in a skill | 1 |
+| PF-01 | Every kind of paper has one format file stating its sections, attributes and path | `prayog checklist prd --all` lists every attribute of the PRD format, and a test fails if any attribute id appears in a skill | 1 |
 | PF-02 | Each attribute is a guarantee, a mechanical rule or a judgement. Only the first two have a rule in code | A format with a judgement that names a rule is refused when loaded | 1 |
 | PF-03 | A paper is Markdown with a TOML header naming its kind, format version, status, and its item. A standing paper, which belongs to no item, names its topic instead. A paper written about another, such as a review, names that paper instead, and carries a verdict in place of a status | A paper with no header makes `prayog check` exit 2 | 1 |
-| PF-04 | Every paper has a word count. For a review and a context file it is a limit the command enforces. For a brief and a PRD it is a signal the reviewer must answer | A review over its limit fails with the size attribute's code. A PRD or a brief over its number passes `check`, which prints the count | 1 |
+| PF-04 | No word count stops a paper. `check` prints the count of every paper as information, and no shipped format carries a size rule | A PRD of 6,000 words that is otherwise right passes `check`, which prints its count. A paper that says the same thing twice gets a finding from the reviewer | 1 |
 | PF-05 | A paper’s path is declared once, in its format | `items/{id}/prd.md` appears in `formats/prd.toml` and a test fails if the code or a skill contains a paper path. From `next` on, with an approved brief, `prayog next INIT-PEL-002` names `items/INIT-PEL-002/prd.md` as where the PRD goes | 1 |
 | PF-06 | All papers of one item live in one folder per repo | Listing `items/INIT-PEL-002/` in the meta repo shows the brief, the PRD and its review | 1 |
 | PF-07 | A paper carries the version of the format it was written under | A paper with format 7 is refused when the release has rules only for format 1 | 1 |
@@ -144,7 +144,7 @@ Each requirement has an example that can be run to say pass or fail. “Rel” i
 | --- | --- | --- | --- |
 | SK-01 | Each skill is a folder with a `SKILL.md` that passes the Agent Skills validator | The validator reports no error for all skills | 1 |
 | SK-02 | A skill never names the path of a paper, an attribute, a server or `gh`. It asks the command or names a capability. It calls the command as `.prayog/bin/prayog`, the one path a skill may hold | A test fails if any `SKILL.md` contains `gh`, an attribute id, a paper path, or the word `prayog` used as a command in any form other than `.prayog/bin/prayog` | 1 |
-| SK-03 | A skill is at most 120 lines | The test suite checks the length of every `SKILL.md` | 1 |
+| SK-03 | A skill is as long as its job needs and no longer. No test counts its words or lines. A skill is judged by its planted cases and by the papers it produces | The suite holds no test of a skill's length. The Agent Skills validator's own result on each skill is recorded | 1 |
 | SK-04 | Every skill tells its user to end the run with one line: `outcome:` and pass, findings, needs-input or failed. The skill's own text does not end with a fixed outcome | The runner reads the last line of a run and finds one of the four words | 1 |
 | SK-05 | A writing skill runs `prayog check` on its paper before handing over | A PRD handed to review never has a command finding | 1 |
 | SK-06 | A reviewing skill reads only the paper, what its writer was given, and the checklist. What the writer was given is the papers the format names in `after`, or the file it names in `starts_from` for a first paper, and the context | `next` names exactly these as the inputs of a review, the run record stores that list, and the test run hands a review a folder holding nothing else. The review of a brief lists the intake. A reviewer may fetch to verify a source the paper cites, and never reads the writer's session | 1 |
@@ -377,7 +377,7 @@ What nobody could find is written as not known, and becomes a risk or a question
 
 This design was reached the hard way. For one day an agent in the owner's role answered from the context. In three runs of the lane it answered none of five questions, because a writer may not ask what the context settles, so every question that reached it was one the context could not answer. That skill is removed. It may return with Q-17, when an agent in the sponsor's role holds standing rules the writer does not.
 
-All questions of a paper are still gathered once, before drafting (CX-04). One by one is only how that one batch is put to a person. An answer the owner says holds from now on is proposed as a standing choice in the context, by PR, so that the next item does not ask it again. The Open questions section is left out of every paper's word count: the limit protects the next lane's reader, and the questions are written for the owner.
+All questions of a paper are still gathered once, before drafting (CX-04). One by one is only how that one batch is put to a person. An answer the owner says holds from now on is proposed as a standing choice in the context, by PR, so that the next item does not ask it again.
 
 **Status.** The header's `status` is written by the writer of the paper, never by a command.
 
@@ -412,7 +412,7 @@ A brief may also hold an Open questions section, shaped as in the PRD: what the 
 
 **What rests on an assumed answer says so.** An expectation or a limit whose content comes from a question carries the field `Rests on` with that question's id, and the command checks that the question exists in the paper. Without it a target that nobody has decided stands in the brief as `must` and looks settled. In the PRD a rule does the same through its `Source`, as `brief OPQ-01`.
 
-The brief's sections, attributes, size limit, path and place in the flow are in `formats/brief.toml`. Phase 0 wrote that format with a planted case for every attribute, including the reviewer's ones, which must pass `check` clean. Phase 1 proves that review-paper catches them.
+The brief's sections, attributes, path and place in the flow are in `formats/brief.toml`. Phase 0 wrote that format with a planted case for every attribute, including the reviewer's ones, which must pass `check` clean. Phase 1 proves that review-paper catches them.
 
 ### The PRD and the review
 
@@ -482,13 +482,13 @@ The earlier threshold, "anything a user would notice", had no end: a careful rea
 
 `Otherwise` carries attribute 5. The reviewer reads it against a fixed list of situations: the condition is not met, the person is not allowed, it is done twice or by two people at once, something it depends on is not there, it is undone. Each is decided in `Otherwise` or by a rule, does not apply, or is named as a risk.
 
-**Size is a signal for a brief and a PRD, not a gate.** Completeness comes first. `check` prints the word count of every paper. The formats of the brief and the PRD keep a number and have no `max-words` rule, so neither is refused or sent back for its length alone. The brief joined the PRD here when sums and reasons were asked of it: they are the thinking, and a limit of 600 words would have squeezed them out. Above the number the reviewer says whether the length is content or repetition, and repetition is a finding under attribute 14. The real fault was never length: 28% of the rc.9.2 PRD of peela was a manifest repeating the paper (decisions 048 and 049).
+**Size stops nothing.** The goal is a paper that does its job, and a count of words does not measure that. `check` prints the word count of every paper as information, no shipped format has a size rule or keeps a number, and no reviewer has to explain a length. This holds for every paper: brief, PRD, review and context file. What stays a fault is about content: saying the same thing twice, and filler, which the reviewer finds by reading (attribute 14 of the PRD). The limits were tried and each one cost more than it saved: a PRD limit of 4,000 words was dropped for completeness (decision 049), the brief's 600 would have squeezed out its sums and reasons (decision 057), and a cap of 550 words on the reviewing skill made the builder cut rules the reviewer needed (decision 058). The real fault in rc.9.2 was never length: 28% of its PRD for peela was a manifest repeating the paper.
 
-The PRD's sections, attributes, size limit, path and place in the flow are in `formats/prd.toml`. A draft PRD need not pass `check`. A writer whose run ends before every question has an answer leaves a draft, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
+The PRD's sections, attributes, path and place in the flow are in `formats/prd.toml`. A draft PRD need not pass `check`. A writer whose run ends before every question has an answer leaves a draft, and `next` reports it as waiting for answers. `check` must pass before the status becomes `in-review`.
 
-The review's sections, attributes, size limit, path and place in the flow are in `formats/review.toml`. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status. A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
+The review's sections, attributes, path and place in the flow are in `formats/review.toml`. `check` opens the paper a review is about as `<of>.md` in the review's own folder, and refuses with `no-file` if it is not there. A review is not drafted, approved or merged on its own: its `verdict` is its state, it is checked by `check` whenever it changes, and it reaches the default branch in the PR of the paper it is about. The rule that only approved papers merge applies to papers that have a status. A review has no judgement attribute, because nobody reviews a review. `next` does not trust the verdict alone: a review with an open must-fix finding counts as a send-back whatever its header says.
 
-**Context file.** At most 1,500 words per file, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`, where status takes the same three values as any paper. It has no `id`, because it is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
+**Context file.** One file per topic, at `context/{name}.md` in the meta repo. Header: `paper`, `format`, `topic`, `status`, where status takes the same three values as any paper. It has no `id`, because it is a standing paper: it belongs to the programme and not to an item, and it changes by PR for as long as the programme lives.
 
 | Section | Required | Holds | Checked by the command |
 | --- | --- | --- | --- |
@@ -517,7 +517,6 @@ Appetite and size are different things. Size is how large the work is, and the c
 paper = "prd"
 version = 1
 path = "items/{id}/prd.md"
-max_words = 4000
 
 [[section]]
 key = "requirements"
@@ -557,7 +556,7 @@ A format also says where its paper sits in the flow. The keys below are a closed
 
 `needs` and `blocks` are named now, before any code, because without them the solution lane would have to teach `next` which skill wants the code graph and that a challenge is not a review, by name. That would break FL-10. Any later lane that seems to need a new key gets it by a change to this table first.
 
-Besides these, a format requires `paper`, `version`, `path` and `max_words`, at least one `[[section]]` unless the paper has none, and its `[[attribute]]` entries. A judgement attribute that names a `rule` is refused when the format is loaded.
+Besides these, a format requires `paper`, `version` and `path`, at least one `[[section]]` unless the paper has none, and its `[[attribute]]` entries. A judgement attribute that names a `rule` is refused when the format is loaded.
 
 ```toml
 after = ["brief"]
@@ -607,7 +606,7 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 | `ref-resolves` | Ids in a field exist in a section of another paper |
 | `ref-covers` | Every item of another paper’s section is referred to, or named in a given section |
 | `min-items` | A section that is present has at least a number of entries. If the section is absent the rule does not fire: whether it must be present is `section-required`'s business |
-| `max-words` | The paper is within its size limit. Words are counted in the body after the `+++` header, split on white space. The header is not counted. A format that has no attribute with this rule has no gate on size: its `max_words` is then the number above which the reviewer explains the length. `check` prints the count either way, and `--json` gives `words` and `max_words` |
+| `max-words` | The paper is within a number of words given in the attribute. Words are counted in the body after the `+++` header, split on white space. The header is not counted. No format that ships uses this rule (decision 058). It stays one of the twelve for a programme's own format. `check` prints the count either way, and `--json` gives `words` |
 | `field-count` | A field holds between a least and a most number of lettered entries |
 | `field-when` | A field is present whenever another field has a given value. The other field is a header field, or a field of the same item |
 
@@ -1068,7 +1067,7 @@ Each fact has one home. A document that repeats a format or a command is generat
 | `docs/mounting.md` | Installers | Section 8 with worked examples. The examples are run by the tests | Hand, tested |
 | `docs/programme-needs.md` | Installers | Board, branch rules, tool settings, credentials | Hand |
 | `docs/commands.md` | Skill authors, installers | Each command’s question, inputs, output and exit codes | Generated from the command |
-| `docs/formats.md` | Writers and reviewers | Each paper’s sections, attributes and size limit | Generated from `formats/` |
+| `docs/formats.md` | Writers and reviewers | Each paper’s sections and attributes | Generated from `formats/` |
 | `docs/extending.md` | Contributors | How to add an attribute, a format, a skill and its planted cases | Hand |
 | `docs/decisions/NNN-title.md` | Anyone asking why | One decision per file: the choice, the options tested, the evidence | Hand. Never edited once agreed, only superseded |
 | `CHANGELOG.md` and `release.json` | Adopting programmes | What changed, and what each change asks of them | Hand, checked against the diff |
@@ -1082,7 +1081,7 @@ Each release is one lane of delivery that can be walked on peela, and a tag `v4.
 
 | Release | Lane walked on peela | Delivers | Proof needed before the tag |
 | --- | --- | --- | --- |
-| scratch.1 | Product: intake to an approved brief and PRD | Formats for brief, PRD, review and context file. The general checker. `check`, `checklist`, `next`, `record`, `mount`. shape-item, write-requirements, review-paper. Planted faults with held-back cases. `release.json`, the first check workflow, the documentation set | review-paper and shape-item each catch at least 9 in 10 planted judgement faults across 5 runs, clean cases 5 of 5. On peela, mounted by hand from `docs/mounting.md`, the INIT-PEL-002 intake becomes an approved brief and PRD in at most 2 rounds per paper, within the size limits, with fewer than 14 questions to the owner and none that the context answers. The item and run records are complete with no file edited by hand |
+| scratch.1 | Product: intake to an approved brief and PRD | Formats for brief, PRD, review and context file. The general checker. `check`, `checklist`, `next`, `record`, `mount`. shape-item, write-requirements, review-paper. Planted faults with held-back cases. `release.json`, the first check workflow, the documentation set | review-paper and shape-item each catch at least 9 in 10 planted judgement faults across 5 runs, clean cases 5 of 5. On peela, mounted by hand from `docs/mounting.md`, the INIT-PEL-002 intake becomes an approved brief and PRD in at most 2 rounds per paper, with fewer than 14 questions to the owner and none that the context answers. The item and run records are complete with no file edited by hand |
 | scratch.2 | Solution: PRD to approved impact, design and contracts | map-impact, write-design, write-contract, challenge-paper. Their formats. `services.toml`. Capabilities in `prayog.toml`. The workspace of repos side by side | The solution for INIT-PEL-002 is approved in the solution design repo. With the code graph switched off, map-impact answers "not known" and does not guess. The lane works with no service repo in the catalogue |
 | scratch.3 | Spec and plan: specs per repo, the plan, the board | write-spec. `board`. The check workflow reads GitHub. Board seeded in steps through GitHub's MCP server. Repos that join | Peela's board shows the initiative, its repos and its tasks with "blocked by" links. A ticket edited by hand is reported. No `gh` call is made |
 | scratch.4 | Build: a wave built, reviewed, verified and merged | build-task, review-change, verify-wave. `wave`. Automatic merge | Wave 1 of INIT-PEL-002 merges in every impacted repo after one approval, and every repo's tests pass after each merge |
