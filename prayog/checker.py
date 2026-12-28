@@ -227,6 +227,9 @@ def ref_covers(paper, fmt, a):
     if target is None:
         return []
     used = {r for it in (sec.items if sec else []) for r in _ids(it.fields.get(a["field"], ""))}
+    if a.get("also_section"):
+        extra = _section(paper, fmt, a["also_section"])
+        used |= {r for it in (extra.items if extra else []) for r in _ids(it.fields.get(a["field"], ""))}
     named: set[str] = set()
     if a.get("or_named_in"):
         other = _section(paper, fmt, a["or_named_in"])
@@ -333,6 +336,26 @@ def field_when(paper, fmt, a):
     return out
 
 
+def risk_names(paper, fmt, a):
+    if paper.header.get("status") != "approved":
+        return []
+    questions = _section(paper, fmt, a["section"])
+    risks = _section(paper, fmt, "risks")
+    blob = ""
+    if risks:
+        blob = " ".join(
+            it.id + " " + it.title + " " + " ".join(it.fields.values())
+            for it in risks.items
+        )
+    out = []
+    for it in (questions.items if questions else []):
+        status = (it.fields.get("Status") or "").strip().lower()
+        kind = (it.fields.get("Kind") or "").strip().lower()
+        if status == "not-known" and kind == "fact" and it.id not in blob:
+            out.append((it.id, "no risk names this not-known fact"))
+    return out
+
+
 RULES = {
     "header-field": header_field,
     "header-vocab": header_vocab,
@@ -345,6 +368,7 @@ RULES = {
     "min-items": min_items,
     "field-count": field_count,
     "field-when": field_when,
+    "risk-names": risk_names,
 }
 
 

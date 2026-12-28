@@ -58,7 +58,6 @@ JUDGEMENT = (
 
 MECHANICAL = {
     "evals/brief/cases/brief-passed-on-agent.toml": "BRF-M38",
-    "evals/brief/cases/brief-passed-on-no-name.toml": "BRF-M38",
     "evals/prd/cases/prd-passed-on-agent.toml": "PRD-M40",
 }
 
@@ -90,7 +89,7 @@ class Formats117(unittest.TestCase):
             self.assertNotIn("max_words", fmt, name)
             self.assertFalse(any(a.get("rule") == "max-words" for a in fmt["attribute"]), name)
         self.assertNotIn("max-words", formats.RULES)
-        self.assertEqual(len(formats.RULES), 11)
+        self.assertEqual(len(formats.RULES), 12)
 
     def test_mechanical_cases_give_their_own_code(self):
         for name, code in MECHANICAL.items():
@@ -111,7 +110,7 @@ class Formats117(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             planted = plant.plant(ROOT / "evals/brief/cases/brief-target-wrong-role.toml", Path(tmp) / "w")
             text = planted.read_text(encoding="utf-8")
-        self.assertIn("product, ravi", text)
+        self.assertIn("product, by a person", text)
         self.assertNotIn("passed on by", text)
 
 
@@ -165,11 +164,11 @@ class Record117(unittest.TestCase):
         row = data["confirmed"][0]
         self.assertEqual(row["question"], "OPQ-02")
         self.assertIn("(a)", row["words"])
-        self.assertIn("asha", row["decider"])
+        self.assertIn("by a person", row["decider"])
 
     def test_a_vanished_confirmed_answer_is_reported(self):
         self.record()
-        text = self.original.replace("- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** confirmed\n", "")
+        text = self.original.replace("- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n", "")
         self.prd.write_text(text, encoding="utf-8")
         code, out, err = self.record()
         self.assertEqual(code, 1, err + out)
@@ -179,13 +178,13 @@ class Record117(unittest.TestCase):
     def test_assumed_with_other_words_is_reported(self):
         self.record()
         text = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** confirmed\n",
+            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n",
             "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed\n",
             1,
         )
         # The first (a)/owner block is OPQ-01 assumed; replace the confirmed OPQ-02 block uniquely.
         text = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** confirmed",
+            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
             "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed",
         )
         self.prd.write_text(text, encoding="utf-8")
@@ -196,8 +195,8 @@ class Record117(unittest.TestCase):
     def test_another_confirmed_answer_is_not_lost(self):
         self.record()
         text = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** confirmed",
-            "- **Answer:** (b).\n- **Source:** owner\n- **Decided by:** sponsor, asha, 2026-12-28\n- **Status:** confirmed",
+            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
+            "- **Answer:** (b).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-28\n- **Status:** confirmed",
         )
         self.prd.write_text(text, encoding="utf-8")
         code, out, err = self.record()
@@ -218,7 +217,7 @@ class Record117(unittest.TestCase):
     def test_next_stops_on_a_lost_answer_and_carries_on_when_restored(self):
         self.record()
         lost = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** confirmed",
+            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
             "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed",
         )
         self.prd.write_text(lost, encoding="utf-8")

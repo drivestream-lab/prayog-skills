@@ -148,5 +148,5 @@ booking. The staff time goes down when staff can find and change a booking in on
 - **Reason:** A member does not need to know who holds a taken room in order to book a free one.
 - **Answer:** (a).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-25
+- **Decided by:** sponsor, by a person, 2026-12-25
 - **Status:** confirmed

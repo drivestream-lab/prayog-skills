@@ -1,0 +1,12 @@
+id = "brief-behaviour-bad-about"
+attribute = "BRF-M49"
+target = "brief.md"
+fault = "A behaviour item About names neither an expectation nor a limit."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **About:** EXP-02'''
+new = '''- **About:** APP-01'''

@@ -1,8 +1,8 @@
 id = "prd-decided-by-space"
-attribute = "none"
+attribute = "PRD-M40"
 target = "prd.md"
-fault = "Nothing is wrong. Decided by names a holder whose name holds a space."
+fault = "Decided by holds a person's name that holds a space."
 
 [[edit]]
-old = '''- **Decided by:** sponsor, asha, 2026-12-25'''
+old = '''- **Decided by:** sponsor, by a person, 2026-12-25'''
 new = '''- **Decided by:** sponsor, Asha Rao, 2026-12-27'''

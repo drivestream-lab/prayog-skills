@@ -22,5 +22,5 @@ status = "approved"
 ## Standing choices
 
 ### CHC-01 Study rooms are booked in whole hours
-- **Decided by:** Head of library services
+- **Decided by:** sponsor
 - **Date:** 2026-11-01

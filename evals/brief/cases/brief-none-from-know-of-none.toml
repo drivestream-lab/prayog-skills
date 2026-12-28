@@ -1,0 +1,31 @@
+id = "brief-none-from-know-of-none"
+attribute = "BRF-J16"
+target = "brief.md"
+fault = "The owner said they know of none, and the brief says there is none."
+quote_has = "there is none"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review. A second desk rule: there is none.
+
+## Open questions
+
+### OPQ-01 Other desk rules
+- **Owner:** sponsor
+- **Kind:** fact
+- **Options:** (a) I know of none. (b) There is a second rule.
+- **Weighing:**
+  (a) Gives: the paper can say what the owner knows. Costs: a later rule may appear. Example: the owner knows of none.
+  (b) Gives: the paper holds the second rule. Costs: none. Example: a second rule is named.
+- **Recommendation:** (a) I know of none.
+- **Reason:** The owner said they know of none.
+- **Answer:** I know of none.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28
+- **Status:** confirmed
+'''

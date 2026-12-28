@@ -9,14 +9,13 @@ SKILLS = ROOT / "skills"
 class WriterAsking(unittest.TestCase):
     def test_when_next_offers_confirm_the_named_skill_shows_the_assumed_answers(self):
         for name in ("shape-item", "write-requirements"):
-            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
-            top = "\n".join(text.splitlines()[:16]).lower()
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").lower()
             with self.subTest(skill=name):
-                self.assertIn("confirm", top)
-                self.assertIn("no step", top)
-                self.assertIn("one by one", top)
-                self.assertIn("check", top)
-                self.assertIn("record", top)
+                self.assertIn("confirm", text)
+                self.assertIn("no step", text)
+                self.assertIn("one by one", text)
+                self.assertIn("check", text)
+                self.assertIn("record", text)
 
     def test_writers_give_each_question_a_kind_and_a_weighing(self):
         for name in ("shape-item", "write-requirements"):

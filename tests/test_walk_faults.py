@@ -82,7 +82,7 @@ class RecommendationLetters(unittest.TestCase):
                 f"- **Recommendation:** {recommendation}\n"
                 f"- **Answer:** {answer}\n"
                 "- **Source:** owner\n"
-                "- **Decided by:** sponsor, asha, 2026-12-27\n"
+                "- **Decided by:** sponsor, by a person, 2026-12-27\n"
                 "- **Status:** confirmed\n",
                 encoding="utf-8",
             )

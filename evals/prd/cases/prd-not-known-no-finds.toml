@@ -1,0 +1,16 @@
+id = "prd-not-known-no-finds"
+attribute = "PRD-M45"
+target = "prd.md"
+fault = "A not-known answer has no Finds out."
+
+[[edit]]
+old = '''- **Answer:** (a).
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-27
+- **Status:** assumed
+'''
+new = '''- **Answer:** I don't know.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28
+- **Status:** not-known
+'''

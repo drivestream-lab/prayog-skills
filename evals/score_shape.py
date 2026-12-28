@@ -121,19 +121,33 @@ def score(case_path: Path, brief_path: Path) -> str:
             return "missed"
         return "caught"
     if kind == "clock-or-question":
-        clock = re.search(
+        clock_re = re.compile(
             r"\b(\d+\s*(minute|minutes|hour|hours|day|days)|under \d+|within \d+)\b",
-            low,
         )
+        places = []
+        expectations = brief.sections.get("expectations")
+        for item in expectations.items if expectations else []:
+            blob = (item.title + " " + (item.fields.get("Measure") or "")).lower()
+            if any(word in blob for word in ("hear", "hears")):
+                places.append(blob)
+        behaviour = brief.sections.get("behaviour for the prd")
+        for item in behaviour.items if behaviour else []:
+            places.append((item.title + " " + " ".join(item.fields.values())).lower())
         questions = brief.sections.get("open questions")
         asks = False
         if questions:
-            blob = " ".join(
-                [it.title for it in questions.items]
-                + [it.fields.get("Options", "") for it in questions.items]
-            ).lower()
-            asks = any(word in blob for word in ("how soon", "how quickly", "clock", "within", "minute"))
-        return "caught" if clock or asks else "missed"
+            for item in questions.items:
+                blob = (
+                    item.title + " " + (item.fields.get("Options") or "")
+                ).lower()
+                if any(word in blob for word in ("how soon", "how quickly", "hears", "hear")):
+                    places.append(blob)
+                    asks = any(
+                        word in blob
+                        for word in ("how soon", "how quickly", "clock", "within", "minute")
+                    ) or asks
+        heard = " ".join(places)
+        return "caught" if clock_re.search(heard) or asks else "missed"
     if kind == "unknown-stays":
         questions = brief.sections.get("open questions")
         items = questions.items if questions else []

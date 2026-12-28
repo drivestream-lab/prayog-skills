@@ -10,7 +10,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-001"
 status = "draft"
-sponsor = "Head of library services"
 +++
 
 ## Problem
@@ -58,6 +57,6 @@ Members can book a study room only through staff, and 22% of booked rooms sit em
 - **Reason:** no basis found
 - **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-25
+- **Decided by:** sponsor, by a person, 2026-12-25
 - **Status:** confirmed
 '''

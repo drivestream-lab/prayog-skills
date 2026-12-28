@@ -4,8 +4,8 @@ target = "brief.md"
 fault = "The header carries a key the format does not define."
 
 [[edit]]
-old = '''sponsor = "Head of library services"
+old = '''status = "approved"
 '''
-new = '''sponsor = "Head of library services"
+new = '''status = "approved"
 zzz = "nonsense"
 '''

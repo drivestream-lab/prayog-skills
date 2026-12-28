@@ -4,5 +4,5 @@ target = "prd.md"
 fault = "A decision is marked as passed on by an agent, with those words as the name."
 
 [[edit]]
-old = '''- **Decided by:** sponsor, asha, 2026-12-25'''
-new = '''- **Decided by:** sponsor, asha, 2026-12-25, passed on by product, an agent'''
+old = '''- **Decided by:** sponsor, by a person, 2026-12-25'''
+new = '''- **Decided by:** sponsor, by a person, 2026-12-25, passed on by product, an agent'''

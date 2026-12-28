@@ -1607,3 +1607,105 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. The visit cases were written and not run by an agent. `evals/person_reply.py` was not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is no third push of this step.
+
+## Step 1.18
+
+`feature/v4-scratch` was merged first. The merge holds `7c1dc612`. The merge commit is `ed9aa301`. Tests and planted cases were written first. `python3 -m unittest tests.test_118` then printed `Ran 22 tests in 0.441s` and `FAILED (failures=73, errors=10)`.
+
+### Built
+
+A1. The brief has optional section Behaviour for the PRD, items `BHV`, fields Says, Source, About. BRF-J01 asks for what is counted, the target and by when, and nothing else. BRF-J09 counts behaviour as a place. review-paper raises nothing in a brief for a missing behaviour case; a case a given behaviour leaves open is a note for the PRD writer.
+
+A2. A requirement and a rule may carry `Carries`. PRD-M42 reports a behaviour nothing carries. PRD-M43 and PRD-M44 report a Carries the brief lacks. PRD-J21: each behaviour is carried in full.
+
+A3. `record` keeps behaviour-item words. A vanished or changed Says is `answer-lost`, unless Source names a confirmed question.
+
+A4. Status `not-known` needs Finds out. Approval refuses not-known except on a fact named by a risk. `next` lists only assumed answers for confirmation.
+
+A5. Decided by is a role, by a person or by an agent, and the date, with optional `, passed on by` a role. The brief header has no sponsor key. A standing choice is decided by a role. Sample papers and cases use roles. Programme files still name who may hold a role.
+
+A6. After a fix, a new number, time or promise names its source, or it becomes a question. A shorter confirming answer does not drop recorded detail. A detail inside a set target is kind choice, owner product, unless the context says otherwise. review-paper compares strength of words.
+
+A7. write-requirements follows one case over time. shape-item asks how reaching a target could make people do the opposite, and writes a bet with a measure only then.
+
+A8. The two writers are numbered steps in work order.
+
+A9. The loose-reply scorer looks for the clock in the hear expectation, a behaviour item, or a question about how soon a patient hears. `evals/person_reply.py` takes the case, the work folder and the model, and its main runs the case.
+
+The command gained rule type `risk-names`, and `ref-covers` may also read a second section. No new command, option or skill.
+
+### New attributes
+
+BRF-M43, BRF-M44, BRF-M45, BRF-M46, BRF-M47, BRF-M48, BRF-M49, BRF-J17, BRF-J18, BRF-J19, BRF-J20, PRD-M42, PRD-M43, PRD-M44, PRD-M45, PRD-M46, PRD-M47, PRD-J21, CTX-M10.
+
+### New cases
+
+`brief-behaviour-open-clean`, `brief-target-as-behaviour`, `brief-behaviour-weaker`, `brief-expectation-repeats-behaviour`, `brief-target-invites-opposite`, `brief-behaviour-no-says`, `brief-not-known-no-finds`, `brief-approved-not-known-target`, `brief-approved-not-known-fact-no-risk`, `brief-decided-by-name`, `brief-agent-passed-on`, `brief-fix-number-no-source`, `brief-none-from-know-of-none`, `brief-behaviour-bad-id`, `brief-behaviour-bad-source`, `brief-behaviour-bad-about`, `prd-behaviour-uncarried`, `prd-carries-unknown`, `prd-rule-carries-unknown`, `prd-behaviour-weakened`, `prd-behaviour-narrowed`, `prd-carries-not-said`, `prd-behaviour-clean`, `prd-silent-late-or-end`, `prd-not-known-no-finds`, `prd-decided-by-name`, `prd-approved-not-known-target`, `prd-approved-not-known-fact-no-risk`, `context-decided-by-name`.
+
+### A8. Old instructions
+
+| Old instruction | Where it is now |
+| --- | --- |
+| Ask next, read inputs, fetch nothing | shape-item 1, write-requirements 1 |
+| Confirm when next offers no step | shape-item 17, write-requirements 15 |
+| Fix open must-fix findings | shape-item 12, write-requirements 11 |
+| After a pass, add suggested rules and exact measure words | shape-item 13, write-requirements 12 |
+| Every item is full | shape-item 19 |
+| Ask checklist --all | shape-item 2, write-requirements 2 |
+| Which instruction wins | shape-item 3, write-requirements 3 |
+| Say what you need to know | shape-item 4 |
+| State understanding and list asks | shape-item 5, write-requirements 4 |
+| Write the six parts of a brief | shape-item 6 |
+| Walk the brief journey and ask about undecided behaviour | Gone. Behaviour goes to the PRD as given; the writer does not hunt cases |
+| Ask for a missing target; a loose word is not a target | shape-item 8, write-requirements 8 |
+| Ask for the clock of every loose word in a brief | Gone. A result stays a question; behaviour goes to the PRD as given |
+| said: with role, name and date | said: with role and date, shape-item 8, write-requirements 8 |
+| Decided by with a person's name | Role, by a person or by an agent, shape-item 9, write-requirements 8 |
+| I don't know stays assumed or a risk | status not-known and Finds out |
+| Context conflict is a question | shape-item 10, write-requirements 9 |
+| Recheck asks and try each measure | shape-item 14, write-requirements 10 |
+| Check, in-review, record | shape-item 15, write-requirements 13 |
+| Show assumed answers last | shape-item 16, write-requirements 14 |
+| Confirm before a passing review leaves in-review | shape-item 18, write-requirements 16 |
+| End with outcome | shape-item 20, write-requirements 18 |
+| write-requirements: start from what must change | write-requirements 5 |
+| Walk the journey | write-requirements 6, now also over time |
+| Write the full PRD | write-requirements 10, with Carries and each fact once |
+| Propose a lasting answer to the context | write-requirements 17 |
+| review-paper measure needs what is counted, target and by when | Same, and nothing else; brief behaviour notes; PRD compares each behaviour; strength of words; after a fix, name a new number with no source |
+
+### Tests A5 made needless, and tests whose required form changed
+
+- `evals/brief/cases/brief-no-sponsor.toml` went: the header has no sponsor key.
+- `evals/brief/cases/brief-passed-on-no-name.toml` went: `passed on by product` is now the required form.
+- `tests/test_117.py` no longer lists `brief-passed-on-no-name`.
+- `tests/test_115h.py` `test_decided_by_accepts_a_digit_name_and_a_name_with_a_space` now expects BRF-M38 and PRD-M40, because a name is refused.
+- `tests/test_vv.py` `test_passed_on_by_product_ravi_still_passes` is now `test_passed_on_by_product_still_passes`.
+- `tests/test_checker.py` no longer requires a sponsor header field.
+- `tests/test_115d.py` looks through the whole writer skill for confirm phrases, because those phrases moved into later numbered steps.
+- `tests/test_ff.py` now expects BRF-J01 to say nothing else.
+- `tests/test_jj.py` lists prefix BHV.
+- `tests/test_117.py` expects 12 rule types.
+
+The name test skips `brief-decided-by-name.toml`, `prd-decided-by-name.toml` and `context-decided-by-name.toml`, because those cases plant the name they refuse.
+
+`tests/test_115h.py` still reads the kept brief under `docs/phases/scratch.1-runs/after-115-r2/` against today's formats. That run was not changed.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 459 tests in 188.584s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`. The same check with `--json` printed `{"findings": [], "words": 1357}`. `python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `457 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. `evals/person_reply.py` was tested with a fake agent and was not run against a real agent. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.

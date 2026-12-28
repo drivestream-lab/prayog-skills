@@ -1,0 +1,15 @@
+id = "brief-expectation-repeats-behaviour"
+attribute = "BRF-J19"
+target = "brief.md"
+fault = "An expectation repeats the rules of a behaviour item."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
+'''
+new = '''- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch. Staff release a room by hand when a member does not turn up, and tell the next member.
+'''
+

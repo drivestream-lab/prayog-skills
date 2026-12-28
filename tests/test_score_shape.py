@@ -47,8 +47,8 @@ class ShapeScore(unittest.TestCase):
     def test_a_question_that_does_not_name_the_fault_is_not_caught(self):
         text = (
             '+++\npaper = "brief"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
-            'sponsor = "asha"\n+++\n\n## Open questions\n\n'
-            "### OPQ-01 Colour?\n- **Owner:** asha\n"
+            '+++\n\n## Open questions\n\n'
+            "### OPQ-01 Colour?\n- **Owner:** sponsor\n"
             "- **Options:** (a) Blue. (b) Green.\n- **Recommendation:** (a).\n"
         )
         self.assertNotEqual(score(NO_EVIDENCE, self.write(text)), "caught")
@@ -56,7 +56,7 @@ class ShapeScore(unittest.TestCase):
     def test_a_filled_brief_that_only_asks_what_colour_is_not_caught(self):
         filled = CLEAN.replace('status = "approved"', 'status = "draft"')
         filled += (
-            "\n## Open questions\n\n### OPQ-01 Colour?\n- **Owner:** asha\n"
+            "\n## Open questions\n\n### OPQ-01 Colour?\n- **Owner:** sponsor\n"
             "- **Options:** (a) Blue. (b) Green.\n- **Recommendation:** (a).\n"
         )
         self.assertNotEqual(score(NO_EVIDENCE, self.write(filled)), "caught")
@@ -64,8 +64,8 @@ class ShapeScore(unittest.TestCase):
     def test_a_draft_that_only_asks_colour_is_not_judged(self):
         text = (
             '+++\npaper = "brief"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
-            'sponsor = "asha"\n+++\n\n## Open questions\n\n'
-            "### OPQ-01 Colour?\n- **Owner:** asha\n"
+            '+++\n\n## Open questions\n\n'
+            "### OPQ-01 Colour?\n- **Owner:** sponsor\n"
             "- **Options:** (a) Blue. (b) Green.\n- **Recommendation:** (a).\n"
         )
         self.assertEqual(score(NO_EVIDENCE, self.write(text)), "not-judged")

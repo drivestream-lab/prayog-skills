@@ -1,7 +1,7 @@
 id = "brief-decided-by-digit"
-attribute = "none"
+attribute = "BRF-M38"
 target = "brief.md"
-fault = "Nothing is wrong. Decided by names a holder whose name starts with a digit."
+fault = "Decided by holds a person's name that starts with a digit."
 
 [[edit]]
 old = '''status = "approved"'''

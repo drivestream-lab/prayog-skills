@@ -3,7 +3,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-001"
 status = "in-review"
-sponsor = "asha"
 +++
 
 ## Problem

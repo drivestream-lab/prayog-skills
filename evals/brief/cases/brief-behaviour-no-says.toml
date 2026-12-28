@@ -1,0 +1,13 @@
+id = "brief-behaviour-no-says"
+attribute = "BRF-M44"
+target = "brief.md"
+fault = "A behaviour item has no Says field."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Says:** Staff release a room by hand when a member does not turn up.
+'''
+new = ''''''

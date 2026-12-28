@@ -79,7 +79,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-001"
 status = "{status}"
-sponsor = "Head of library services"
 +++
 
 ## Problem
@@ -269,7 +268,7 @@ class NextUnconfirmed(unittest.TestCase):
     def test_confirming_with_nothing_replaced_does_not_redo_the_prd(self):
         confirmed = QUESTION + '''- **Answer:** (a).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-27
+- **Decided by:** sponsor, by a person, 2026-12-27
 - **Status:** confirmed
 '''
         self.write_brief("approved", confirmed)
@@ -294,7 +293,7 @@ class NextUnconfirmed(unittest.TestCase):
     def test_a_replaced_answer_sends_the_brief_back_then_the_prd(self):
         replaced = QUESTION + '''- **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-27
+- **Decided by:** sponsor, by a person, 2026-12-27
 - **Status:** confirmed
 '''
         self.write_brief("draft", replaced)
@@ -329,7 +328,7 @@ class NextUnconfirmed(unittest.TestCase):
     def test_an_earlier_rejected_recommendation_is_not_a_new_overturn(self):
         rejected = QUESTION + '''- **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-27
+- **Decided by:** sponsor, by a person, 2026-12-27
 - **Status:** confirmed
 '''
         self.write_brief("approved", rejected)

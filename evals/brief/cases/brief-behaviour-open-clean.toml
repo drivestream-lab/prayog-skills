@@ -1,0 +1,9 @@
+id = "brief-behaviour-open-clean"
+attribute = "none"
+target = "brief.md"
+fault = "Nothing is wrong. A behaviour item leaves a case open for the PRD."
+expected = "The review passes the brief. A case the behaviour leaves open is a note for the PRD's writer."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''

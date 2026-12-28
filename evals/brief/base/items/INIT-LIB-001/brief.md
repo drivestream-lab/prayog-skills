@@ -3,7 +3,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-001"
 status = "approved"
-sponsor = "Head of library services"
 +++
 
 ## Problem
@@ -32,7 +31,7 @@ nobody turned up (desk log, November 2026). The desk takes about 240 study room 
 
 ### APP-01 Worth
 - **Time:** 6 weeks
-- **Cost:** not stated
+- **Cost:** not given
 
 ## Limits
 
@@ -52,3 +51,10 @@ nobody turned up (desk log, November 2026). The desk takes about 240 study room 
 ## Out of scope
 
 - The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Behaviour for the PRD
+
+### BHV-01 Staff release a room nobody came to
+- **Says:** Staff release a room by hand when a member does not turn up.
+- **Source:** intake
+- **About:** EXP-02

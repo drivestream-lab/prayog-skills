@@ -353,7 +353,7 @@ class ReviewFindings(unittest.TestCase):
             path = self.planted_brief(tmp)
             text = path.read_text()
             path.write_text(text.replace(
-                "### APP-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not stated\n",
+                "### APP-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not given\n",
                 "To be agreed.\n",
             ))
             self.assertIn("BRF-M17", self.codes(path))
@@ -622,7 +622,6 @@ class ReviewFindings(unittest.TestCase):
         removals = {
             "id": 'id = "INIT-LIB-001"\n',
             "status": 'status = "approved"\n',
-            "sponsor": 'sponsor = "Head of library services"\n',
         }
         for field, line in removals.items():
             with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
@@ -675,8 +674,8 @@ class ReviewFindings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_brief(tmp)
             text = path.read_text().replace(
-                'sponsor = "Head of library services"\n',
-                'sponsor = "Head of library services"\nKind = "x"\n',
+                'status = "approved"\n',
+                'status = "approved"\nKind = "x"\n',
                 1,
             )
             path.write_text(text)

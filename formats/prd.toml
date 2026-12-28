@@ -239,8 +239,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "rules"
 field = "Source"
-pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, [^,]+, \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
-statement = "A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, name, date, code: repo/path@commit, or proposed."
+pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
+statement = "A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, code: repo/path@commit, or proposed."
 
 [[attribute]]
 id = "PRD-J01"
@@ -386,8 +386,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Status"
-pattern = "^(assumed|confirmed)$"
-statement = "Status is assumed or confirmed."
+pattern = "^(assumed|confirmed|not-known)$"
+statement = "Status is assumed, confirmed or not-known."
 
 [[attribute]]
 id = "PRD-M33"
@@ -486,8 +486,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Decided by"
-pattern = "^(?:(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}|(sponsor|product|reviewer|approver), (?!by an agent,)(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+, \\d{4}-\\d{2}-\\d{2}, passed on by (sponsor|product|reviewer|approver), (?!by an agent$)(?!agent$)(?!agent,)(?!an agent$)(?!an agent,)(?!shape-item$)(?!shape-item,)(?!write-requirements$)(?!write-requirements,)(?!review-paper$)(?!review-paper,)[^,]+)$"
-statement = "Decided by is the role, who held it, and the date. It may end with passed on by a role and a name."
+pattern = "^(?:(sponsor|product|reviewer|approver), by a person, \\d{4}-\\d{2}-\\d{2}(?:, passed on by (sponsor|product|reviewer|approver))?|(sponsor|product|reviewer|approver), by an agent, \\d{4}-\\d{2}-\\d{2})$"
+statement = "Decided by is the role, by a person or by an agent, and the date. It may end with passed on by a role."
 
 [[attribute]]
 id = "PRD-M41"
@@ -511,3 +511,70 @@ statement = "A cited source says what the paper takes from it. A rule whose sour
 id = "PRD-J20"
 kind = "judgement"
 statement = "What the paper says is what its confirmed answers say, in full."
+
+[[attribute]]
+id = "PRD-M42"
+kind = "mechanical"
+rule = "ref-covers"
+section = "requirements"
+field = "Carries"
+target = "brief:behaviour"
+also_section = "rules"
+statement = "Every behaviour item of the brief is carried by a requirement or a rule."
+
+[[attribute]]
+id = "PRD-M43"
+kind = "mechanical"
+rule = "ref-resolves"
+section = "requirements"
+field = "Carries"
+target = "brief:behaviour"
+optional = true
+statement = "Carries, if present on a requirement, names a behaviour item of the brief."
+
+[[attribute]]
+id = "PRD-M44"
+kind = "mechanical"
+rule = "ref-resolves"
+section = "rules"
+field = "Carries"
+target = "brief:behaviour"
+optional = true
+statement = "Carries, if present on a rule, names a behaviour item of the brief."
+
+[[attribute]]
+id = "PRD-M45"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Finds out"
+when = "Status"
+equals = "not-known"
+statement = "A not-known answer comes with Finds out."
+
+[[attribute]]
+id = "PRD-M46"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Status"
+equals = "not-known"
+and_when = "Kind"
+and_in = ["choice", "target", "limit", "money", "personal-data"]
+header_when = "status"
+header_equals = "approved"
+field_equals = "confirmed"
+statement = "An approved PRD has no not-known answer except on a fact."
+
+[[attribute]]
+id = "PRD-M47"
+kind = "mechanical"
+rule = "risk-names"
+section = "questions"
+statement = "An approved PRD with a not-known fact has a risk that names that question."
+
+[[attribute]]
+id = "PRD-J21"
+kind = "judgement"
+statement = "Each behaviour of the brief is carried in full: not lost, weakened or narrowed."

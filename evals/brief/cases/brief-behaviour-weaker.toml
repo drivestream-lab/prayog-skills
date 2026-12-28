@@ -1,0 +1,12 @@
+id = "brief-behaviour-weaker"
+attribute = "BRF-J18"
+target = "brief.md"
+fault = "The words in Says are weaker than the intake: every member becomes most members."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Says:** Staff release a room by hand when a member does not turn up.'''
+new = '''- **Says:** Staff may release a room when a member does not turn up.'''

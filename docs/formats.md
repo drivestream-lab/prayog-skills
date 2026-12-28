@@ -7,6 +7,7 @@ Generated from `formats/`. Do not edit by hand.
 | Prefix | Kind | Lives in |
 | --- | --- | --- |
 | APP | Appetite | brief |
+| BHV | Behaviour for the PRD | brief |
 | CHC | Standing choices | context |
 | EXP | Expectations | brief |
 | FCT | Facts | context |
@@ -30,8 +31,9 @@ Generated from `formats/`. Do not edit by hand.
 - Section: Risks
 - Section: Out of scope
 - Section: Open questions
+- Section: Behaviour for the PRD
 
-- BRF-G01 (guarantee): The header names the paper, its format version, the item, its status and the sponsor.
+- BRF-G01 (guarantee): The header names the paper, its format version, the item and its status.
 - BRF-G02 (guarantee): The status is draft, in-review or approved.
 - BRF-M01 (mechanical): The brief has a Problem, Expectations, Appetite, Limits and Out of scope section.
 - BRF-M02 (mechanical): Each expectation has its own id, EXP-01, EXP-02 and so on.
@@ -54,7 +56,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M20 (mechanical): Each open question has two to four lettered options.
 - BRF-M21 (mechanical): A brief whose status is approved has an answer on every question.
 - BRF-M22 (mechanical): An Open questions section that is present holds at least one question.
-- BRF-J01 (judgement): A measure names what is counted, the target and by when. One window named for the measures holds for all of them. A limit on how long one action takes needs no date. The step that produces the number, and where it is recorded, belong to the next paper.
+- BRF-J01 (judgement): A measure names what is counted, the target and by when, and nothing else. One window named for the measures holds for all of them. A limit on how long one action takes needs no date.
 - BRF-J02 (judgement): The problem states a job and not a solution.
 - BRF-J03 (judgement): The problem says why now.
 - BRF-J04 (judgement): The problem says how often it happens and at what cost, and gives the source of that evidence.
@@ -67,7 +69,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M27 (mechanical): An answer comes with a Source.
 - BRF-M28 (mechanical): An answer comes with Decided by.
 - BRF-M29 (mechanical): An answer comes with a Status.
-- BRF-M30 (mechanical): Status is assumed or confirmed.
+- BRF-M30 (mechanical): Status is assumed, confirmed or not-known.
 - BRF-M31 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - BRF-M32 (mechanical): An approved brief has no assumed answer.
 - BRF-M33 (mechanical): Record, if present, starts with conflict:.
@@ -77,19 +79,30 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M35 (mechanical): A confirmed answer has Source owner.
 - BRF-M36 (mechanical): An assumed answer has Source recommendation.
 - BRF-M37 (mechanical): A Record line that is not a field of a question is a finding.
-- BRF-M38 (mechanical): Decided by is the role, who held it, and the date. It may end with passed on by a role and a name.
+- BRF-M38 (mechanical): Decided by is the role, by a person or by an agent, and the date. It may end with passed on by a role.
 - BRF-M39 (mechanical): Each expectation has a Sum.
 - BRF-M40 (mechanical): Each open question has a Reason.
 - BRF-M41 (mechanical): Rests on, if present, names a question of this paper.
 - BRF-M42 (mechanical): Rests on, if present on a limit, names a question of this paper.
-- BRF-J09 (judgement): Every ask of the intake is in the brief as an expectation, a limit, a question, or out of scope with the reason.
+- BRF-J09 (judgement): Every ask of the intake is in the brief as an expectation, a limit, a question, a behaviour for the PRD, or out of scope with the reason.
 - BRF-J10 (judgement): The brief states nothing as a fact, a want or a decision that neither the intake nor the context says. Risks, the options and weighing of a question, and figures worked out from cited facts are the writer's own work.
-- BRF-J11 (judgement): A fact that is not in the context is written with said: role, name, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on.
+- BRF-J11 (judgement): A fact that is not in the context is written with said: role, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on.
 - BRF-J12 (judgement): No Sum shows a target working against a limit without the brief saying so and settling it: a different target, a question to the owner, or a risk with a measure.
 - BRF-J13 (judgement): No target makes another target nearly impossible without the brief saying so and settling it.
 - BRF-J14 (judgement): Each Sum works out what has to change and by how much, from figures the paper or a cited source gives, and the arithmetic is right. A figure nobody has is said to be not known, with how it will be found.
 - BRF-J15 (judgement): The source of a Reason supports that reason. no basis found is honest when there is none.
 - BRF-J16 (judgement): What the paper says is what its confirmed answers say, in full.
+- BRF-M43 (mechanical): Each behaviour item has its own id, BHV-01, BHV-02 and so on.
+- BRF-M44 (mechanical): Each behaviour item has Says, Source and About.
+- BRF-M45 (mechanical): A behaviour Source is intake, a question id, or said: role, date.
+- BRF-M46 (mechanical): A not-known answer comes with Finds out.
+- BRF-M47 (mechanical): An approved brief has no not-known answer except on a fact.
+- BRF-M48 (mechanical): An approved brief with a not-known fact has a risk that names that question.
+- BRF-M49 (mechanical): About names an expectation or a limit of this brief.
+- BRF-J17 (judgement): A target of the sponsor is never written only as a behaviour item.
+- BRF-J18 (judgement): The words in Says are not weaker than the words in the source.
+- BRF-J19 (judgement): No expectation repeats the rules of a behaviour item.
+- BRF-J20 (judgement): Where reaching a target could make people do the opposite, a bet names that way and its measure.
 
 ## context
 
@@ -108,6 +121,7 @@ Generated from `formats/`. Do not edit by hand.
 - CTX-M04 (mechanical): A fact date is a date.
 - CTX-M06 (mechanical): Each standing choice has its own id, CHC-01, CHC-02 and so on.
 - CTX-M07 (mechanical): Each standing choice names who decided it and the date.
+- CTX-M10 (mechanical): A standing choice is decided by a role.
 - CTX-M08 (mechanical): A standing choice date is a date.
 - CTX-M09 (mechanical): The Facts section holds at least one fact.
 - CTX-J01 (judgement): Each fact is a fact, not an opinion or a wish.
@@ -149,7 +163,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M21 (mechanical): Each requirement has an Otherwise field.
 - PRD-M22 (mechanical): Each rule has its own id, RUL-01, RUL-02 and so on.
 - PRD-M23 (mechanical): Each rule has a Source.
-- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, name, date, code: repo/path@commit, or proposed.
+- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, code: repo/path@commit, or proposed.
 - PRD-J01 (judgement): Each example can be tested: a person could run it and say pass or fail.
 - PRD-J02 (judgement): The PRD states what users can do, not how it is built: no repos, services, tables or technologies.
 - PRD-J03 (judgement): Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action.
@@ -172,7 +186,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M29 (mechanical): An answer comes with a Source.
 - PRD-M30 (mechanical): An answer comes with Decided by.
 - PRD-M31 (mechanical): An answer comes with a Status.
-- PRD-M32 (mechanical): Status is assumed or confirmed.
+- PRD-M32 (mechanical): Status is assumed, confirmed or not-known.
 - PRD-M33 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - PRD-M34 (mechanical): An approved PRD has no assumed answer.
 - PRD-M35 (mechanical): Record, if present, starts with conflict:.
@@ -182,11 +196,18 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M37 (mechanical): A confirmed answer has Source owner.
 - PRD-M38 (mechanical): An assumed answer has Source recommendation.
 - PRD-M39 (mechanical): A Record line that is not a field of a question is a finding.
-- PRD-M40 (mechanical): Decided by is the role, who held it, and the date. It may end with passed on by a role and a name.
+- PRD-M40 (mechanical): Decided by is the role, by a person or by an agent, and the date. It may end with passed on by a role.
 - PRD-M41 (mechanical): Each open question has a Reason.
 - PRD-J18 (judgement): A requirement changes something for someone. What is already so, or only restates a limit, or only says how something is counted, is not a requirement.
 - PRD-J19 (judgement): A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on.
 - PRD-J20 (judgement): What the paper says is what its confirmed answers say, in full.
+- PRD-M42 (mechanical): Every behaviour item of the brief is carried by a requirement or a rule.
+- PRD-M43 (mechanical): Carries, if present on a requirement, names a behaviour item of the brief.
+- PRD-M44 (mechanical): Carries, if present on a rule, names a behaviour item of the brief.
+- PRD-M45 (mechanical): A not-known answer comes with Finds out.
+- PRD-M46 (mechanical): An approved PRD has no not-known answer except on a fact.
+- PRD-M47 (mechanical): An approved PRD with a not-known fact has a risk that names that question.
+- PRD-J21 (judgement): Each behaviour of the brief is carried in full: not lost, weakened or narrowed.
 
 ## review
 

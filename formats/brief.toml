@@ -49,12 +49,18 @@ title = "Open questions"
 item_id = "OPQ-\\d{2,}"
 fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason"]
 
+[[section]]
+key = "behaviour"
+title = "Behaviour for the PRD"
+item_id = "BHV-\\d{2,}"
+fields = ["Says", "Source", "About"]
+
 [[attribute]]
 id = "BRF-G01"
 kind = "guarantee"
 rule = "header-field"
-fields = ["paper", "format", "id", "status", "sponsor"]
-statement = "The header names the paper, its format version, the item, its status and the sponsor."
+fields = ["paper", "format", "id", "status"]
+statement = "The header names the paper, its format version, the item and its status."
 
 [[attribute]]
 id = "BRF-G02"
@@ -237,7 +243,7 @@ statement = "An Open questions section that is present holds at least one questi
 [[attribute]]
 id = "BRF-J01"
 kind = "judgement"
-statement = "A measure names what is counted, the target and by when. One window named for the measures holds for all of them. A limit on how long one action takes needs no date. The step that produces the number, and where it is recorded, belong to the next paper."
+statement = "A measure names what is counted, the target and by when, and nothing else. One window named for the measures holds for all of them. A limit on how long one action takes needs no date."
 
 [[attribute]]
 id = "BRF-J02"
@@ -332,8 +338,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Status"
-pattern = "^(assumed|confirmed)$"
-statement = "Status is assumed or confirmed."
+pattern = "^(assumed|confirmed|not-known)$"
+statement = "Status is assumed, confirmed or not-known."
 
 [[attribute]]
 id = "BRF-M31"
@@ -432,8 +438,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Decided by"
-pattern = "^(?:(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}|(sponsor|product|reviewer|approver), (?!by an agent,)(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+, \\d{4}-\\d{2}-\\d{2}, passed on by (sponsor|product|reviewer|approver), (?!by an agent$)(?!agent$)(?!agent,)(?!an agent$)(?!an agent,)(?!shape-item$)(?!shape-item,)(?!write-requirements$)(?!write-requirements,)(?!review-paper$)(?!review-paper,)[^,]+)$"
-statement = "Decided by is the role, who held it, and the date. It may end with passed on by a role and a name."
+pattern = "^(?:(sponsor|product|reviewer|approver), by a person, \\d{4}-\\d{2}-\\d{2}(?:, passed on by (sponsor|product|reviewer|approver))?|(sponsor|product|reviewer|approver), by an agent, \\d{4}-\\d{2}-\\d{2})$"
+statement = "Decided by is the role, by a person or by an agent, and the date. It may end with passed on by a role."
 
 [[attribute]]
 id = "BRF-M39"
@@ -474,7 +480,7 @@ statement = "Rests on, if present on a limit, names a question of this paper."
 [[attribute]]
 id = "BRF-J09"
 kind = "judgement"
-statement = "Every ask of the intake is in the brief as an expectation, a limit, a question, or out of scope with the reason."
+statement = "Every ask of the intake is in the brief as an expectation, a limit, a question, a behaviour for the PRD, or out of scope with the reason."
 
 [[attribute]]
 id = "BRF-J10"
@@ -484,7 +490,7 @@ statement = "The brief states nothing as a fact, a want or a decision that neith
 [[attribute]]
 id = "BRF-J11"
 kind = "judgement"
-statement = "A fact that is not in the context is written with said: role, name, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on."
+statement = "A fact that is not in the context is written with said: role, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on."
 
 [[attribute]]
 id = "BRF-J12"
@@ -510,3 +516,88 @@ statement = "The source of a Reason supports that reason. no basis found is hone
 id = "BRF-J16"
 kind = "judgement"
 statement = "What the paper says is what its confirmed answers say, in full."
+
+[[attribute]]
+id = "BRF-M43"
+kind = "mechanical"
+rule = "item-id"
+section = "behaviour"
+statement = "Each behaviour item has its own id, BHV-01, BHV-02 and so on."
+
+[[attribute]]
+id = "BRF-M44"
+kind = "mechanical"
+rule = "item-field"
+section = "behaviour"
+fields = ["Says", "Source", "About"]
+statement = "Each behaviour item has Says, Source and About."
+
+[[attribute]]
+id = "BRF-M45"
+kind = "mechanical"
+rule = "field-pattern"
+section = "behaviour"
+field = "Source"
+pattern = "^(intake|OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2})$"
+statement = "A behaviour Source is intake, a question id, or said: role, date."
+
+[[attribute]]
+id = "BRF-M46"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Finds out"
+when = "Status"
+equals = "not-known"
+statement = "A not-known answer comes with Finds out."
+
+[[attribute]]
+id = "BRF-M47"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Status"
+equals = "not-known"
+and_when = "Kind"
+and_in = ["choice", "target", "limit", "money", "personal-data"]
+header_when = "status"
+header_equals = "approved"
+field_equals = "confirmed"
+statement = "An approved brief has no not-known answer except on a fact."
+
+[[attribute]]
+id = "BRF-M48"
+kind = "mechanical"
+rule = "risk-names"
+section = "questions"
+statement = "An approved brief with a not-known fact has a risk that names that question."
+
+[[attribute]]
+id = "BRF-M49"
+kind = "mechanical"
+rule = "field-pattern"
+section = "behaviour"
+field = "About"
+pattern = "^(EXP|LIM)-\\d{2,}$"
+statement = "About names an expectation or a limit of this brief."
+
+[[attribute]]
+id = "BRF-J17"
+kind = "judgement"
+statement = "A target of the sponsor is never written only as a behaviour item."
+
+[[attribute]]
+id = "BRF-J18"
+kind = "judgement"
+statement = "The words in Says are not weaker than the words in the source."
+
+[[attribute]]
+id = "BRF-J19"
+kind = "judgement"
+statement = "No expectation repeats the rules of a behaviour item."
+
+[[attribute]]
+id = "BRF-J20"
+kind = "judgement"
+statement = "Where reaching a target could make people do the opposite, a bet names that way and its measure."

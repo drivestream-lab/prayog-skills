@@ -84,6 +84,15 @@ fields = ["Decided by", "Date"]
 statement = "Each standing choice names who decided it and the date."
 
 [[attribute]]
+id = "CTX-M10"
+kind = "mechanical"
+rule = "field-pattern"
+section = "choices"
+field = "Decided by"
+pattern = "^(sponsor|product|reviewer|approver)$"
+statement = "A standing choice is decided by a role."
+
+[[attribute]]
 id = "CTX-M08"
 kind = "mechanical"
 rule = "field-pattern"

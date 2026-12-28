@@ -101,6 +101,70 @@ def _answered_from_context(paper) -> int:
     return len(set(CITE.findall(text)))
 
 
+def _behaviour_items(paper):
+    kind = paper.header.get("paper")
+    if not kind:
+        return []
+    try:
+        fmt = formats.load(kind)
+        title = formats.section_title(fmt, "behaviour")
+    except Unreadable:
+        return []
+    section = paper.sections.get(title.lower())
+    return list(section.items) if section else []
+
+
+def _behaviour_rows(paper) -> list[dict]:
+    rows = []
+    for item in _behaviour_items(paper):
+        rows.append({
+            "id": item.id,
+            "words": item.fields.get("Says", ""),
+            "source": item.fields.get("Source", ""),
+        })
+    return rows
+
+
+def lost_behaviour(prev: list[dict] | None, paper) -> list[dict]:
+    if not prev:
+        return []
+    current = {item.id: item for item in _behaviour_items(paper)}
+    questions = {item.id: item for item in _question_items(paper)}
+    lost = []
+    for row in prev:
+        item = current.get(row.get("id"))
+        words = (item.fields.get("Says") if item else "") or ""
+        source = (item.fields.get("Source") if item else "") or ""
+        if item and words == (row.get("words") or ""):
+            continue
+        question = questions.get(source)
+        status = ((question.fields.get("Status") if question else "") or "").strip().lower()
+        if item and status == "confirmed" and words:
+            continue
+        lost.append({"question": row.get("id"), "words": row.get("words") or ""})
+    return lost
+
+
+def watched_behaviour(prev: list[dict] | None, paper) -> list[dict]:
+    now = {row["id"]: row for row in _behaviour_rows(paper)}
+    watched = []
+    seen = set()
+    lost_ids = {row.get("question") for row in lost_behaviour(prev, paper)}
+    for row in prev or []:
+        ident = row.get("id")
+        seen.add(ident)
+        if ident in lost_ids:
+            watched.append(row)
+        elif ident in now:
+            watched.append(now[ident])
+        else:
+            watched.append(row)
+    for ident, row in now.items():
+        if ident not in seen:
+            watched.append(row)
+    return watched
+
+
 def _question_items(paper):
     kind = paper.header.get("paper")
     if not kind:
@@ -138,7 +202,7 @@ def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if data.get("item") == item and data.get("paper") == paper and "confirmed" in data:
+        if data.get("item") == item and data.get("paper") == paper and ("confirmed" in data or "behaviour" in data):
             found.append((str(data.get("at") or ""), path.name, data))
     if not found:
         return None
@@ -276,7 +340,8 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     about_paper = read(about) if paper.header.get("of") else paper
     prev = _prev_run(root, item, about_kind or kind)
     kept = list((prev or {}).get("confirmed") or [])
-    lost = lost_answers(kept, about_paper)
+    kept_behaviour = list((prev or {}).get("behaviour") or [])
+    lost = lost_answers(kept, about_paper) + lost_behaviour(kept_behaviour, about_paper)
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     month = now.strftime("%Y-%m")
@@ -304,6 +369,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "answers_assumed": _answer_totals(about_paper)[0],
         "answers_confirmed": _answer_totals(about_paper)[1],
         "confirmed": watched_answers(kept, about_paper),
+        "behaviour": watched_behaviour(kept_behaviour, about_paper),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),

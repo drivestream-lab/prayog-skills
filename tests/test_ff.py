@@ -52,7 +52,7 @@ class FormatRules(unittest.TestCase):
         self.assertIn("what is counted", text)
         self.assertIn("target", text)
         self.assertIn("by when", text)
-        self.assertIn("next paper", text)
+        self.assertIn("nothing else", text)
 
     def test_item_ids_stay_as_the_formats_already_specify(self):
         brief = formats.load("brief")

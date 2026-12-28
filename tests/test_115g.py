@@ -41,13 +41,13 @@ QUESTION = '''
 
 CONFIRMED = QUESTION + '''- **Answer:** (a).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-27
+- **Decided by:** sponsor, by a person, 2026-12-27
 - **Status:** confirmed
 '''
 
 REPLACED = QUESTION + '''- **Answer:** (b).
 - **Source:** owner
-- **Decided by:** sponsor, asha, 2026-12-27
+- **Decided by:** sponsor, by a person, 2026-12-27
 - **Status:** confirmed
 '''
 
@@ -56,7 +56,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-001"
 status = "{status}"
-sponsor = "Head of library services"
 +++
 
 ## Problem

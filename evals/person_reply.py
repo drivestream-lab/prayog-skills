@@ -1,12 +1,11 @@
-"""NN-08: start the writer, read its question, send the reply into the same session.
+"""Send a case's reply into the same writer session.
 
-Written for the full sets. Do not run in this push.
-
-    python3 evals/person_reply.py <work-dir> <model>
+    python3 evals/person_reply.py <case.toml> <work-dir> <model>
 """
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -17,6 +16,8 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import run as runner  # noqa: E402
+
+SESSION = re.compile(r"session_id=(\S+)")
 
 USAGE = (
     "Start shape-item in both ways: once as usual, and once asking to see the understanding first. "
@@ -71,14 +72,44 @@ def resume(work: Path, model: str, session: str, reply: str) -> subprocess.Compl
     )
 
 
+def session_of(text: str) -> str:
+    match = SESSION.search(text or "")
+    if match:
+        return match.group(1)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        data = None
+    if isinstance(data, dict):
+        for key in ("session_id", "sessionId", "session"):
+            if data.get(key):
+                return str(data[key])
+    raise SystemExit("the writer printed no session id")
+
+
 def main() -> int:
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         raise SystemExit(__doc__)
-    work = Path(sys.argv[1])
-    model = sys.argv[2]
+    case_path = Path(sys.argv[1])
+    work = Path(sys.argv[2])
+    model = sys.argv[3]
+    runner.prepare(case_path, work, "shape-item")
+    started = start(work, model)
+    out, _ = started.communicate()
+    session = session_of(out or "")
+    reply = reply_for(case_path)
+    resumed = resume(work, model, session, reply)
     print(USAGE)
-    print(json.dumps({"work": str(work), "model": model, "written": True, "run": False}))
-    return 0
+    print(json.dumps({
+        "work": str(work),
+        "model": model,
+        "session": session,
+        "reply": reply,
+        "written": True,
+        "run": True,
+        "resume_code": resumed.returncode,
+    }))
+    return 0 if resumed.returncode == 0 else 1
 
 
 if __name__ == "__main__":

@@ -4,6 +4,6 @@ target = "programme.md"
 fault = "A standing choice does not say who decided it."
 
 [[edit]]
-old = '''- **Decided by:** Head of library services
+old = '''- **Decided by:** sponsor
 '''
 new = ''''''

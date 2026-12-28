@@ -1,0 +1,13 @@
+id = "prd-carries-unknown"
+attribute = "PRD-M43"
+target = "prd.md"
+fault = "A requirement carries BHV-09, which the brief does not have."
+
+[[edit]]
+old = '''- **Expectation:** EXP-02
+- **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
+'''
+new = '''- **Expectation:** EXP-02
+- **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.
+- **Carries:** BHV-09
+'''

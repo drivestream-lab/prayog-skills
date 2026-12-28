@@ -3,7 +3,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-001"
 status = "approved"
-sponsor = "Head of library services"
 +++
 
 ## Problem
@@ -32,7 +31,7 @@ nobody turned up (desk log, November 2026). The desk takes about 240 study room 
 
 ### APP-01 Worth
 - **Time:** 6 weeks
-- **Cost:** not stated
+- **Cost:** not given
 
 ## Limits
 

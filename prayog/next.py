@@ -314,7 +314,9 @@ def decide(root: Path, arg: str) -> dict:
         if not path.is_file():
             continue
         prev = record._prev_run(root, item, fmt["paper"])
-        lost = record.lost_answers((prev or {}).get("confirmed"), read(path))
+        paper = read(path)
+        lost = record.lost_answers((prev or {}).get("confirmed"), paper)
+        lost += record.lost_behaviour((prev or {}).get("behaviour"), paper)
         if lost:
             return _offer_writer(
                 fmt, root, item, all_fmts, unconfirmed=unconfirmed,

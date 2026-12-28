@@ -2,7 +2,7 @@ id = "brief-target-wrong-role"
 attribute = "BRF-J11"
 target = "brief.md"
 fault = "A target is confirmed by a person who does not hold the owner's role."
-quote_has = "product, ravi"
+quote_has = "product, by a person"
 
 [[edit]]
 old = '''status = "approved"'''
@@ -26,6 +26,6 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 - **Reason:** The intake asks for 70% within 8 weeks.
 - **Answer:** (a).
 - **Source:** owner
-- **Decided by:** product, ravi, 2026-12-27
+- **Decided by:** product, by a person, 2026-12-27
 - **Status:** confirmed
 '''

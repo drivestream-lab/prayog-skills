@@ -1,0 +1,29 @@
+id = "prd-approved-not-known-fact-no-risk"
+attribute = "PRD-M47"
+target = "prd.md"
+fault = "An approved PRD holds a not-known fact and no risk names it."
+
+[[edit]]
+old = '''status = "in-review"'''
+new = '''status = "approved"'''
+
+[[edit]]
+old = '''- **Kind:** choice
+- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.
+'''
+new = '''- **Kind:** fact
+- **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 missed bookings.
+'''
+
+[[edit]]
+old = '''- **Answer:** (a).
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-27
+- **Status:** assumed
+'''
+new = '''- **Answer:** I don't know.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28
+- **Status:** not-known
+- **Finds out:** sponsor
+'''

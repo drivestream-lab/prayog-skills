@@ -1,0 +1,16 @@
+id = "brief-target-invites-opposite"
+attribute = "BRF-J20"
+target = "brief.md"
+fault = "The target plainly invites the opposite reaction, and no risk says so."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### EXP-02 Fewer rooms sit empty after a no-show
+- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
+'''
+new = '''### EXP-02 Fewer rooms sit empty after a no-show
+- **Measure:** members who have not arrived 5 minutes after the start lose the room, read 8 weeks after launch.
+'''

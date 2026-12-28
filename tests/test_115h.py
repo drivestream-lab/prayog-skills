@@ -42,15 +42,16 @@ class FormatChecks(unittest.TestCase):
             set(),
         )
 
-    def test_decided_by_accepts_a_digit_name_and_a_name_with_a_space(self):
-        for name in (
-            "evals/brief/cases/brief-decided-by-digit.toml",
-            "evals/brief/cases/brief-decided-by-space.toml",
-            "evals/prd/cases/prd-decided-by-digit.toml",
-            "evals/prd/cases/prd-decided-by-space.toml",
-        ):
+    def test_decided_by_refuses_a_digit_name_and_a_name_with_a_space(self):
+        want = {
+            "evals/brief/cases/brief-decided-by-digit.toml": "BRF-M38",
+            "evals/brief/cases/brief-decided-by-space.toml": "BRF-M38",
+            "evals/prd/cases/prd-decided-by-digit.toml": "PRD-M40",
+            "evals/prd/cases/prd-decided-by-space.toml": "PRD-M40",
+        }
+        for name, code in want.items():
             with self.subTest(case=name):
-                self.assertEqual(self._codes(ROOT / name), set())
+                self.assertEqual(self._codes(ROOT / name), {code})
 
     def test_the_round_two_conflict_brief_is_a_finding_not_a_pass(self):
         path = ROOT / (

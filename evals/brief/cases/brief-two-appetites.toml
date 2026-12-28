@@ -6,11 +6,11 @@ fault = "Appetite holds APP-01 and APP-02."
 [[edit]]
 old = '''### APP-01 Worth
 - **Time:** 6 weeks
-- **Cost:** not stated
+- **Cost:** not given
 '''
 new = '''### APP-01 Worth
 - **Time:** 6 weeks
-- **Cost:** not stated
+- **Cost:** not given
 
 ### APP-02 Also worth
 - **Time:** 12 weeks

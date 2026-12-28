@@ -19,9 +19,9 @@ Read what the paper was written from, then the paper. Answer three questions in 
 
 Ask `.prayog/bin/prayog checklist`. Put each fault found above under the line it breaks. Go through every item against every line. After a fault, test that same checklist line against every other item. Report every case, in every round. Check every proposed rule.
 
-Judge the paper by its own job. A brief's measure needs what is counted, the target and by when: one window serves all measures, and a limit on how long one action takes needs no date. What the next paper decides, how to build it and how a message is worded are not gaps. Nor is what the context already answers, because its facts hold for every paper, or that a refusal is not described: an action that is not allowed changes nothing, and a paper need not repeat this. A proposed rule is a gap only if, as it is written, it changes a target, a limit or a standing choice, costs money, or shows one person's data to another. An assumed answer is not a finding in itself. About a question, a finding is a wrong kind, one that should have been asked, or an option that breaks a limit. Only a gap or a fault on the checklist is a finding. Print the rest.
+Judge the paper by its own job. A brief's measure needs what is counted, the target and by when, and nothing else: one window serves all measures, and a limit on how long one action takes needs no date. What the next paper decides, how to build it and how a message is worded are not gaps. In a brief, raise nothing for a missing behaviour case, and a case that a given behaviour leaves open is a note for the PRD's writer. In a PRD, compare each behaviour of the brief with the requirement or rule that carries it, one by one. Nor is what the context already answers, because its facts hold for every paper, or that a refusal is not described: an action that is not allowed changes nothing, and a paper need not repeat this. A proposed rule is a gap only if, as it is written, it changes a target, a limit or a standing choice, costs money, or shows one person's data to another. An assumed answer is not a finding in itself. About a question, a finding is a wrong kind, one that should have been asked, or an option that breaks a limit. Only a gap or a fault on the checklist is a finding. Print the rest.
 
-When a measure can be read two ways and the owner's recorded words settle which, the finding is a note that carries the exact words to use. Those exact words go in the note's Rule. When they do not settle it, it is must fix, and it becomes a question.
+When a measure can be read two ways and the owner's recorded words settle which, the finding is a note that carries the exact words to use. Those exact words go in the note's Rule. When they do not settle it, it is must fix, and it becomes a question. Compare the strength of words. "I know of none" is not "there is none".
 
 ## Weigh and write
 
@@ -29,7 +29,7 @@ Must fix: an open point the writer would have to ask about (a target, a limit, a
 
 A contradiction quotes both and gives, in Situation, one concrete situation where they demand different results. If you cannot, it is a note.
 
-From round 2, confirm each finding marked fixed, or reopen it. After a fix, compare what the paper says with its recorded answers. Changed text is judged in full. A new finding on unchanged text is must fix only when a target, a limit or privacy would be missed, or two statements contradict.
+From round 2, confirm each finding marked fixed, or reopen it. After a fix, compare what the paper says with its recorded answers, and name any new number, time or promise that has no source. Changed text is judged in full. A new finding on unchanged text is must fix only when a target, a limit or privacy would be missed, or two statements contradict.
 
 One fault is one finding: the line's code, the paper's words, why it matters, and open. Keep notes until the pass. Overwrite the last review and raise the round by one. The verdict is send-back while a must-fix finding is open, else pass. A clean paper gets a pass.
 

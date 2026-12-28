@@ -57,13 +57,13 @@ class RecordLetters(unittest.TestCase):
         paper = self.root / "items" / "INIT-LIB-001" / "brief.md"
         paper.write_text(
             '+++\npaper = "brief"\nformat = 1\nid = "INIT-LIB-001"\nstatus = "draft"\n'
-            'sponsor = "Head of library services"\n+++\n\n'
+            '+++\n\n'
             "## Open questions\n\n### OPQ-01 Limit?\n- **Owner:** sponsor\n"
             "- **Kind:** choice\n- **Options:** (a) Two. (b) Three.\n"
             f"- **Recommendation:** {recommendation}\n"
             f"- **Answer:** {answer}\n"
             "- **Source:** owner\n"
-            "- **Decided by:** sponsor, asha, 2026-12-27\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-27\n"
             f"- **Status:** {status}\n",
             encoding="utf-8",
         )

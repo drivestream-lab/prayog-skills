@@ -1,0 +1,12 @@
+id = "brief-behaviour-bad-id"
+attribute = "BRF-M43"
+target = "brief.md"
+fault = "A behaviour item has a bad id."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### BHV-01 Staff release a room nobody came to'''
+new = '''### BHV-1 Staff release a room nobody came to'''

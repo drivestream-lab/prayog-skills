@@ -1,0 +1,8 @@
+id = "context-decided-by-name"
+attribute = "CTX-M10"
+target = "programme.md"
+fault = "A standing choice is decided by a person's name."
+
+[[edit]]
+old = '''- **Decided by:** sponsor'''
+new = '''- **Decided by:** asha'''

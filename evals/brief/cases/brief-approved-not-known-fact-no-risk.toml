@@ -1,0 +1,27 @@
+id = "brief-approved-not-known-fact-no-risk"
+attribute = "BRF-M48"
+target = "brief.md"
+fault = "An approved brief holds a not-known fact and no risk names it."
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 How many rooms sit empty today
+- **Owner:** sponsor
+- **Kind:** fact
+- **Options:** (a) 22 in 100. (b) Not known.
+- **Weighing:**
+  (a) Gives: the sum can use today's number. Costs: none. Example: 22 in 100.
+  (b) Gives: the paper says it is not known. Costs: the sum waits. Example: not known.
+- **Recommendation:** (b) Not known.
+- **Reason:** The owner said they do not know.
+- **Answer:** I don't know.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28
+- **Status:** not-known
+- **Finds out:** sponsor
+'''

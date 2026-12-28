@@ -47,11 +47,11 @@ STDIN = {
 
 CONFIRMED_OPQ02 = (
     "- **Answer:** (a).\n- **Source:** owner\n"
-    "- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** confirmed"
+    "- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed"
 )
 ASSUMED_SAME = (
     "- **Answer:** (a).\n- **Source:** owner\n"
-    "- **Decided by:** sponsor, asha, 2026-12-25\n- **Status:** assumed"
+    "- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** assumed"
 )
 ASSUMED_OTHER = (
     "- **Answer:** (b).\n- **Source:** recommendation\n"
@@ -59,7 +59,7 @@ ASSUMED_OTHER = (
 )
 CONFIRMED_OPQ01 = (
     "- **Answer:** (a).\n- **Source:** owner\n"
-    "- **Decided by:** sponsor, asha, 2026-12-28\n- **Status:** confirmed"
+    "- **Decided by:** sponsor, by a person, 2026-12-28\n- **Status:** confirmed"
 )
 ASSUMED_OPQ01 = (
     "- **Answer:** (a).\n- **Source:** recommendation\n"
@@ -67,10 +67,10 @@ ASSUMED_OPQ01 = (
 )
 
 BAD_PASSED_ON = (
-    "sponsor, asha, 2026-12-28, passed on by product, agent",
-    "sponsor, asha, 2026-12-28, passed on by product, an agent",
-    "sponsor, asha, 2026-12-28, passed on by product, shape-item",
-    "sponsor, by an agent, 2026-12-28, passed on by product, ravi",
+    "sponsor, by a person, 2026-12-28, passed on by product, agent",
+    "sponsor, by a person, 2026-12-28, passed on by product, an agent",
+    "sponsor, by a person, 2026-12-28, passed on by product, shape-item",
+    "sponsor, by an agent, 2026-12-28, passed on by product",
 )
 
 BRIEF_BAD = {
@@ -90,7 +90,7 @@ PRD_BAD = {
 def brief_text(body: str, status: str = "draft") -> str:
     return (
         f'+++\npaper = "brief"\nformat = 1\nid = "INIT-CLN-001"\n'
-        f'status = "{status}"\nsponsor = "Head of clinic services"\n+++\n\n'
+        f'status = "{status}"\n+++\n\n'
         + body
     )
 
@@ -205,7 +205,7 @@ class FormatsVV(unittest.TestCase):
                 with self.subTest(kind=kind, line=line):
                     self.assertIsNone(compiled.search(line), line)
             self.assertIsNotNone(
-                compiled.search("sponsor, asha, 2026-12-28, passed on by product, ravi")
+                compiled.search("sponsor, by a person, 2026-12-28, passed on by product")
             )
 
     def test_the_new_mechanical_cases_give_their_own_code(self):
@@ -214,7 +214,7 @@ class FormatsVV(unittest.TestCase):
                 target = plant.plant(ROOT / name, Path(tmp) / "w")
                 self.assertEqual({f.code for f in checker.check(target)}, {code})
 
-    def test_passed_on_by_product_ravi_still_passes(self):
+    def test_passed_on_by_product_still_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/brief/cases/brief-passed-on-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])

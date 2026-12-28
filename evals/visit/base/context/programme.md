@@ -18,5 +18,5 @@ status = "approved"
 ## Standing choices
 
 ### CHC-01 Visits are booked in 20-minute slots
-- **Decided by:** Head of clinic services
+- **Decided by:** sponsor
 - **Date:** 2026-11-01
