@@ -1709,3 +1709,83 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. `evals/person_reply.py` was tested with a fake agent and was not run against a real agent. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
+
+## Step 1.18, second push: YY-01 to YY-08 and the two notes
+
+The review of `40c57fb9` asked for one more push, then stop. Tests and planted cases were written first. `python3 -m unittest tests.test_yy` then printed `Ran 26 tests in 0.502s` and `FAILED (failures=23)`.
+
+### Built
+
+YY-01. After a passed review and no assumed answer, each writer's step for a pass checks, sets approved when every not-known answer is a fact named by a risk, and records.
+
+YY-02. Each writer first names the four situations: new paper, fixes after a review, a passed review, or confirmations. Each situation has its own steps. On a new paper, asking stands before writing. A review fix is reached without the writing steps. Rules that hold at all times stand once, apart from the steps.
+
+YY-03. Put back: what a Sum holds; what must be true for a target to be reachable, and a risk when nobody knows; ask back once when a person's reply has a loose word; the paper goes on with the recommended option when the answer is not-known; what happens when a limit is broken after launch, in the PRD writer.
+
+YY-04. `next` lists not-known answers apart from assumed ones, each with the role from Finds out, and never under confirm. When a not-known answer is all that holds approval back, `next` says the item waits for that role. A not-known fact named by a risk holds nothing back.
+
+YY-05. The sample intake now asks: when staff move a booking, the member is told. That is the sample brief's behaviour item. `prd-behaviour-clean` carries it on the requirement where staff move a booking.
+
+YY-06. `brief-target-invites-opposite` plants a plain 0% no-show target. `brief-behaviour-weaker` weakens "the member" to "most members", matching its fault. `brief-behaviour-open-clean` adds two behaviour items that leave cases open, one with "at once".
+
+YY-07. A loose word in a target or a limit is asked. A loose word in a behaviour gets a number in a rule marked proposed.
+
+YY-08. `evals/person_reply.py` asks `cursor-agent` for `--output-format json` and reads `session_id` from that object. The fake agent prints the same form. Public notes of the tool say JSON print output holds `session_id`. This push did not start an agent run, so the live tool's JSON was not confirmed here.
+
+Note. In `review-paper`, the two behaviour sentences now stand below "Nor is what the context already answers".
+
+Note. A `said:` role on a behaviour Source or a rule Source is checked against the programme file. A standing choice is decided by a role named in that file, so `tech-lead` passes when the programme names it.
+
+### A8. Old instructions, one row for each old sentence
+
+| Old sentence | Where it is now |
+| --- | --- |
+| Start by asking next; do only that step; read the inputs; fetch nothing | Always, both writers |
+| When next offers no step and confirm names this skill, show assumed answers; set approved after a pass | Confirmations |
+| If a review has an open must-fix finding, fix those findings | Fixes after a review |
+| If a review has verdict pass, judge suggested rules; then check, approve when nothing is assumed, record | A passed review |
+| Every item is full until a later release says otherwise | Always, shape-item |
+| Ask checklist --all | Always, both writers |
+| Which instruction wins | Always, both writers |
+| Say what you need to know, the five things | New paper, shape-item, Read |
+| State what you understood; list every ask | New paper, Understand |
+| Write a brief that answers six things; Sum holds today's number, the target, what has to change, and each limit | New paper, Write |
+| For each expectation say what must be true for the target to be reachable; if no one knows, a risk | New paper, Write |
+| Walk from the first action to the end; ask when a limit is broken after launch | New paper, write-requirements, Understand the journey |
+| Ask for a missing target; a loose word is not a target; ask for the number or the clock | New paper, Ask |
+| A loose word in a person's reply: ask once | New paper, Ask; Always, write-requirements |
+| said: with role and date | Always |
+| Decided by is the role, by a person or by an agent, and the date | Always |
+| When the person does not know, not-known and Finds out; the paper goes on with the recommended option | Always |
+| Context conflict is a question | Always |
+| Recheck asks and try each measure | New paper, Check your own work |
+| Check, in-review, record | New paper, Hand over |
+| Show assumed answers last | New paper, Show what is assumed |
+| Confirm before a passing review leaves in-review | New paper, Show what is assumed |
+| End with outcome | Always |
+| write-requirements: start from what must become different | New paper, Read |
+| Walk the journey, over time | New paper, Understand the journey |
+| Carry each behaviour in full | New paper, Write |
+| Write the full PRD | New paper, Write |
+| Propose a lasting answer to the context | New paper, Show what is assumed |
+| A loose word in a target or a limit is asked; a loose word in a behaviour gets a proposed rule | Always, write-requirements |
+| review-paper: context already answers; brief behaviour notes; PRD compares each behaviour | Then, line by line |
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 486 tests in 189.747s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `455 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. `evals/person_reply.py` was tested with a fake agent and was not run against a real agent, so the live JSON form was not confirmed by a run. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is no third push of this step. The test-file rename was not started: the review did not ask for it.

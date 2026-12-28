@@ -1,0 +1,8 @@
+id = "context-choice-unknown-role"
+attribute = "CTX-M10"
+target = "programme.md"
+fault = "A standing choice is decided by a role the programme file does not name."
+
+[[edit]]
+old = '''- **Decided by:** sponsor'''
+new = '''- **Decided by:** tech-lead'''

@@ -8,8 +8,8 @@ old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
 '''
-new = '''- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch. Staff release a room by hand when a member does not turn up, and tell the next member.
+new = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute. When staff move a booking, the member is told.
 '''
 

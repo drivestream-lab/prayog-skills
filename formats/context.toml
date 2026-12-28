@@ -89,8 +89,9 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "choices"
 field = "Decided by"
-pattern = "^(sponsor|product|reviewer|approver)$"
-statement = "A standing choice is decided by a role."
+pattern = ".+"
+roles = true
+statement = "A standing choice is decided by a role named in the programme file."
 
 [[attribute]]
 id = "CTX-M08"

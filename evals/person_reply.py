@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE))
 
 import run as runner  # noqa: E402
 
-SESSION = re.compile(r"session_id=(\S+)")
+SESSION = re.compile(r'"session_id"\s*:\s*"([^"]+)"')
 
 USAGE = (
     "Start shape-item in both ways: once as usual, and once asking to see the understanding first. "
@@ -42,7 +42,7 @@ def prompt_for(understanding: bool) -> str:
 
 def start(work: Path, model: str) -> subprocess.Popen:
     return subprocess.Popen(
-        ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt_for(False)],
+        ["cursor-agent", "-p", "--trust", "--force", "--output-format", "json", "--model", model, prompt_for(False)],
         cwd=work,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -52,7 +52,7 @@ def start(work: Path, model: str) -> subprocess.Popen:
 
 def start_understanding(work: Path, model: str) -> subprocess.Popen:
     return subprocess.Popen(
-        ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt_for(True)],
+        ["cursor-agent", "-p", "--trust", "--force", "--output-format", "json", "--model", model, prompt_for(True)],
         cwd=work,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -73,17 +73,18 @@ def resume(work: Path, model: str, session: str, reply: str) -> subprocess.Compl
 
 
 def session_of(text: str) -> str:
-    match = SESSION.search(text or "")
-    if match:
-        return match.group(1)
+    raw = (text or "").strip()
     try:
-        data = json.loads(text)
+        data = json.loads(raw)
     except json.JSONDecodeError:
         data = None
     if isinstance(data, dict):
         for key in ("session_id", "sessionId", "session"):
             if data.get(key):
                 return str(data[key])
+    match = SESSION.search(raw)
+    if match:
+        return match.group(1)
     raise SystemExit("the writer printed no session id")
 
 

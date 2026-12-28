@@ -249,8 +249,8 @@ class Record118(unittest.TestCase):
     def test_a_behaviour_item_whose_words_change_is_reported(self):
         self.record()
         text = self.original.replace(
-            "Staff release a room by hand when a member does not turn up.",
-            "Staff may release a room.",
+            "When staff move a booking, the member is told.",
+            "Staff may tell the member.",
         )
         self.brief.write_text(text, encoding="utf-8")
         code, out, err = self.record()
@@ -260,9 +260,9 @@ class Record118(unittest.TestCase):
     def test_a_behaviour_changed_through_a_confirmed_question_is_not_lost(self):
         self.record()
         text = self.original.replace(
-            "- **Says:** Staff release a room by hand when a member does not turn up.\n"
+            "- **Says:** When staff move a booking, the member is told.\n"
             "- **Source:** intake\n",
-            "- **Says:** Staff release a room within 15 minutes when a member does not turn up.\n"
+            "- **Says:** When staff move a booking, the member is told within 1 minute.\n"
             "- **Source:** OPQ-01\n",
         )
         if "## Open questions" not in text:
@@ -340,7 +340,7 @@ class Next118(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(code, 0, err.getvalue())
         data = json.loads(out.getvalue())
-        blob = json.dumps(data)
+        blob = json.dumps({"unconfirmed": data.get("unconfirmed"), "confirm": data.get("confirm")})
         self.assertNotIn("OPQ-01", blob)
 
 
@@ -424,7 +424,7 @@ class PersonReply118(unittest.TestCase):
             "  printf 'reply:%s\\n' \"$arg\"\n"
             "  exit 0\n"
             "fi\n"
-            "printf 'session_id=sess-1\\nWhat clock should patients hear by?\\n'\n",
+            "printf '%s\\n' '{\"type\":\"result\",\"session_id\":\"sess-1\",\"result\":\"What clock should patients hear by?\"}'\n",
             encoding="utf-8",
         )
         agent.chmod(0o755)

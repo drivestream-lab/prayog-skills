@@ -8,5 +8,5 @@ old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''- **About:** EXP-02'''
+old = '''- **About:** EXP-03'''
 new = '''- **About:** APP-01'''

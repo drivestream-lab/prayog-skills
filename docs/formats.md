@@ -94,7 +94,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-J16 (judgement): What the paper says is what its confirmed answers say, in full.
 - BRF-M43 (mechanical): Each behaviour item has its own id, BHV-01, BHV-02 and so on.
 - BRF-M44 (mechanical): Each behaviour item has Says, Source and About.
-- BRF-M45 (mechanical): A behaviour Source is intake, a question id, or said: role, date.
+- BRF-M45 (mechanical): A behaviour Source is intake, a question id, or said: role, date. The role is named in the programme file.
 - BRF-M46 (mechanical): A not-known answer comes with Finds out.
 - BRF-M47 (mechanical): An approved brief has no not-known answer except on a fact.
 - BRF-M48 (mechanical): An approved brief with a not-known fact has a risk that names that question.
@@ -121,7 +121,7 @@ Generated from `formats/`. Do not edit by hand.
 - CTX-M04 (mechanical): A fact date is a date.
 - CTX-M06 (mechanical): Each standing choice has its own id, CHC-01, CHC-02 and so on.
 - CTX-M07 (mechanical): Each standing choice names who decided it and the date.
-- CTX-M10 (mechanical): A standing choice is decided by a role.
+- CTX-M10 (mechanical): A standing choice is decided by a role named in the programme file.
 - CTX-M08 (mechanical): A standing choice date is a date.
 - CTX-M09 (mechanical): The Facts section holds at least one fact.
 - CTX-J01 (judgement): Each fact is a fact, not an opinion or a wish.
@@ -163,7 +163,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M21 (mechanical): Each requirement has an Otherwise field.
 - PRD-M22 (mechanical): Each rule has its own id, RUL-01, RUL-02 and so on.
 - PRD-M23 (mechanical): Each rule has a Source.
-- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, code: repo/path@commit, or proposed.
+- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, code: repo/path@commit, or proposed. The role in a said line is named in the programme file.
 - PRD-J01 (judgement): Each example can be tested: a person could run it and say pass or fail.
 - PRD-J02 (judgement): The PRD states what users can do, not how it is built: no repos, services, tables or technologies.
 - PRD-J03 (judgement): Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action.

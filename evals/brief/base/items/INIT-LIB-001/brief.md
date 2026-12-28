@@ -54,7 +54,7 @@ nobody turned up (desk log, November 2026). The desk takes about 240 study room 
 
 ## Behaviour for the PRD
 
-### BHV-01 Staff release a room nobody came to
-- **Says:** Staff release a room by hand when a member does not turn up.
+### BHV-01 The member is told when staff move a booking
+- **Says:** When staff move a booking, the member is told.
 - **Source:** intake
-- **About:** EXP-02
+- **About:** EXP-03

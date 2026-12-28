@@ -8,6 +8,6 @@ old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''- **Says:** Staff release a room by hand when a member does not turn up.
+old = '''- **Says:** When staff move a booking, the member is told.
 '''
 new = ''''''

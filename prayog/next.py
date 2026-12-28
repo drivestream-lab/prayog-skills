@@ -110,6 +110,63 @@ def _assumed_items(path: Path) -> list:
     return [item for item in _question_items(read(path)) if item.fields.get("Status") == "assumed"]
 
 
+def _not_known_items(path: Path) -> list:
+    if not path.is_file():
+        return []
+    return [item for item in _question_items(read(path)) if item.fields.get("Status") == "not-known"]
+
+
+def _risk_blob(path: Path, fmt: dict) -> str:
+    paper = read(path)
+    try:
+        title = formats.section_title(fmt, "risks")
+    except Unreadable:
+        return ""
+    section = paper.sections.get(title.lower())
+    if not section:
+        return ""
+    return " ".join(
+        it.id + " " + it.title + " " + " ".join(it.fields.values())
+        for it in section.items
+    )
+
+
+def _not_known(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        for question in _not_known_items(path):
+            rows.append({
+                "id": question.id,
+                "paper": fmt["paper"],
+                "role": question.fields.get("Finds out", ""),
+                "kind": question.fields.get("Kind", ""),
+                "title": question.title,
+            })
+    return rows
+
+
+def _blocking_not_known(path: Path, fmt: dict) -> list[dict]:
+    if not path.is_file():
+        return []
+    blob = _risk_blob(path, fmt)
+    rows = []
+    for question in _not_known_items(path):
+        kind = (question.fields.get("Kind") or "").strip().lower()
+        if kind == "fact" and question.id in blob:
+            continue
+        rows.append({
+            "id": question.id,
+            "paper": fmt["paper"],
+            "role": question.fields.get("Finds out", ""),
+            "kind": question.fields.get("Kind", ""),
+            "title": question.title,
+        })
+    return rows
+
+
 def _unconfirmed(root: Path, item: str, writers: list[dict]) -> list[dict]:
     rows = []
     for fmt in writers:
@@ -203,7 +260,8 @@ def _about_ok(path: Path, overturn_at: str | None, about_at: str | None) -> bool
 
 
 def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None,
-            questions=None, unconfirmed=None, confirm=None) -> dict:
+            questions=None, unconfirmed=None, confirm=None, not_known=None,
+            waits_for=None) -> dict:
     return {
         "skill": skill,
         "role": role,
@@ -213,6 +271,8 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "capabilities": list(capabilities or []),
         "waiting_for_answers": waiting,
         "unconfirmed": list(unconfirmed or []),
+        "not_known": list(not_known or []),
+        "waits_for": waits_for,
         "confirm": confirm,
         "stopped": stopped,
         "questions": list(questions or []),
@@ -232,7 +292,7 @@ def _allowed(prog: dict, extra: int) -> int:
     return prog["limits"]["review_rounds"] + extra
 
 
-def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unconfirmed) -> dict:
+def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unconfirmed, not_known=None) -> dict:
     written = _about_path(paper_path, about)
     used = _rounds_used(written)
     item, topic = _ids(paper_path)
@@ -243,6 +303,7 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unco
         return _answer(
             None, None, about["paper"], [],
             str(written.relative_to(root)), stopped="review_rounds", unconfirmed=unconfirmed,
+            not_known=not_known,
         )
     inputs = steps.inputs_for(about, root, None, paper_path, all_fmts)
     folder = steps.standing_folder(all_fmts)
@@ -251,15 +312,17 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unco
     return _answer(
         about["skill"], about["role"], about["paper"], inputs,
         str(written.relative_to(root)), capabilities=about.get("needs"), unconfirmed=unconfirmed,
+        not_known=not_known,
     )
 
 
-def _offer_writer(fmt, root, item, all_fmts, waiting=False, questions=None, unconfirmed=None) -> dict:
+def _offer_writer(fmt, root, item, all_fmts, waiting=False, questions=None, unconfirmed=None,
+                  not_known=None) -> dict:
     inputs = steps.inputs_for(fmt, root, item, None, all_fmts)
     return _answer(
         fmt["skill"], fmt["role"], fmt["paper"], inputs,
         steps.paper_path(fmt, item=item), capabilities=fmt.get("needs"),
-        waiting=waiting, questions=questions, unconfirmed=unconfirmed,
+        waiting=waiting, questions=questions, unconfirmed=unconfirmed, not_known=not_known,
     )
 
 
@@ -305,6 +368,7 @@ def decide(root: Path, arg: str) -> dict:
         raise Unreadable("no-file", f"{item} is not there")
     by_name = {fmt["paper"]: fmt for fmt in all_fmts}
     unconfirmed = _unconfirmed(root, item, writers)
+    not_known = _not_known(root, item, writers)
 
     def paper_of(fmt: dict) -> Path:
         return root / steps.paper_path(fmt, item=item)
@@ -319,7 +383,7 @@ def decide(root: Path, arg: str) -> dict:
         lost += record.lost_behaviour((prev or {}).get("behaviour"), paper)
         if lost:
             return _offer_writer(
-                fmt, root, item, all_fmts, unconfirmed=unconfirmed,
+                fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
             ) | {"stopped": "answer-lost", "lost": lost}
 
     for fmt in writers:
@@ -330,7 +394,7 @@ def decide(root: Path, arg: str) -> dict:
         if header.get("status") == "approved" and (_open_questions(path) or _assumed_items(path)):
             return _answer(
                 None, None, fmt["paper"], [], str(path.relative_to(root)),
-                stopped="unconfirmed", unconfirmed=unconfirmed,
+                stopped="unconfirmed", unconfirmed=unconfirmed, not_known=not_known,
             )
 
     for fmt in writers:
@@ -340,7 +404,8 @@ def decide(root: Path, arg: str) -> dict:
         questions = _open_questions(path)
         if questions:
             return _offer_writer(
-                fmt, root, item, all_fmts, waiting=True, questions=questions, unconfirmed=unconfirmed,
+                fmt, root, item, all_fmts, waiting=True, questions=questions,
+                unconfirmed=unconfirmed, not_known=not_known,
             )
 
     overturns = {fmt["paper"]: _overturn(root, item, fmt) for fmt in writers}
@@ -395,14 +460,14 @@ def decide(root: Path, arg: str) -> dict:
                     continue
             elif fmt.get("after") and not all(ready(name) for name in fmt.get("after") or []):
                 continue
-            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         status = header.get("status")
         written = _about_path(path, about) if about else None
         overturn_at = overturn_for(fmt)
         about_at = _about_at(root, item, fmt, about)
         about_ok = bool(written and _about_counts(written, overturn_at, about_at))
         if status == "draft":
-            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if status == "in-review" and about:
             used = _rounds_used(written) if written and about_ok else 0
             item_id, topic = _ids(path)
@@ -413,22 +478,36 @@ def decide(root: Path, arg: str) -> dict:
                     return _answer(
                         None, None, fmt["paper"], [],
                         str(written.relative_to(root)), stopped="review_rounds",
-                        unconfirmed=unconfirmed,
+                        unconfirmed=unconfirmed, not_known=not_known,
                     )
-                return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+                return _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
             if not written or not about_ok or not _passed(written):
                 if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
-                    return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
-                return _offer_about(root, path, about, prog, all_fmts, unconfirmed)
+                    return _offer_writer(
+                        fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                    )
+                return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
             if not _writer_after(root, item, fmt, about_at):
-                return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+                return _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
+            blocking = _blocking_not_known(path, fmt)
+            if blocking:
+                return _answer(
+                    None, blocking[0]["role"], fmt["paper"], [], str(path.relative_to(root)),
+                    unconfirmed=unconfirmed, not_known=not_known, waits_for=blocking[0]["role"],
+                )
             continue
         if status != "approved":
-            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
+            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if about and (not written or not _about_ok(written, overturn_at, about_at)):
             if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
-                return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed)
-            return _offer_about(root, path, about, prog, all_fmts, unconfirmed)
+                return _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
+            return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
 
     for fmt in writers:
         start = fmt.get("starts_from")
@@ -441,8 +520,21 @@ def decide(root: Path, arg: str) -> dict:
 
     if unconfirmed:
         confirm = _confirm_of(writers, unconfirmed)
-        return _answer(None, None, None, [], None, unconfirmed=unconfirmed, confirm=confirm)
-    return _answer(None, None, None, [], None, unconfirmed=unconfirmed)
+        return _answer(
+            None, None, None, [], None, unconfirmed=unconfirmed, confirm=confirm, not_known=not_known,
+        )
+    blocking = []
+    for fmt in writers:
+        path = paper_of(fmt)
+        header = steps.header_of(path)
+        if header and header.get("status") != "approved":
+            blocking.extend(_blocking_not_known(path, fmt))
+    if blocking:
+        return _answer(
+            None, blocking[0]["role"], blocking[0]["paper"], [], None,
+            unconfirmed=unconfirmed, not_known=not_known, waits_for=blocking[0]["role"],
+        )
+    return _answer(None, None, None, [], None, unconfirmed=unconfirmed, not_known=not_known)
 
 
 def _print_unconfirmed(rows: list[dict]) -> None:
@@ -468,6 +560,11 @@ def _print_unconfirmed(rows: list[dict]) -> None:
         title = item.get("title") or item["id"]
         answer = item.get("answer") or ""
         print(f"{item['id']} {row['paper']} owner: {row['role']}: {title}. Assumed: {answer}")
+
+
+def _print_not_known(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"{row['id']} {row['paper']} finds out: {row['role']}")
 
 
 def run(arg: str, as_json: bool) -> int:
@@ -501,6 +598,13 @@ def run(arg: str, as_json: bool) -> int:
         confirm = answer["confirm"]
         print(f"confirm: {confirm['skill']} ({confirm['paper']})")
         _print_unconfirmed(answer.get("unconfirmed") or [])
+        if answer.get("not_known"):
+            _print_not_known(answer["not_known"])
+        return 0
+    if answer.get("waits_for") and not answer["skill"]:
+        print(f"waiting for {answer['waits_for']}")
+        if answer.get("not_known"):
+            _print_not_known(answer["not_known"])
         return 0
     if answer["waiting_for_answers"]:
         print("waiting for answers")
@@ -510,9 +614,13 @@ def run(arg: str, as_json: bool) -> int:
             print(f"paper: {answer['paper']}")
         for row in answer.get("questions") or []:
             print(f"{row['id']} owner: {row['owner']}")
+        if answer.get("not_known"):
+            _print_not_known(answer["not_known"])
         return 0
     if not answer["skill"]:
         print("nothing to do")
+        if answer.get("not_known"):
+            _print_not_known(answer["not_known"])
         return 0
     print(f"{answer['skill']} ({answer['role']})")
     print("inputs: " + ", ".join(answer["inputs"]))
@@ -523,4 +631,6 @@ def run(arg: str, as_json: bool) -> int:
         print("To stop after the understanding, say so when you start this step.")
     if answer.get("unconfirmed"):
         _print_unconfirmed(answer["unconfirmed"])
+    if answer.get("not_known"):
+        _print_not_known(answer["not_known"])
     return 0

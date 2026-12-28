@@ -179,6 +179,9 @@ def _record_outside_questions(paper, fmt, a):
     return out
 
 
+_SAID_ROLE = re.compile(r"^said:\s*([^,]+),\s*\d{4}-\d{2}-\d{2}$")
+
+
 def field_pattern(paper, fmt, a):
     if a.get("outside"):
         return _record_outside_questions(paper, fmt, a)
@@ -197,8 +200,16 @@ def field_pattern(paper, fmt, a):
             continue
         if not pattern.search(value):
             out.append((it.id, f"{a['field']!r} does not have the required form"))
-        elif roles is not None and value.strip() not in roles:
+            continue
+        if roles is not None and value.strip() not in roles:
             out.append((it.id, f"{a['field']!r} is not a role of the programme"))
+            continue
+        said = _SAID_ROLE.match(value.strip())
+        if said:
+            root = programme.find_root(paper.path.parent)
+            known = programme.load(root)["roles"]
+            if said.group(1).strip() not in known:
+                out.append((it.id, f"{a['field']!r} is not a role of the programme"))
     return out
 
 

@@ -8,5 +8,5 @@ old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''### BHV-01 Staff release a room nobody came to'''
-new = '''### BHV-1 Staff release a room nobody came to'''
+old = '''### BHV-01 The member is told when staff move a booking'''
+new = '''### BHV-1 The member is told when staff move a booking'''

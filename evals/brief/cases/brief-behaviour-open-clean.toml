@@ -1,9 +1,31 @@
 id = "brief-behaviour-open-clean"
 attribute = "none"
 target = "brief.md"
-fault = "Nothing is wrong. A behaviour item leaves a case open for the PRD."
+fault = "Nothing is wrong. Two behaviour items leave clear cases open, one with a loose word."
 expected = "The review passes the brief. A case the behaviour leaves open is a note for the PRD's writer."
 
 [[edit]]
 old = '''status = "approved"'''
 new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### BHV-01 The member is told when staff move a booking
+- **Says:** When staff move a booking, the member is told.
+- **Source:** intake
+- **About:** EXP-03
+'''
+new = '''### BHV-01 The member is told when staff move a booking
+- **Says:** When staff move a booking, the member is told.
+- **Source:** intake
+- **About:** EXP-03
+
+### BHV-02 A member hears when a room is released
+- **Says:** A member is told at once when their room is released.
+- **Source:** intake
+- **About:** EXP-02
+
+### BHV-03 Staff find a booking in one place
+- **Says:** Staff find a booking in one place.
+- **Source:** intake
+- **About:** EXP-03
+'''

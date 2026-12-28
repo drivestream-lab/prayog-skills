@@ -62,15 +62,19 @@ nobody turned up (desk log, November 2026). The desk takes about 240 study room 
 
 ## Behaviour for the PRD
 
-### BHV-01 Staff release a room nobody came to
-- **Says:** Staff release a room by hand when a member does not turn up.
+### BHV-01 The member is told when staff move a booking
+- **Says:** When staff move a booking, the member is told.
 - **Source:** intake
-- **About:** EXP-02
+- **About:** EXP-03
 '''
 
 [[edit]]
-old = '''- **Can:** Confirm arrival from the start and before 15 minutes have passed. A booking still unconfirmed when 15 minutes have passed is released. After staff move a booking, RUL-10 says from when the 15 minutes run. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
+old = '''### REQ-04 Staff cancel or move a booking
+- **Who:** A staff member at the Central desk.
+- **Can:** Cancel any booking, or move it to another free room or time. RUL-04 holds.
 '''
-new = '''- **Can:** Confirm arrival from the start and before 15 minutes have passed. A booking still unconfirmed when 15 minutes have passed is released. Staff release a room by hand when a member does not turn up. After staff move a booking, RUL-10 says from when the 15 minutes run. After a release, another member may book only a whole hour of that slot that has not started. Bookings start on the hour.
+new = '''### REQ-04 Staff cancel or move a booking
+- **Who:** A staff member at the Central desk.
+- **Can:** Cancel any booking, or move it to another free room or time. When staff move a booking, the member is told. RUL-04 holds.
 - **Carries:** BHV-01
 '''

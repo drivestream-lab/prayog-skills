@@ -17,6 +17,6 @@ old = '''### EXP-01 Members book a study room themselves
 new = ''''''
 
 [[edit]]
-old = '''- **Says:** Staff release a room by hand when a member does not turn up.'''
+old = '''- **Says:** When staff move a booking, the member is told.'''
 new = '''- **Says:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.'''
 

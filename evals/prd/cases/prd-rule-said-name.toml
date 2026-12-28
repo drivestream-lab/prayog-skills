@@ -1,0 +1,12 @@
+id = "prd-rule-said-name"
+attribute = "PRD-M24"
+target = "prd.md"
+fault = "A rule Source holds a person's name, not a role of the programme."
+
+[[edit]]
+old = '''### RUL-05 A moved booking keeps its length and still meets every rule for a booking.
+- **Source:** proposed
+'''
+new = '''### RUL-05 A moved booking keeps its length and still meets every rule for a booking.
+- **Source:** said: Priya Nair, 2026-12-28
+'''
