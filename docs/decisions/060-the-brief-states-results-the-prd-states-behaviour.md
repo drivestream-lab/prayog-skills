@@ -35,3 +35,9 @@ One more id prefix and one more section in the brief, one field in the PRD, and 
 ## Not known
 
 Whether the brief now passes, and whether the PRD skill holds, which no walk has yet reached. Whether a stronger model would have passed the old brief.
+
+## Added the same day, from writing the builder's instruction
+
+- A person may change a behaviour they gave. It is a confirmed answer to a question, the item's `Source` becomes that question's id, and `answer-lost` does not report it. Without this, a person who corrects their own words stops the item for good.
+- A cost the sponsor did not give is written as not given in the appetite, where cost is optional, and is not a question. Otherwise a `money` question with the status `not-known` would hold back approval over an optional field.
+- A sponsor's target that stands only as a behaviour item is must fix, with a planted case.

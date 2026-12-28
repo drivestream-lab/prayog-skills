@@ -20,3 +20,7 @@ The names in decision 059's form of a passed-on decision and in PRD 6.1. The tes
 ## What it costs
 
 When two people may hold one role, the paper alone does not say which of them answered. The run record of that session does.
+
+## Added the same day
+
+The brief's header loses its required key `sponsor`, which held a name. The programme's settings say who holds the role.
