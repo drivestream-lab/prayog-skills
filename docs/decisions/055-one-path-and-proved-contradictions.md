@@ -21,3 +21,7 @@ Agreed: 27 December 2026, by the person, on a decision card: "Fix faults, walk p
 ## What it costs
 
 The walk may stop before a reviewed PRD, as the card said. If a real fault is found only in the second review, the lane still stops for a person. Nothing is built for that until the four runs give evidence.
+
+## Changed 28 December 2026
+
+Before it writes, the skill now states what it understood, and stops there only when whoever started it asked. The single path after that is unchanged. See decision 057.
