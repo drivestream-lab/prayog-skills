@@ -24,3 +24,8 @@ Each fault was a rule already written that lost against another or was known to 
 ## Not part of this
 
 That the review missed a target which can be met while the goal fails. That is professional judgement, and by the person's choice the persona lives outside this repo. It is the first test of whether a persona adds anything.
+
+## Added the same day, from the writer's own log
+
+- Splitting a confirmed answer into two questions, each with its words and its own decider, is allowed. The writer saw that one answer had two deciders, thought of splitting it, read that it may not change a confirmed answer, and recorded the wrong decider.
+- A clash between confirmed answers is said first in what the writer hands back. The writer saw that its new count contradicted a confirmed answer and did not say so.
