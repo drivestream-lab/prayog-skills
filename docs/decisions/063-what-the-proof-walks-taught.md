@@ -23,7 +23,7 @@ Settled 28 December 2026. Four walks of INIT-PEL-004 at 80cbfdeb, with and witho
 
 ## What the command cannot do
 
-It cannot prove who started a session. `started_by` is what the caller says. The guards that hold are the orchestrator and the approval of the PR by someone who did not write the paper.
+It cannot prove who started a session, and it holds no field that pretends to. The guards that hold are the orchestrator and the approval of the PR by someone who did not write the paper.
 
 ## Options not taken
 
@@ -36,3 +36,7 @@ It cannot prove who started a session. `started_by` is what the caller says. The
 ## Not known
 
 Whether the persona or the knowledge agent helps: one run per set-up, on an item walked before, and nobody reached an approved PRD. Whether the company graph in use gives a stable id to cite: the page read names none, and this must be checked before peela relies on it.
+
+## Changed by decision 064
+
+Points 4 and 5 are withdrawn. The person wanted to answer them in person and chose a senior role that settles a stopped paper. EX-03 has its old wording again. The line that `next` lists a replaced answer is dropped: the field stands in the paper.
