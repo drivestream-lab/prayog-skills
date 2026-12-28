@@ -139,11 +139,11 @@ def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
         except (OSError, json.JSONDecodeError):
             continue
         if data.get("item") == item and data.get("paper") == paper and "confirmed" in data:
-            found.append((str(data.get("at") or ""), data))
+            found.append((str(data.get("at") or ""), path.name, data))
     if not found:
         return None
-    found.sort(key=lambda row: row[0])
-    return found[-1][1]
+    found.sort(key=lambda row: (row[0], row[1]))
+    return found[-1][2]
 
 
 def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
@@ -161,6 +161,30 @@ def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
             continue
         lost.append(row)
     return lost
+
+
+def watched_answers(prev: list[dict] | None, paper) -> list[dict]:
+    """Keep a person's confirmed words until another confirmed answer replaces them."""
+    current = {item.id: item for item in _question_items(paper)}
+    now = {row["question"]: row for row in _confirmed_answers(paper)}
+    watched = []
+    seen = set()
+    for row in prev or []:
+        question = row.get("question")
+        seen.add(question)
+        if question in now:
+            watched.append(now[question])
+            continue
+        item = current.get(question)
+        words = (item.fields.get("Answer") if item else "") or ""
+        if words == (row.get("words") or ""):
+            watched.append(row)
+            continue
+        watched.append(row)
+    for question, row in now.items():
+        if question not in seen:
+            watched.append(row)
+    return watched
 
 
 def _answer_totals(paper) -> tuple[int, int]:
@@ -279,7 +303,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "answered_from_context": _answered_from_context(read(about) if paper.header.get("of") else paper),
         "answers_assumed": _answer_totals(about_paper)[0],
         "answers_confirmed": _answer_totals(about_paper)[1],
-        "confirmed": kept if lost else _confirmed_answers(about_paper),
+        "confirmed": watched_answers(kept, about_paper),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),

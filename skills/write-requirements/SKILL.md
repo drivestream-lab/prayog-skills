@@ -11,7 +11,7 @@ When next offers no step and its confirm names this skill, show the assumed answ
 
 If a review of this paper has an open must-fix finding, fix those findings, set Status to fixed, and change nothing else in the review. A fix may correct who decided, never the words of a confirmed answer.
 
-If a review has verdict pass, judge each suggested rule against the expectations. Add one that serves them to Rules, word for word or shorter, with Source proposed, and mark that note accepted. Leave a note you disagree with open for the approver, and say why in this run's output. Delete none. Add no rule of its own. Change nothing else, run `.prayog/bin/prayog check`, set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed, and call `.prayog/bin/prayog record`.
+If a review has verdict pass, judge each suggested rule against the expectations. Add one that serves them to Rules, word for word or shorter, with Source proposed, and mark that note accepted. When a note's Rule holds the exact words for a measure, those words replace the wording of the measure they are about, exactly as given, and the note is then marked accepted. Change no number that the owner did not give. Leave a note you disagree with open for the approver, and say why in this run's output. Delete none. Add no rule of its own. Change nothing else, run `.prayog/bin/prayog check`, set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed, and call `.prayog/bin/prayog record`.
 
 Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named.
 

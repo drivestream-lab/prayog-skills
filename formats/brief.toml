@@ -432,7 +432,7 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Decided by"
-pattern = "^(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}(, passed on by (sponsor|product|reviewer|approver), (?!by an agent$)(?!agent,)[^,]+)?$"
+pattern = "^(?:(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}|(sponsor|product|reviewer|approver), (?!by an agent,)(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+, \\d{4}-\\d{2}-\\d{2}, passed on by (sponsor|product|reviewer|approver), (?!by an agent$)(?!agent$)(?!agent,)(?!an agent$)(?!an agent,)(?!shape-item$)(?!shape-item,)(?!write-requirements$)(?!write-requirements,)(?!review-paper$)(?!review-paper,)[^,]+)$"
 statement = "Decided by is the role, who held it, and the date. It may end with passed on by a role and a name."
 
 [[attribute]]

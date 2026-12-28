@@ -1566,3 +1566,44 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. The visit cases were written and not run by an agent. `evals/person_reply.py` was not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push.
+
+## Step 1.17 correction: VV-01 to VV-05
+
+This is the one correction push of step 1.17. `origin/feature/v4-scratch` still held `39ca1cdc`, already an ancestor of this branch, so no merge was needed.
+
+Planted cases and tests were written first. `python3 -m unittest tests.test_vv -v` then printed `Ran 17 tests in 0.283s` and `FAILED (failures=32, errors=1)`. After the command, the formats, the three skills, the scorers and the planted cases, the same module printed `Ran 17 tests in 0.333s` and `OK`.
+
+### What changed
+
+VV-01. Once a person has confirmed words for a question, every later run record carries them until another confirmed answer to that question takes their place. Assumed with the same words stays allowed, and the record still watches those words. A later run that then changes the words reports `answer-lost`. When one answer is lost, the answers newly confirmed in the same run are kept too, so a later run still watches both.
+
+VV-02. When `next` stops on `answer-lost`, the text and the JSON both name the question and the lost words. The text also says to put the lost words back, or to get another confirmed answer.
+
+VV-03. The name after `passed on by` obeys the same bans as the decider's name. A passed-on answer has a person as its decider. `check` refuses `passed on by product, agent`, `passed on by product, an agent`, `passed on by product, shape-item`, and `sponsor, by an agent, 2026-12-28, passed on by product, ravi`. `passed on by product, ravi` still passes. Both formats.
+
+VV-04. review-paper puts the exact words of a settled measure in the note's `Rule`. After a pass, both writers replace the wording of that measure with those words, exactly as given, and mark the note accepted. They change no number that the owner did not give. The planted writer case is `brief-measure-note-applied`.
+
+VV-05. The scripted-person runner can send a case's `reply`. `shape-loose-reply` is caught when the brief holds a clock, or a question that asks for one. `shape-i-dont-know` is caught when the point is still in the brief and is not a confirmed answer. `shape-work-not-known` is scored on a risk or a question about how booking works today; when the script cannot tell, it prints `not-judged`. `brief-measure-at-once` is planted on a measure whose clock the intake does not give. `brief-measure-settled` asks for a note whose `Rule` holds `under 1 minute`. `evals/run_set.py` includes the visit cases in the shape set.
+
+### New cases
+
+`brief-passed-on-name-agent`, `brief-passed-on-an-agent`, `brief-passed-on-skill`, `brief-passed-on-agent-decider`, `prd-passed-on-name-agent`, `prd-passed-on-an-agent`, `prd-passed-on-skill`, `prd-passed-on-agent-decider`, `brief-measure-note-applied`.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 436 tests in 186.293s` and `FAILED (failures=6)`. The six failures are the same held cases as before, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`. The same check with `--json` printed `{"findings": [], "words": 1357}`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The visit cases were written and not run by an agent. `evals/person_reply.py` was not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is no third push of this step.

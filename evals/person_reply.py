@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +25,11 @@ USAGE = (
     "read that question. Send the reply into the same session with the tool's resume option. "
     "Do not start a second session. Do not script the reply before the question is shown."
 )
+
+
+def reply_for(case_path: Path) -> str:
+    case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
+    return str(case.get("reply") or "")
 
 
 def prompt_for(understanding: bool) -> str:

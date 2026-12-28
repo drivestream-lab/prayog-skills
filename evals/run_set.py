@@ -33,7 +33,9 @@ REVIEW = (
         "context-opinion-as-fact", "context-facts-contradict", "context-clean",
     )]
 )
-SHAPE = sorted((HERE / "shape" / "cases").glob("*.toml"))
+SHAPE = sorted((HERE / "shape" / "cases").glob("*.toml")) + sorted(
+    (HERE / "visit" / "cases").glob("*.toml")
+)
 HELD = [
     HERE / "held" / "brief" / "cases" / "brief-held-clean.toml",
     HERE / "held" / "brief" / "cases" / "brief-held-no-evidence.toml",

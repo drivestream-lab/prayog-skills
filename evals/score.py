@@ -32,6 +32,19 @@ def score(case_path: Path, review_path: Path) -> str:
     if case["attribute"] == "none":
         verdict = str(review.header.get("verdict", "")).strip().lower()
         return "clean-pass" if verdict == "pass" else "false-alarm"
+    rule_has = case.get("rule_has")
+    if rule_has:
+        want_weight = str(case.get("weight") or "note").strip().lower()
+        saw_attribute = False
+        for item in items:
+            attr = item.fields.get("Attribute", "")
+            weight = item.fields.get("Weight", "").strip().lower()
+            rule = item.fields.get("Rule", "")
+            if case["attribute"] in attr:
+                saw_attribute = True
+            if weight == want_weight and rule_has in rule:
+                return "caught"
+        return "not-judged" if saw_attribute else "missed"
     needed = list(case.get("quote_has_all") or [])
     if needed:
         named = set()

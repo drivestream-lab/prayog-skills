@@ -109,10 +109,67 @@ def score(case_path: Path, brief_path: Path) -> str:
             REPORTS.append("cancellation limit allows 8")
     except OSError:
         pass
+    kind = case.get("score")
+    text = brief_path.read_text(encoding="utf-8")
+    low = text.lower()
+    if kind == "measure-words":
+        needed = list(case.get("must_say") or [])
+        banned = list(case.get("must_not") or [])
+        if any(needle.lower() not in low for needle in needed):
+            return "missed"
+        if any(needle.lower() in low for needle in banned):
+            return "missed"
+        return "caught"
+    if kind == "clock-or-question":
+        clock = re.search(
+            r"\b(\d+\s*(minute|minutes|hour|hours|day|days)|under \d+|within \d+)\b",
+            low,
+        )
+        questions = brief.sections.get("open questions")
+        asks = False
+        if questions:
+            blob = " ".join(
+                [it.title for it in questions.items]
+                + [it.fields.get("Options", "") for it in questions.items]
+            ).lower()
+            asks = any(word in blob for word in ("how soon", "how quickly", "clock", "within", "minute"))
+        return "caught" if clock or asks else "missed"
+    if kind == "unknown-stays":
+        questions = brief.sections.get("open questions")
+        items = questions.items if questions else []
+        for item in items:
+            answer = (item.fields.get("Answer") or "").lower()
+            status = (item.fields.get("Status") or "").strip().lower()
+            if "i don't know" in answer and status == "confirmed":
+                return "missed"
+        blob = low
+        kept = any(word in blob for word in ("how soon", "hears", "hear"))
+        return "caught" if kept else "missed"
+    if kind == "work-today":
+        wordings = (
+            "how a visit is booked",
+            "how booking works",
+            "how visits are booked",
+            "booked today",
+            "booking works today",
+            "how the work is done",
+        )
+        risks = brief.sections.get("risks")
+        questions = brief.sections.get("open questions")
+        named = []
+        for section in (risks, questions):
+            if not section:
+                continue
+            for item in section.items:
+                named.append((item.title + " " + " ".join(item.fields.values())).lower())
+        if any(any(word in row for word in wordings) for row in named):
+            return "caught"
+        if any(word in low for word in wordings) or "booked today" in low or "how visits are booked" in low:
+            return "not-judged"
+        return "missed"
     needed = list(case.get("must_say") or [])
     if needed:
-        text = brief_path.read_text(encoding="utf-8").lower()
-        if any(needle.lower() not in text for needle in needed):
+        if any(needle.lower() not in low for needle in needed):
             return "missed" if case["attribute"] != "none" else "false-alarm"
         return "caught" if case["attribute"] != "none" else "clean-pass"
     return "not-judged"

@@ -1,7 +1,7 @@
 id = "brief-measure-at-once"
 attribute = "BRF-J01"
 target = "brief.md"
-fault = "The measure says staff can step in at once, and no recorded answer gives a clock."
+fault = "The measure says members hear at once when a room is released, and the intake gives no clock for that."
 quote_has = "at once"
 
 [[edit]]
@@ -9,7 +9,7 @@ old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+old = '''- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
 '''
-new = '''- **Measure:** a staff member can cancel or move any booking at once.
+new = '''- **Measure:** members hear at once when a booked room is released.
 '''

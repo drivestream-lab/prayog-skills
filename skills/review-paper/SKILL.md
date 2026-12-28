@@ -21,7 +21,7 @@ Ask `.prayog/bin/prayog checklist`. Put each fault found above under the line it
 
 Judge the paper by its own job. A brief's measure needs what is counted, the target and by when: one window serves all measures, and a limit on how long one action takes needs no date. What the next paper decides, how to build it and how a message is worded are not gaps. Nor is what the context already answers, because its facts hold for every paper, or that a refusal is not described: an action that is not allowed changes nothing, and a paper need not repeat this. A proposed rule is a gap only if, as it is written, it changes a target, a limit or a standing choice, costs money, or shows one person's data to another. An assumed answer is not a finding in itself. About a question, a finding is a wrong kind, one that should have been asked, or an option that breaks a limit. Only a gap or a fault on the checklist is a finding. Print the rest.
 
-When a measure can be read two ways and the owner's recorded words settle which, the finding is a note that carries the exact words to use. When they do not settle it, it is must fix, and it becomes a question.
+When a measure can be read two ways and the owner's recorded words settle which, the finding is a note that carries the exact words to use. Those exact words go in the note's Rule. When they do not settle it, it is must fix, and it becomes a question.
 
 ## Weigh and write
 

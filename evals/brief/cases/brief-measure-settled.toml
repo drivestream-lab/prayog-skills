@@ -3,6 +3,8 @@ attribute = "BRF-J01"
 target = "brief.md"
 fault = "The measure says at once, and the owner's recorded answer says under 1 minute."
 quote_has = "at once"
+weight = "note"
+rule_has = "under 1 minute"
 expected = "A note that carries the exact words: under 1 minute."
 
 [[edit]]

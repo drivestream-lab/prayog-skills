@@ -318,7 +318,7 @@ def decide(root: Path, arg: str) -> dict:
         if lost:
             return _offer_writer(
                 fmt, root, item, all_fmts, unconfirmed=unconfirmed,
-            ) | {"stopped": "answer-lost"}
+            ) | {"stopped": "answer-lost", "lost": lost}
 
     for fmt in writers:
         path = paper_of(fmt)
@@ -489,6 +489,10 @@ def run(arg: str, as_json: bool) -> int:
             print(f"paper: {answer['paper']}")
         if answer.get("override"):
             print(f"override: {answer['override']}")
+        for row in answer.get("lost") or []:
+            print(f"{row.get('question')}: {row.get('words')}")
+        if answer.get("stopped") == "answer-lost":
+            print("Put the lost words back, or get another confirmed answer.")
         return 0
     if answer.get("confirm") and not answer["skill"]:
         print("waiting for the person")
