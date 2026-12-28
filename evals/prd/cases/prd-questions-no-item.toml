@@ -13,6 +13,7 @@ old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
   (b) Gives: fewer unused rooms. Costs: a member loses self-booking for 2 weeks. Example: after 3 misses, booking is paused.
 - **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
+- **Reason:** no basis found
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27
@@ -26,6 +27,7 @@ old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
   (a) Gives: a member's booking stays private. Costs: staff look up the holder. Example: the free-room list names no member.
   (b) Gives: every member sees who holds a room. Costs: one person's booking is shown to another. Example: a member sees who booked Room 3.
 - **Recommendation:** (a). A member does not need to know who holds a taken room in order to book a free one.
+- **Reason:** no basis found
 - **Answer:** (a).
 - **Source:** owner
 - **Decided by:** sponsor, asha, 2026-12-25

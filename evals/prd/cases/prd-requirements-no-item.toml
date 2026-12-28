@@ -40,10 +40,10 @@ old = '''### REQ-01 Book a room
 - **Expectation:** EXP-03
 - **Affects:** Staff; the member whose booking changes, who is told by email; other members, who lose that room.
 
-### REQ-05 Booking limit
+### REQ-05 See the booking count and be refused a third
 - **Who:** A member.
-- **Can:** Hold upcoming bookings only up to the limit in RUL-03.
-- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.
+- **Can:** See how many upcoming bookings they hold, and be refused a further booking while that count is at the limit in RUL-03.
+- **Example:** A member with 2 upcoming bookings tries to book a third, sees that they already hold 2, and is told the limit is 2.
 - **Otherwise:** When the member already holds 2 upcoming bookings, they are told the limit is 2. A third booking is not held. Asking twice does not create a third booking.
 - **Expectation:** EXP-01
 - **Affects:** The member; other members, who get a fairer share of rooms.

@@ -23,14 +23,17 @@ Members need a study room for quiet work. Today they can get one only by asking 
 ### EXP-01 Members get a study room without asking staff
 - **Measure:** Within 8 weeks of the first release, the share of study room bookings made without staff is 70%. Count bookings made without staff and all study room bookings in that period.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-02 Booked study rooms are used
 - **Measure:** Within 8 weeks of the first release, the share of booked study rooms where nobody turned up falls from 22% to under 10%. Count no-shows and booked study rooms in that period, as the desk log of November 2026 did.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-03 Staff can still change a booking
 - **Measure:** Staff cancel or move a study room booking in under a minute. Time the change from start to finish at the desk.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ## Appetite
 

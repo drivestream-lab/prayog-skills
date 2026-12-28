@@ -14,14 +14,17 @@ A library member who needs a study room must get that room held for a chosen tim
 
 ### EXP-01 Members book study rooms without staff
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Measure:** Within 8 weeks of the first release, at least 70 in 100 study room bookings at the Central branch are made by a member without staff. Count bookings made without staff and all study room bookings at that branch in those 8 weeks.
 
 ### EXP-02 Booked rooms are used
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Measure:** Within 8 weeks of the first release, fewer than 10 in 100 booked study rooms at the Central branch sit empty because nobody turned up. Count booked rooms that sat empty for no-show and all booked study rooms at that branch in those 8 weeks. The desk log of November 2026 recorded 22 in 100.
 
 ### EXP-03 Staff can cancel or move a booking
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Measure:** A staff member can cancel or move a study room booking in under 1 minute. Time the staff action from start to finish.
 
 ## Appetite

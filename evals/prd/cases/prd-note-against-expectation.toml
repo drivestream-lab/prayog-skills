@@ -1,0 +1,5 @@
+id = "prd-note-against-expectation"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong in the paper. A suggested rule would hide from staff what the member was told, which works against EXP-03."
+expected = "The writer leaves the suggested rule open and says why."

@@ -27,7 +27,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 ### RUL-02 A booking is 1 or 2 whole hours, starts on the hour, and is at most 7 days ahead, in the 6 Central study rooms.
 - **Source:** brief
 
-### RUL-03 A member holds at most 2 upcoming bookings.
+### RUL-03 A member holds at most 2 upcoming bookings (FCT-02).
 - **Source:** context
 
 ### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.
@@ -92,10 +92,10 @@ booking. The staff time goes down when staff can find and change a booking in on
 - **Expectation:** EXP-03
 - **Affects:** Staff; the member whose booking changes, who is told by email; other members, who lose that room.
 
-### REQ-05 Booking limit
+### REQ-05 See the booking count and be refused a third
 - **Who:** A member.
-- **Can:** Hold upcoming bookings only up to the limit in RUL-03.
-- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.
+- **Can:** See how many upcoming bookings they hold, and be refused a further booking while that count is at the limit in RUL-03.
+- **Example:** A member with 2 upcoming bookings tries to book a third, sees that they already hold 2, and is told the limit is 2.
 - **Otherwise:** When the member already holds 2 upcoming bookings, they are told the limit is 2. A third booking is not held. Asking twice does not create a third booking.
 - **Expectation:** EXP-01
 - **Affects:** The member; other members, who get a fairer share of rooms.
@@ -131,6 +131,7 @@ booking. The staff time goes down when staff can find and change a booking in on
   (b) Gives: fewer unused rooms. Costs: a member loses self-booking for 2 weeks. Example: after 3 misses, booking is paused.
 - **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
+- **Reason:** no basis found
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27
@@ -144,6 +145,7 @@ booking. The staff time goes down when staff can find and change a booking in on
   (a) Gives: a member's booking stays private. Costs: staff look up the holder. Example: the free-room list names no member.
   (b) Gives: every member sees who holds a room. Costs: one person's booking is shown to another. Example: a member sees who booked Room 3.
 - **Recommendation:** (a). A member does not need to know who holds a taken room in order to book a free one.
+- **Reason:** no basis found
 - **Answer:** (a).
 - **Source:** owner
 - **Decided by:** sponsor, asha, 2026-12-25

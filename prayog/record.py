@@ -17,7 +17,7 @@ WRITES = "One run file, and the item-record file when the paper's format defines
 
 NEEDED = (
     "skill", "model", "outcome", "must_fix", "notes", "questions",
-    "answered_from_context", "seconds", "cost", "caused_by",
+    "seconds", "cost", "caused_by",
 )
 OUTCOMES = ("pass", "findings", "needs-input", "failed")
 BRACKET = re.compile(r"\(([a-z])\)", re.I)
@@ -96,6 +96,24 @@ def _finding_counts(paper) -> tuple[int, int]:
     return must_fix, notes
 
 
+def _answered_from_context(paper) -> int:
+    text = paper.path.read_text(encoding="utf-8")
+    return len(set(CITE.findall(text)))
+
+
+def _answer_totals(paper) -> tuple[int, int]:
+    assumed = 0
+    confirmed = 0
+    for section in paper.sections.values():
+        for item in section.items:
+            status = (item.fields.get("Status") or "").strip().lower()
+            if status == "assumed":
+                assumed += 1
+            elif status == "confirmed":
+                confirmed += 1
+    return assumed, confirmed
+
+
 def _recommendations_rejected(paper) -> int:
     count = 0
     for section in paper.sections.values():
@@ -113,7 +131,8 @@ def _recommendations_rejected(paper) -> int:
     return count
 
 
-INT_FIELDS = ("must_fix", "notes", "questions", "answered_from_context")
+INT_FIELDS = ("must_fix", "notes", "questions")
+CITE = re.compile(r"\b(?:FCT|CHC)-\d{2,}\b")
 NULLABLE_NUMBERS = ("seconds", "cost")
 
 
@@ -139,6 +158,10 @@ def _check_types(given: dict) -> None:
     for key in INT_FIELDS:
         if not isinstance(given.get(key), int) or isinstance(given.get(key), bool):
             raise Unreadable("bad-header", f"{key} must be a whole number")
+    if "answered_from_context" in given:
+        value = given.get("answered_from_context")
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise Unreadable("bad-header", "answered_from_context must be a whole number")
     for key in NULLABLE_NUMBERS:
         value = given.get(key)
         if value is None:
@@ -175,7 +198,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "release": _release(root),
         "model": (given or {}).get("model"),
         "actor": _actor(root),
-        "environment": 1,
+        "environment": None,
         "item": item,
         "topic": topic,
         "repo": root.name,
@@ -187,7 +210,9 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "notes": None,
         "questions": None,
 
-        "answered_from_context": (given or {}).get("answered_from_context"),
+        "answered_from_context": _answered_from_context(read(about) if paper.header.get("of") else paper),
+        "answers_assumed": _answer_totals(read(about) if paper.header.get("of") else paper)[0],
+        "answers_confirmed": _answer_totals(read(about) if paper.header.get("of") else paper)[1],
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),

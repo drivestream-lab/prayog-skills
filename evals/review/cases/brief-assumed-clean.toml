@@ -22,6 +22,7 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
   (a) Gives: a late member can still confirm. Costs: a room stays held a little longer. Example: a member confirms 10 minutes after the start.
   (b) Gives: more time to arrive. Costs: empty rooms stay held longer. Example: a member confirms 25 minutes after the start.
 - **Recommendation:** (a) 15 minutes is enough for a member who is a little late.
+- **Reason:** no basis found
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27

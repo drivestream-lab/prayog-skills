@@ -86,8 +86,12 @@ def _open_named(paper: Paper, rel: str) -> tuple[Paper, dict]:
     return open_paper(other)
 
 
-def _other(paper: Paper, target: str) -> tuple[dict, Section | None]:
-    """target is '<header field>:<section key>': the paper the header field points at."""
+def _other(paper: Paper, target: str, fmt: dict | None = None) -> tuple[dict, Section | None]:
+    """target is '<header field>:<section key>', or a section key of this paper."""
+    if ":" not in target:
+        if fmt is None:
+            _, fmt = open_paper(paper.path)
+        return fmt, _section(paper, fmt, target)
     link, _, key = target.partition(":")
     rel = paper.header.get(link)
     if not rel or not isinstance(rel, str):
@@ -202,14 +206,18 @@ def ref_resolves(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
         return []
-    _, target = _other(paper, a["target"])
+    _, target = _other(paper, a["target"], fmt)
     known = {it.id for it in target.items} if target else set()
     out = []
+    where = a["target"].partition(":")[0] or a["target"]
     for it in sec.items:
-        refs = _ids(it.fields.get(a["field"], ""))
+        raw = it.fields.get(a["field"], "")
+        if a.get("optional") and not raw:
+            continue
+        refs = _ids(raw)
         if not refs:
             out.append((it.id, f"{a['field']!r} names nothing"))
-        out += [(it.id, f"{r} is not in the {a['target'].partition(':')[0]}") for r in refs if r not in known]
+        out += [(it.id, f"{r} is not in the {where}") for r in refs if r not in known]
     return out
 
 
@@ -358,7 +366,7 @@ def _follow_header_links(paper: Paper, fmt: dict) -> None:
         links.add(f"{paper.header['of']}.md")
     for attr in fmt["attribute"]:
         target = attr.get("target")
-        if not target:
+        if not target or ":" not in target:
             continue
         field = target.partition(":")[0]
         rel = paper.header.get(field)

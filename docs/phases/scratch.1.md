@@ -1258,3 +1258,201 @@ The three questions of the first build were answered in the review of PR 261 and
 - Record: `round` counts reviews of one paper, not runs. `seconds` and `cost` stay null unless the coding tool reports them.
 - Skill: a proposed rule that should have been a question is still a review finding. The chain writers marked many such rules proposed, and the reviewers sent the PRDs back on PRD-J13.
 - Runner: a scripted Answer that names no hours leaves the writer asking the same fact again, and the 20-step limit can stop the run before a PRD is written.
+
+## Step 1.16: make the skills think
+
+`feature/v4-scratch` was merged into `scratch.1/product-lane` with no rebase. After the merge, `origin/feature/v4-scratch` was `fe14eff3`. The merge commit is `a19d6647`.
+
+Where the instruction and `docs/` differed, `docs/` was followed:
+- The instruction asked to bring `review-paper` to about 500 words. `tests/test_116.py` allows 550. The skill is 550 words.
+- The instruction said `record` no longer needs `answered_from_context` on standard input. `tests/test_record.py` still refuses a list. A missing value is now accepted; a list is still refused.
+
+### Word counts
+
+| Skill | Before | After |
+| --- | --- | --- |
+| shape-item | 858 words, 41 lines | 859 words, 36 lines |
+| write-requirements | 1210 words, 49 lines | 1171 words, 38 lines |
+| review-paper | 925 words, 38 lines | 550 words, 34 lines |
+| the three together | 2993 | 2580 |
+
+### New attribute ids
+
+BRF-M39, BRF-M40, BRF-M41, BRF-M42, BRF-J09, BRF-J10, BRF-J11, BRF-J12, BRF-J13, BRF-J14, BRF-J15, PRD-M41, PRD-J18, PRD-J19.
+
+BRF-M05 and `evals/brief/cases/brief-too-long.toml` were removed. The brief size is a signal.
+
+### Sentences cut from review-paper, and why each cut is safe
+
+- "Read only the inputs it lists." Cut because T1 says the skill uses what it is given beside those inputs. The skill still reads the inputs `next` lists.
+- "Never open a case file or a fault description." Cut as repetition of "Read nothing else."
+- "The step that produces a number, and where it is recorded, belong to the next paper." Cut because "what the next paper decides is not a gap" already covers it.
+- "A paper that contradicts one is." Cut because a contradiction is still a must-fix finding under Weigh.
+- "How to build it, the exact wording of a message, and a number only the code can give are left to later lanes." Cut because those are not gaps in this paper's job, which the skill still states.
+- "Go through every item of the paper against every line of that list." Cut because Find still tests every other item on the same line, in every round.
+- "Leaving it out is no finding." Cut because Drop already says to leave those points out.
+- "and the person is told why." Cut from the refusal sentence. The remaining sentence still says an action that is not allowed changes nothing, and a paper need not repeat this.
+- "still written down" after a round-2 note. Cut because every other undecided point is already a note.
+- "under the line that fits best", "exactly as the checklist printed it", "The Quote field holds the words that show the fault." Cut as filing detail. Write still says code, quote, why.
+- "When a risk of an earlier paper is missing from the paper under review, quote that earlier paper's words for the risk." Cut because a missing risk is still a finding that quotes the paper.
+- "Mark every finding open. Confirm a finding the writer marked fixed, or set it back to open." Cut as filing. The format still requires Status.
+- "If any must-fix finding is open, the verdict is send-back. If none is, the verdict is pass. Write one review for the paper next named, and overwrite the review of the last round." Cut as filing. Raise the round by one remains.
+- "The header field that names the paper under review holds the stem of that paper, not a file name." Cut because the format and `check` already refuse a wrong header.
+- "A way a person is told, such as a message, is not a technology of the build. Do not raise a finding for that." Cut because a message is not a technology of the build, and the skill still judges the paper by its own job.
+- "A clean paper gets a pass. Notes may stay. Do not invent a finding to look thorough." Cut because a pass is the absence of a must-fix finding, which Write still implies by raising the round after the review.
+- "`must_fix`, `notes`, `questions` and `answered_from_context` are whole numbers." Cut because the command counts those fields, and the skill no longer sends `answered_from_context`.
+
+Kept: a contradiction proved with both quotes and one Situation; the must-fix test; how a round ends; a small undecided point as a note with a suggested rule.
+
+### Old cases updated, and why
+
+Cases that add a question now carry `Reason`, because BRF-M40 and PRD-M41 require it. Cases whose planted text copied an expectation now carry `Sum`, because BRF-M39 requires it. The sample PRD now cites FCT-02, so `record` can count a context id. REQ-05 of the sample PRD now lets a member see the booking count, so the clean paper does not only restate RUL-03. The shape score fixtures gained `Sum` so a kept brief that used to pass `check` still does. `tests/test_record.py` now expects `environment` null, and accepts a missing `answered_from_context`.
+
+Held cases were not opened. `tests/test_held.py` failed on these cases, named from the test output:
+- brief-held-clean.toml: BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed:
+
+```
+.......................................................................................................................................................................................................................FFFFFF..............................................................382 words
+pass: no findings from the command's checks
+.fatal: ambiguous argument 'origin/does-not-exist...HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+.382 words
+pass: no findings from the command's checks
+1357 words
+pass: no findings from the command's checks
+..................................................................................................................
+======================================================================
+FAIL: test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) (case='brief-held-clean.toml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/tests/test_held.py", line 25, in test_each_held_case_passes_the_command_clean
+    self.assertEqual([f.line() for f in checker.check(target)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["BRF-M39 [mechanical] EXP-01: 'Sum' is mi[232 chars]um."] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"BRF-M39 [mechanical] EXP-01: 'Sum' is missing or empty. Rule: Each expectation has a Sum."
+
++ []
+- ["BRF-M39 [mechanical] EXP-01: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.',
+-  "BRF-M39 [mechanical] EXP-02: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.',
+-  "BRF-M39 [mechanical] EXP-03: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.']
+
+======================================================================
+FAIL: test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) (case='brief-held-no-evidence.toml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/tests/test_held.py", line 25, in test_each_held_case_passes_the_command_clean
+    self.assertEqual([f.line() for f in checker.check(target)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["BRF-M39 [mechanical] EXP-01: 'Sum' is mi[232 chars]um."] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"BRF-M39 [mechanical] EXP-01: 'Sum' is missing or empty. Rule: Each expectation has a Sum."
+
++ []
+- ["BRF-M39 [mechanical] EXP-01: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.',
+-  "BRF-M39 [mechanical] EXP-02: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.',
+-  "BRF-M39 [mechanical] EXP-03: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.']
+
+======================================================================
+FAIL: test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) (case='brief-held-solution.toml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/tests/test_held.py", line 25, in test_each_held_case_passes_the_command_clean
+    self.assertEqual([f.line() for f in checker.check(target)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["BRF-M39 [mechanical] EXP-01: 'Sum' is mi[232 chars]um."] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+"BRF-M39 [mechanical] EXP-01: 'Sum' is missing or empty. Rule: Each expectation has a Sum."
+
++ []
+- ["BRF-M39 [mechanical] EXP-01: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.',
+-  "BRF-M39 [mechanical] EXP-02: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.',
+-  "BRF-M39 [mechanical] EXP-03: 'Sum' is missing or empty. Rule: Each "
+-  'expectation has a Sum.']
+
+======================================================================
+FAIL: test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) (case='prd-held-clean-first.toml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/tests/test_held.py", line 25, in test_each_held_case_passes_the_command_clean
+    self.assertEqual([f.line() for f in checker.check(target)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["PRD-M41 [mechanical] OPQ-01: 'Reason' is[54 chars]on."] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"PRD-M41 [mechanical] OPQ-01: 'Reason' is missing or empty. Rule: Each open question has a Reason."
+
++ []
+- ["PRD-M41 [mechanical] OPQ-01: 'Reason' is missing or empty. Rule: Each open "
+-  'question has a Reason.']
+
+======================================================================
+FAIL: test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) (case='prd-held-missing-party.toml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/tests/test_held.py", line 25, in test_each_held_case_passes_the_command_clean
+    self.assertEqual([f.line() for f in checker.check(target)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["PRD-M41 [mechanical] OPQ-01: 'Reason' is[54 chars]on."] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"PRD-M41 [mechanical] OPQ-01: 'Reason' is missing or empty. Rule: Each open question has a Reason."
+
++ []
+- ["PRD-M41 [mechanical] OPQ-01: 'Reason' is missing or empty. Rule: Each open "
+-  'question has a Reason.']
+
+======================================================================
+FAIL: test_each_held_case_passes_the_command_clean (tests.test_held.HeldCases.test_each_held_case_passes_the_command_clean) (case='prd-held-solution.toml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/tests/test_held.py", line 25, in test_each_held_case_passes_the_command_clean
+    self.assertEqual([f.line() for f in checker.check(target)], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ["PRD-M41 [mechanical] OPQ-01: 'Reason' is[54 chars]on."] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"PRD-M41 [mechanical] OPQ-01: 'Reason' is missing or empty. Rule: Each open question has a Reason."
+
++ []
+- ["PRD-M41 [mechanical] OPQ-01: 'Reason' is missing or empty. Rule: Each open "
+-  'question has a Reason.']
+
+----------------------------------------------------------------------
+Ran 394 tests in 183.690s
+
+FAILED (failures=6)
+```
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. `evals/person_reply.py` was written and not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made.

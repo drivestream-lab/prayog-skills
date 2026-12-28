@@ -1,0 +1,13 @@
+id = "brief-rests-on-missing"
+attribute = "BRF-M41"
+target = "brief.md"
+fault = "An expectation rests on a question that is not in the paper."
+
+[[edit]]
+old = '''- **Hold:** must
+- **Sum:** Today the share made without staff is not given as its own figure; 22% of booked rooms sit empty. The target is 70% without staff, read 8 weeks after launch. Self-booking has to become the usual path. LIM-01 stays under 8 cancellations in 100.
+'''
+new = '''- **Hold:** must
+- **Sum:** Today the share made without staff is not given as its own figure; 22% of booked rooms sit empty. The target is 70% without staff, read 8 weeks after launch. Self-booking has to become the usual path. LIM-01 stays under 8 cancellations in 100.
+- **Rests on:** OPQ-99
+'''

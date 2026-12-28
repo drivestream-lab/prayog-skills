@@ -44,7 +44,7 @@ Write the programme context at `context/programme.md`, with status `in-review`. 
 
 Write the intake at `items/<id>/intake.md`. Ask for the item's next step with `.prayog/bin/prayog next <id>`.
 
-Run the skill that `next` names. In Cursor, open the mounted repo and ask the agent to use that skill. A review runs in a fresh session: do not review a paper in the session that wrote it. Claude Code was not tried.
+Run the skill that `next` names. In Cursor, open the mounted repo and ask the agent to use that skill. To see the understanding first, say so when you start that writer step; `next` prints the same line. A review runs in a fresh session: do not review a paper in the session that wrote it. Claude Code was not tried.
 
 When a paper asks a question, the answer is written on that question: the choice, its source, who decided, and whether it is assumed or confirmed. When a person is in the session, the writing skill asks one question at a time and records the reply as confirmed. When nobody is there, the writer goes on with the recommended option marked assumed. The person confirms every assumed answer before anything is approved.
 

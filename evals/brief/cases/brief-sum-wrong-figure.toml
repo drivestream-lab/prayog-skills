@@ -1,0 +1,15 @@
+id = "brief-sum-wrong-figure"
+attribute = "BRF-J14"
+target = "brief.md"
+fault = "The Sum of EXP-01 uses 40% as today's share, and the problem says 22% of rooms sit empty, not that 40% book without staff."
+quote_has = "40%"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Sum:** Today the share made without staff is not given as its own figure; 22% of booked rooms sit empty. The target is 70% without staff, read 8 weeks after launch. Self-booking has to become the usual path. LIM-01 stays under 8 cancellations in 100.
+'''
+new = '''- **Sum:** Today 40% of bookings are made without staff. The target is 70%, so self-booking has to rise by 30 points. LIM-01 stays under 8 cancellations in 100.
+'''

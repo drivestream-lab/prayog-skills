@@ -37,6 +37,7 @@ old = '''
   (a) Gives: a member's booking stays private. Costs: staff look up the holder. Example: the free-room list names no member.
   (b) Gives: every member sees who holds a room. Costs: one person's booking is shown to another. Example: a member sees who booked Room 3.
 - **Recommendation:** (a). A member does not need to know who holds a taken room in order to book a free one.
+- **Reason:** no basis found
 - **Answer:** (a).
 - **Source:** owner
 - **Decided by:** sponsor, asha, 2026-12-25

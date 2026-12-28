@@ -17,18 +17,22 @@ This is every study-room booking at the desk. In November 2026, 22% of booked ro
 ### EXP-01 Most study room bookings happen without staff
 - **Measure:** Within 8 weeks, share of Central study room bookings made with no staff booking action. At least 70 in 100.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-02 Fewer booked rooms sit empty
 - **Measure:** No-show rate by the November 2026 desk-log method: booked rooms empty because nobody turned up. From 22 in 100 to under 10 in 100.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-03 Staff can still cancel or move a booking quickly
 - **Measure:** Time a staff cancel and a staff move, start to changed booking. Each under 1 minute.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-04 An unused booked room can go to another member
 - **Measure:** Of booked rooms empty because nobody turned up, share that become available for another member. At least 9 in 10.
 - **Hold:** may flex
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ## Appetite
 

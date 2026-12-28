@@ -18,7 +18,9 @@ sys.path.insert(0, str(HERE))
 import run as runner  # noqa: E402
 
 USAGE = (
-    "Start shape-item. When it shows an assumed answer and asks for confirmation, "
+    "Start shape-item in both ways: once as usual, and once asking to see the understanding first. "
+    "When the understanding is shown, a person may correct one line, then let the run carry on. "
+    "When it shows an assumed answer and asks for confirmation, "
     "read that question. Send the reply into the same session with the tool's resume option. "
     "Do not start a second session. Do not script the reply before the question is shown."
 )

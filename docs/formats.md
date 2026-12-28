@@ -20,7 +20,7 @@ Generated from `formats/`. Do not edit by hand.
 ## brief
 
 - Version: 1
-- Size: 600 words
+- Size: 600 words (a signal)
 - Skill: shape-item
 - Role: product
 
@@ -38,7 +38,6 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M02 (mechanical): Each expectation has its own id, EXP-01, EXP-02 and so on.
 - BRF-M03 (mechanical): Each expectation says how it will be measured.
 - BRF-M04 (mechanical): The brief states at least one expectation.
-- BRF-M05 (mechanical): The brief stays within its size limit. The Open questions section is not counted.
 - BRF-M06 (mechanical): Each expectation is marked must or may flex.
 - BRF-M07 (mechanical): Hold is must or may flex.
 - BRF-M08 (mechanical): Appetite holds the item APP-01 and no other item.
@@ -80,6 +79,17 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M36 (mechanical): An assumed answer has Source recommendation.
 - BRF-M37 (mechanical): A Record line that is not a field of a question is a finding.
 - BRF-M38 (mechanical): Decided by is the role, who held it, and the date.
+- BRF-M39 (mechanical): Each expectation has a Sum.
+- BRF-M40 (mechanical): Each open question has a Reason.
+- BRF-M41 (mechanical): Rests on, if present, names a question of this paper.
+- BRF-M42 (mechanical): Rests on, if present on a limit, names a question of this paper.
+- BRF-J09 (judgement): Every ask of the intake is in the brief as an expectation, a limit, a question, or out of scope with the reason.
+- BRF-J10 (judgement): The brief states nothing as a fact, a want or a decision that neither the intake nor the context says. Risks, the options and weighing of a question, and figures worked out from cited facts are the writer's own work.
+- BRF-J11 (judgement): A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role.
+- BRF-J12 (judgement): The reviewer redoes each Sum. A target that pushes against a limit is a must-fix finding.
+- BRF-J13 (judgement): The reviewer redoes each Sum. A target that another target makes nearly impossible is a must-fix finding.
+- BRF-J14 (judgement): Each Sum uses figures the paper or a cited source gives. A wrong figure is a finding.
+- BRF-J15 (judgement): The source of a Reason supports that reason. no basis found is honest when there is none.
 
 ## context
 
@@ -176,6 +186,9 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M38 (mechanical): An assumed answer has Source recommendation.
 - PRD-M39 (mechanical): A Record line that is not a field of a question is a finding.
 - PRD-M40 (mechanical): Decided by is the role, who held it, and the date.
+- PRD-M41 (mechanical): Each open question has a Reason.
+- PRD-J18 (judgement): A requirement changes something for someone. What is already so, or only restates a limit, or only says how something is counted, is not a requirement.
+- PRD-J19 (judgement): A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding.
 
 ## review
 

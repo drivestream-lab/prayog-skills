@@ -63,15 +63,24 @@ def inputs_for(fmt: dict, root: Path, item: str | None, paper: Path | None, all_
                 linked = (paper.parent / value).resolve()
                 if linked.is_file():
                     found.append(str(linked.relative_to(root)))
-        reviewed = formats.load(header.get("paper") or "")
+        of = header.get("of")
+        about_header = header
+        if of:
+            about_header = header_of(paper.parent / (of + ".md")) or header
+        reviewed = formats.load(about_header.get("paper") or header.get("paper") or "")
+        item_id = about_header.get("id") or header.get("id")
         for name in reviewed.get("after") or []:
             other = by_name.get(name)
-            item_id = header.get("id")
             if other and item_id:
                 linked = root / paper_path(other, item=item_id)
                 rel = paper_path(other, item=item_id)
                 if linked.is_file() and rel not in found:
                     found.append(rel)
+        start = reviewed.get("starts_from")
+        if start and item_id:
+            rel = fill(start, id=item_id)
+            if rel not in found:
+                found.append(rel)
         folder = standing_folder(all_fmts)
         if folder:
             found.append(folder)

@@ -120,7 +120,16 @@ def _unconfirmed(root: Path, item: str, writers: list[dict]) -> list[dict]:
         by_role: dict[str, dict] = {}
         for question in _assumed_items(path):
             role = question.fields.get("Owner", "")
-            entry = by_role.setdefault(role, {"paper": fmt["paper"], "role": role, "assumed": [], "heavy": []})
+            entry = by_role.setdefault(
+                role,
+                {"paper": fmt["paper"], "role": role, "assumed": [], "heavy": [], "asked": []},
+            )
+            asked = {
+                "id": question.id,
+                "title": question.title,
+                "answer": question.fields.get("Answer", ""),
+            }
+            entry["asked"].append(asked)
             if question.fields.get("Kind") in heavy_kinds:
                 entry["heavy"].append(question.id)
             else:
@@ -424,15 +433,28 @@ def decide(root: Path, arg: str) -> dict:
 
 
 def _print_unconfirmed(rows: list[dict]) -> None:
-    heavy = []
-    light = []
+    asked = []
     for row in rows:
-        for qid in row.get("heavy") or []:
-            heavy.append((qid, row))
-        for qid in row.get("assumed") or []:
-            light.append((qid, row))
-    for qid, row in heavy + light:
-        print(f"{qid} {row['paper']} owner: {row['role']}")
+        for item in row.get("asked") or []:
+            asked.append((item, row))
+    if not asked:
+        heavy = []
+        light = []
+        for row in rows:
+            for qid in row.get("heavy") or []:
+                heavy.append((qid, row))
+            for qid in row.get("assumed") or []:
+                light.append((qid, row))
+        for qid, row in heavy + light:
+            print(f"{qid} {row['paper']} owner: {row['role']}")
+        return
+    heavy_ids = {qid for row in rows for qid in row.get("heavy") or []}
+    ordered = [pair for pair in asked if pair[0]["id"] in heavy_ids]
+    ordered += [pair for pair in asked if pair[0]["id"] not in heavy_ids]
+    for item, row in ordered:
+        title = item.get("title") or item["id"]
+        answer = item.get("answer") or ""
+        print(f"{item['id']} {row['paper']} owner: {row['role']}: {title}. Assumed: {answer}")
 
 
 def run(arg: str, as_json: bool) -> int:
@@ -477,6 +499,9 @@ def run(arg: str, as_json: bool) -> int:
     print("inputs: " + ", ".join(answer["inputs"]))
     print("output: " + str(answer["output"]))
     print("capabilities: " + (", ".join(answer["capabilities"]) or "none"))
+    about = steps.about_format(steps.load_all())
+    if not about or answer["skill"] != about.get("skill"):
+        print("To stop after the understanding, say so when you start this step.")
     if answer.get("unconfirmed"):
         _print_unconfirmed(answer["unconfirmed"])
     return 0

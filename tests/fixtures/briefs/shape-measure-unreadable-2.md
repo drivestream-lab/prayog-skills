@@ -16,21 +16,25 @@ Members need a study room they can actually use, and a booked room that nobody u
 Members get a Central study room without a staff member entering the booking.
 - **Measure:** Share of Central study-room bookings made with no staff member entering the booking, counted over the 8 weeks after release. At least 70 in 100.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-02 Fewer booked rooms sit empty
 A booked Central study room is used by the member who booked it.
 - **Measure:** Share of Central study-room bookings where nobody turned up, counted from the desk log in the same way as November 2026. Under 10 in 100, down from 22 in 100.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-03 Unused rooms go back to other members
 A Central study room that nobody uses after it was booked can be taken by another member.
 - **Measure:** Count of Central study-room bookings with no arrival whose slot stays blocked so another member cannot book that room. 0 such slots.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ### EXP-04 Staff stay in control of study-room bookings
 Desk staff can still see and act on every Central study-room booking.
 - **Measure:** Count of Central study-room bookings that desk staff cannot see, change, or cancel. 0 such bookings.
 - **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 
 ## Appetite
 

@@ -16,14 +16,17 @@ nobody turned up (desk log, November 2026). The desk takes about 240 study room 
 ### EXP-01 Members book a study room themselves
 - **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
+- **Sum:** Today the share made without staff is not given as its own figure; 22% of booked rooms sit empty. The target is 70% without staff, read 8 weeks after launch. Self-booking has to become the usual path. LIM-01 stays under 8 cancellations in 100.
 
 ### EXP-02 Fewer rooms sit empty after a no-show
 - **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
 - **Hold:** must
+- **Sum:** Today 22% of booked rooms sit empty. The target is under 10%, read 8 weeks after launch. The no-show share has to fall by more than 12 points. LIM-01 stays under 8 cancellations in 100.
 
 ### EXP-03 Staff can still step in
 - **Measure:** a staff member can cancel or move any booking in under 1 minute.
 - **Hold:** may flex
+- **Sum:** Today's time for staff to cancel or move a booking is not known; it will be read from the booking records. The target is under 1 minute. Staff need one place to find and change a booking. LIM-01 is not moved by this.
 
 ## Appetite
 

@@ -4,6 +4,6 @@ target = "prd.md"
 fault = "A requirement has no Example."
 
 [[edit]]
-old = '''- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.
+old = '''- **Example:** A member with 2 upcoming bookings tries to book a third, sees that they already hold 2, and is told the limit is 2.
 '''
 new = ''''''

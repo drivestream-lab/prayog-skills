@@ -42,7 +42,7 @@ title = "Out of scope"
 key = "questions"
 title = "Open questions"
 item_id = "OPQ-\\d{2,}"
-fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation"]
+fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason"]
 
 [[attribute]]
 id = "PRD-G01"
@@ -489,3 +489,21 @@ section = "questions"
 field = "Decided by"
 pattern = "^(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}$"
 statement = "Decided by is the role, who held it, and the date."
+
+[[attribute]]
+id = "PRD-M41"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Reason"]
+statement = "Each open question has a Reason."
+
+[[attribute]]
+id = "PRD-J18"
+kind = "judgement"
+statement = "A requirement changes something for someone. What is already so, or only restates a limit, or only says how something is counted, is not a requirement."
+
+[[attribute]]
+id = "PRD-J19"
+kind = "judgement"
+statement = "A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding."

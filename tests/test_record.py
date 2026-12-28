@@ -218,6 +218,9 @@ class RecordWrites(unittest.TestCase):
             bad = dict(STDIN)
             del bad[key]
             code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
+            if key == "answered_from_context":
+                self.assertEqual(code, 0, err)
+                continue
             self.assertEqual(code, 2, key)
             self.assertIn("refused", err, key)
 
@@ -292,7 +295,7 @@ class RecordWrites(unittest.TestCase):
         self.assertIsNone(data["must_fix"])
         self.assertIsNone(data["notes"])
         self.assertEqual(data["questions"], 2)
-        self.assertEqual(data["environment"], 1)
+        self.assertIsNone(data["environment"])
         self.assertTrue(any("brief.md" in p for p in data["inputs"]))
         item_path = self.root / "items" / "INIT-LIB-001" / "record" / "item.json"
         item = json.loads(item_path.read_text())

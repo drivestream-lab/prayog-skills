@@ -1,0 +1,11 @@
+id = "brief-no-sum"
+attribute = "BRF-M39"
+target = "brief.md"
+fault = "An expectation has no Sum."
+
+[[edit]]
+old = '''- **Hold:** must
+- **Sum:** Today the share made without staff is not given as its own figure; 22% of booked rooms sit empty. The target is 70% without staff, read 8 weeks after launch. Self-booking has to become the usual path. LIM-01 stays under 8 cancellations in 100.
+'''
+new = '''- **Hold:** must
+'''
