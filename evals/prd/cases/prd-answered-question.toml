@@ -24,7 +24,7 @@ new = '''- **Affects:** Staff; the member who holds the booking; other members, 
 [[edit]]
 old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
-- **Reason:** no basis found
+- **Reason:** Fines and penalties are out of scope, and the release rule already frees the room. Decide again with 8 weeks of data.
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27
@@ -32,7 +32,7 @@ old = '''- **Recommendation:** (a). Fines and penalties are out of scope, and th
 '''
 new = '''- **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
-- **Reason:** no basis found
+- **Reason:** Fines and penalties are out of scope, and the release rule already frees the room. Decide again with 8 weeks of data.
 - **Answer:** (a).
 - **Source:** owner
 - **Decided by:** sponsor, asha, 2026-12-25

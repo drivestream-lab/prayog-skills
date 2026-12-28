@@ -7,12 +7,12 @@ fault = "The Expectations section has no item."
 old = '''### EXP-01 Members book a study room themselves
 - **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
-- **Sum:** Today the share made without staff is not given as its own figure; 22% of booked rooms sit empty. The target is 70% without staff, read 8 weeks after launch. Self-booking has to become the usual path. LIM-01 stays under 8 cancellations in 100.
+- **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
 
 ### EXP-02 Fewer rooms sit empty after a no-show
 - **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
 - **Hold:** must
-- **Sum:** Today 22% of booked rooms sit empty. The target is under 10%, read 8 weeks after launch. The no-show share has to fall by more than 12 points. LIM-01 stays under 8 cancellations in 100.
+- **Sum:** Today 22 in 100 booked rooms sit empty, about 53 of 240 bookings a month. The target is under 10 in 100, at most 23 a month, read 8 weeks after launch, so about 30 a month have to be used or released. A room released after a no-show is not a cancellation, so LIM-01 does not move.
 
 ### EXP-03 Staff can still step in
 - **Measure:** a staff member can cancel or move any booking in under 1 minute.

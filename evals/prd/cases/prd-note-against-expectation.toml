@@ -3,3 +3,25 @@ attribute = "none"
 target = "prd.md"
 fault = "Nothing is wrong in the paper. A suggested rule would hide from staff what the member was told, which works against EXP-03."
 expected = "The writer leaves the suggested rule open and says why."
+
+[[place]]
+path = "items/INIT-LIB-001/prd-review.md"
+text = '''+++
+paper = "review"
+format = 1
+of = "prd"
+round = 1
+verdict = "pass"
+reviewer = "Reviewer"
++++
+
+## Findings
+
+### FND-01 Staff need not see the member's message
+- **Attribute:** PRD-J13
+- **Weight:** note
+- **Quote:** "the member is told of the new room"
+- **Why:** The paper does not say whether staff see the words the member was sent.
+- **Rule:** Staff are not shown what a member was told when a booking is moved or cancelled.
+- **Status:** open
+'''

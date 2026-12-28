@@ -13,7 +13,7 @@ old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
   (b) Gives: fewer unused rooms. Costs: a member loses self-booking for 2 weeks. Example: after 3 misses, booking is paused.
 - **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
-- **Reason:** no basis found
+- **Reason:** Fines and penalties are out of scope, and the release rule already frees the room. Decide again with 8 weeks of data.
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27
@@ -28,7 +28,7 @@ new = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-b
   (b) Gives: fewer unused rooms.
 - **Recommendation:** (a). Fines and penalties are out of scope, and the release rule already
   frees the room. Decide again with 8 weeks of data.
-- **Reason:** no basis found
+- **Reason:** Fines and penalties are out of scope, and the release rule already frees the room. Decide again with 8 weeks of data.
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27

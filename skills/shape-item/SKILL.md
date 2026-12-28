@@ -7,11 +7,11 @@ description: Turn a raw intake into a brief. Use when next names this skill. Nev
 
 Start by asking `.prayog/bin/prayog next` for the item. Do only the step it names. Read the inputs it lists. Say what you need to know. Fetch nothing: the agent or the person brings it.
 
-When next offers no step and its confirm names this skill, show the assumed answers one by one as described below, then check and record.
+When next offers no step and its confirm names this skill, show the assumed answers one by one as described below. When none is left assumed, and the paper's latest review has passed and is newer than the last overturn, set approved. Then check and record.
 
 If a review of this paper has an open must-fix finding, fix those findings, set Status to fixed, and change nothing else in the review.
 
-If a review has verdict pass, add each suggested rule from a note if the paper has a place for it, mark that note accepted, and leave a note you disagree with open. Change nothing else. Run `.prayog/bin/prayog check`. Set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed. Call `.prayog/bin/prayog record`. On this confirming step, set approved when that rule allows it.
+If a review has verdict pass, judge each suggested rule against the expectations. Add one that serves them if the paper has a place for it, and mark that note accepted. Leave a note you disagree with open and say why in this run's output. Change nothing else. Run `.prayog/bin/prayog check`. Set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed. Call `.prayog/bin/prayog record`.
 
 Every item is full until a later release says otherwise.
 
@@ -31,6 +31,6 @@ When the paper is written, run `.prayog/bin/prayog check` on it. Fix every findi
 
 Only then, as the last act, show the assumed answers one by one, heavy kinds first, each with its weighing and recommendation, and ask for confirmation. If a reply comes, write it as given, with the option's letter in brackets first when it picks an option, source owner, status confirmed. After a replaced answer, the paper goes back to draft, change what rested on it and nothing else, hand it over as in-review, and it is not set to approved in that run. Record again. If no reply comes, the run is already saved.
 
-A confirmation that comes before a passing review newer than the last overturn, such as at the end of the first run, leaves the paper in-review. After a pass, judge each suggested rule against the expectations. Leave a rule you disagree with open.
+A confirmation that comes before a passing review newer than the last overturn, such as at the end of the first run, leaves the paper in-review.
 
 End the run with one line: `outcome:` and one of pass, findings, needs-input, failed.

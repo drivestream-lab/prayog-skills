@@ -7,11 +7,11 @@ description: Write the requirements paper from a brief that next names. Use when
 
 Start by asking `.prayog/bin/prayog next` for the item. Do only the step it names. Read the inputs it lists. Say what you need to know. Fetch nothing: the agent or the person brings it.
 
-When next offers no step and its confirm names this skill, show the assumed answers one by one as described below, then check and record.
+When next offers no step and its confirm names this skill, show the assumed answers one by one as described below. When none is left assumed, and the paper's latest review has passed and is newer than the last overturn, set approved. Then check and record.
 
 If a review of this paper has an open must-fix finding, fix those findings, set Status to fixed, and change nothing else in the review.
 
-If a review has verdict pass, add each suggested rule from a note to Rules, word for word or shorter, with Source proposed, and mark that note accepted. Leave a note you disagree with open for the approver. Delete none. Add no rule of its own. Change nothing else, run `.prayog/bin/prayog check`, set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed, and call `.prayog/bin/prayog record`. On this confirming step, set approved when that rule allows it.
+If a review has verdict pass, judge each suggested rule against the expectations. Add one that serves them to Rules, word for word or shorter, with Source proposed, and mark that note accepted. Leave a note you disagree with open for the approver, and say why in this run's output. Delete none. Add no rule of its own. Change nothing else, run `.prayog/bin/prayog check`, set the status to approved only when the paper's latest review has passed and is newer than the last overturn, and no answer is assumed, and call `.prayog/bin/prayog record`.
 
 Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named.
 
@@ -31,7 +31,7 @@ When the paper is complete, run `.prayog/bin/prayog check` on it. Fix every find
 
 Only then, as the last act, show the assumed answers one by one, heavy kinds first, each with its weighing and recommendation, and ask for confirmation. If a reply comes, write it as given, with the option's letter in brackets first when it picks an option, source owner, status confirmed. After a replaced answer, the paper goes back to draft, change what rested on it and nothing else, hand it over as in-review, and it is not set to approved in that run. Record again. If no reply comes, the run is already saved.
 
-A confirmation that comes before a passing review newer than the last overturn, such as at the end of the first run, leaves the paper in-review. After a pass, judge each suggested rule against the expectations. Leave a rule you disagree with open.
+A confirmation that comes before a passing review newer than the last overturn, such as at the end of the first run, leaves the paper in-review.
 
 If a person's answer holds beyond this item, propose it as a change to the programme context.
 

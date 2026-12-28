@@ -5,30 +5,32 @@ description: Review one paper against the checklist in its format. Never use it 
 
 # Review a paper
 
-Ask `.prayog/bin/prayog next`. Do only that step. Read the inputs it lists. Read nothing else.
+Ask `.prayog/bin/prayog next`. Do only the step it names. Read the inputs it lists, and look up a source the paper cites when you doubt it. Never read the writer's session or a case file.
 
-Judge the paper by its own job. What the next paper decides is not a gap. A brief's measure needs only what is counted, the target and by when. One window holds for all measures. A limit on how long one action takes needs no date. Facts and standing choices hold for every paper.
+## First, the whole paper
 
-Before the checklist: is anything lost, would it work, could the next person build from this paper?
+Read what the paper was written from, then the paper. Answer three questions in this run's output, with the evidence, before the checklist:
 
-Read the paper first as the person who must work from it. Note every guess. A guess that is a gap or a fault on the checklist is a finding.
+1. **Is anything lost or made up?** List each thing the source asks for and where the paper has it. Then list what the paper states and no source says.
+2. **Would it work?** Redo each Sum with the sources' figures. What must happen to reach each target, and what does reaching it do to each limit and the other targets?
+3. **Could the next person build from it?** Read it as the person who must work from it. Note every place they would have to guess about the product.
 
-Ask `.prayog/bin/prayog checklist`. A guess on a line is a finding under that line. A guess that fits no line is printed, not a finding.
+## Then, line by line
 
-Find. After a fault, test that same checklist line against every other item. Report every case, in every round. Check every proposed rule. Redo each Sum.
+Ask `.prayog/bin/prayog checklist`. Put each fault found above under the line it breaks. Go through every item against every line. After a fault, test that same checklist line against every other item. Report every case, in every round. Check every proposed rule.
 
-Drop what is not a finding: if the paper, an earlier paper or the context already answers it; if it only says that a refusal is not described; if the next paper is there to decide it; or if a proposed rule, as it is written, does not change a target or a limit of the brief or a standing choice of the context, cost money, or show one person's data to another. Unless the paper says otherwise, an action that is not allowed changes nothing. A paper need not repeat this.
+Judge the paper by its own job. A brief's measure needs what is counted, the target and by when: one window serves all measures, and a limit on how long one action takes needs no date. What the next paper decides, how to build it and how a message is worded are not gaps. Nor is what the context already answers, because its facts hold for every paper, or that a refusal is not described: an action that is not allowed changes nothing, and a paper need not repeat this. A proposed rule is a gap only if, as it is written, it changes a target, a limit or a standing choice, costs money, or shows one person's data to another. An assumed answer is not a finding in itself. About a question, a finding is a wrong kind, one that should have been asked, or an option that breaks a limit. Only a gap or a fault on the checklist is a finding. Print the rest.
 
-Weigh. Mark must fix only when the writer would have to ask about a target, a limit, a standing choice, money, or one person's data shown to another; or there is a contradiction, a missed target or limit, something unconfirmed stated as fact, a missing step or party, an example that cannot be tested, or a solution in place of a need; or Otherwise and Rules tell the person nothing when it fails. Every other undecided point is a note. From round 2, a new finding on unchanged text is must fix only when a target, a limit or privacy would be missed, or two statements contradict. Changed text is judged in full.
+## Weigh and write
 
-Write. One fault is one finding: code, quote, why. A note carries Rule: the suggested rule, in one sentence, the simplest that reaches the targets. Keep notes until the pass. Raise the round by one.
+Must fix: an open point the writer would have to ask about (a target, a limit, a standing choice, money, personal data), or a real fault: something lost, made up, unconfirmed or contradicted, a missed target or limit, a missing step or party, an example that cannot be tested, a solution in place of a need, a rule whose source does not say it, or a failure that neither Otherwise nor Rules describes at all. Every other undecided point is a note. Its Rule is the suggested rule: one sentence, the simplest that reaches the targets.
 
-An assumed answer is not a finding in itself. About a question, a finding is a wrong kind, a question that should have been asked and was not, or an option that breaks a limit.
+A contradiction quotes both and gives, in Situation, one concrete situation where they demand different results. If you cannot, it is a note.
 
-A contradiction quotes both and gives, in Situation, one concrete situation. If you cannot, it is a note. This holds in every round.
+From round 2, confirm each finding marked fixed, or reopen it. Changed text is judged in full. A new finding on unchanged text is must fix only when a target, a limit or privacy would be missed, or two statements contradict.
 
-A rule whose source does not say what the rule says is a must fix finding.
+One fault is one finding: the line's code, the paper's words, why it matters, and open. Keep notes until the pass. Overwrite the last review and raise the round by one. The verdict is send-back while a must-fix finding is open, else pass. A clean paper gets a pass.
 
-Run `.prayog/bin/prayog check`. Fix every finding. Call `.prayog/bin/prayog record` with skill, model, outcome, must_fix, notes, questions, seconds, cost and caused_by. Never estimate seconds or cost: both are null unless the coding tool reports them.
+Run `.prayog/bin/prayog check` and fix what it reports. Call `.prayog/bin/prayog record` on the review, with one JSON object on standard input: skill, model, outcome, must_fix, notes, questions, seconds, cost, caused_by. Never estimate seconds or cost: both are null unless the coding tool reports them.
 
-End with `outcome:` and pass, findings, needs-input, or failed.
+End with `outcome:` and one of pass, findings, needs-input, failed.

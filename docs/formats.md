@@ -85,10 +85,10 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M42 (mechanical): Rests on, if present on a limit, names a question of this paper.
 - BRF-J09 (judgement): Every ask of the intake is in the brief as an expectation, a limit, a question, or out of scope with the reason.
 - BRF-J10 (judgement): The brief states nothing as a fact, a want or a decision that neither the intake nor the context says. Risks, the options and weighing of a question, and figures worked out from cited facts are the writer's own work.
-- BRF-J11 (judgement): A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role.
-- BRF-J12 (judgement): The reviewer redoes each Sum. A target that pushes against a limit is a must-fix finding.
-- BRF-J13 (judgement): The reviewer redoes each Sum. A target that another target makes nearly impossible is a must-fix finding.
-- BRF-J14 (judgement): Each Sum uses figures the paper or a cited source gives. A wrong figure is a finding.
+- BRF-J11 (judgement): A fact that is not in the context is written with said: role, name, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role.
+- BRF-J12 (judgement): No Sum shows a target working against a limit without the brief saying so and settling it: a different target, a question to the owner, or a risk with a measure.
+- BRF-J13 (judgement): No target makes another target nearly impossible without the brief saying so and settling it.
+- BRF-J14 (judgement): Each Sum works out what has to change and by how much, from figures the paper or a cited source gives, and the arithmetic is right. A figure nobody has is said to be not known, with how it will be found.
 - BRF-J15 (judgement): The source of a Reason supports that reason. no basis found is honest when there is none.
 
 ## context
@@ -152,7 +152,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M21 (mechanical): Each requirement has an Otherwise field.
 - PRD-M22 (mechanical): Each rule has its own id, RUL-01, RUL-02 and so on.
 - PRD-M23 (mechanical): Each rule has a Source.
-- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, or proposed.
+- PRD-M24 (mechanical): A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, name, date, code: repo/path@commit, or proposed.
 - PRD-J01 (judgement): Each example can be tested: a person could run it and say pass or fail.
 - PRD-J02 (judgement): The PRD states what users can do, not how it is built: no repos, services, tables or technologies.
 - PRD-J03 (judgement): Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action.

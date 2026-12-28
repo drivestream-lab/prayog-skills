@@ -1456,3 +1456,51 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. `evals/person_reply.py` was written and not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made.
+
+## Step 1.16, second push: the review of `dce330ff`
+
+`feature/v4-scratch` was merged into `scratch.1/product-lane` with no rebase. After the merge, `origin/feature/v4-scratch` was `ab189294`. The merge commit is `78ca461b`.
+
+The patch in the review was applied with `git apply`. No line of it was changed. UU-05 and UU-06 were then done.
+
+### UU-05
+
+The clean brief's Sums now work the figures the review named. EXP-01: today 0 in 100, target 70 in 100, about 168 of 240 bookings a month, LIM-01 at most 19 cancellations a month, today's cancellation count not known. EXP-02: today 22 in 100, about 53 of 240, under 10 in 100 is at most 23, about 30 a month used or released, LIM-01 does not move. EXP-03 is unchanged.
+
+`brief-sum-against-limit`, `brief-sum-targets-clash` and `brief-reason-unsupported` now sound sure and are wrong. The figures show the fault. The planted text does not name it.
+
+`prd-note-against-expectation` now plants a passing review with a note whose Rule hides from staff what a member was told.
+
+The two questions of the clean PRD now carry in Reason the reason the recommendation already gave.
+
+Cases whose `old` text copied those Sums or Reasons were updated so they still plant.
+
+### UU-06
+
+`evals/person_reply.py` can start shape-item as usual, and can start it asking to see the understanding first. It was not run.
+
+### Word counts after the patch
+
+| Skill | Words | Lines |
+| --- | --- | --- |
+| shape-item | 864 | 36 |
+| write-requirements | 1176 | 38 |
+| review-paper | 660 | 36 |
+| the three together | 2700 | |
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 398 tests in 184.931s` and `FAILED (failures=6)`. The six failures are the same held cases as the first push, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. `evals/person_reply.py` was not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made.

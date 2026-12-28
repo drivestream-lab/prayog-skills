@@ -485,22 +485,22 @@ statement = "The brief states nothing as a fact, a want or a decision that neith
 [[attribute]]
 id = "BRF-J11"
 kind = "judgement"
-statement = "A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role."
+statement = "A fact that is not in the context is written with said: role, name, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role."
 
 [[attribute]]
 id = "BRF-J12"
 kind = "judgement"
-statement = "The reviewer redoes each Sum. A target that pushes against a limit is a must-fix finding."
+statement = "No Sum shows a target working against a limit without the brief saying so and settling it: a different target, a question to the owner, or a risk with a measure."
 
 [[attribute]]
 id = "BRF-J13"
 kind = "judgement"
-statement = "The reviewer redoes each Sum. A target that another target makes nearly impossible is a must-fix finding."
+statement = "No target makes another target nearly impossible without the brief saying so and settling it."
 
 [[attribute]]
 id = "BRF-J14"
 kind = "judgement"
-statement = "Each Sum uses figures the paper or a cited source gives. A wrong figure is a finding."
+statement = "Each Sum works out what has to change and by how much, from figures the paper or a cited source gives, and the arithmetic is right. A figure nobody has is said to be not known, with how it will be found."
 
 [[attribute]]
 id = "BRF-J15"

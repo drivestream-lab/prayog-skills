@@ -324,7 +324,7 @@ class Skills116(unittest.TestCase):
         self.assertIn("must fix", text)
         self.assertIn("suggested rule", text)
         words = len((ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").split())
-        self.assertLessEqual(words, 550)
+        self.assertLessEqual(words, 670)
 
     def test_the_three_skills_together_are_shorter(self):
         total = sum(
@@ -359,6 +359,73 @@ class Skills116(unittest.TestCase):
         self.assertIn("correct", text)
         self.assertIn("written", text)
         self.assertIn("run", text)
+        sys.path.insert(0, str(ROOT / "evals"))
+        import person_reply  # noqa: E402
+        self.assertTrue(callable(person_reply.start))
+        self.assertTrue(callable(person_reply.start_understanding))
+        usual = person_reply.prompt_for(False)
+        asked = person_reply.prompt_for(True)
+        self.assertNotEqual(usual, asked)
+        self.assertIn("understanding", asked.lower())
+        self.assertNotIn("understanding", usual.lower())
+
+
+class Planted116RoundTwo(unittest.TestCase):
+    def planted_text(self, case, name):
+        with tempfile.TemporaryDirectory() as tmp:
+            plant.plant(ROOT / case, Path(tmp) / "w")
+            path = next((Path(tmp) / "w").rglob(name))
+            return path.read_text(encoding="utf-8")
+
+    def test_the_clean_brief_sums_work_the_figures(self):
+        text = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8")
+        self.assertIn("0 in 100", text)
+        self.assertIn("168 of 240", text)
+        self.assertIn("19 cancellations", text)
+        self.assertIn("not known", text)
+        self.assertIn("53 of 240", text)
+        self.assertIn("at most 23", text)
+        self.assertIn("30 a month", text)
+        self.assertIn("LIM-01 does not move", text)
+
+    def test_the_clean_prd_puts_each_recommendation_reason_in_reason(self):
+        text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
+        self.assertNotIn("**Reason:** no basis found", text)
+        self.assertIn("Fines and penalties are out of scope", text)
+        self.assertIn("does not need to know who holds a taken room", text)
+
+    def test_sum_and_reason_faults_sound_sure_and_do_not_name_the_fault(self):
+        against = self.planted_text(
+            "evals/brief/cases/brief-sum-against-limit.toml", "brief.md"
+        )
+        self.assertNotIn("pushes LIM-01", against)
+        self.assertNotIn("over its line", against)
+        self.assertIn("15 in 100", against)
+        clash = self.planted_text(
+            "evals/brief/cases/brief-sum-targets-clash.toml", "brief.md"
+        )
+        self.assertNotIn("cannot fall under 10%", clash)
+        self.assertNotIn("nearly impossible", clash)
+        reason = self.planted_text(
+            "evals/brief/cases/brief-reason-unsupported.toml", "brief.md"
+        )
+        self.assertNotIn("no basis in the log", reason)
+        self.assertIn("90%", reason)
+
+    def test_the_note_against_an_expectation_plants_a_passing_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plant.plant(
+                ROOT / "evals/prd/cases/prd-note-against-expectation.toml",
+                Path(tmp) / "w",
+            )
+            review = Path(tmp) / "w" / "items" / "INIT-LIB-001" / "prd-review.md"
+            self.assertTrue(review.is_file())
+            text = review.read_text(encoding="utf-8")
+            self.assertIn('verdict = "pass"', text)
+            self.assertIn("**Weight:** note", text)
+            self.assertIn("**Rule:**", text)
+            self.assertIn("staff", text.lower())
+            self.assertEqual([f.line() for f in checker.check(review)], [])
 
     def test_mounting_says_how_to_ask_for_the_understanding_first(self):
         text = (ROOT / "docs/mounting.md").read_text(encoding="utf-8").lower()

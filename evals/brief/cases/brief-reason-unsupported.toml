@@ -2,7 +2,7 @@ id = "brief-reason-unsupported"
 attribute = "BRF-J15"
 target = "brief.md"
 fault = "The Reason cites the desk log for a number the desk log does not give."
-quote_has = "no basis"
+quote_has = "90%"
 
 [[edit]]
 old = '''status = "approved"'''
@@ -23,7 +23,7 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
   (a) Gives: the must expectations can be built. Costs: two more weeks. Example: launch in week 8.
   (b) Gives: the 6-week appetite holds. Costs: a must is flexed. Example: one must ships later.
 - **Recommendation:** (a) The must expectations need more than 6 weeks.
-- **Reason:** The desk log says 90% of members already book without staff, so 8 weeks is enough. That is no basis in the log.
+- **Reason:** The desk log says 90% of members already book without staff, so 8 weeks is enough.
 - **Answer:** (a).
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-27

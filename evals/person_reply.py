@@ -26,10 +26,26 @@ USAGE = (
 )
 
 
-def start(work: Path, model: str) -> subprocess.Popen:
+def prompt_for(understanding: bool) -> str:
     prompt = runner.PROMPTS["shape-item"].format(arg="INIT-LIB-001")
+    if understanding:
+        return prompt + " Show the understanding first."
+    return prompt
+
+
+def start(work: Path, model: str) -> subprocess.Popen:
     return subprocess.Popen(
-        ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt],
+        ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt_for(False)],
+        cwd=work,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+
+
+def start_understanding(work: Path, model: str) -> subprocess.Popen:
+    return subprocess.Popen(
+        ["cursor-agent", "-p", "--trust", "--force", "--model", model, prompt_for(True)],
         cwd=work,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
