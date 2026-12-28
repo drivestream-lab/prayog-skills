@@ -37,3 +37,7 @@ The person, on being asked to confirm the assumed answers of the agents' walk: "
 ## Not known
 
 Both walks ran on one model, so how much is the model and how much the skills is not known. One walk on a stronger model with the skills unchanged is planned to find out. Two walks are a small sample.
+
+## Changed by decision 063
+
+Point 2 no longer holds as written. What a programme knows is true where the programme keeps it, and what a paper relies on stands in the paper as `brought:`.

@@ -66,3 +66,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 060 | [The brief states results, the PRD states behaviour](060-the-brief-states-results-the-prd-states-behaviour.md) |
 | 061 | [Papers record roles, not names](061-roles-not-names.md) |
 | 062 | [A person's facts are never deleted, clashing answers go to the owner, and one rule gets one home](062-what-the-third-pm-walk-taught.md) |
+| 063 | [The knowledge base is the truth wherever it sits, and what the four proof walks taught](063-what-the-proof-walks-taught.md) |
