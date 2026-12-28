@@ -63,3 +63,5 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 057 | [The skills must make an agent think, and the agent brings the knowledge](057-make-the-skills-think.md) |
 | 058 | [No count of words or lines stops a paper or a skill](058-no-word-or-line-limits.md) |
 | 059 | [A passed-on decision counts, a person's answer is never lost, and wording does not cost a round](059-what-the-pm-walk-taught.md) |
+| 060 | [The brief states results, the PRD states behaviour](060-the-brief-states-results-the-prd-states-behaviour.md) |
+| 061 | [Papers record roles, not names](061-roles-not-names.md) |
