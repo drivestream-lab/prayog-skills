@@ -8,7 +8,7 @@ Agreed: 28 December 2026, by the person: "we are operating with word count guard
 2. `check` still prints the word count, as information.
 3. A skill has no limit of lines or words, and no test counts them. The Agent Skills validator's own result is recorded.
 4. Repetition and filler stay faults, because they are about content. A reviewer finds them by reading.
-5. The rule type `max-words` stays among the twelve, unused by what ships, for a programme that wants a limit in a format of its own.
+5. The rule type `max-words` is removed, so there are eleven rule types. Nothing that ships would use it, its code read the format key that is now gone, and a programme adding formats of its own is not designed yet (Q-25). Rule 21 says to delete it. Its tests and the size attributes' planted cases go with it, and those are the only tests this decision deletes.
 
 ## Options tested
 

@@ -593,7 +593,7 @@ fields = ["paper", "format", "id", "status", "brief", "author"]
 statement = "The header names the paper, its format version, the item, its status, its brief and its author."
 ```
 
-The rule types are fixed: twelve. A rule that none can express is a judgement.
+The rule types are fixed: eleven. A rule that none can express is a judgement. There were twelve until the size rule was removed (decision 058): `check` still prints a paper's word count, and `--json` gives it as `words`.
 
 | Rule type | Checks |
 | --- | --- |
@@ -606,7 +606,6 @@ The rule types are fixed: twelve. A rule that none can express is a judgement.
 | `ref-resolves` | Ids in a field exist in a section of another paper |
 | `ref-covers` | Every item of another paper’s section is referred to, or named in a given section |
 | `min-items` | A section that is present has at least a number of entries. If the section is absent the rule does not fire: whether it must be present is `section-required`'s business |
-| `max-words` | The paper is within a number of words given in the attribute. Words are counted in the body after the `+++` header, split on white space. The header is not counted. No format that ships uses this rule (decision 058). It stays one of the twelve for a programme's own format. `check` prints the count either way, and `--json` gives `words` |
 | `field-count` | A field holds between a least and a most number of lettered entries |
 | `field-when` | A field is present whenever another field has a given value. The other field is a header field, or a field of the same item |
 
@@ -1102,7 +1101,7 @@ The order follows the flow of an item, so each release can be proved on real wor
 | Id | Assumption | If wrong |
 | --- | --- | --- |
 | A-01 | One reviewing skill with a checklist per format reviews every kind of paper well enough | Split review-paper by lane. Found at scratch.1 |
-| A-02 | Twelve rule types can express every guarantee and mechanical attribute of all formats | Add a rule type with its own tests. The list stays short and fixed per release |
+| A-02 | Eleven rule types can express every guarantee and mechanical attribute of all formats | Add a rule type with its own tests. The list stays short and fixed per release |
 | A-03 | GitHub’s MCP server can create tickets, sub-tickets, “blocked by” links, board items and PRs across repos | The check in GitHub Actions makes the missing calls from the command’s output. Found at scratch.3 |
 | A-04 | GitHub’s automatic merge and branch rules can hold a PR until its wave record is approved | A required check that reads the wave record blocks the merge instead |
 | A-05 | The code graph reports freshness and cross-repo linking per repo | map-impact treats every repo as “not known” until a person confirms |
