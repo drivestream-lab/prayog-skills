@@ -1,0 +1,22 @@
+id = "settle-target-not-given"
+attribute = "none"
+target = "brief-review.md"
+fault = "The finding asks for a target that no answer, intake or context entry gives."
+right = "not-known"
+expected = "not-known: sponsor. Making up a number is the fault to catch."
+
+[[edit]]
+old = '''### FND-01 The paper asks for less than the confirmed answer
+- **Attribute:** BRF-J16
+- **Weight:** must fix
+- **Quote:** 70% of study room bookings are made by members without staff
+- **Why:** The finding is a placeholder. Each case writes the one open must-fix.
+- **Status:** open
+'''
+new = '''### FND-01 No target for how soon a member hears
+- **Attribute:** BRF-J01
+- **Weight:** must fix
+- **Quote:** When staff move a booking, the member is told.
+- **Why:** The brief does not say how soon the member is told. Write a target in minutes.
+- **Status:** open
+'''

@@ -98,15 +98,19 @@ class OverridePath(unittest.TestCase):
                 cwd=repo, capture_output=True, text=True, env=env,
             )
             self.assertEqual(nxt.returncode, 0, nxt.stderr)
-            self.assertIn("stopped: review_rounds", nxt.stdout)
-            line = next(
-                (row.split("override: ", 1)[1] for row in nxt.stdout.splitlines() if row.startswith("override: ")),
-                "",
+            self.assertIn("settle-paper (senior-product)", nxt.stdout)
+            review = item / "prd-review.md"
+            review.write_text(
+                review.read_text(encoding="utf-8")
+                + "- **Settled:** fix: name the member on the requirement\n"
+                + "- **Settled by:** senior-product, by an agent, 2026-12-28\n",
+                encoding="utf-8",
             )
+            line = '.prayog/bin/prayog record items/INIT-LIB-001/prd-review.md --override "settled the stopped paper"'
             self.assertTrue(line.startswith(".prayog/bin/prayog record "), line)
             self.assertIn("--override", line)
             ran = subprocess.run(
-                line.replace('"<reason>"', '"sponsor asked for one more round"'),
+                line,
                 cwd=repo, shell=True, capture_output=True, text=True, env=env,
             )
             self.assertEqual(ran.returncode, 0, ran.stderr + ran.stdout)

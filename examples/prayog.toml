@@ -7,6 +7,7 @@ sponsor = ["asha"]
 product = ["asha", "agent"]
 reviewer = ["ravi", "agent"]
 approver = ["ravi"]
+senior-product = ["ravi", "agent"]  # may settle a brief or a PRD that stopped at its last review
 
 [limits]
 review_rounds = 2

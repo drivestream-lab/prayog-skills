@@ -37,6 +37,9 @@ def _open_findings(path: Path) -> bool:
         weight = item.fields.get("Weight", "")
         status = item.fields.get("Status", "")
         if weight == "must fix" and status == "open":
+            settled = (item.fields.get("Settled") or "").strip().lower()
+            if settled.startswith("stands:") or settled.startswith("not-known:"):
+                continue
             return True
     return False
 
@@ -307,6 +310,96 @@ def _allowed(prog: dict, extra: int) -> int:
     return prog["limits"]["review_rounds"] + extra
 
 
+def _senior(fmt: dict, about: dict | None, prog: dict) -> tuple[str | None, str | None]:
+    if not about:
+        return None, None
+    prefix = about.get("settle_prefix") or ""
+    skill = about.get("settle_skill") or ""
+    role = prefix + (fmt.get("role") or "")
+    holders = (prog.get("roles") or {}).get(role) or []
+    if not prefix or not skill or not holders:
+        return None, None
+    return skill, role
+
+
+def _override_runs(root: Path, item: str | None, topic: str | None, paper: str | None) -> list[dict]:
+    runs = root / "runs"
+    if not runs.is_dir():
+        return []
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not data.get("override"):
+            continue
+        if paper and data.get("paper") != paper:
+            continue
+        if item and data.get("item") == item:
+            found.append(data)
+        elif topic and data.get("topic") == topic:
+            found.append(data)
+    found.sort(key=lambda row: str(row.get("at") or ""))
+    return found
+
+
+def _stands_listed(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        header = steps.header_of(path) or {}
+        if header.get("status") == "approved":
+            continue
+        item_id, topic = _ids(path) if path.is_file() else (item, None)
+        for data in _override_runs(root, item_id or item, topic, fmt["paper"]):
+            for row in data.get("settled") or []:
+                settled = str(row.get("Settled") or "")
+                if settled.lower().startswith("stands:"):
+                    rows.append({
+                        "id": row.get("id"),
+                        "paper": fmt["paper"],
+                        "Settled": settled,
+                        "Settled by": row.get("Settled by") or "",
+                    })
+    return rows
+
+
+def _needs_writer_after_settle(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    paper = read(path)
+    findings = paper.sections.get("findings")
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        settled = (item.fields.get("Settled") or "").strip().lower()
+        if weight == "must fix" and status == "open" and (
+            settled.startswith("fix:") or settled.startswith("not-known:")
+        ):
+            return True
+    return False
+
+
+def _offer_settle(fmt, root, path, written, about, skill, role, all_fmts, unconfirmed, not_known) -> dict:
+    inputs = []
+    for rel in (
+        str(path.relative_to(root)),
+        str(written.relative_to(root)),
+        *steps.inputs_for(fmt, root, (steps.header_of(path) or {}).get("id"), None, all_fmts),
+    ):
+        if rel not in inputs:
+            inputs.append(rel)
+    folder = steps.standing_folder(all_fmts)
+    if folder and folder not in inputs:
+        inputs.append(folder)
+    return _answer(
+        skill, role, about["paper"], inputs,
+        str(written.relative_to(root)), capabilities=about.get("needs"),
+        unconfirmed=unconfirmed, not_known=not_known,
+    )
+
+
 def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unconfirmed, not_known=None) -> dict:
     written = _about_path(paper_path, about)
     used = _rounds_used(written)
@@ -490,20 +583,44 @@ def decide(root: Path, arg: str) -> dict:
             allowed = _allowed(prog, extra)
             if written and about_ok and _open_findings(written):
                 if used >= allowed:
+                    skill, role = _senior(fmt, about, prog)
+                    if skill and extra == 0:
+                        return _offer_settle(
+                            fmt, root, path, written, about, skill, role, all_fmts,
+                            unconfirmed, not_known,
+                        )
                     return _answer(
                         None, None, fmt["paper"], [],
                         str(written.relative_to(root)), stopped="review_rounds",
                         unconfirmed=unconfirmed, not_known=not_known,
                     )
+                skill, role = _senior(fmt, about, prog)
+                if extra and skill:
+                    last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
+                    stamp = last.get("at")
+                    if _needs_writer_after_settle(written) and not _writer_after(root, item, fmt, stamp):
+                        return _offer_writer(
+                            fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                        )
+                    return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
                 return _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
             if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
-                return _answer(
+                lost = _answer(
                     None, None, fmt["paper"], [],
                     str((written or path).relative_to(root)), stopped="review-lost",
                     unconfirmed=unconfirmed, not_known=not_known,
                 )
+                lost["override"] = None
+                return lost
+            skill, _role = _senior(fmt, about, prog)
+            if extra and skill and written and _needs_writer_after_settle(written):
+                last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
+                if not _writer_after(root, item, fmt, last.get("at")):
+                    return _offer_writer(
+                        fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                    )
             if not written or not about_ok or not _passed(written):
                 if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                     return _offer_writer(
@@ -519,11 +636,13 @@ def decide(root: Path, arg: str) -> dict:
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if about and (not written or not _about_ok(written, overturn_at, about_at)):
             if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
-                return _answer(
+                lost = _answer(
                     None, None, fmt["paper"], [],
                     str((written or path).relative_to(root)), stopped="review-lost",
                     unconfirmed=unconfirmed, not_known=not_known,
                 )
+                lost["override"] = None
+                return lost
             if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                 return _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
@@ -550,12 +669,17 @@ def decide(root: Path, arg: str) -> dict:
         header = steps.header_of(path)
         if header and header.get("status") != "approved":
             blocking.extend(_blocking_not_known(path, fmt))
+    stands = _stands_listed(root, item, writers)
     if blocking:
-        return _answer(
+        answer = _answer(
             None, blocking[0]["role"], blocking[0]["paper"], [], None,
             unconfirmed=unconfirmed, not_known=not_known, waits_for=blocking[0]["role"],
         )
-    return _answer(None, None, None, [], None, unconfirmed=unconfirmed, not_known=not_known)
+        answer["stands"] = stands
+        return answer
+    answer = _answer(None, None, None, [], None, unconfirmed=unconfirmed, not_known=not_known)
+    answer["stands"] = stands
+    return answer
 
 
 def _print_unconfirmed(rows: list[dict]) -> None:
@@ -596,10 +720,18 @@ def _print_not_known(rows: list[dict]) -> None:
         print(f"{row['id']} {row['paper']} finds out: {row['role']}")
 
 
+def _print_stands(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"{row.get('id')} {row.get('Settled')} ({row.get('Settled by')})")
+
+
 def run(arg: str, as_json: bool) -> int:
     try:
         root = programme.find_root()
         answer = decide(root, arg)
+        if "/" not in arg:
+            writers = steps.writer_formats(steps.load_all())
+            answer["stands"] = _stands_listed(root, arg, writers)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -623,6 +755,7 @@ def run(arg: str, as_json: bool) -> int:
             print("Put the lost words back, or get another confirmed answer.")
         if answer.get("stopped") == "review-lost":
             print("Put it back.")
+        _print_stands(answer.get("stands") or [])
         return 0
     if answer.get("confirm") and not answer["skill"]:
         print("waiting for the person")
@@ -631,11 +764,13 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer.get("unconfirmed") or [])
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_stands(answer.get("stands") or [])
         return 0
     if answer.get("waits_for") and not answer["skill"]:
         print(f"waiting for {answer['waits_for']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_stands(answer.get("stands") or [])
         return 0
     if answer["waiting_for_answers"]:
         print("waiting for answers")
@@ -647,11 +782,13 @@ def run(arg: str, as_json: bool) -> int:
             print(f"{row['id']} owner: {row['owner']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_stands(answer.get("stands") or [])
         return 0
     if not answer["skill"]:
         print("nothing to do")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_stands(answer.get("stands") or [])
         return 0
     print(f"{answer['skill']} ({answer['role']})")
     print("inputs: " + ", ".join(answer["inputs"]))
@@ -664,4 +801,5 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer["unconfirmed"])
     if answer.get("not_known"):
         _print_not_known(answer["not_known"])
+    _print_stands(answer.get("stands") or [])
     return 0

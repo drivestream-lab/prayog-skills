@@ -44,7 +44,7 @@ STDIN = {
 }
 
 DETAIL = "A detail inside a target already set is kind choice, owner product"
-CASE_COUNT = 258
+CASE_COUNT = 261
 
 
 def statement(kind: str, code: str) -> str:
@@ -137,7 +137,7 @@ class WalkEightSkills(unittest.TestCase):
                 self.assertIn("Recommend only the wording that keeps both", text)
                 self.assertIn("the measure stays as it is until the owner replies", text)
                 self.assertIn("Do not change the measure before that", text)
-                self.assertIn("When an answer is split, the question that keeps the id carries the old words in Replaced", text)
+                self.assertIn("An answer with two deciders is split into two questions. The one that keeps the id carries the old words in Replaced", text)
                 self.assertIn("Never write a decider you know to be wrong", text)
 
     def test_shape_item_makes_a_result_an_expectation_and_gives_a_limit_todays_figure(self):

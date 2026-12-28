@@ -22,6 +22,10 @@ NEEDED = (
 OUTCOMES = ("pass", "findings", "needs-input", "failed")
 BRACKET = re.compile(r"\(([a-z])\)", re.I)
 START = re.compile(r"^([a-z])(?:[.,:]|$)", re.I)
+SETTLED = re.compile(r"^(fix: .+|stands: .+|not-known: ([a-z][a-z0-9-]*))$")
+SETTLED_BY = re.compile(
+    r"^([a-z][a-z0-9-]*), (by a person|by an agent), \d{4}-\d{2}-\d{2}$"
+)
 
 
 def _actor(root: Path) -> str:
@@ -188,6 +192,7 @@ def _confirmed_answers(paper) -> list[dict]:
             "question": item.id,
             "words": item.fields.get("Answer", ""),
             "decider": item.fields.get("Decided by", ""),
+            "replaced": item.fields.get("Replaced", ""),
         })
     return rows
 
@@ -210,6 +215,29 @@ def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
     return found[-1][2]
 
 
+def _whole(hay: str, needle: str) -> bool:
+    if not needle:
+        return False
+    start = 0
+    while True:
+        found = hay.find(needle, start)
+        if found < 0:
+            return False
+        before = hay[found - 1] if found else ""
+        after = hay[found + len(needle)] if found + len(needle) < len(hay) else ""
+        if (not before.isalnum()) and (not after.isalnum()):
+            return True
+        start = found + 1
+
+
+def _kept_words(old: str, answer: str, replaced: str, status: str) -> bool:
+    if not old:
+        return answer == old
+    if _whole(answer, old):
+        return True
+    return status in ("confirmed", "not-known") and _whole(replaced, old)
+
+
 def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
     if not prev:
         return []
@@ -218,13 +246,15 @@ def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
     for row in prev:
         item = current.get(row.get("question"))
         old = row.get("words") or ""
+        old_replaced = row.get("replaced") or ""
         answer = ((item.fields.get("Answer") if item else "") or "")
         replaced = ((item.fields.get("Replaced") if item else "") or "")
-        if old and (old in answer or old in replaced):
+        status = ((item.fields.get("Status") if item else "") or "").strip().lower()
+        if not _kept_words(old, answer, replaced, status):
+            lost.append(row)
             continue
-        if not old and answer == old:
-            continue
-        lost.append(row)
+        if old_replaced and not _whole(replaced, old_replaced):
+            lost.append({"question": row.get("question"), "words": old_replaced})
     return lost
 
 
@@ -242,7 +272,12 @@ def watched_answers(prev: list[dict] | None, paper) -> list[dict]:
             old = row.get("words") or ""
             answer = ((item.fields.get("Answer") if item else "") or "")
             replaced = ((item.fields.get("Replaced") if item else "") or "")
-            if old and old not in answer and old not in replaced:
+            status = ((item.fields.get("Status") if item else "") or "").strip().lower()
+            old_replaced = row.get("replaced") or ""
+            if old and not _kept_words(old, answer, replaced, status):
+                watched.append(row)
+                continue
+            if old_replaced and not _whole(replaced, old_replaced):
                 watched.append(row)
                 continue
             watched.append(now[question])
@@ -337,6 +372,133 @@ def _format_defines_status(fmt: dict) -> bool:
     return False
 
 
+def _about_fmt():
+    return steps.about_format(steps.load_all())
+
+
+def _writer_fmt(kind: str | None):
+    if not kind:
+        return None
+    try:
+        return formats.load(kind)
+    except Unreadable:
+        return None
+
+
+def _review_paper(root: Path, paper, path: Path):
+    about = _about_fmt()
+    if paper.header.get("of"):
+        return paper, path
+    if about is None:
+        return None, None
+    written = steps.review_path(path, about)
+    if not written.is_file():
+        return None, written
+    return read(written), written
+
+
+def _senior_role(writer_fmt: dict | None, about: dict | None, prog: dict) -> str | None:
+    if not writer_fmt or not about:
+        return None
+    prefix = about.get("settle_prefix") or ""
+    role = prefix + (writer_fmt.get("role") or "")
+    holders = (prog.get("roles") or {}).get(role)
+    if not prefix or not role or not holders:
+        return None
+    return role
+
+
+def _open_must_fix(paper) -> list:
+    findings = paper.sections.get("findings") if paper else None
+    rows = []
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        if weight == "must fix" and status == "open":
+            rows.append(item)
+    return rows
+
+
+def _settled_rows(paper) -> list[dict]:
+    rows = []
+    for item in _open_must_fix(paper):
+        rows.append({
+            "id": item.id,
+            "Settled": item.fields.get("Settled", ""),
+            "Settled by": item.fields.get("Settled by", ""),
+        })
+    return rows
+
+
+def _prior_agent_settlement(root: Path, item: str | None, topic: str | None, paper: str | None) -> bool:
+    runs = root / "runs"
+    if not runs.is_dir():
+        return False
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not data.get("override"):
+            continue
+        if paper and data.get("paper") != paper:
+            continue
+        if item and data.get("item") != item:
+            continue
+        if topic and not item and data.get("topic") != topic:
+            continue
+        for row in data.get("settled") or []:
+            if "by an agent" in str(row.get("Settled by") or ""):
+                return True
+    return False
+
+
+def check_override(root: Path, paper_path: Path) -> list[dict]:
+    paper = read(paper_path)
+    prog = programme.load(root)
+    about = _about_fmt()
+    looked, looked_path = _review_paper(root, paper, paper_path)
+    about_kind = paper.header.get("of") or paper.header.get("paper")
+    writer = _writer_fmt(about_kind)
+    role = _senior_role(writer, about, prog)
+    if not role:
+        return []
+    if looked is None:
+        raise Unreadable("no-file", f"{looked_path}: the paper's last look is not there")
+    holders = list((prog.get("roles") or {}).get(role) or [])
+    allowed = [name for name in holders if name != "agent"]
+    who = _actor(root)
+    bad = []
+    agent_now = False
+    for item in _open_must_fix(looked):
+        settled = (item.fields.get("Settled") or "").strip()
+        by = (item.fields.get("Settled by") or "").strip()
+        match = SETTLED.match(settled)
+        by_match = SETTLED_BY.match(by)
+        if not match or not by_match:
+            bad.append(item.id)
+            continue
+        if by_match.group(1) != role:
+            raise Unreadable("bad-header", f"{item.id}: Settled by names {by_match.group(1)}, not {role}")
+        if by_match.group(2) == "by an agent":
+            agent_now = True
+            if "agent" not in holders:
+                raise Unreadable("bad-header", f"{item.id}: Settled by says by an agent, and {role} does not hold agent")
+        elif who not in allowed:
+            raise Unreadable(
+                "bad-header",
+                f"{item.id}: git name {who!r} is not in {role}; allowed: {', '.join(allowed) or 'none'}",
+            )
+        if match.group(2) and match.group(2) not in (prog.get("roles") or {}):
+            raise Unreadable("bad-header", f"{item.id}: not-known names {match.group(2)}, which the programme file does not have")
+    if bad:
+        raise Unreadable("bad-header", "open must-fix findings with no Settled or Settled by in the required form: " + ", ".join(bad))
+    item, topic, _ = _item_and_topic(paper, root)
+    if agent_now and _prior_agent_settlement(root, item, topic, about_kind):
+        raise Unreadable("bad-header", "an agent settled this paper before; only a person can settle it now")
+    return _settled_rows(looked)
+
+
 def write(root: Path, paper_path: Path, given: dict | None, override: str | None) -> Path:
     paper = read(paper_path)
     kind = paper.header.get("paper")
@@ -385,6 +547,10 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "role": fmt.get("role"),
         "override": override,
     }
+    if override is not None:
+        looked, _ = _review_paper(root, paper, paper_path)
+        if looked is not None:
+            run["settled"] = _settled_rows(looked)
     if paper.header.get("of"):
         run["must_fix"], run["notes"] = _finding_counts(paper)
         run["questions"] = None
@@ -435,6 +601,7 @@ def run(paper: str, override: str | None, as_json: bool = False) -> int:
         if override is not None:
             if not str(override).strip():
                 raise Unreadable("bad-header", "an override needs a reason")
+            check_override(root, path)
             written = write(root, path, None, override)
         else:
             raw = sys.stdin.read()

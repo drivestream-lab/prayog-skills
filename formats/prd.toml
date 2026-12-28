@@ -239,7 +239,7 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "rules"
 field = "Source"
-pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|brought: \"[^\"]+\", (?:[A-Z]{3}-\\d{2,}|no id), \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
+pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|brought: \"[^\"]+\", (?:no id|[^,\\s]+), \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
 statement = "A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, brought: \"the words, exactly\", id or no id, date, code: repo/path@commit, or proposed. The role in a said line is named in the programme file."
 
 [[attribute]]

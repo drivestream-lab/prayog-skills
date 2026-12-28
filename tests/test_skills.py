@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from prayog.cli import main  # noqa: E402
 
 SKILLS = ROOT / "skills"
-PHASE_1 = ("shape-item", "write-requirements", "review-paper")
+PHASE_1 = ("shape-item", "write-requirements", "review-paper", "settle-paper")
 COMMANDS = ("check", "checklist", "next", "record", "mount")
 ATTRIBUTE = re.compile(r"\b[A-Z]{3}-[GMJ]\d{2}\b")
 PATHISH = re.compile(

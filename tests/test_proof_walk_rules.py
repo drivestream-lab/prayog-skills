@@ -45,7 +45,7 @@ STDIN_BRIEF = {
 }
 
 STDIN_PRD = dict(STDIN_BRIEF, skill="write-requirements")
-CASE_COUNT = 258
+CASE_COUNT = 261
 
 QUESTION = """
 ## Open questions
@@ -94,7 +94,7 @@ class WriterAndReviewSkills(unittest.TestCase):
             text = skill(name)
             with self.subTest(skill=name):
                 self.assertIn("Replaced", text)
-                self.assertIn("question that keeps the id", text.lower())
+                self.assertIn("the one that keeps the id", text.lower())
                 self.assertNotIn(
                     "An answer with two deciders is split into two questions, each keeping its words and its decider",
                     text,

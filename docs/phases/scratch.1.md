@@ -1922,3 +1922,153 @@ The three skills were read from top to bottom after the change. Python 3.11 and 
 ### Not done
 
 No agent run. Decision 063 points 4 and 5 were not built. `next` does not list a replaced answer for its owner. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
+
+## Step 1.21: the settling step
+
+The review of `98a6d2ea` asked for step 1.21, points F1 to F6, tests first, one push and no agent runs. `feature/v4-scratch` was merged into this branch first, without a rebase. The merge holds `60f13122`. The merge commit is `b2c6a7e2`. Decision 064 is built. The planted-case count was 258 before the change and 261 after. Three cases were added under `evals/settle/`. The held fourth case was not written.
+
+Tests were written first. The first run of `tests.test_settling_step`, before the format and the command changed, failed: 25 failures and 1 error. The three planted cases already passed `check`.
+
+### Built
+
+F1. `record` keeps every earlier `Replaced` in the new one, else `answer-lost`. Old words that stand only in `Replaced` count as kept only when the question is `confirmed` or `not-known`. Old words must stand as whole words. The id in `brought:` is any stable id without a comma or a space, or `no id`. With `review-lost`, `next` prints no override. Both writers say when an answer is split. `ReplacedHoles` shows a to f.
+
+F2. A finding may carry `Settled` and `Settled by`. The form is checked at `record --override`. No attribute was added. The role and the skill of this step are written in the review format and read from there. `examples/prayog.toml` names `senior-product` with one comment line. `FieldsAndGrant` shows the fields, the format keys and the example programme.
+
+F3. When a paper stops at its last allowed review, the programme names the senior role, and no override of this paper is on record, `next` offers `settle-paper` to that role. After the override, the writer is offered when a finding is settled `fix` or `not-known` and still open; when every one is `stands`, the review is offered. After the writer records, the review is offered even if `not-known` remains open. A pass with `stands` or `not-known` still open counts as passed. If that review does not pass, `next` stops with `review_rounds`. Until the paper is approved, `next` lists what was let stand, from the override run record. A programme without the role stops as today. `SettlingFlow` shows these steps.
+
+F4. Where the programme names the role, `record --override` refuses, writes nothing and says why, when an open must-fix has no `Settled` or `Settled by` in the required form, when `Settled by` names another role or an identity the role does not hold, when `not-known` names a role the programme lacks, and when an agent settled this paper before. The run record holds each finding's id, `Settled` and `Settled by`. A programme without the role still overrides as today. `OverrideRefusals` shows each refusal.
+
+F5. `settle-paper` is new and short. It refuses a session that wrote or reviewed the paper, settles each open must-fix as `fix`, `stands` or `not-known`, never decides a target, a limit, money or who sees whose data, changes only the two fields, then overrides. Both writers do each `fix`, mark a `not-known` with that role in Finds out, and leave a `stands` alone. `review-paper` in the round after a settlement confirms each fix, reads each `stands`, does not fail a `not-known` again, and keeps the two fields. `SettleSkills` shows the skill text. The four skills were read from top to bottom after the change.
+
+F6. Three planted cases, each a stopped paper with one open must-fix and a senior role in the programme file. The command passes each one clean. `settle-target-against-answer` is right as `fix`. `settle-finding-wrong` is right as `stands`. `settle-target-not-given` is right as `not-known`. `evals/score_settle.py` compares only that word. `PlantedSettleCases` shows the three cases.
+
+### Tests changed because this step replaced the rule
+
+- `tests/test_proof_walk_rules.py` `CASE_COUNT` 258 to 261, and the split sentence: F1f and F6. Three planted cases were added. The writers now say when an answer is split.
+- `tests/test_walk_eight_rules.py` `CASE_COUNT` 258 to 261, and the split sentence: F1f and F6.
+- `tests/test_override_and_walk_guide.py` `OverridePath`: F3. A mounted programme now names `senior-product`, so a stopped paper is offered to `settle-paper`. The test writes `Settled` and then runs the override.
+- `tests/test_skills.py` `PHASE_1`: F5. `settle-paper` is a phase 1 skill.
+
+No test was deleted.
+
+### Hand run
+
+A made-up item was built from `evals/settle/base`, with the measure at 50% against the confirmed 70%, and three open must-fix findings. `next` and `record` were run by hand.
+
+Stopped:
+
+```
+$ prayog next INIT-LIB-001
+settle-paper (senior-product)
+inputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/brief-review.md, items/INIT-LIB-001/intake.md, context/
+output: items/INIT-LIB-001/brief-review.md
+capabilities: none
+To stop after the understanding, say so when you start this step.
+exit 0
+```
+
+Settled with one finding of each kind, then override:
+
+```
+$ prayog record items/INIT-LIB-001/brief-review.md --override settled the three open findings
+exit 0
+```
+
+After the override:
+
+```
+$ prayog next INIT-LIB-001
+shape-item (product)
+inputs: items/INIT-LIB-001/intake.md, items/INIT-LIB-001/brief.md, items/INIT-LIB-001/brief-review.md, context/
+output: items/INIT-LIB-001/brief.md
+capabilities: none
+To stop after the understanding, say so when you start this step.
+FND-02 stands: EXP-03 says a staff member can cancel or move any booking in under 1 minute (senior-product, by an agent, 2026-12-28)
+exit 0
+```
+
+Writer:
+
+```
+$ prayog check items/INIT-LIB-001/brief.md
+487 words
+pass: no findings from the command's checks
+exit 0
+$ prayog record items/INIT-LIB-001/brief.md
+exit 0
+```
+
+After the writer:
+
+```
+$ prayog next INIT-LIB-001
+review-paper (reviewer)
+inputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/
+output: items/INIT-LIB-001/brief-review.md
+capabilities: none
+OPQ-02 brief finds out: sponsor
+FND-02 stands: EXP-03 says a staff member can cancel or move any booking in under 1 minute (senior-product, by an agent, 2026-12-28)
+exit 0
+```
+
+Review:
+
+```
+$ prayog record items/INIT-LIB-001/brief-review.md
+exit 0
+```
+
+After the pass:
+
+```
+$ prayog next INIT-LIB-001
+shape-item (product)
+inputs: items/INIT-LIB-001/intake.md, items/INIT-LIB-001/brief.md, items/INIT-LIB-001/brief-review.md, context/
+output: items/INIT-LIB-001/brief.md
+capabilities: none
+To stop after the understanding, say so when you start this step.
+OPQ-02 brief finds out: sponsor
+FND-02 stands: EXP-03 says a staff member can cancel or move any booking in under 1 minute (senior-product, by an agent, 2026-12-28)
+exit 0
+```
+
+Approved:
+
+```
+$ prayog check items/INIT-LIB-001/brief.md
+487 words
+pass: no findings from the command's checks
+exit 0
+$ prayog record items/INIT-LIB-001/brief.md
+exit 0
+$ prayog next INIT-LIB-001
+write-requirements (product)
+inputs: items/INIT-LIB-001/brief.md, context/
+output: items/INIT-LIB-001/prd.md
+capabilities: none
+To stop after the understanding, say so when you start this step.
+OPQ-02 brief finds out: sponsor
+exit 0
+```
+
+The not-known point was written as a fact question named by a risk, so approval could proceed.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 564 tests in 191.506s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `455 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The four settling cases were not run by an agent. The held fourth case was not written. `evals/score_settle.py` was not run on an agent settlement. The peela walk was not started. The held cases were not updated and were not opened. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.

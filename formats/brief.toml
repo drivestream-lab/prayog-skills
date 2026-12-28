@@ -538,7 +538,7 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "behaviour"
 field = "Source"
-pattern = "^(intake|OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|brought: \"[^\"]+\", (?:[A-Z]{3}-\\d{2,}|no id), \\d{4}-\\d{2}-\\d{2})$"
+pattern = "^(intake|OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|brought: \"[^\"]+\", (?:no id|[^,\\s]+), \\d{4}-\\d{2}-\\d{2})$"
 statement = "A behaviour Source is intake, a question id, said: role, date, or brought: \"the words, exactly\", id or no id, date. The role is named in the programme file."
 
 [[attribute]]

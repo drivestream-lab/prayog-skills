@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FORMATS = ROOT / "formats"
 KINDS = ("guarantee", "mechanical", "judgement")
 REQUIRED = ("paper", "version", "path", "skill", "role", "home", "per", "keeps", "attribute")
-OPTIONAL = ("after", "starts_from", "needs", "blocks", "section")
+OPTIONAL = ("after", "starts_from", "needs", "blocks", "section", "settle_skill", "settle_prefix")
 ALLOWED = set(REQUIRED) | set(OPTIONAL)
 HOMES = ("meta", "solution-design", "service", "same")
 PERS = ("item", "repo", "contract", "paper", "programme")
@@ -70,6 +70,9 @@ def load(paper: str) -> dict:
         raise Unreadable("bad-format", f"{path.name}: starts_from must be a path")
     if "after" in fmt and not isinstance(fmt["after"], list):
         raise Unreadable("bad-format", f"{path.name}: after must be a list")
+    for key in ("settle_skill", "settle_prefix"):
+        if key in fmt and not isinstance(fmt[key], str):
+            raise Unreadable("bad-format", f"{path.name}: {key} must be text")
     fmt.setdefault("needs", [])
     fmt.setdefault("blocks", False)
     if not isinstance(fmt["needs"], list):

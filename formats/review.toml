@@ -9,12 +9,14 @@ per = "paper"
 keeps = "working"
 needs = []
 blocks = true
+settle_skill = "settle-paper"
+settle_prefix = "senior-"
 
 [[section]]
 key = "findings"
 title = "Findings"
 item_id = "FND-\\d{2,}"
-fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation"]
+fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation", "Settled", "Settled by"]
 
 [[attribute]]
 id = "REV-G01"
