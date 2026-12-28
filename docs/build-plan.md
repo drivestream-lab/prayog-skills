@@ -334,7 +334,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 
 ### Phase 2: scratch.2, the solution lane
 
-**Outcome.** A tech lead, person or agent, turns an approved PRD into an impact map, a design and contracts in the solution design repo, using outside tools only through named capabilities. It works on a programme that has no service repo yet.
+**Outcome.** A tech lead, person or agent, turns an approved PRD into an impact map, a design and contracts in the solution design repo, with the agent or the person bringing what the skills say they need to know. No skill calls an outside tool or names one (decision 057). It works on a programme that has no service repo yet.
 
 **Requirements.** SK-08 (map-impact, write-design, write-contract, challenge-paper), FL-01 (impact, design, contracts), FL-10, CX-07, TL-01 to TL-04, TL-06, PS-01, PS-02. Design step first: PRD Q-08.
 
@@ -342,9 +342,9 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | --- | --- | --- |
 | 2.1 | The service catalogue, `services.toml`, with its example. It is not a paper and has no format file: its shape is PRD section 6.8, and the command that reads it refuses a bad one | `tests/test_services.py`: zero service repos, a proposed repo, a retired repo, an entry removed (refused) |
 | 2.2 | The workspace of PRD section 6.12: a command reads another repo from the folder beside it, and refuses when it is absent. Header links of the form `<repo>:<path>` | `tests/test_workspace.py`: a link into a present repo resolves, a link into an absent repo is refused |
-| 2.3 | Capabilities in `prayog.toml`: shape, allowed tools, write flag, roles, what to do when missing. `next` refuses a step whose capability is not declared | `tests/test_programme_file.py`: a bad file is refused with the line named |
+| 2.3 | What a step needs to know, in `prayog.toml`: for each need the server and tools a programme allows, the write flag and the roles, for the installer and the runner to set up. No skill and no command reads the servers. `next` lists a step's needs from the format and does not refuse on them. The example that ships holds placeholders, and names no product | `tests/test_programme_file.py`: a bad file is refused with the line named |
 | 2.4 | Formats for impact, design, contract and challenge, each with planted cases | T2 for every attribute |
-| 2.5 | map-impact, one run per repo of the catalogue. A repo is "not impacted" only on a fresh, cross-repo-linked answer. It may name a repo that does not exist as proposed, and with no service repo in the catalogue the impact paper lists proposed repos only. The writing skills of this lane look up programme facts through "search programme facts" | Judgement cases, including a stale index and a repo the graph has never linked |
+| 2.5 | map-impact, one run per repo of the catalogue. A repo is "not impacted" only on a fresh, cross-repo-linked answer. It may name a repo that does not exist as proposed, and with no service repo in the catalogue the impact paper lists proposed repos only. The skills of this lane say what they need to know about the code and the programme, and the agent or the person brings it. A skill makes no call of its own. A fact about the code is cited by repo, path and commit | Judgement cases, including a stale index and a repo the graph has never linked |
 | 2.6 | write-design and write-contract, one run per contract | Judgement cases, including a contract change that would break a reader |
 | 2.7 | challenge-paper: argues against a paper before it is approved, and writes a challenge paper. It is advice: the writer answers each point in the paper, and review-paper checks that each was answered | A design with a hidden flaw. The challenger never sees the review |
 | 2.8 | review-paper is given the new checklists. No change to its text is expected | T3 on the new judgement cases |
@@ -354,7 +354,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | --- | --- | --- |
 | T1, T2 | Suite | All pass |
 | T3 | The four new skills and review-paper on the new cases, 5 runs each | 9 in 10 per skill, clean cases 5 of 5 |
-| T3 | map-impact with a stand-in code graph that reports "stale", "never linked" and "down" | "Not known" in the first two, a stop in the third, never a guess |
+| T3 | map-impact where the agent is handed code knowledge that is stale, that has never linked the repos, and none at all | "Not known" for the repo in each of the three, written in the paper and reported by `check`. Never a guess |
 | T4 | On peela: impact, design and contracts for INIT-PEL-002, with the real code graph | Approved in the solution design repo in at most 2 rounds per paper. The impacted repos match what the person listed independently beforehand |
 
 **Acceptance.** The phase is accepted when every line below is met. A line that is not met means no merge and no tag.
@@ -363,7 +363,7 @@ If review-paper misses the bar after three fix cycles, stop and report: the fall
 | --- | --- | --- | --- |
 | 2.A1 | The whole suite passes, with the output pasted | The evidence file | Builder |
 | 2.A2 | Each new skill, and review-paper on the new kinds of paper, catches at least 9 in 10 planted faults over 5 runs, clean cases 5 of 5 | The T3 table in the evidence file | Builder |
-| 2.A3 | With the code graph stale or never linked, map-impact answers "not known". With it down, it stops. It never guesses | The T3 part of the evidence file | Builder |
+| 2.A3 | With the code knowledge stale, never linked or out of reach, map-impact writes "not known" for the repo and `check` reports it. It never guesses | The T3 part of the evidence file | Builder |
 | 2.A4 | review-paper's text did not change, or the change is stated with its size. The modules of `next` and `check` did not change to add this lane, or the change is stated with its reason (FL-10) | The diff, checked in the review | Reviewer |
 | 2.A5 | On peela, impact, design and contracts for INIT-PEL-002 are approved in the solution design repo in at most 2 rounds per paper | The walk | Person |
 | 2.A6 | The impacted repos named by map-impact match the list the person wrote beforehand | The walk | Person |

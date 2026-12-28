@@ -43,6 +43,9 @@ write the conflict in the phase's evidence file. Do not work around it.
 ## Independence
 18. Nothing that ships names launchpad or any other installer. An installer
     depends only on release.json, `prayog mount` and docs/programme-needs.md.
+    Nothing that ships names a source of knowledge either, by product or by
+    kind: no graph, no search service. Where a programme keeps what it knows
+    is the programme's business, written in its own settings and guide.
 19. What ships is exactly what release.json lists. tests, evals and docs never
     ship.
 

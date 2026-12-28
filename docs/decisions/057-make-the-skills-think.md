@@ -17,6 +17,8 @@ The person, on being asked to confirm the assumed answers of the agents' walk: "
 7. The size of a brief is a signal, as for the PRD.
 8. The score of the product lane's skills is the tech-lead reading of plan line 1.A13. The planted cases stay, as a guard against going backwards.
 
+9. Nothing that ships names a source of knowledge, by product or by kind: not the skills, the formats, the command or the text of `next`. The person: "why a skills should know about graphiti or arth ?" It should not. That the context files are the truth and the company graph a copy is a fact about a programme, written in the architecture and in the programme's own guide. Constitution rule 18 carries it, and a test fails if what ships names one. Checked at the builder's commit 44ad74d1: nothing that ships does today.
+
 ## Evidence
 
 - Point 1: "read only the inputs it lists" shut out everything the agent could have known, and the earlier design had the skill make the first call to a capability, which ties a skill to how a programme is wired.
