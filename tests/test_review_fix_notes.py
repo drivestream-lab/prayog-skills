@@ -51,7 +51,7 @@ def section_after(text: str, heading: str) -> str:
     return rest[: nxt.start()] if nxt else rest
 
 
-class SkillsYY(unittest.TestCase):
+class ReviewFixSkills(unittest.TestCase):
     def test_a_passed_review_with_no_assumed_answer_says_to_approve(self):
         for name in WRITERS:
             text = skill_text(name)
@@ -146,7 +146,7 @@ class SkillsYY(unittest.TestCase):
         self.assertLess(lost, prd)
 
 
-class CasesYY(unittest.TestCase):
+class ReviewFixCases(unittest.TestCase):
     def test_the_sample_intake_holds_the_move_wish(self):
         text = (ROOT / "evals/brief/base/items/INIT-LIB-001/intake.md").read_text(encoding="utf-8")
         self.assertIn(NEW_BEHAVIOUR, text)
@@ -194,7 +194,7 @@ class CasesYY(unittest.TestCase):
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
 
 
-class NextYY(unittest.TestCase):
+class NotKnownListedApart(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -319,7 +319,7 @@ class NextYY(unittest.TestCase):
         self.assertTrue(any(row.get("id") == "OPQ-01" for row in rows), data)
 
 
-class RolesYY(unittest.TestCase):
+class SaidRoleChecks(unittest.TestCase):
     def test_a_behaviour_said_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/brief/cases/brief-behaviour-said-name.toml", Path(tmp) / "w")
@@ -364,7 +364,7 @@ class RolesYY(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(path)], [])
 
 
-class PersonReplyYY(unittest.TestCase):
+class PersonReplyJson(unittest.TestCase):
     def test_start_asks_for_json_and_reads_the_session_id_from_it(self):
         import person_reply  # noqa: E402
         tmp = Path(tempfile.mkdtemp())

@@ -210,6 +210,30 @@ def field_pattern(paper, fmt, a):
             known = programme.load(root)["roles"]
             if said.group(1).strip() not in known:
                 out.append((it.id, f"{a['field']!r} is not a role of the programme"))
+            continue
+        if a["field"] == "Decided by":
+            root = programme.find_root(paper.path.parent)
+            known = programme.load(root)["roles"]
+            parts = [p.strip() for p in value.split(",")]
+            named = [parts[0]] if parts else []
+            if "passed on by" in value:
+                named.append(value.rsplit("passed on by", 1)[1].strip())
+            if any(role not in known for role in named):
+                out.append((it.id, f"{a['field']!r} is not a role of the programme"))
+            continue
+        if a["field"] == "About":
+            exp = _section(paper, fmt, "expectations")
+            lim = _section(paper, fmt, "limits")
+            exp_ids = {row.id for row in exp.items} if exp else set()
+            lim_ids = {row.id for row in lim.items} if lim else set()
+            missing = []
+            for ref in _ids(value):
+                if ref.startswith("EXP") and exp_ids and ref not in exp_ids:
+                    missing.append(ref)
+                elif ref.startswith("LIM") and lim_ids and ref not in lim_ids:
+                    missing.append(ref)
+            if missing:
+                out.append((it.id, f"{a['field']!r} names {', '.join(missing)}, which this paper does not hold"))
     return out
 
 

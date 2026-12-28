@@ -62,7 +62,7 @@ MECHANICAL = {
 }
 
 
-class Formats117(unittest.TestCase):
+class ConfirmedAnswerFormats(unittest.TestCase):
     def test_each_new_attribute_is_in_its_format(self):
         found = {a["id"] for name in formats.names() for a in formats.load(name)["attribute"]}
         self.assertTrue(NEW_ATTRS <= found, sorted(NEW_ATTRS - found))
@@ -114,7 +114,7 @@ class Formats117(unittest.TestCase):
         self.assertNotIn("passed on by", text)
 
 
-class Record117(unittest.TestCase):
+class ConfirmedAnswerRecord(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -192,7 +192,8 @@ class Record117(unittest.TestCase):
         self.assertEqual(code, 1, err + out)
         self.assertIn("answer-lost", out + err)
 
-    def test_another_confirmed_answer_is_not_lost(self):
+    def test_another_confirmed_answer_without_replaced_is_lost(self):
+        # E2 of step 1.20 replaces the old rule that any new confirmed words kept the answer.
         self.record()
         text = self.original.replace(
             "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
@@ -200,8 +201,8 @@ class Record117(unittest.TestCase):
         )
         self.prd.write_text(text, encoding="utf-8")
         code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        self.assertNotIn("answer-lost", out + err)
+        self.assertEqual(code, 1, err + out)
+        self.assertIn("answer-lost", out + err)
 
     def test_assumed_with_the_same_words_is_not_lost(self):
         self.record()
@@ -234,7 +235,7 @@ class Record117(unittest.TestCase):
         self.assertNotEqual(data.get("stopped"), "answer-lost")
 
 
-class Skills117(unittest.TestCase):
+class ConfirmedAnswerSkills(unittest.TestCase):
     def test_shape_item_lists_every_ask_of_the_intake(self):
         text = (ROOT / "skills/shape-item/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("every ask", text)
@@ -280,12 +281,12 @@ class Skills117(unittest.TestCase):
     def test_skills_have_no_line_or_word_cap_test(self):
         skills = (ROOT / "tests/test_skills.py").read_text(encoding="utf-8")
         self.assertNotIn("120", skills)
-        sixteen = (ROOT / "tests/test_116.py").read_text(encoding="utf-8")
+        sixteen = (ROOT / "tests/test_skills_think.py").read_text(encoding="utf-8")
         self.assertNotIn("670", sixteen)
         self.assertNotIn("2993", sixteen)
 
 
-class ShapeScore117(unittest.TestCase):
+class AskOutsideSuccessScore(unittest.TestCase):
     def test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed(self):
         case = ROOT / "evals/visit/cases/shape-asks-outside-success.toml"
         self.assertTrue(case.is_file())

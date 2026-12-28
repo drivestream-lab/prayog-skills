@@ -92,7 +92,7 @@ DECIDED = re.compile(
 NAMES = ("asha", "ravi")
 
 
-class Formats118(unittest.TestCase):
+class ResultsAndBehaviourFormats(unittest.TestCase):
     def test_each_new_attribute_is_in_its_format(self):
         found = {a["id"] for name in formats.names() for a in formats.load(name)["attribute"]}
         self.assertTrue(NEW_ATTRS <= found, sorted(NEW_ATTRS - found))
@@ -199,7 +199,7 @@ class Formats118(unittest.TestCase):
                         self.assertNotRegex(text, rf"\b{name}\b")
 
 
-class Record118(unittest.TestCase):
+class BehaviourRecord(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -293,7 +293,7 @@ class Record118(unittest.TestCase):
         self.assertNotIn("answer-lost", out + err)
 
 
-class Next118(unittest.TestCase):
+class NotKnownNext(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -344,7 +344,7 @@ class Next118(unittest.TestCase):
         self.assertNotIn("OPQ-01", blob)
 
 
-class Skills118(unittest.TestCase):
+class ResultsAndBehaviourSkills(unittest.TestCase):
     def test_review_paper_raises_nothing_in_a_brief_for_a_missing_behaviour_case(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("behaviour", text)
@@ -366,8 +366,10 @@ class Skills118(unittest.TestCase):
         self.assertIn("bet", text)
 
     def test_write_requirements_follows_one_case_over_time(self):
+        # E4 of step 1.20 replaces the prose on following one case with the journey table.
         text = (ROOT / "skills/write-requirements/SKILL.md").read_text(encoding="utf-8").lower()
-        self.assertIn("over time", text)
+        self.assertIn("one row per affected person", text)
+        self.assertIn("when a limit is broken after launch", text)
         self.assertIn("late", text)
 
     def test_writers_check_a_new_number_after_a_fix(self):
@@ -378,7 +380,7 @@ class Skills118(unittest.TestCase):
                 self.assertIn("question", text)
 
 
-class Score118(unittest.TestCase):
+class LooseReplyScore(unittest.TestCase):
     def test_the_loose_reply_scorer_fails_the_five_sample_briefs(self):
         case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
         folder = ROOT / "tests/fixtures/briefs"
@@ -403,7 +405,7 @@ class Score118(unittest.TestCase):
             self.assertEqual(score_shape(case, path), "caught")
 
 
-class PersonReply118(unittest.TestCase):
+class PersonReplySendsCase(unittest.TestCase):
     def test_main_sends_the_case_reply_into_the_same_session(self):
         import person_reply  # noqa: E402
         tmp = Path(tempfile.mkdtemp())

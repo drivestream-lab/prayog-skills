@@ -160,7 +160,7 @@ class NextAfterOverturn(unittest.TestCase):
             os.chdir(cwd)
         return code, json.loads(out.getvalue()) if out.getvalue() else {}, err.getvalue()
 
-    def test_mm01_the_whole_path_after_an_overturn(self):
+    def test_the_whole_path_after_an_overturn(self):
         self.write_brief("in-review", CONFIRMED)
         (self.item() / "brief-review.md").write_text(PASS_BRIEF, encoding="utf-8")
         self.write_run("shape-item", "brief", 0, "100000")
@@ -213,7 +213,7 @@ class NextAfterOverturn(unittest.TestCase):
         self.assertIsNone(data["skill"], data)
         self.assertTrue(data["skill"] is None and (data.get("confirm") or data.get("paper") is None), data)
 
-    def test_mm02_wrong_file_times_give_the_same_step(self):
+    def test_wrong_file_times_give_the_same_step(self):
         self.write_brief("in-review", CONFIRMED)
         review = self.item() / "brief-review.md"
         review.write_text(PASS_BRIEF, encoding="utf-8")
@@ -230,7 +230,7 @@ class NextAfterOverturn(unittest.TestCase):
         self.assertEqual(after["skill"], before["skill"])
         self.assertEqual(after["paper"], before["paper"])
 
-    def test_mm02_a_fresh_clone_of_a_finished_item_gives_the_same_step(self):
+    def test_a_fresh_clone_of_a_finished_item_gives_the_same_step(self):
         self.write_brief("approved", CONFIRMED)
         (self.item() / "brief-review.md").write_text(PASS_BRIEF, encoding="utf-8")
         self.write_prd("approved", CONFIRMED)
@@ -255,7 +255,7 @@ class NextAfterOverturn(unittest.TestCase):
             self.assertEqual(after.get("confirm"), before.get("confirm"))
             self.assertEqual(after.get("stopped"), before.get("stopped"))
 
-    def test_mm03_replaced_answer_and_approved_in_the_same_run_offers_the_reviewer(self):
+    def test_replaced_answer_and_approved_in_the_same_run_offers_the_reviewer(self):
         self.write_brief("approved", REPLACED)
         (self.item() / "brief-review.md").write_text(PASS_BRIEF, encoding="utf-8")
         self.write_run("shape-item", "brief", 0, "100000")
@@ -265,7 +265,7 @@ class NextAfterOverturn(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(data["skill"], "review-paper", data)
 
-    def test_qq02_a_later_brief_overturn_puts_the_approved_prd_behind(self):
+    def test_a_later_brief_overturn_puts_the_approved_prd_behind(self):
         self.write_brief("approved", CONFIRMED)
         (self.item() / "brief-review.md").write_text(PASS_BRIEF, encoding="utf-8")
         self.write_prd("approved", CONFIRMED)
@@ -302,7 +302,7 @@ class NextAfterOverturn(unittest.TestCase):
         self.assertEqual(data["skill"], "write-requirements", data)
         self.assertNotEqual(data["skill"], None)
 
-    def test_pp01_approved_with_no_review_offers_the_reviewer(self):
+    def test_approved_with_no_review_offers_the_reviewer(self):
         self.write_brief("approved", CONFIRMED)
         self.write_run("shape-item", "brief", 0, "100000")
         code, data, err = self.run_next()

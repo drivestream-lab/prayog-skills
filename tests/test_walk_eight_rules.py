@@ -55,7 +55,7 @@ def skill(name: str) -> str:
     return (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
 
 
-class Formats119(unittest.TestCase):
+class WalkEightFormats(unittest.TestCase):
     def test_j08_and_prd_j17_hold_who_owns_a_targets_details(self):
         for kind, code in (("brief", "BRF-J08"), ("prd", "PRD-J17")):
             text = statement(kind, code)
@@ -98,7 +98,7 @@ class Formats119(unittest.TestCase):
         self.assertIn("never written only as a behaviour item", text)
 
 
-class Skills119(unittest.TestCase):
+class WalkEightSkills(unittest.TestCase):
     def test_no_writer_holds_the_detail_owner_sentence(self):
         for name in ("shape-item", "write-requirements"):
             text = skill(name)
@@ -137,7 +137,7 @@ class Skills119(unittest.TestCase):
                 self.assertIn("Recommend only the wording that keeps both", text)
                 self.assertIn("the measure stays as it is until the owner replies", text)
                 self.assertIn("Do not change the measure before that", text)
-                self.assertIn("An answer with two deciders is split into two questions", text)
+                self.assertIn("When an answer is split, the question that keeps the id carries the old words in Replaced", text)
                 self.assertIn("Never write a decider you know to be wrong", text)
 
     def test_shape_item_makes_a_result_an_expectation_and_gives_a_limit_todays_figure(self):
@@ -148,7 +148,7 @@ class Skills119(unittest.TestCase):
         self.assertIn("a limit set against today carries today's figure when the context has it", text)
 
 
-class Cases119(unittest.TestCase):
+class WalkEightCases(unittest.TestCase):
     def test_the_planted_case_count_did_not_grow(self):
         found = list((ROOT / "evals").glob("**/cases/*.toml"))
         self.assertEqual(len(found), CASE_COUNT)
@@ -201,7 +201,7 @@ class Cases119(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
-class Record119(unittest.TestCase):
+class SplitAnswerRecord(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -267,7 +267,7 @@ class Record119(unittest.TestCase):
             "- **Source:** owner\n"
             "- **Decided by:** sponsor, by a person, 2026-12-28\n"
             "- **Status:** confirmed\n",
-            "### OPQ-02 The 70% target\n"
+            "### OPQ-01 The 70% target\n"
             "- **Owner:** sponsor\n- **Kind:** target\n"
             "- **Options:** (a) 70% without staff. (b) 50%.\n"
             "- **Weighing:**\n"
@@ -278,7 +278,8 @@ class Record119(unittest.TestCase):
             "- **Answer:** 70% without staff.\n"
             "- **Source:** owner\n"
             "- **Decided by:** sponsor, by a person, 2026-12-28\n"
-            "- **Status:** confirmed\n\n"
+            "- **Status:** confirmed\n"
+            "- **Replaced:** 70% without staff, read 8 weeks after launch. sponsor, by a person, 2026-12-28\n\n"
             "### OPQ-03 When the 70% is read\n"
             "- **Owner:** product\n- **Kind:** choice\n"
             "- **Options:** (a) 8 weeks after launch. (b) 4 weeks after launch.\n"
@@ -298,7 +299,7 @@ class Record119(unittest.TestCase):
         self.assertNotIn("answer-lost", out + err)
 
 
-class Next119(unittest.TestCase):
+class NotKnownStartsNext(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)

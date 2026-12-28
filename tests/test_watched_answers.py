@@ -95,7 +95,7 @@ def brief_text(body: str, status: str = "draft") -> str:
     )
 
 
-class RecordVV(unittest.TestCase):
+class WatchedAnswerRecord(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -196,7 +196,7 @@ class RecordVV(unittest.TestCase):
         self.assertIn("(a).", blob)
 
 
-class FormatsVV(unittest.TestCase):
+class PassedOnFormats(unittest.TestCase):
     def test_the_four_passed_on_lines_are_refused_on_both_formats(self):
         for kind, code in (("brief", "BRF-M38"), ("prd", "PRD-M40")):
             pattern = next(a["pattern"] for a in formats.load(kind)["attribute"] if a["id"] == code)
@@ -220,7 +220,7 @@ class FormatsVV(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
-class SkillsVV(unittest.TestCase):
+class WatchedAnswerSkills(unittest.TestCase):
     def test_review_paper_puts_the_exact_words_in_the_notes_rule(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("rule", text)
@@ -265,7 +265,7 @@ class SkillsVV(unittest.TestCase):
             self.assertEqual(score_shape(case, bad_path), "missed")
 
 
-class CasesVV(unittest.TestCase):
+class WatchedAnswerCases(unittest.TestCase):
     def test_measure_at_once_is_planted_where_the_intake_gives_no_clock(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/brief/cases/brief-measure-at-once.toml", Path(tmp) / "w")

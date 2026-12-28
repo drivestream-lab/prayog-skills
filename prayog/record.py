@@ -210,23 +210,6 @@ def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
     return found[-1][2]
 
 
-def _answer_tokens(text: str) -> list[str]:
-    found = []
-    for raw in (text or "").split():
-        token = raw.strip(".,;:()[]\"'").lower()
-        if token:
-            found.append(token)
-    return found
-
-
-def _words_still_confirmed(old: str, paper) -> bool:
-    have = set()
-    for row in _confirmed_answers(paper):
-        have.update(_answer_tokens(row.get("words") or ""))
-    need = _answer_tokens(old)
-    return bool(need) and all(token in have for token in need)
-
-
 def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
     if not prev:
         return []
@@ -234,14 +217,12 @@ def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
     lost = []
     for row in prev:
         item = current.get(row.get("question"))
-        words = (item.fields.get("Answer") if item else "") or ""
-        status = ((item.fields.get("Status") if item else "") or "").strip().lower()
         old = row.get("words") or ""
-        if words == old:
+        answer = ((item.fields.get("Answer") if item else "") or "")
+        replaced = ((item.fields.get("Replaced") if item else "") or "")
+        if old and (old in answer or old in replaced):
             continue
-        if status == "confirmed" and words:
-            continue
-        if item is None and _words_still_confirmed(old, paper):
+        if not old and answer == old:
             continue
         lost.append(row)
     return lost
@@ -257,6 +238,13 @@ def watched_answers(prev: list[dict] | None, paper) -> list[dict]:
         question = row.get("question")
         seen.add(question)
         if question in now:
+            item = current.get(question)
+            old = row.get("words") or ""
+            answer = ((item.fields.get("Answer") if item else "") or "")
+            replaced = ((item.fields.get("Replaced") if item else "") or "")
+            if old and old not in answer and old not in replaced:
+                watched.append(row)
+                continue
             watched.append(now[question])
             continue
         item = current.get(question)

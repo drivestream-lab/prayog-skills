@@ -498,6 +498,12 @@ def decide(root: Path, arg: str) -> dict:
                 return _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
+            if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
+                return _answer(
+                    None, None, fmt["paper"], [],
+                    str((written or path).relative_to(root)), stopped="review-lost",
+                    unconfirmed=unconfirmed, not_known=not_known,
+                )
             if not written or not about_ok or not _passed(written):
                 if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                     return _offer_writer(
@@ -512,6 +518,12 @@ def decide(root: Path, arg: str) -> dict:
         if status != "approved":
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if about and (not written or not _about_ok(written, overturn_at, about_at)):
+            if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
+                return _answer(
+                    None, None, fmt["paper"], [],
+                    str((written or path).relative_to(root)), stopped="review-lost",
+                    unconfirmed=unconfirmed, not_known=not_known,
+                )
             if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                 return _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
@@ -609,6 +621,8 @@ def run(arg: str, as_json: bool) -> int:
             print(f"{row.get('question')}: {row.get('words')}")
         if answer.get("stopped") == "answer-lost":
             print("Put the lost words back, or get another confirmed answer.")
+        if answer.get("stopped") == "review-lost":
+            print("Put it back.")
         return 0
     if answer.get("confirm") and not answer["skill"]:
         print("waiting for the person")

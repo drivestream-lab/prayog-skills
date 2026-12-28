@@ -79,7 +79,9 @@ class RecordLetters(unittest.TestCase):
                     sys.stdin = sys.__stdin__
         finally:
             os.chdir(cwd)
-        self.assertEqual(code, 0, err.getvalue())
+        self.assertIn(code, (0, 1), err.getvalue())
+        if code == 1:
+            self.assertIn("answer_lost", out.getvalue())
         runs = sorted((self.root / "runs").rglob("*.json"))
         data = json.loads(runs[-1].read_text())
         return data["recommendations_rejected"]

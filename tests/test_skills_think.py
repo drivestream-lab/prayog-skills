@@ -67,7 +67,7 @@ JUDGEMENT = (
 )
 
 
-class Formats116(unittest.TestCase):
+class SumAndReasonFormats(unittest.TestCase):
     def test_each_new_attribute_is_in_its_format(self):
         found = {a["id"] for name in formats.names() for a in formats.load(name)["attribute"]}
         self.assertTrue(NEW_ATTRS <= found, sorted(NEW_ATTRS - found))
@@ -110,7 +110,7 @@ class NothingShipsAKnowledgeSource(unittest.TestCase):
             self.assertNotRegex(text, r"\bgraph\b", name)
 
 
-class Next116(unittest.TestCase):
+class ReviewGetsIntake(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -194,7 +194,7 @@ class Next116(unittest.TestCase):
         self.assertIn("(a)", out)
 
 
-class Record116(unittest.TestCase):
+class RecordCountsCitations(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -284,7 +284,7 @@ class Record116(unittest.TestCase):
         self.assertTrue(any(str(p).endswith("intake.md") for p in data["inputs"]), data["inputs"])
 
 
-class Skills116(unittest.TestCase):
+class SkillsThink(unittest.TestCase):
     def test_writers_say_what_they_need_and_fetch_nothing(self):
         for name in ("shape-item", "write-requirements"):
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8").lower()
@@ -361,7 +361,7 @@ class Skills116(unittest.TestCase):
         self.assertNotIn("understanding", usual.lower())
 
 
-class Planted116RoundTwo(unittest.TestCase):
+class SumAndReasonCases(unittest.TestCase):
     def planted_text(self, case, name):
         with tempfile.TemporaryDirectory() as tmp:
             plant.plant(ROOT / case, Path(tmp) / "w")

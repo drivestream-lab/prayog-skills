@@ -1840,3 +1840,85 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
+
+## Step 1.20: what the four proof walks taught
+
+The review of `80cbfdeb` asked for step 1.20, points E1 to E5, tests first, one push and no agent runs. `feature/v4-scratch` was merged into this branch first, without a rebase. The merge holds `4318d50e`. The merge commit is `57534448`. The merge conflict in `docs/engineering-prd.md` kept this branch's pointer to `formats/context.toml`, because constitution 3 keeps a paper's sections in its format. Decision 063 points 4 and 5 were not built. PRD 6.1's rule that `next` lists a replaced answer once for its owner was not built. The planted-case count was 258 before the change and 258 after. No case was added. `brief-said-clean` was changed.
+
+Tests were written first. The first run of that module, before the format and the command changed, failed. After the build, `python3 -m unittest tests.test_proof_walk_rules -v` printed `Ran 23 tests in 0.474s` and `OK`.
+
+### Built
+
+E1. Both writers end after the last step of the list they follow, and never start a review. `review-paper` refuses the session that wrote the paper: it says so, ends with `failed`, writes no review and records nothing. No `started_by` field was added. No script can see who started a session. `tests/test_proof_walk_rules.py` `WriterAndReviewSkills` shows the skill text.
+
+E2. A question may carry `Replaced`. `lost_answers` keeps an earlier confirmed answer only when its words stand in full in `Answer` or `Replaced` of the same id. The old ways out, any new confirmed words and `_words_still_confirmed`, are gone. Both writers say that a split keeps the old words in `Replaced` on the question that keeps the id. `ReplacedAnswers` shows the six cases the review named. After a lost replacement, `watched_answers` keeps the old words, so `next` still stops with `answer-lost`.
+
+E3. Wherever `said:` was allowed, `brought: "<the words, exactly>", <id or no id>, <date>` is allowed, including for "not known". BRF-J10, BRF-J11, BRF-M45 and PRD-M24 name the new form. No attribute was added. All three skills ask what the organisation has already decided or ruled. `review-paper` takes a `brought:` as given unless the context contradicts it, and looks it up by its id when in doubt. A proposed rule that goes against such a decision is a finding under the lines that already forbid contradicting the context. `BroughtAboutAndDecidedBy` shows the form accepted with an id, with `no id`, and for "not known", and reported without a date or without the quoted words.
+
+E4. `write-requirements` step 2 prints a journey table: one row per affected person; columns first, when something changes, when it is late, when it is not known, when it ends, when a limit is broken after launch. A cell names a requirement or rule, or says `design`. An empty cell becomes a proposed rule or a question. The prose on following one case is gone. `review-paper` question 3 makes the same table from a PRD alone. An empty cell is a note unless the weighing makes it must fix. Each of those two skills says once that what someone can know or do, when, and through which channel is product's, and that how it looks, sounds or is worded is design's. `WriterAndReviewSkills.test_the_journey_leaves_a_table` shows it.
+
+E5. `About` may name several expectations and limits, separated by commas. `brief-behaviour-bad-about` still plants its fault. `Decided by` takes any role of the programme file, in both formats. When the run records hold a review of this paper since its last overturn and the review file is not there, `next` stops with `review-lost` and says to put it back. `brief-said-clean` Sum says what has to change and by how much, and its fault line says role, not name. `BroughtAboutAndDecidedBy`, `PlantedCasesStay` and `MissingReviewStopsNext` show these.
+
+### Tests changed because this step replaced the rule
+
+- `tests/test_confirmed_answers.py` `test_another_confirmed_answer_without_replaced_is_lost`: E2. A new confirmed answer without `Replaced` is lost.
+- `tests/test_walk_eight_rules.py` `test_a_confirmed_answer_split_into_two_confirmed_questions_is_not_lost`: E2. The question that keeps the id carries the old words in `Replaced`.
+- `tests/test_results_and_behaviour.py` `test_write_requirements_follows_one_case_over_time`: E4. The journey table replaces the prose.
+- `tests/test_record_letters.py` `_count`: E2. A later confirmed answer whose words changed may make `record` exit 1 with `answer-lost`. The letter counts are still read from the run file.
+
+The test files whose names were a step number or a review letter were renamed to names that say what they test. No test was deleted.
+
+### Hand run
+
+A made-up item was built from the sample brief, with status `in-review` and one confirmed question. `record` and `next` were run by hand.
+
+E2, first record: exit 0, no output.
+
+E2, answer changed without `Replaced`:
+
+```
+exit 1
+answer-lost OPQ-01: (a) 70% without staff.
+```
+
+E2, `next` after that loss:
+
+```
+stopped: answer-lost
+shape-item (product)
+paper: brief
+OPQ-01: (a) 70% without staff.
+Put the lost words back, or get another confirmed answer.
+```
+
+E2, `Replaced` written, then `record`: exit 0. `next` then printed `review-paper (reviewer)`.
+
+E5c, after a review was recorded and the review file was moved away:
+
+```
+stopped: review-lost
+paper: brief
+override: .prayog/bin/prayog record items/INIT-LIB-001/brief-review.md --override "<reason>"
+Put it back.
+```
+
+`--json` gave `"stopped": "review-lost"` and `"skill": null`.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 530 tests in 191.975s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-G01 sponsor is not a header key; BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `455 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`.
+
+The three skills were read from top to bottom after the change. Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. Decision 063 points 4 and 5 were not built. `next` does not list a replaced answer for its owner. The visit cases were not run by an agent. The second-reader script was not run. The peela walk was not started. The held cases were not updated and were not opened. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.

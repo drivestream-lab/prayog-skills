@@ -41,7 +41,7 @@ title = "Out of scope"
 key = "questions"
 title = "Open questions"
 item_id = "OPQ-\\d{2,}"
-fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason"]
+fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason", "Replaced"]
 
 [[attribute]]
 id = "PRD-G01"
@@ -239,8 +239,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "rules"
 field = "Source"
-pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
-statement = "A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, code: repo/path@commit, or proposed. The role in a said line is named in the programme file."
+pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|brought: \"[^\"]+\", (?:[A-Z]{3}-\\d{2,}|no id), \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
+statement = "A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, brought: \"the words, exactly\", id or no id, date, code: repo/path@commit, or proposed. The role in a said line is named in the programme file."
 
 [[attribute]]
 id = "PRD-J01"
@@ -486,8 +486,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Decided by"
-pattern = "^(?:(sponsor|product|reviewer|approver), by a person, \\d{4}-\\d{2}-\\d{2}(?:, passed on by (sponsor|product|reviewer|approver))?|(sponsor|product|reviewer|approver), by an agent, \\d{4}-\\d{2}-\\d{2})$"
-statement = "Decided by is the role, by a person or by an agent, and the date. It may end with passed on by a role."
+pattern = "^(?:([a-z][a-z0-9-]*), by a person, \\d{4}-\\d{2}-\\d{2}(?:, passed on by ([a-z][a-z0-9-]*))?|([a-z][a-z0-9-]*), by an agent, \\d{4}-\\d{2}-\\d{2})$"
+statement = "Decided by is a role of the programme file, by a person or by an agent, and the date. It may end with passed on by a role."
 
 [[attribute]]
 id = "PRD-M41"
