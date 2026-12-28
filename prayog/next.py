@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from prayog import formats, programme, steps
+from prayog import formats, programme, record, steps
 from prayog.paper import Unreadable, read
 
 QUESTION = "What is the one next step for this item or standing paper?"
@@ -311,6 +311,17 @@ def decide(root: Path, arg: str) -> dict:
 
     for fmt in writers:
         path = paper_of(fmt)
+        if not path.is_file():
+            continue
+        prev = record._prev_run(root, item, fmt["paper"])
+        lost = record.lost_answers((prev or {}).get("confirmed"), read(path))
+        if lost:
+            return _offer_writer(
+                fmt, root, item, all_fmts, unconfirmed=unconfirmed,
+            ) | {"stopped": "answer-lost"}
+
+    for fmt in writers:
+        path = paper_of(fmt)
         header = steps.header_of(path)
         if not header:
             continue
@@ -472,6 +483,8 @@ def run(arg: str, as_json: bool) -> int:
         return 0
     if answer["stopped"]:
         print(f"stopped: {answer['stopped']}")
+        if answer.get("skill"):
+            print(f"{answer['skill']} ({answer['role']})")
         if answer.get("paper"):
             print(f"paper: {answer['paper']}")
         if answer.get("override"):

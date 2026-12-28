@@ -1,6 +1,6 @@
-"""Drive T3 batches. Writes one JSON line per run under the work folder.
+"""Run a set of planted cases. Writes one JSON line per run under the work folder.
 
-    python3 evals/t3_drive.py <work-dir> <model> review|shape|held
+    python3 evals/run_set.py <work-dir> <model> review|shape|held
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def write_results(work: Path, probe: str, runs: list) -> None:
 
 def one(case: Path, skill: str, model: str, out: Path) -> dict:
     proc = subprocess.run(
-        [sys.executable, str(HERE / "t3_batch.py"), str(case), skill, model, str(out)],
+        [sys.executable, str(HERE / "run_case.py"), str(case), skill, model, str(out)],
         cwd=ROOT, capture_output=True, text=True,
     )
     line = (proc.stdout or "").strip().splitlines()

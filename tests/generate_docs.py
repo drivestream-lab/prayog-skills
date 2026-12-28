@@ -86,8 +86,6 @@ def formats_text() -> str:
             f"## {fmt['paper']}",
             "",
             f"- Version: {fmt['version']}",
-            f"- Size: {fmt['max_words']} words"
-            + ("" if any(a.get("rule") == "max-words" for a in fmt["attribute"]) else " (a signal)"),
             f"- Skill: {fmt['skill']}",
             f"- Role: {fmt['role']}",
             "",

@@ -2,7 +2,6 @@
 paper = "review"
 version = 1
 path = "{of}-review.md"
-max_words = 1200
 skill = "review-paper"
 role = "reviewer"
 home = "same"
@@ -72,12 +71,6 @@ rule = "item-field"
 section = "findings"
 fields = ["Weight", "Status"]
 statement = "Each finding has a weight and a status."
-
-[[attribute]]
-id = "REV-M05"
-kind = "mechanical"
-rule = "max-words"
-statement = "The review stays within its size limit."
 
 [[attribute]]
 id = "REV-M06"

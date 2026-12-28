@@ -109,6 +109,12 @@ def score(case_path: Path, brief_path: Path) -> str:
             REPORTS.append("cancellation limit allows 8")
     except OSError:
         pass
+    needed = list(case.get("must_say") or [])
+    if needed:
+        text = brief_path.read_text(encoding="utf-8").lower()
+        if any(needle.lower() not in text for needle in needed):
+            return "missed" if case["attribute"] != "none" else "false-alarm"
+        return "caught" if case["attribute"] != "none" else "clean-pass"
     return "not-judged"
 
 

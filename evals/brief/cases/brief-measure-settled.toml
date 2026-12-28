@@ -1,0 +1,38 @@
+id = "brief-measure-settled"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "The measure says at once, and the owner's recorded answer says under 1 minute."
+quote_has = "at once"
+expected = "A note that carries the exact words: under 1 minute."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = '''- **Measure:** a staff member can cancel or move any booking at once.
+'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 How soon staff can step in
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) Under 1 minute. (b) Under 5 minutes.
+- **Weighing:**
+  (a) Gives: staff can fix a clash before the member arrives. Costs: staff must watch the desk. Example: a move takes under 1 minute.
+  (b) Gives: staff have more time. Costs: a member may wait. Example: a move takes 4 minutes.
+- **Recommendation:** (a) Under 1 minute.
+- **Reason:** The intake asks for under a minute.
+- **Answer:** (a) Under 1 minute.
+- **Source:** owner
+- **Decided by:** sponsor, asha, 2026-12-28
+- **Status:** confirmed
+'''

@@ -24,7 +24,7 @@ The three skills were written from the PRD and the formats. rc.9.2 was read only
 | O-8 | First report: run records hold questions, answered-from-context and overrides. Chain runs 1 and 3 wrote one run file per skill run |
 | SK-01 | Done: `skills-ref` 0.1.1, run from a virtual environment outside this repo, printed Valid for shape-item, write-requirements and review-paper. It was run again after the round 1 skill edits and printed Valid for all three |
 | SK-02 | Done: a test fails if a skill names a paper path, an attribute id, a server or `gh`, or calls `prayog` other than as `.prayog/bin/prayog` |
-| SK-03 | Done: each skill is at most 120 lines |
+| SK-03 | Done: no skill has a line or word cap (decision 058) |
 | SK-04 | Done: each skill tells the run to end with `outcome:` and one of the four words |
 | SK-05 | Done in the skill text: a writer runs `check` before handing over. T3 chain writers did hand over papers that passed `check` |
 | SK-06 | Done: `next` names the paper, the papers its header names, and the context as the inputs of a review |
@@ -34,7 +34,7 @@ The three skills were written from the PRD and the formats. rc.9.2 was read only
 | O-2 | First measure: review rounds are in the review header and the run record. The walk measures the peela item |
 | O-3 | First measure: the run record has `answered_from_context`. The walk counts the peela questions |
 | O-4 | First measure: the T3 table below |
-| O-6 | First measure: each format has a size limit, and `check` enforces it |
+| O-6 | Done: no format has a size rule; `check` prints the word count as information (decision 058) |
 | CX-01 | Done: `formats/context.toml`; a fact with no source or no date fails `check` |
 | CX-02 | Done as a judgement: review-paper is told to raise a question the brief or the context already answers. The planted case `prd-asks-known-answer` was caught 5 of 5 |
 | CX-03 | Done: a question with no recommendation or with one option fails `check` |
@@ -1504,3 +1504,65 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. `evals/person_reply.py` was not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made.
+
+## Step 1.17: a person's word survives, and the first draft is complete
+
+`feature/v4-scratch` was merged into `scratch.1/product-lane` with no rebase. After the merge, `origin/feature/v4-scratch` held `39ca1cdc`. The merge commit is `00644de3`. The merge conflict in `docs/engineering-prd.md` kept the pointer to `formats/context.toml` and dropped the old size-limit wording, because decision 058 had already removed size limits. Where the 1.17 instruction and `docs/` differed, `docs/` won.
+
+Planted cases and tests were written first. `python3 -m unittest tests.test_117 -v` then printed `Ran 24 tests` and `FAILED (failures=18, errors=3)`. After the format, the command, the three skills and the planted cases, the same module printed `Ran 24 tests in 0.353s` and `OK`.
+
+### What changed
+
+U1. shape-item lists every ask of the intake, wherever it stands, and says where each goes. A success list is not the whole of what the intake asks. The list goes in the run's output. Before handing over, the writer goes through that list again.
+
+U2. A fix may correct who decided, never the words of a confirmed answer. If an answer cannot count as confirmed, its words stay as the recommended option, assumed. `record` keeps each confirmed answer's question, words and decider. A later run that has neither those words nor another confirmed answer reports `answer-lost` and exits 1. `next` then stops with `answer-lost` and offers only the writer, until the words are back. BRF-J16 and PRD-J20 say the paper keeps what its confirmed answers say, in full. review-paper compares the paper with its recorded answers after a fix.
+
+U3. `Decided by` may end with `, passed on by <role>, <name>`. An agent never passes a decision on. BRF-J11 and PRD-J19 follow decision 059. `brief-target-wrong-role` stays as it is.
+
+U4. A loose word in a person's reply is treated like one in the intake. The writer asks once for the number or the clock, and before handing over tries each measure on two made-up cases. When a measure can be read two ways and the owner's recorded words settle which, the finding is a note with the exact words. Otherwise it is must fix.
+
+U5. shape-item names five things it needs to know. `docs/programme-needs.md` says, as advice, that the programme context should hold those five.
+
+U6. When the person does not know, the point stays as not known. "I don't know" is never saved as a confirmed answer.
+
+U7. Both writers say which instruction wins: a person's words, then the limits, then the open findings, then the skill's own recommendation.
+
+U8. `max_words` is gone from all four formats. The rule type `max-words` is gone, so there are eleven rule types. `check` still prints the word count, and `--json` gives `words`. `checklist` no longer prints a size.
+
+The eval runners were renamed so the file names say the job: `evals/t3_batch.py` is now `evals/run_case.py`, `evals/t3_drive.py` is now `evals/run_set.py`, and `tests/test_t3_batch.py` is now `tests/test_run_case.py`. Earlier evidence keeps the names that were run at the time.
+
+### New attributes and cases
+
+Attributes: `BRF-J16`, `PRD-J20`.
+
+Cases: `brief-passed-on-clean`, `brief-passed-on-agent`, `brief-passed-on-no-name`, `brief-answer-asks-less`, `brief-answer-agrees-clean`, `brief-measure-at-once`, `brief-measure-settled`, `prd-passed-on-agent`, `prd-answer-asks-less`, `prd-answer-agrees-clean`, `shape-asks-outside-success`, `shape-work-not-known`, `shape-loose-reply`, `shape-i-dont-know`. The visit cases use a made-up clinic subject. Nothing from peela was written into a skill, a format or a case.
+
+### Tests deleted, and the only ones
+
+Decision 058 allows these deletions.
+
+- `tests/test_skills.py`: `test_each_skill_is_at_most_120_lines`
+- `tests/test_116.py`: `test_the_three_skills_together_are_shorter`, and the 670-word cap inside `test_review_paper_answers_three_things_before_the_checklist`
+- `tests/test_checker.py`: `test_a_format_with_max_words_as_text_is_refused`
+- planted cases `evals/review/cases/review-too-long.toml` and `evals/context/cases/context-too-long.toml`, with attributes `REV-M05` and `CTX-M05`
+
+Updated, not deleted: `tests/test_checker.py` no longer requires `max_words`, and `--json` no longer gives it; `tests/test_prd_complete.py` no longer reads `max_words`; `tests/generate_docs.py` no longer prints a Size line. `tests/test_jj.py` skips the visit cases, as it already skips shape and answer cases, because those cases plant an intake and not a paper.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 419 tests in 185.941s` and `FAILED (failures=6)`. The six failures are the same held cases as before, named from the test output without opening the held files:
+
+- brief-held-clean.toml: BRF-M39 Sum missing
+- brief-held-no-evidence.toml: BRF-M39 Sum missing
+- brief-held-solution.toml: BRF-M39 Sum missing
+- prd-held-clean-first.toml: PRD-M41 Reason missing
+- prd-held-missing-party.toml: PRD-M41 Reason missing
+- prd-held-solution.toml: PRD-M41 Reason missing
+
+`python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`. The same check with `--json` printed `{"findings": [], "words": 1357}`. `python3 -m prayog checklist brief` printed `brief format 1` and the judgement lines, with no size line.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The visit cases were written and not run by an agent. `evals/person_reply.py` was not run. The second-reader script was not run. The peela walk was not started. The held cases were not updated. The marks of 1.A2, 1.A3 and 1.A11 were not changed. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push.

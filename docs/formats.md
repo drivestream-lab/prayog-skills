@@ -20,7 +20,6 @@ Generated from `formats/`. Do not edit by hand.
 ## brief
 
 - Version: 1
-- Size: 600 words (a signal)
 - Skill: shape-item
 - Role: product
 
@@ -78,23 +77,23 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M35 (mechanical): A confirmed answer has Source owner.
 - BRF-M36 (mechanical): An assumed answer has Source recommendation.
 - BRF-M37 (mechanical): A Record line that is not a field of a question is a finding.
-- BRF-M38 (mechanical): Decided by is the role, who held it, and the date.
+- BRF-M38 (mechanical): Decided by is the role, who held it, and the date. It may end with passed on by a role and a name.
 - BRF-M39 (mechanical): Each expectation has a Sum.
 - BRF-M40 (mechanical): Each open question has a Reason.
 - BRF-M41 (mechanical): Rests on, if present, names a question of this paper.
 - BRF-M42 (mechanical): Rests on, if present on a limit, names a question of this paper.
 - BRF-J09 (judgement): Every ask of the intake is in the brief as an expectation, a limit, a question, or out of scope with the reason.
 - BRF-J10 (judgement): The brief states nothing as a fact, a want or a decision that neither the intake nor the context says. Risks, the options and weighing of a question, and figures worked out from cited facts are the writer's own work.
-- BRF-J11 (judgement): A fact that is not in the context is written with said: role, name, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role.
+- BRF-J11 (judgement): A fact that is not in the context is written with said: role, name, date or code: repo/path@commit. A cited source says what the paper takes from it. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on.
 - BRF-J12 (judgement): No Sum shows a target working against a limit without the brief saying so and settling it: a different target, a question to the owner, or a risk with a measure.
 - BRF-J13 (judgement): No target makes another target nearly impossible without the brief saying so and settling it.
 - BRF-J14 (judgement): Each Sum works out what has to change and by how much, from figures the paper or a cited source gives, and the arithmetic is right. A figure nobody has is said to be not known, with how it will be found.
 - BRF-J15 (judgement): The source of a Reason supports that reason. no basis found is honest when there is none.
+- BRF-J16 (judgement): What the paper says is what its confirmed answers say, in full.
 
 ## context
 
 - Version: 1
-- Size: 1500 words
 - Skill: none
 - Role: product
 
@@ -107,7 +106,6 @@ Generated from `formats/`. Do not edit by hand.
 - CTX-M02 (mechanical): Each fact has its own id, FCT-01, FCT-02 and so on.
 - CTX-M03 (mechanical): Each fact names its source and the date it was confirmed.
 - CTX-M04 (mechanical): A fact date is a date.
-- CTX-M05 (mechanical): The context file stays within its size limit.
 - CTX-M06 (mechanical): Each standing choice has its own id, CHC-01, CHC-02 and so on.
 - CTX-M07 (mechanical): Each standing choice names who decided it and the date.
 - CTX-M08 (mechanical): A standing choice date is a date.
@@ -118,7 +116,6 @@ Generated from `formats/`. Do not edit by hand.
 ## prd
 
 - Version: 1
-- Size: 4000 words (a signal)
 - Skill: write-requirements
 - Role: product
 
@@ -185,15 +182,15 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M37 (mechanical): A confirmed answer has Source owner.
 - PRD-M38 (mechanical): An assumed answer has Source recommendation.
 - PRD-M39 (mechanical): A Record line that is not a field of a question is a finding.
-- PRD-M40 (mechanical): Decided by is the role, who held it, and the date.
+- PRD-M40 (mechanical): Decided by is the role, who held it, and the date. It may end with passed on by a role and a name.
 - PRD-M41 (mechanical): Each open question has a Reason.
 - PRD-J18 (judgement): A requirement changes something for someone. What is already so, or only restates a limit, or only says how something is counted, is not a requirement.
-- PRD-J19 (judgement): A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding.
+- PRD-J19 (judgement): A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on.
+- PRD-J20 (judgement): What the paper says is what its confirmed answers say, in full.
 
 ## review
 
 - Version: 1
-- Size: 1200 words
 - Skill: review-paper
 - Role: reviewer
 
@@ -206,5 +203,4 @@ Generated from `formats/`. Do not edit by hand.
 - REV-M02 (mechanical): Each finding is marked must fix or note.
 - REV-M03 (mechanical): Each finding is open, fixed or accepted.
 - REV-M04 (mechanical): Each finding has a weight and a status.
-- REV-M05 (mechanical): The review stays within its size limit.
 - REV-M06 (mechanical): A finding of the consistency attribute carries Situation.

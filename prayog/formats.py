@@ -10,7 +10,7 @@ from prayog.paper import Unreadable
 ROOT = Path(__file__).resolve().parent.parent
 FORMATS = ROOT / "formats"
 KINDS = ("guarantee", "mechanical", "judgement")
-REQUIRED = ("paper", "version", "path", "max_words", "skill", "role", "home", "per", "keeps", "attribute")
+REQUIRED = ("paper", "version", "path", "skill", "role", "home", "per", "keeps", "attribute")
 OPTIONAL = ("after", "starts_from", "needs", "blocks", "section")
 ALLOWED = set(REQUIRED) | set(OPTIONAL)
 HOMES = ("meta", "solution-design", "service", "same")
@@ -18,7 +18,7 @@ PERS = ("item", "repo", "contract", "paper", "programme")
 KEEPS = ("record", "working", "standing")
 RULES = {
     "header-field", "header-vocab", "section-required", "item-id", "item-field",
-    "field-pattern", "ref-resolves", "ref-covers", "min-items", "max-words",
+    "field-pattern", "ref-resolves", "ref-covers", "min-items",
     "field-count", "field-when",
 }
 
@@ -55,7 +55,6 @@ def load(paper: str) -> dict:
     _need(fmt, "paper", str, path)
     _need(fmt, "version", int, path)
     _need(fmt, "path", str, path)
-    _need(fmt, "max_words", int, path)
     _need(fmt, "skill", str, path)
     _need(fmt, "role", str, path)
     _need(fmt, "home", str, path)
@@ -135,7 +134,6 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         "ref-resolves": ("section", "field", "target"),
         "ref-covers": ("section", "field", "target"),
         "min-items": ("section", "min"),
-        "max-words": (),
         "field-count": ("section", "field", "min", "max"),
         "field-when": ("section", "field", "when"),
     }[rule]

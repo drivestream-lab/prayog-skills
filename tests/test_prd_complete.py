@@ -72,7 +72,7 @@ class FormatRules(unittest.TestCase):
         ids = [a["id"] for a in fmt["attribute"]]
         self.assertNotIn("PRD-M11", ids)
         self.assertFalse((ROOT / "evals/prd/cases/prd-too-long.toml").exists())
-        self.assertEqual(fmt["max_words"], 4000)
+        self.assertNotIn("max_words", fmt)
         self.assertFalse(any(a.get("rule") == "max-words" for a in fmt["attribute"]))
 
     def test_a_long_prd_is_not_refused_for_length(self):
@@ -103,14 +103,13 @@ class WordCount(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertRegex(out, r"(?m)^\d+ words$")
 
-    def test_check_json_gives_words_and_max_words(self):
+    def test_check_json_gives_words(self):
         path = ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md"
         code, out, _ = run_cmd(["check", str(path), "--json"])
         self.assertEqual(code, 0, out)
         data = json.loads(out)
         self.assertIn("words", data)
-        self.assertIn("max_words", data)
-        self.assertEqual(data["max_words"], 4000)
+        self.assertNotIn("max_words", data)
         self.assertIsInstance(data["words"], int)
         self.assertGreater(data["words"], 0)
 

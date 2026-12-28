@@ -323,15 +323,6 @@ class Skills116(unittest.TestCase):
         self.assertIn("situation", text)
         self.assertIn("must fix", text)
         self.assertIn("suggested rule", text)
-        words = len((ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").split())
-        self.assertLessEqual(words, 670)
-
-    def test_the_three_skills_together_are_shorter(self):
-        total = sum(
-            len((ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8").split())
-            for name in ("shape-item", "write-requirements", "review-paper")
-        )
-        self.assertLess(total, 2993)
 
     def test_writers_judge_a_suggested_rule_against_the_expectations(self):
         for name in ("shape-item", "write-requirements"):

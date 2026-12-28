@@ -17,7 +17,7 @@ from prayog import checker  # noqa: E402
 
 CLEAN_PRD = ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md"
 REVIEW_PRD = ROOT / "evals/review/base/items/INIT-LIB-001/prd.md"
-BATCH = ROOT / "evals" / "t3_batch.py"
+BATCH = ROOT / "evals" / "run_case.py"
 CHAIN = ROOT / "evals" / "chain.py"
 
 B01 = (

@@ -2,7 +2,6 @@
 paper = "context"
 version = 1
 path = "context/{name}.md"
-max_words = 1500
 skill = "none"
 role = "product"
 home = "meta"
@@ -68,12 +67,6 @@ section = "facts"
 field = "Date"
 pattern = "^\\d{4}-\\d{2}-\\d{2}$"
 statement = "A fact date is a date."
-
-[[attribute]]
-id = "CTX-M05"
-kind = "mechanical"
-rule = "max-words"
-statement = "The context file stays within its size limit."
 
 [[attribute]]
 id = "CTX-M06"

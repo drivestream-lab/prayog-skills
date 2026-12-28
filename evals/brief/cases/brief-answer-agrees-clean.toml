@@ -1,0 +1,31 @@
+id = "brief-answer-agrees-clean"
+attribute = "none"
+target = "brief.md"
+fault = "Nothing is wrong. The measure says what the confirmed answer says."
+expected = "No finding that the paper asks for less than the confirmed answer."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 The self-booking target
+- **Owner:** sponsor
+- **Kind:** target
+- **Options:** (a) 70% without staff. (b) 50% without staff.
+- **Weighing:**
+  (a) Gives: most bookings leave the desk. Costs: members must learn to book. Example: 7 in 10 bookings need no staff.
+  (b) Gives: a smaller change. Costs: the desk still takes half the bookings. Example: 5 in 10 bookings need no staff.
+- **Recommendation:** (a) The intake asks for 70%.
+- **Reason:** The intake asks for 70% within 8 weeks.
+- **Answer:** (a) 70% without staff.
+- **Source:** owner
+- **Decided by:** sponsor, asha, 2026-12-28
+- **Status:** confirmed
+'''

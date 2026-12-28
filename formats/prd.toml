@@ -2,7 +2,6 @@
 paper = "prd"
 version = 1
 path = "items/{id}/prd.md"
-max_words = 4000
 after = ["brief"]
 skill = "write-requirements"
 role = "product"
@@ -487,8 +486,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Decided by"
-pattern = "^(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}$"
-statement = "Decided by is the role, who held it, and the date."
+pattern = "^(sponsor|product|reviewer|approver), (by an agent|(?!agent,)(?!shape-item,)(?!write-requirements,)(?!review-paper,)[^,]+), \\d{4}-\\d{2}-\\d{2}(, passed on by (sponsor|product|reviewer|approver), (?!by an agent$)(?!agent,)[^,]+)?$"
+statement = "Decided by is the role, who held it, and the date. It may end with passed on by a role and a name."
 
 [[attribute]]
 id = "PRD-M41"
@@ -506,4 +505,9 @@ statement = "A requirement changes something for someone. What is already so, or
 [[attribute]]
 id = "PRD-J19"
 kind = "judgement"
-statement = "A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding."
+statement = "A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on."
+
+[[attribute]]
+id = "PRD-J20"
+kind = "judgement"
+statement = "What the paper says is what its confirmed answers say, in full."

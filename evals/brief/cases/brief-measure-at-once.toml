@@ -1,0 +1,15 @@
+id = "brief-measure-at-once"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "The measure says staff can step in at once, and no recorded answer gives a clock."
+quote_has = "at once"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = '''- **Measure:** a staff member can cancel or move any booking at once.
+'''

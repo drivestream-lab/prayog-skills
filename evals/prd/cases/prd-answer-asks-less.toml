@@ -1,0 +1,27 @@
+id = "prd-answer-asks-less"
+attribute = "PRD-J20"
+target = "prd.md"
+fault = "The confirmed answer says every booking without staff, and the outcome now asks for 8 in 10."
+quote_has = "8 in 10"
+
+[[edit]]
+old = '''Within 8 weeks of launch, 70% of study room bookings are made without staff,'''
+new = '''Within 8 weeks of launch, 8 in 10 study room bookings are made without staff,'''
+
+[[edit]]
+old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?'''
+new = '''### OPQ-03 The self-booking target
+- **Owner:** sponsor
+- **Kind:** target
+- **Options:** (a) Every booking without staff. (b) 8 in 10 without staff.
+- **Weighing:**
+  (a) Gives: the desk takes none. Costs: every member must book. Example: a member books with no staff.
+  (b) Gives: most bookings leave the desk. Costs: some still need staff. Example: 8 in 10 need no staff.
+- **Recommendation:** (a) Every booking without staff.
+- **Reason:** The sponsor asked for every booking.
+- **Answer:** (a) Every booking without staff.
+- **Source:** owner
+- **Decided by:** sponsor, asha, 2026-12-28
+- **Status:** confirmed
+
+### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?'''

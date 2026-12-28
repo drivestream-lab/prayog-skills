@@ -22,7 +22,7 @@ from keep import keep_mount_only  # noqa: E402
 from prayog import formats  # noqa: E402
 from prayog.paper import read  # noqa: E402
 from probe import command_v  # noqa: E402
-from t3_batch import mounted_check, run_names_in, snapshot, usage_error  # noqa: E402
+from run_case import mounted_check, run_names_in, snapshot, usage_error  # noqa: E402
 
 ITEM = "INIT-LIB-001"
 CONTEXT = (HERE / "shape" / "base" / "context" / "programme.md").read_text(encoding="utf-8")

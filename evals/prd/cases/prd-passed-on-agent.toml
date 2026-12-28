@@ -1,0 +1,8 @@
+id = "prd-passed-on-agent"
+attribute = "PRD-M40"
+target = "prd.md"
+fault = "A decision is marked as passed on by an agent."
+
+[[edit]]
+old = '''- **Decided by:** sponsor, asha, 2026-12-25'''
+new = '''- **Decided by:** sponsor, asha, 2026-12-25, passed on by product, by an agent'''

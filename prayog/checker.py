@@ -249,16 +249,11 @@ def min_items(paper, fmt, a):
 
 def counted_words(paper, fmt) -> int:
     skip_key = None
-    for attr in fmt.get("attribute") or []:
-        if attr.get("rule") == "max-words" and attr.get("except_section"):
-            skip_key = attr["except_section"]
-            break
-    if skip_key is None:
-        try:
-            formats.section_title(fmt, "questions")
-            skip_key = "questions"
-        except Unreadable:
-            return paper.words
+    try:
+        formats.section_title(fmt, "questions")
+        skip_key = "questions"
+    except Unreadable:
+        return paper.words
     try:
         title = formats.section_title(fmt, skip_key)
     except Unreadable:
@@ -276,12 +271,6 @@ def counted_words(paper, fmt) -> int:
         if not skip:
             kept.append(line)
     return len("\n".join(kept).split())
-
-
-def max_words(paper, fmt, a):
-    limit = fmt["max_words"]
-    words = counted_words(paper, fmt)
-    return [] if words <= limit else [("paper", f"{words} words, the limit is {limit}")]
 
 
 def field_count(paper, fmt, a):
@@ -354,7 +343,6 @@ RULES = {
     "ref-resolves": ref_resolves,
     "ref-covers": ref_covers,
     "min-items": min_items,
-    "max-words": max_words,
     "field-count": field_count,
     "field-when": field_when,
 }
@@ -418,7 +406,6 @@ def run(paper: str, as_json: bool) -> int:
         print(json.dumps({
             "findings": [f.as_dict() for f in findings],
             "words": words,
-            "max_words": fmt["max_words"],
         }))
     else:
         for finding in findings:

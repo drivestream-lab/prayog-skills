@@ -1,6 +1,6 @@
-"""Run one T3 case once: prepare, agent, score.
+"""Run one planted case once: prepare, agent, score.
 
-    python3 evals/t3_batch.py <case.toml> <skill> <model> <out-dir>
+    python3 evals/run_case.py <case.toml> <skill> <model> <out-dir>
 """
 from __future__ import annotations
 

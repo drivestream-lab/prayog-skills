@@ -101,6 +101,68 @@ def _answered_from_context(paper) -> int:
     return len(set(CITE.findall(text)))
 
 
+def _question_items(paper):
+    kind = paper.header.get("paper")
+    if not kind:
+        return []
+    try:
+        fmt = formats.load(kind)
+        title = formats.section_title(fmt, "questions")
+    except Unreadable:
+        return []
+    section = paper.sections.get(title.lower())
+    return list(section.items) if section else []
+
+
+def _confirmed_answers(paper) -> list[dict]:
+    rows = []
+    for item in _question_items(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status != "confirmed":
+            continue
+        rows.append({
+            "question": item.id,
+            "words": item.fields.get("Answer", ""),
+            "decider": item.fields.get("Decided by", ""),
+        })
+    return rows
+
+
+def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
+    runs = root / "runs"
+    if not runs.is_dir() or not item:
+        return None
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if data.get("item") == item and data.get("paper") == paper and "confirmed" in data:
+            found.append((str(data.get("at") or ""), data))
+    if not found:
+        return None
+    found.sort(key=lambda row: row[0])
+    return found[-1][1]
+
+
+def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
+    if not prev:
+        return []
+    current = {item.id: item for item in _question_items(paper)}
+    lost = []
+    for row in prev:
+        item = current.get(row.get("question"))
+        words = (item.fields.get("Answer") if item else "") or ""
+        status = ((item.fields.get("Status") if item else "") or "").strip().lower()
+        if words == (row.get("words") or ""):
+            continue
+        if status == "confirmed" and words:
+            continue
+        lost.append(row)
+    return lost
+
+
 def _answer_totals(paper) -> tuple[int, int]:
     assumed = 0
     confirmed = 0
@@ -187,6 +249,10 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     fmt = formats.load(kind)
     item, topic, about = _item_and_topic(paper, root)
     about_kind = read(about).header.get("paper") if about.resolve() != paper.path.resolve() else kind
+    about_paper = read(about) if paper.header.get("of") else paper
+    prev = _prev_run(root, item, about_kind or kind)
+    kept = list((prev or {}).get("confirmed") or [])
+    lost = lost_answers(kept, about_paper)
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     month = now.strftime("%Y-%m")
@@ -211,8 +277,9 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "questions": None,
 
         "answered_from_context": _answered_from_context(read(about) if paper.header.get("of") else paper),
-        "answers_assumed": _answer_totals(read(about) if paper.header.get("of") else paper)[0],
-        "answers_confirmed": _answer_totals(read(about) if paper.header.get("of") else paper)[1],
+        "answers_assumed": _answer_totals(about_paper)[0],
+        "answers_confirmed": _answer_totals(about_paper)[1],
+        "confirmed": kept if lost else _confirmed_answers(about_paper),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),
@@ -232,6 +299,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     name = f"{who}.{now.strftime('%H%M%S%f')}.{skill}.json"
     path = folder / name
     path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+    write.lost = lost
     if _format_defines_status(fmt) and item:
         rec = root / "items" / item / "record"
         rec.mkdir(parents=True, exist_ok=True)
@@ -286,9 +354,19 @@ def run(paper: str, override: str | None, as_json: bool = False) -> int:
             _check_types(given)
             written = write(root, path, given, None)
         rel = str(written.relative_to(root))
+        lost = getattr(write, "lost", []) or []
         if as_json:
-            print(json.dumps({"path": rel}))
-        return 0
+            payload = {"path": rel}
+            if lost:
+                payload["answer_lost"] = [
+                    {"question": row.get("question"), "words": row.get("words")}
+                    for row in lost
+                ]
+            print(json.dumps(payload))
+        elif lost:
+            for row in lost:
+                print(f"answer-lost {row.get('question')}: {row.get('words')}")
+        return 1 if lost else 0
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))

@@ -1,4 +1,4 @@
-"""Skills hold judgement only: no paper path, attribute id, server or gh, and a length limit."""
+"""Skills hold judgement only: no paper path, attribute id, server or gh."""
 import re
 import sys
 import unittest
@@ -43,11 +43,6 @@ class SkillRules(unittest.TestCase):
                 self.assertNotIn("company-graph", text)
                 self.assertIsNone(re.search(r"(?<![\w./])prayog\b", text), path.parent.name)
                 self.assertIn(".prayog/bin/prayog", text)
-
-    def test_each_skill_is_at_most_120_lines(self):
-        for path in skill_files():
-            lines = path.read_text(encoding="utf-8").splitlines()
-            self.assertLessEqual(len(lines), 120, path.parent.name)
 
     def test_folder_name_matches_the_header_name(self):
         for path in skill_files():

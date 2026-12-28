@@ -1,4 +1,4 @@
-"""The T3 runner scores a run that never happened as not-run, and probes the agent's shell."""
+"""The case runner scores a run that never happened as not-run, and probes the agent's shell."""
 import json
 import os
 import stat
@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BATCH = ROOT / "evals" / "t3_batch.py"
-DRIVE = ROOT / "evals" / "t3_drive.py"
+BATCH = ROOT / "evals" / "run_case.py"
+DRIVE = ROOT / "evals" / "run_set.py"
 CHAIN = ROOT / "evals" / "chain.py"
 CASE = ROOT / "evals/prd/cases/prd-clean.toml"
 SHAPE = ROOT / "evals/shape/cases/shape-clean.toml"

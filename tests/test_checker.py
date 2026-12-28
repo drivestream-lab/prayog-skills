@@ -87,7 +87,7 @@ class PlantedFaults(unittest.TestCase):
 
 class Formats(unittest.TestCase):
     def test_every_format_has_the_closed_list_keys(self):
-        required = ("paper", "version", "path", "max_words", "skill", "role", "home", "per", "keeps")
+        required = ("paper", "version", "path", "skill", "role", "home", "per", "keeps")
         for name in formats.names():
             fmt = formats.load(name)
             for key in required:
@@ -135,7 +135,7 @@ class Formats(unittest.TestCase):
             text = (ROOT / "formats" / "prd.toml").read_text(encoding="utf-8")
             text = text.replace(
                 'id = "PRD-J01"\nkind = "judgement"\n',
-                'id = "PRD-J01"\nkind = "judgement"\nrule = "max-words"\n',
+                'id = "PRD-J01"\nkind = "judgement"\nrule = "min-items"\n',
             )
             (broken / "prd.toml").write_text(text, encoding="utf-8")
             original = formats.FORMATS
@@ -291,7 +291,7 @@ class RefusesWhenBlind(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual(data["findings"], [])
         self.assertIn("words", data)
-        self.assertIn("max_words", data)
+        self.assertNotIn("max_words", data)
         code, out, err = self.run_cmd(["check", str(ROOT / "no-such-paper.md"), "--json"])
         self.assertEqual(code, 2)
         data = json.loads(out)
@@ -440,17 +440,6 @@ class ReviewFindings(unittest.TestCase):
             path = self.planted_prd(tmp)
             self.refused(["check", str(path)], "bad-format")
 
-    def test_a_format_with_max_words_as_text_is_refused(self):
-        def mutate(folder):
-            path = folder / "prd.toml"
-            text = path.read_text(encoding="utf-8")
-            path.write_text(text.replace("max_words = 4000", 'max_words = "600"', 1), encoding="utf-8")
-
-        self.with_formats(mutate)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = self.planted_prd(tmp)
-            self.refused(["check", str(path)], "bad-format")
-
     def test_a_linked_brief_of_the_wrong_format_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.planted_prd(tmp)
@@ -475,7 +464,7 @@ class ReviewFindings(unittest.TestCase):
             self.refused(["check", str(review)], "wrong-format")
 
     def test_a_missing_required_key_after_version_is_refused(self):
-        for key in ("home", "per", "keeps", "path", "max_words", "skill", "role"):
+        for key in ("home", "per", "keeps", "path", "skill", "role"):
             def mutate(folder, key=key):
                 path = folder / "prd.toml"
                 lines = [line for line in path.read_text(encoding="utf-8").splitlines(True) if not line.startswith(f"{key} =")]
