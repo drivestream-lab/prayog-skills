@@ -619,6 +619,142 @@ class BehaviourChangeAndWithdraw(CommandCase):
         self.assertIn("answer-lost", out + err)
 
 
+QUESTION_OPEN = """
+## Open questions
+
+### OPQ-01 The self-booking target
+- **Owner:** sponsor
+- **Kind:** target
+- **Options:** (a) 70% without staff. (b) 50% without staff.
+- **Weighing:**
+  (a) Gives: most bookings leave the desk. Costs: members must learn to book. Example: 7 in 10 bookings need no staff.
+  (b) Gives: a smaller change. Costs: the desk still takes half the bookings. Example: 5 in 10 bookings need no staff.
+- **Recommendation:** (a) The intake asks for 70%.
+- **Reason:** The intake asks for 70% within 8 weeks.
+"""
+
+QUESTION_CONFIRMED = QUESTION_OPEN + """- **Answer:** (a) 70% without staff.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28
+- **Status:** confirmed
+"""
+
+
+class OptionsOnlyWhileChoosing(CommandCase):
+    def add_question(self, block: str):
+        text = self.brief.read_text(encoding="utf-8")
+        if "## Open questions" not in text:
+            text += block
+        self.brief.write_text(text, encoding="utf-8")
+
+    def test_an_open_question_without_options_is_still_a_finding(self):
+        self.add_question(
+            "\n## Open questions\n\n### OPQ-01 The self-booking target\n"
+            "- **Owner:** sponsor\n- **Kind:** target\n"
+        )
+        codes = {f.code for f in checker.check(self.brief)}
+        self.assertIn("BRF-M19", codes)
+
+    def test_a_point_the_owner_settled_before_options_needs_none(self):
+        self.add_question(
+            "\n## Open questions\n\n### OPQ-01 The self-booking target\n"
+            "- **Owner:** sponsor\n- **Kind:** target\n"
+            "- **Answer:** 70% without staff, read 8 weeks after launch.\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** confirmed\n"
+        )
+        self.assertEqual([f.line() for f in checker.check(self.brief)], [])
+
+    def test_a_fact_nobody_knows_needs_no_options(self):
+        text = self.brief.read_text(encoding="utf-8").replace(
+            'status = "approved"', 'status = "in-review"'
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        self.add_question(
+            "\n## Open questions\n\n### OPQ-01 How many cancel today\n"
+            "- **Owner:** sponsor\n- **Kind:** fact\n"
+            "- **Answer:** not known\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** not-known\n"
+            "- **Finds out:** sponsor\n"
+        )
+        self.assertEqual([f.line() for f in checker.check(self.brief)], [])
+
+    def test_an_answer_that_is_only_a_letter_needs_its_options(self):
+        self.add_question(
+            "\n## Open questions\n\n### OPQ-01 The self-booking target\n"
+            "- **Owner:** sponsor\n- **Kind:** target\n"
+            "- **Answer:** (a).\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** confirmed\n"
+        )
+        codes = {f.code for f in checker.check(self.brief)}
+        self.assertTrue(codes & {"BRF-M19", "BRF-M20"})
+
+    def test_the_last_replaced_answer_missing_is_reported(self):
+        self.add_question(QUESTION_CONFIRMED)
+        self.record()
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "- **Answer:** (a) 70% without staff.",
+            "- **Answer:** (b) 50% without staff.",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        code, out, err = self.record()
+        self.assertEqual(code, 1, err + out)
+        self.assertIn("answer-lost", out + err)
+
+    def test_an_earlier_replaced_answer_missing_is_not_lost_and_stays_in_the_run_records(self):
+        self.add_question(QUESTION_CONFIRMED)
+        self.record()
+        first = self.brief.read_text(encoding="utf-8").replace(
+            "- **Answer:** (a) 70% without staff.\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** confirmed\n",
+            "- **Answer:** (b) 50% without staff.\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** confirmed\n"
+            "- **Replaced:** (a) 70% without staff. sponsor, by a person, 2026-12-28\n",
+        )
+        self.brief.write_text(first, encoding="utf-8")
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        second = self.brief.read_text(encoding="utf-8").replace(
+            "- **Answer:** (b) 50% without staff.\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** confirmed\n"
+            "- **Replaced:** (a) 70% without staff. sponsor, by a person, 2026-12-28\n",
+            "- **Answer:** (a) 60% without staff.\n"
+            "- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** confirmed\n"
+            "- **Replaced:** (b) 50% without staff. sponsor, by a person, 2026-12-28\n",
+        )
+        self.brief.write_text(second, encoding="utf-8")
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        self.assertNotIn("answer-lost", out + err)
+        blob = " ".join(path.read_text(encoding="utf-8") for path in (self.root / "runs").rglob("*.json"))
+        self.assertIn("(a) 70% without staff.", blob)
+
+    def test_an_answer_against_the_recommendation_still_calls_for_a_new_review(self):
+        self.add_question(QUESTION_CONFIRMED.replace(
+            "- **Answer:** (a) 70% without staff.",
+            "- **Answer:** (b) 50% without staff.",
+        ))
+        self.record()
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err + out)
+        self.assertIn("review-paper", out)
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

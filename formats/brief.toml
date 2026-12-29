@@ -207,10 +207,10 @@ statement = "Each open question has its own id, OPQ-01, OPQ-02 and so on."
 [[attribute]]
 id = "BRF-M19"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
-fields = ["Owner", "Options", "Recommendation"]
-statement = "Each open question has an owner, a kind, options, a weighing and a recommendation."
+fields = ["Options", "Recommendation"]
+statement = "Each open question has an owner, a kind, options, a weighing and a recommendation. Options are required while there is something to choose."
 
 [[attribute]]
 id = "BRF-M20"
@@ -285,7 +285,7 @@ id = "BRF-M24"
 kind = "mechanical"
 rule = "item-field"
 section = "questions"
-fields = ["Kind"]
+fields = ["Owner", "Kind"]
 statement = "Each open question has a Kind."
 
 [[attribute]]
@@ -300,7 +300,7 @@ statement = "Kind is fact, choice, target, limit, money or personal-data."
 [[attribute]]
 id = "BRF-M26"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
 fields = ["Weighing"]
 statement = "Each open question has a Weighing."
@@ -452,7 +452,7 @@ statement = "Each expectation has a Sum."
 [[attribute]]
 id = "BRF-M40"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
 fields = ["Reason"]
 statement = "Each open question has a Reason."

@@ -326,6 +326,35 @@ def counted_words(paper, fmt) -> int:
     return len("\n".join(kept).split())
 
 
+_LETTER_ONLY = re.compile(r"^\([a-z]\)\.?$")
+
+
+def _needs_choice(item) -> bool:
+    if item.fields.get("Options"):
+        return True
+    answer = (item.fields.get("Answer") or "").strip()
+    status = (item.fields.get("Status") or "").strip().lower()
+    kind = (item.fields.get("Kind") or "").strip().lower()
+    if not answer:
+        return True
+    if status == "assumed":
+        return True
+    if status == "not-known" and kind != "fact":
+        return True
+    if _LETTER_ONLY.fullmatch(answer):
+        return True
+    return False
+
+
+def choice_fields(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    return [(it.id, f"{f!r} is missing or empty")
+            for it in sec.items if _needs_choice(it)
+            for f in a["fields"] if not it.fields.get(f)]
+
+
 def field_count(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
@@ -333,6 +362,8 @@ def field_count(paper, fmt, a):
     out = []
     for it in sec.items:
         value = it.fields.get(a["field"], "")
+        if not value and not _needs_choice(it):
+            continue
         letters = {m.group(1) for m in _OPTION.finditer(value)}
         count = len(letters)
         if count < a["min"] or count > a["max"]:
@@ -463,6 +494,7 @@ RULES = {
     "field-when": field_when,
     "risk-names": risk_names,
     "settled-question": settled_question,
+    "choice-fields": choice_fields,
 }
 
 

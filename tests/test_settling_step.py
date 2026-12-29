@@ -184,7 +184,7 @@ class CommandCase(unittest.TestCase):
 
 
 class ReplacedHoles(CommandCase):
-    def test_earlier_replaced_text_must_stand_in_the_new_replaced(self):
+    def test_earlier_replaced_text_may_leave_the_paper_and_stays_in_the_run_records(self):
         self.write_confirmed()
         self.record()
         first = self.brief.read_text(encoding="utf-8").replace(
@@ -215,9 +215,10 @@ class ReplacedHoles(CommandCase):
         )
         self.brief.write_text(second, encoding="utf-8")
         code, out, err = self.record()
-        self.assertEqual(code, 1, err + out)
-        self.assertIn("answer-lost", out + err)
-        self.assertIn("(a) 70% without staff.", out + err)
+        self.assertEqual(code, 0, err + out)
+        self.assertNotIn("answer-lost", out + err)
+        blob = " ".join(path.read_text(encoding="utf-8") for path in (self.root / "runs").rglob("*.json"))
+        self.assertIn("(a) 70% without staff.", blob)
 
     def test_old_words_only_in_replaced_need_confirmed_or_not_known(self):
         self.write_confirmed()

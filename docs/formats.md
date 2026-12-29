@@ -52,7 +52,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M16 (mechanical): A Risks section that is present holds at least one risk.
 - BRF-M17 (mechanical): Appetite holds the item APP-01.
 - BRF-M18 (mechanical): Each open question has its own id, OPQ-01, OPQ-02 and so on.
-- BRF-M19 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation.
+- BRF-M19 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation. Options are required while there is something to choose.
 - BRF-M20 (mechanical): Each open question has two to four lettered options.
 - BRF-M21 (mechanical): A brief whose status is approved has an answer on every question.
 - BRF-M22 (mechanical): An Open questions section that is present holds at least one question.
@@ -150,7 +150,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M06 (mechanical): Every expectation in the brief is met by a requirement or named under Out of scope.
 - PRD-M07 (mechanical): Each requirement names the parties it affects.
 - PRD-M08 (mechanical): The PRD says what is out of scope.
-- PRD-M10 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation.
+- PRD-M10 (mechanical): Each open question has an owner, a kind, options, a weighing and a recommendation. Options are required while there is something to choose.
 - PRD-M12 (mechanical): Each open question has two to four lettered options.
 - PRD-M13 (mechanical): A paper whose status is approved has an answer on every question.
 - PRD-M14 (mechanical): Each risk has its own id, RSK-01, RSK-02 and so on.

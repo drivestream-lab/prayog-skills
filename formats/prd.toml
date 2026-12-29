@@ -127,10 +127,10 @@ statement = "The PRD says what is out of scope."
 [[attribute]]
 id = "PRD-M10"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
-fields = ["Owner", "Options", "Recommendation"]
-statement = "Each open question has an owner, a kind, options, a weighing and a recommendation."
+fields = ["Options", "Recommendation"]
+statement = "Each open question has an owner, a kind, options, a weighing and a recommendation. Options are required while there is something to choose."
 
 [[attribute]]
 id = "PRD-M12"
@@ -333,7 +333,7 @@ id = "PRD-M26"
 kind = "mechanical"
 rule = "item-field"
 section = "questions"
-fields = ["Kind"]
+fields = ["Owner", "Kind"]
 statement = "Each open question has a Kind."
 
 [[attribute]]
@@ -348,7 +348,7 @@ statement = "Kind is fact, choice, target, limit, money or personal-data."
 [[attribute]]
 id = "PRD-M28"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
 fields = ["Weighing"]
 statement = "Each open question has a Weighing."
@@ -492,7 +492,7 @@ statement = "Decided by is a role of the programme file, by a person or by an ag
 [[attribute]]
 id = "PRD-M41"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
 fields = ["Reason"]
 statement = "Each open question has a Reason."

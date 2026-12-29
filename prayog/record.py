@@ -270,9 +270,6 @@ def lost_answers(prev: list[dict] | None, paper) -> list[dict]:
         status = ((item.fields.get("Status") if item else "") or "").strip().lower()
         if not _kept_words(old, answer, replaced, status):
             lost.append(row)
-            continue
-        if old_replaced and not _whole(replaced, old_replaced):
-            lost.append({"question": row.get("question"), "words": old_replaced})
     return lost
 
 
@@ -293,9 +290,6 @@ def watched_answers(prev: list[dict] | None, paper) -> list[dict]:
             status = ((item.fields.get("Status") if item else "") or "").strip().lower()
             old_replaced = row.get("replaced") or ""
             if old and not _kept_words(old, answer, replaced, status):
-                watched.append(row)
-                continue
-            if old_replaced and not _whole(replaced, old_replaced):
                 watched.append(row)
                 continue
             watched.append(now[question])
