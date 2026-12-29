@@ -44,6 +44,82 @@ def _closed_by_record(item, recorded: dict[str, str]) -> bool:
     return recorded.get(item.id) == settled
 
 
+def _open_finding_rows(
+    path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
+) -> list[dict]:
+    if not path.is_file():
+        return []
+    paper_obj = read(path)
+    findings = paper_obj.sections.get("findings")
+    recorded = _recorded_settled(root, item, None, paper) if root is not None else {}
+    rows = []
+    for row in findings.items if findings else []:
+        status = (row.fields.get("Status") or "").strip().lower()
+        if status != "open":
+            continue
+        if root is not None and _closed_by_record(row, recorded):
+            continue
+        why = (row.fields.get("Why") or "").strip()
+        rows.append({
+            "id": row.id,
+            "weight": (row.fields.get("Weight") or "").strip(),
+            "why": " ".join(why.split()[:8]),
+        })
+    return rows
+
+
+def _ask_first(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        for question in _open_questions(path):
+            rows.append({
+                "id": question["id"],
+                "owner": question["owner"],
+                "paper": fmt["paper"],
+            })
+    return rows
+
+
+def _holds_approval(root: Path, item: str, writers: list[dict], about: dict | None) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        for question in _assumed_items(path):
+            rows.append({
+                "id": question.id,
+                "paper": fmt["paper"],
+                "reason": "assumed",
+            })
+        for row in _blocking_not_known(path, fmt):
+            rows.append({
+                "id": row["id"],
+                "paper": fmt["paper"],
+                "reason": "not-known",
+            })
+        if about:
+            written = _about_path(path, about)
+            for finding in _open_finding_rows(written, root, item, fmt["paper"]):
+                if (finding.get("weight") or "").strip().lower() == "must fix":
+                    rows.append({
+                        "id": finding["id"],
+                        "paper": fmt["paper"],
+                        "reason": "must fix still open",
+                    })
+    return rows
+
+
+def _approving_role(prog: dict) -> str:
+    roles = prog.get("roles") or {}
+    if "approver" in roles:
+        return "approver"
+    return ""
+
+
 def _open_must_fix_ids(
     path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
 ) -> list[str]:
@@ -1041,6 +1117,29 @@ def _print_not_known(rows: list[dict]) -> None:
         print(f"{row['id']} {row['paper']} finds out: {row['role']}")
 
 
+def _print_ask_first(answer: dict) -> None:
+    asked = answer.get("ask_first") or []
+    if asked:
+        print("ask first")
+        for row in asked:
+            print(f"{row['id']} owner: {row['owner']}")
+
+
+def _print_after_step(answer: dict) -> None:
+    held = answer.get("holds_approval") or []
+    if held:
+        print("holds approval")
+        for row in held:
+            print(f"{row['id']} {row.get('reason') or ''}".rstrip())
+    if answer.get("approving_role"):
+        holders = answer.get("approving_holders") or []
+        extra = (" " + ", ".join(holders)) if holders else ""
+        print(f"approving role: {answer['approving_role']}{extra}")
+    for row in answer.get("open_finding_rows") or []:
+        why = row.get("why") or ""
+        print(f"{row.get('id')} {row.get('weight')}: {why}".rstrip())
+
+
 def _print_later(rows: list[dict]) -> None:
     if not rows:
         return
@@ -1097,19 +1196,32 @@ def run(arg: str, as_json: bool) -> int:
     try:
         root = programme.find_root()
         answer = decide(root, arg)
-        answer["roles_report"] = programme.report(root)
+        answer["roles_report"] = programme.report(root, answer.get("role"))
+        prog = programme.load(root)
+        answer["approving_role"] = _approving_role(prog)
+        answer["approving_holders"] = list((prog.get("roles") or {}).get("approver") or [])
         if "/" not in arg:
             all_fmts = steps.load_all()
             writers = steps.writer_formats(all_fmts)
             about = steps.about_format(all_fmts)
             answer["stands"] = _stands_listed(root, arg, writers)
             answer["unrecorded_reviews"] = _unrecorded_reviews(root, arg, writers, about)
-            answer["missing_roles"] = _missing_roles(root, arg, writers, programme.load(root))
+            answer["missing_roles"] = _missing_roles(root, arg, writers, prog)
             answer["paper_changed"] = _paper_changed(root, arg, writers)
             answer["options_changed"] = _options_changed(root, arg, writers)
             answer["notes_stood"] = _notes_stood(root, arg, writers, about)
             answer["agreed_open"] = _agreed_open(root, arg, writers)
             answer["later"] = _later_items(root, arg, writers)
+            answer["ask_first"] = _ask_first(root, arg, writers)
+            answer["holds_approval"] = _holds_approval(root, arg, writers, about)
+            rows = []
+            for fmt in writers:
+                path = root / steps.paper_path(fmt, item=arg)
+                if about:
+                    rows.extend(_open_finding_rows(_about_path(path, about), root, arg, fmt["paper"]))
+            answer["open_finding_rows"] = rows
+            if not answer.get("open_findings"):
+                answer["open_findings"] = [row["id"] for row in rows if (row.get("weight") or "").lower() == "must fix"]
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -1119,6 +1231,7 @@ def run(arg: str, as_json: bool) -> int:
     if as_json:
         print(json.dumps(answer))
         return 0
+    _print_ask_first(answer)
     for rel in answer.get("unrecorded_reviews") or []:
         print(f"{rel} has no run record")
     if answer["stopped"]:
@@ -1129,8 +1242,6 @@ def run(arg: str, as_json: bool) -> int:
             print(f"paper: {answer['paper']}")
         if answer.get("override"):
             print(f"override: {answer['override']}")
-        for ident in answer.get("open_findings") or []:
-            print(ident)
         if answer.get("person_settles"):
             print(f"A person in {answer['person_settles']} must settle them.")
         if answer.get("missing"):
@@ -1144,6 +1255,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_record_notes(answer)
         _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
+        _print_after_step(answer)
         if answer.get("roles_report"):
             print(answer["roles_report"])
         return 0
@@ -1157,6 +1269,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
+        _print_after_step(answer)
         return 0
     if answer.get("waits_for") and not answer["skill"]:
         print(f"waiting for {answer['waits_for']}")
@@ -1165,6 +1278,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
+        _print_after_step(answer)
         return 0
     if answer["waiting_for_answers"]:
         print("waiting for answers")
@@ -1179,6 +1293,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
+        _print_after_step(answer)
         return 0
     if not answer["skill"]:
         print("nothing to do")
@@ -1187,6 +1302,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
+        _print_after_step(answer)
         return 0
     print(f"{answer['skill']} ({answer['role']})")
     print("inputs: " + ", ".join(answer["inputs"]))
@@ -1194,6 +1310,7 @@ def run(arg: str, as_json: bool) -> int:
     print("capabilities: " + (", ".join(answer["capabilities"]) or "none"))
     if answer.get("table_run"):
         print(answer["table_run"])
+        print("This run holds the writer's journey table.")
     if answer.get("needs_review"):
         print("The paper needs another look.")
     for row in answer.get("repairs") or []:
@@ -1208,8 +1325,7 @@ def run(arg: str, as_json: bool) -> int:
     _print_later(answer.get("later") or [])
     _print_agreed_open(answer.get("agreed_open") or [])
     _print_record_notes(answer)
-    for ident in answer.get("open_findings") or []:
-        print(ident)
+    _print_after_step(answer)
     if answer.get("roles_report"):
         print(answer["roles_report"])
     return 0
