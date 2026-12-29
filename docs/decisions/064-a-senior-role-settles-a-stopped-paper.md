@@ -40,3 +40,7 @@ Whether an agent settles well. No walk has used the role.
 ## Carried with this decision, from the check of step 1.20
 
 Four holes in the build of decision 063, closed in the same builder step: an earlier `Replaced` text could be dropped at a later change; an owner's answer could be moved to `Replaced` under an assumed one; "(a) 3" was found inside "(a) 30"; and `brought:` took only an id of our own shape, so an id of a company graph could not be cited.
+
+## Changed by decision 065
+
+Only the last replaced answer stays in the paper. Earlier ones are in the run records. A settlement holds only with its override on record, and after an agent's settlement a failed review goes to a person.
