@@ -25,6 +25,8 @@ A loose word in a target or a limit is asked: ask for the number or the clock. A
 
 After the last step of the list this run follows, the run ends. The writer never starts a review: not in its own session, not in a helper, not in a new session.
 
+Nothing is written for the reviewer. What a reviewer must know stands in the paper.
+
 End the run with one line: `outcome:` and one of pass, findings, needs-input, failed.
 
 ## Which situation

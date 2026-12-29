@@ -486,9 +486,25 @@ def risk_names(paper, fmt, a):
     return out
 
 
-_BROUGHT_ID = re.compile(
-    r'brought:\s*"(.*)",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}'
-)
+_BROUGHT_TAIL = re.compile(r'",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}')
+
+
+def _brought_ids(text: str) -> set[str]:
+    found = set()
+    start = 0
+    while True:
+        mark = text.find("brought:", start)
+        if mark < 0:
+            return found
+        quote = text.find('"', mark)
+        if quote < 0:
+            return found
+        tail = _BROUGHT_TAIL.search(text, quote + 1)
+        if not tail:
+            start = mark + 8
+            continue
+        found.add(tail.group(1))
+        start = tail.end()
 
 
 def _standing_ids_and_folder():
@@ -536,10 +552,10 @@ def cited_found(paper, fmt, a):
         for section in held.sections.values():
             for item in section.items:
                 known.add(item.id)
-    quoted = {match[1] for match in _BROUGHT_ID.findall(text)}
+    quoted = _brought_ids(text)
     for other in _papers_before(paper, fmt, root):
         try:
-            quoted.update(match[1] for match in _BROUGHT_ID.findall(other.read_text(encoding="utf-8")))
+            quoted.update(_brought_ids(other.read_text(encoding="utf-8")))
         except OSError:
             continue
     missing = sorted(ident for ident in cited if ident not in known and ident not in quoted)
