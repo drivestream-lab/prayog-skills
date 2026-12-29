@@ -205,16 +205,28 @@ def _paper_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _not_known_options(paper) -> list[dict]:
+def _not_known_options(paper, prev: dict | None = None) -> list[dict]:
+    held = {
+        row.get("id"): row
+        for row in (prev or {}).get("not_known_options") or []
+        if row.get("id")
+    }
     rows = []
     for item in _question_items(paper):
         status = (item.fields.get("Status") or "").strip().lower()
         if status != "not-known":
             continue
+        decided = item.fields.get("Decided by", "")
+        old = held.get(item.id)
+        options = item.fields.get("Options", "")
+        if old and (old.get("status") or "not-known") == status and (old.get("decided_by") or "") == decided:
+            options = old.get("options") or options
         rows.append({
             "id": item.id,
-            "options": item.fields.get("Options", ""),
+            "options": options,
             "owner": item.fields.get("Owner", ""),
+            "status": status,
+            "decided_by": decided,
         })
     return rows
 
@@ -678,7 +690,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "confirmed": watched_answers(kept, about_paper),
         "behaviour": watched_behaviour(kept_behaviour, about_paper),
         "paper_sha": _paper_sha(paper_path),
-        "not_known_options": _not_known_options(about_paper),
+        "not_known_options": _not_known_options(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),
