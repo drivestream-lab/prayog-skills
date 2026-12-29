@@ -703,6 +703,8 @@ _CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
 def writer_owned(paper, fmt, a):
     role = (fmt.get("role") or "").strip().lower()
     out = []
+    questions = _section(paper, fmt, "questions")
+    by_id = {it.id: it for it in (questions.items if questions else [])}
     behaviour = _section(paper, fmt, "behaviour")
     if behaviour:
         for it in behaviour.items:
@@ -710,7 +712,13 @@ def writer_owned(paper, fmt, a):
             said = _SAID_ROLE.match(source)
             if said and said.group(1).strip().lower() == role:
                 out.append((it.id, "the source is the role that writes this paper"))
-    questions = _section(paper, fmt, "questions")
+            asked = by_id.get(source)
+            if asked is None:
+                continue
+            owner = (asked.fields.get("Owner") or "").strip().lower()
+            decided = (asked.fields.get("Decided by") or "").split(",")[0].strip().lower()
+            if owner == role or decided == role:
+                out.append((it.id, "the source is a question of the role that writes this paper"))
     if questions:
         for it in questions.items:
             owner = (it.fields.get("Owner") or "").strip().lower()
@@ -772,6 +780,18 @@ def agreed_open_fields(paper, fmt, a):
         for name in ("Meanwhile", "Look again", "Decided by"):
             if not it.fields.get(name):
                 out.append((it.id, f"{name!r} is missing"))
+        kind = (it.fields.get("Kind") or "").strip().lower()
+        if kind not in _HEAVY:
+            continue
+        owner = (it.fields.get("Owner") or "").strip().lower()
+        decided = (it.fields.get("Decided by") or "").strip()
+        parts = [p.strip() for p in decided.split(",")]
+        if (
+            len(parts) < 3
+            or parts[0].lower() != owner
+            or parts[1].lower() != "by a person"
+        ):
+            out.append((it.id, "an agreed-open question on this kind is decided by its owner in person"))
     return out
 
 
