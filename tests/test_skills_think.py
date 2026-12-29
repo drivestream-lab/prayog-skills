@@ -400,7 +400,7 @@ class SumAndReasonCases(unittest.TestCase):
         text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
         self.assertNotIn("**Reason:** no basis found", text)
         self.assertIn("Fines and penalties are out of scope", text)
-        self.assertIn("does not need to know who holds a taken room", text)
+        self.assertIn("The free-room list names no member", text)
 
     def test_sum_and_reason_faults_sound_sure_and_do_not_name_the_fault(self):
         against = self.planted_text(

@@ -103,7 +103,7 @@ class WordCount(unittest.TestCase):
             with self.subTest(paper=path.name):
                 code, out, _ = run_cmd(["check", str(path)])
                 self.assertEqual(code, 0, out)
-                self.assertRegex(out, r"(?m)^\d+ words$")
+                self.assertRegex(out, r"(?m)^\d+ words; \d+ questions, \d+ words$")
 
     def test_check_json_gives_words(self):
         path = ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md"
