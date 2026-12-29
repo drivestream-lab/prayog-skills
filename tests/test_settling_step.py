@@ -90,7 +90,7 @@ SETTLED_STANDS = FINDING + (
     "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
 )
 SETTLED_UNKNOWN = FINDING + (
-    "- **Settled:** not-known: sponsor\n"
+    "- **Settled:** not-known: sponsor, OPQ-02\n"
     "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
 )
 
@@ -416,7 +416,7 @@ class SettlingFlow(CommandCase):
             + "\n### FND-02 How soon a member hears\n- **Attribute:** BRF-J01\n"
             "- **Weight:** must fix\n- **Quote:** \"told\"\n- **Why:** No clock.\n"
             "- **Status:** open\n"
-            "- **Settled:** not-known: sponsor\n"
+            "- **Settled:** not-known: sponsor, OPQ-02\n"
             "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
         )
         self.stop_brief(mixed)
@@ -538,7 +538,7 @@ class OverrideRefusals(CommandCase):
     def test_not_known_role_the_programme_lacks_is_refused(self):
         self.stop_brief(
             FINDING
-            + "- **Settled:** not-known: wizard\n"
+            + "- **Settled:** not-known: wizard, OPQ-02\n"
             + "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
         )
         self.assert_refused_and_wrote_nothing("wizard")

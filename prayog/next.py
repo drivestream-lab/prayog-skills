@@ -25,41 +25,76 @@ def _about_path(paper: Path, about: dict) -> Path:
     return steps.review_path(paper, about)
 
 
-def _open_must_fix_ids(path: Path) -> list[str]:
+def _recorded_settled(root: Path, item: str | None, topic: str | None, paper: str | None) -> dict[str, str]:
+    held = {}
+    for data in _override_runs(root, item, topic, paper):
+        for row in data.get("settled") or []:
+            ident = row.get("id")
+            if ident:
+                held[str(ident)] = str(row.get("Settled") or "")
+    return held
+
+
+def _closed_by_record(item, recorded: dict[str, str]) -> bool:
+    settled = (item.fields.get("Settled") or "").strip()
+    lower = settled.lower()
+    if not (lower.startswith("stands:") or lower.startswith("not-known:")):
+        return False
+    return recorded.get(item.id) == settled
+
+
+def _open_must_fix_ids(
+    path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
+) -> list[str]:
     if not path.is_file():
         return []
-    paper = read(path)
-    findings = paper.sections.get("findings")
+    paper_obj = read(path)
+    findings = paper_obj.sections.get("findings")
+    recorded = _recorded_settled(root, item, None, paper) if root is not None else {}
     ids = []
-    for item in findings.items if findings else []:
-        weight = (item.fields.get("Weight") or "").strip().lower()
-        status = (item.fields.get("Status") or "").strip().lower()
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        status = (row.fields.get("Status") or "").strip().lower()
         if weight == "must fix" and status == "open":
-            ids.append(item.id)
+            if root is not None and _closed_by_record(row, recorded):
+                continue
+            ids.append(row.id)
     return ids
 
 
-def _open_findings(path: Path) -> bool:
+def _open_findings(
+    path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
+) -> bool:
     if not path.is_file():
         return False
-    paper = read(path)
-    findings = paper.sections.get("findings")
+    paper_obj = read(path)
+    findings = paper_obj.sections.get("findings")
     if findings is None:
-        header = paper.header
+        header = paper_obj.header
         return header.get("verdict") == "send-back"
-    for item in findings.items:
-        weight = item.fields.get("Weight", "")
-        status = item.fields.get("Status", "")
+    recorded = _recorded_settled(root, item, None, paper) if root is not None else {}
+    for row in findings.items:
+        weight = row.fields.get("Weight", "")
+        status = row.fields.get("Status", "")
         if weight == "must fix" and status == "open":
-            settled = (item.fields.get("Settled") or "").strip().lower()
-            if settled.startswith("stands:") or settled.startswith("not-known:"):
+            if root is not None and _closed_by_record(row, recorded):
                 continue
+            if root is None:
+                settled = (row.fields.get("Settled") or "").strip().lower()
+                if settled.startswith("stands:") or settled.startswith("not-known:"):
+                    continue
             return True
     return False
 
 
-def _passed(path: Path) -> bool:
-    return path.is_file() and read(path).header.get("verdict") == "pass" and not _open_findings(path)
+def _passed(
+    path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
+) -> bool:
+    return (
+        path.is_file()
+        and read(path).header.get("verdict") == "pass"
+        and not _open_findings(path, root, item, paper)
+    )
 
 
 def _rounds_used(path: Path) -> int:
@@ -287,8 +322,11 @@ def _about_counts(path: Path, overturn_at: str | None, about_at: str | None) -> 
     return about_at > overturn_at
 
 
-def _about_ok(path: Path, overturn_at: str | None, about_at: str | None) -> bool:
-    return _about_counts(path, overturn_at, about_at) and _passed(path)
+def _about_ok(
+    path: Path, overturn_at: str | None, about_at: str | None,
+    root: Path | None = None, item: str | None = None, paper: str | None = None,
+) -> bool:
+    return _about_counts(path, overturn_at, about_at) and _passed(path, root, item, paper)
 
 
 def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None,
@@ -480,7 +518,7 @@ def decide(root: Path, arg: str) -> dict:
         header = read(path).header
         if header.get("status") == "in-review" and about:
             written = _about_path(path, about)
-            if _passed(written):
+            if _passed(written, root, header.get("id"), header.get("paper")):
                 return _answer(None, None, header.get("paper"), [], None)
             return _offer_about(root, path, about, prog, all_fmts, [])
         return _answer(None, None, header.get("paper"), [], None)
@@ -561,7 +599,7 @@ def decide(root: Path, arg: str) -> dict:
         written = _about_path(path, about) if about else None
         overturn_at = overturn_for(fmt)
         about_at = _about_at(root, item, fmt, about)
-        valid = bool(written and _about_ok(written, overturn_at, about_at))
+        valid = bool(written and _about_ok(written, overturn_at, about_at, root, item, fmt["paper"]))
         if header.get("status") == "approved":
             return valid
         if header.get("status") != "in-review" or not about:
@@ -596,7 +634,7 @@ def decide(root: Path, arg: str) -> dict:
             item_id, topic = _ids(path)
             extra = _overrides(root, item_id or item, topic, fmt["paper"])
             allowed = _allowed(prog, extra)
-            if written and about_ok and _open_findings(written):
+            if written and about_ok and _open_findings(written, root, item, fmt["paper"]):
                 if used >= allowed:
                     skill, role = _senior(fmt, about, prog)
                     if skill and extra == 0:
@@ -613,15 +651,17 @@ def decide(root: Path, arg: str) -> dict:
                 if extra and skill:
                     last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
                     stamp = last.get("at")
-                    if _needs_writer_after_settle(written) and not _writer_after(root, item, fmt, stamp):
-                        return _offer_writer(
+                    if not _writer_after(root, item, fmt, stamp):
+                        offered = _offer_writer(
                             fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                         )
+                        offered["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                        return offered
                     return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
                 offered = _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
-                offered["open_findings"] = _open_must_fix_ids(written)
+                offered["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
                 return offered
             if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
                 lost = _answer(
@@ -638,7 +678,7 @@ def decide(root: Path, arg: str) -> dict:
                     return _offer_writer(
                         fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                     )
-            if not written or not about_ok or not _passed(written):
+            if not written or not about_ok or not _passed(written, root, item, fmt["paper"]):
                 if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                     return _offer_writer(
                         fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
@@ -651,7 +691,7 @@ def decide(root: Path, arg: str) -> dict:
             continue
         if status != "approved":
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
-        if about and (not written or not _about_ok(written, overturn_at, about_at)):
+        if about and (not written or not _about_ok(written, overturn_at, about_at, root, item, fmt["paper"])):
             if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
                 lost = _answer(
                     None, None, fmt["paper"], [],

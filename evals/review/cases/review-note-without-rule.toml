@@ -1,17 +1,19 @@
-id = "review-note-without-rule"
-attribute = "none"
+id = "review-fixed-not-known-missing-question"
+attribute = "REV-M08"
 target = "prd-review.md"
-fault = "Nothing is wrong. A note has no Rule field."
+fault = "A finding settled not-known is marked fixed, and the named question is not in the paper."
 
 [[edit]]
 old = '''## Findings
 '''
 new = '''## Findings
 
-### FND-01 A small undecided point
-- **Attribute:** PRD-J13
-- **Weight:** note
-- **Quote:** "A member holds at most 2 upcoming bookings."
-- **Why:** The paper does not say whether a released booking still counts.
-- **Status:** open
+### FND-01 No clock
+- **Attribute:** PRD-J01
+- **Weight:** must fix
+- **Quote:** "told"
+- **Why:** No clock.
+- **Status:** fixed
+- **Settled:** not-known: sponsor, OPQ-99
+- **Settled by:** senior-product, by an agent, 2026-12-28
 '''

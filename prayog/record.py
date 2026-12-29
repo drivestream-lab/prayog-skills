@@ -22,10 +22,19 @@ NEEDED = (
 OUTCOMES = ("pass", "findings", "needs-input", "failed")
 BRACKET = re.compile(r"\(([a-z])\)", re.I)
 START = re.compile(r"^([a-z])(?:[.,:]|$)", re.I)
-SETTLED = re.compile(r"^(fix: .+|stands: .+|not-known: ([a-z][a-z0-9-]*))$")
 SETTLED_BY = re.compile(
     r"^([a-z][a-z0-9-]*), (by a person|by an agent), \d{4}-\d{2}-\d{2}$"
 )
+
+
+def _settled_form(fmt: dict | None):
+    qid = r"\S+"
+    if fmt:
+        try:
+            qid = formats.section_def(fmt, "questions").get("item_id") or qid
+        except Unreadable:
+            pass
+    return re.compile(rf"^(fix: .+|stands: .+|not-known: ([a-z][a-z0-9-]*), ({qid}))$")
 
 
 def _actor(root: Path) -> str:
@@ -473,7 +482,7 @@ def check_override(root: Path, paper_path: Path) -> list[dict]:
     for item in _open_must_fix(looked):
         settled = (item.fields.get("Settled") or "").strip()
         by = (item.fields.get("Settled by") or "").strip()
-        match = SETTLED.match(settled)
+        match = _settled_form(writer).match(settled)
         by_match = SETTLED_BY.match(by)
         if not match or not by_match:
             bad.append(item.id)
@@ -517,6 +526,13 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     month = now.strftime("%Y-%m")
     who = item or topic or "standing"
     skill = (given or {}).get("skill") or fmt.get("skill") or "none"
+    role = fmt.get("role")
+    if override is not None:
+        writer = _writer_fmt(about_kind)
+        senior = _senior_role(writer, _about_fmt(), programme.load(root))
+        if senior:
+            skill = (_about_fmt() or {}).get("settle_skill") or skill
+            role = senior
     run = {
         "at": stamp,
         "skill": skill,
@@ -544,7 +560,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),
         "caused_by": (given or {}).get("caused_by"),
-        "role": fmt.get("role"),
+        "role": role,
         "override": override,
     }
     if override is not None:

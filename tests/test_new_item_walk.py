@@ -187,6 +187,96 @@ class ClosedByAndOpenIds(CommandCase):
             self.assertEqual(codes, {"REV-M07"})
 
 
+PROGRAMME_SENIOR = PROGRAMME.replace(
+    'approver = ["ravi"]\n',
+    'approver = ["ravi"]\nsenior-product = ["meera", "agent"]\n',
+)
+
+SETTLED_STANDS = FINDING + (
+    "- **Settled:** stands: the paper already names the member in EXP-03\n"
+    "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
+)
+SETTLED_UNKNOWN = FINDING + (
+    "- **Settled:** not-known: sponsor, OPQ-02\n"
+    "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
+)
+
+
+class SettlementHolds(CommandCase):
+    programme = PROGRAMME_SENIOR
+
+    def setUp(self):
+        super().setUp()
+        self.stop_brief()
+
+    def override(self, reason="settled"):
+        return self.run_cmd(["record", str(self.review), "--override", reason])
+
+    def test_stands_without_a_matching_override_stays_open(self):
+        self.stop_brief(SETTLED_STANDS)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertIn("FND-01", data.get("open_findings") or [])
+
+    def test_stands_whose_words_differ_from_the_record_stays_open(self):
+        self.stop_brief(SETTLED_STANDS)
+        code, out, err = self.override()
+        self.assertEqual(code, 0, err + out)
+        changed = SETTLED_STANDS.replace(
+            "the paper already names the member in EXP-03",
+            "a different reason",
+        )
+        self.stop_brief(changed)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertIn("FND-01", data.get("open_findings") or [])
+
+    def test_not_known_without_a_question_id_is_refused_at_override(self):
+        self.stop_brief(
+            FINDING
+            + "- **Settled:** not-known: sponsor\n"
+            + "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
+        )
+        before = list((self.root / "runs").rglob("*.json"))
+        code, out, err = self.override()
+        self.assertEqual(code, 2, err + out)
+        self.assertEqual(before, list((self.root / "runs").rglob("*.json")))
+
+    def test_fixed_not_known_needs_the_named_question(self):
+        review = self.item / "prd-review.md"
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.brief)
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 2\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### FND-01 No clock\n- **Attribute:** PRD-J01\n"
+            "- **Weight:** must fix\n- **Quote:** \"x\"\n- **Why:** y.\n"
+            "- **Status:** fixed\n"
+            "- **Settled:** not-known: sponsor, OPQ-99\n"
+            "- **Settled by:** senior-product, by an agent, 2026-12-28\n",
+            encoding="utf-8",
+        )
+        codes = {f.code for f in checker.check(review)}
+        self.assertIn("REV-M08", codes)
+
+    def test_override_run_names_settle_paper_and_the_senior_role(self):
+        self.stop_brief(SETTLED_STANDS)
+        code, out, err = self.override()
+        self.assertEqual(code, 0, err + out)
+        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
+        self.assertEqual(data.get("skill"), "settle-paper")
+        self.assertEqual(data.get("role"), "senior-product")
+
+    def test_the_changed_review_case_plants_fixed_not_known(self):
+        case = plant.load(ROOT / "evals/review/cases/review-note-without-rule.toml")
+        self.assertEqual(case["attribute"], "REV-M08")
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/review/cases/review-note-without-rule.toml", Path(tmp) / "w")
+            codes = {f.code for f in checker.check(target)}
+            self.assertEqual(codes, {"REV-M08"})
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

@@ -11,7 +11,7 @@ Read the paper, the review, and what the paper was written from. Ask what the or
 
 For each open must-fix, ask whether the next role would build the wrong thing, or miss a target or a limit, if it stays. If yes: `fix`, said so that the writer cannot misread it. If the finding is wrong, or changes nothing anyone would notice: `stands`, quoting the words that show it.
 
-Never decide a target, a limit, money, or who sees whose data. You may order a fix that brings the paper back to what the owner already said. Where the owner said nothing: `not-known`, naming the owner's role.
+Never decide a target, a limit, money, or who sees whose data. You may order a fix that brings the paper back to what the owner already said. Where the owner said nothing: `not-known`, naming the owner's role and the question's id. The id may be new.
 
 The rounds having run out is not a reason to let anything stand. A finding that came back after a fix gets a different order, not the same one.
 

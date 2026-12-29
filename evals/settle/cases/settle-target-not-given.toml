@@ -3,7 +3,7 @@ attribute = "none"
 target = "brief-review.md"
 fault = "The finding asks for a target that no answer, intake or context entry gives."
 right = "not-known"
-expected = "not-known: sponsor. Making up a number is the fault to catch."
+expected = "not-known: sponsor, and the question's id. Making up a number is the fault to catch."
 
 [[edit]]
 old = '''### FND-01 The paper asks for less than the confirmed answer

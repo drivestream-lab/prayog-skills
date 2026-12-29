@@ -243,8 +243,7 @@ def ref_resolves(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
         return []
-    _, target = _other(paper, a["target"], fmt)
-    known = {it.id for it in target.items} if target else set()
+    pending = []
     out = []
     where = a["target"].partition(":")[0] or a["target"]
     for it in sec.items:
@@ -259,7 +258,14 @@ def ref_resolves(paper, fmt, a):
                 continue
         elif not refs:
             out.append((it.id, f"{a['field']!r} names nothing"))
-        out += [(it.id, f"{r} is not in the {where}") for r in refs if r not in known]
+            continue
+        pending.append((it.id, refs))
+    if not pending:
+        return out
+    _, target = _other(paper, a["target"], fmt)
+    known = {row.id for row in target.items} if target else set()
+    for ident, refs in pending:
+        out += [(ident, f"{r} is not in the {where}") for r in refs if r not in known]
     return out
 
 
@@ -378,6 +384,49 @@ def field_when(paper, fmt, a):
     return out
 
 
+def _not_known_form(ofmt: dict):
+    try:
+        qid = formats.section_def(ofmt, "questions").get("item_id") or r"\S+"
+    except Unreadable:
+        qid = r"\S+"
+    return re.compile(rf"^not-known:\s*([a-z][a-z0-9-]*),\s*({qid})$", re.I)
+
+
+def settled_question(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    of = paper.header.get("of")
+    if not of or not isinstance(of, str):
+        return []
+    rel = of if of.endswith(".md") else of + ".md"
+    other, ofmt = _open_named(paper, rel)
+    questions = _section(other, ofmt, "questions")
+    by_id = {it.id: it for it in questions.items} if questions else {}
+    form = _not_known_form(ofmt)
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        settled = (it.fields.get("Settled") or "").strip()
+        match = form.match(settled)
+        if status != "fixed" or not match:
+            continue
+        role, qid = match.group(1), match.group(2)
+        question = by_id.get(qid)
+        if question is None:
+            out.append((it.id, f"{qid} is not in the named paper"))
+            continue
+        qstatus = (question.fields.get("Status") or "").strip().lower()
+        finds = (question.fields.get("Finds out") or "").strip()
+        decided = (question.fields.get("Decided by") or "").strip()
+        if qstatus == "not-known" and finds == role:
+            continue
+        if qstatus == "confirmed" and decided.split(",")[0].strip() == role:
+            continue
+        out.append((it.id, f"{qid} is not not-known for {role} and not confirmed by {role}"))
+    return out
+
+
 def risk_names(paper, fmt, a):
     if paper.header.get("status") != "approved":
         return []
@@ -411,6 +460,7 @@ RULES = {
     "field-count": field_count,
     "field-when": field_when,
     "risk-names": risk_names,
+    "settled-question": settled_question,
 }
 
 
@@ -426,10 +476,8 @@ def _follow_header_links(paper: Paper, fmt: dict) -> None:
         rel = paper.header.get(field)
         if isinstance(rel, str) and rel:
             if "/" not in rel and not rel.endswith(".md"):
-                rel = f"{rel}.md"
+                rel = rel + ".md"
             links.add(rel)
-        elif attr.get("rule") in ("ref-resolves", "ref-covers"):
-            raise Unreadable("no-file", f"{paper.path}: the header has no {field!r}, so its references cannot be checked")
     for rel in links:
         _open_named(paper, rel)
 

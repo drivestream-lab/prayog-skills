@@ -94,3 +94,10 @@ target = "of:questions"
 optional = true
 only = "OPQ-\\d{2,}"
 statement = "Closed by, when it names a question, names one that is in the paper under review."
+
+[[attribute]]
+id = "REV-M08"
+kind = "mechanical"
+rule = "settled-question"
+section = "findings"
+statement = "A finding settled not-known and marked fixed names a question that exists and is either not-known for that role or confirmed by that role."

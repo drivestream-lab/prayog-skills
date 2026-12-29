@@ -47,7 +47,7 @@ class FormatRules(unittest.TestCase):
 
 class PlantedCases(unittest.TestCase):
     def test_a_review_without_rule_passes_check(self):
-        case = ROOT / "evals/review/cases/review-note-without-rule.toml"
+        case = ROOT / "evals/review/cases/review-clean.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             self.assertNotIn("**Rule:**", target.read_text(encoding="utf-8"))

@@ -19,7 +19,7 @@ KEEPS = ("record", "working", "standing")
 RULES = {
     "header-field", "header-vocab", "section-required", "item-id", "item-field",
     "field-pattern", "ref-resolves", "ref-covers", "min-items",
-    "field-count", "field-when", "risk-names",
+    "field-count", "field-when", "risk-names", "settled-question",
 }
 
 
@@ -140,6 +140,7 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         "field-count": ("section", "field", "min", "max"),
         "field-when": ("section", "field", "when"),
         "risk-names": ("section",),
+        "settled-question": ("section",),
     }[rule]
     for key in needed:
         if key not in attr:
