@@ -3,7 +3,6 @@ paper = "brief"
 format = 1
 id = "INIT-LIB-002"
 status = "approved"
-sponsor = "Head of library services"
 +++
 
 ## Problem
@@ -15,20 +14,26 @@ Members can renew a loan only at the desk, and 18% of loans become overdue becau
 ### EXP-01 Members renew a loan themselves
 - **Measure:** 60% of renewals are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
+- **Sum:** Today 0 in 100 renewals are made without staff, because every renewal goes through the desk. The target is 60 in 100, read 8 weeks after launch, so about 540 of 900 renewals a month move to members. LIM-01 allows fewer than 45 refused renewals in 900 attempts a month. How many are refused today is not known, and it is counted from the first day.
+- **Rests on:** intake
 
 ### EXP-02 Fewer loans become overdue
 - **Measure:** the overdue rate falls from 18% to under 10%, read 8 weeks after launch.
 - **Hold:** must
+- **Sum:** Today 18 in 100 loans become overdue because the member could not reach the desk in time. The target is under 10 in 100, read 8 weeks after launch, so more than 8 in every 100 loans have to be renewed or returned in time that are not today. A refused renewal can still end overdue, and LIM-01 keeps those under 5 in 100 attempts.
+- **Rests on:** intake
 
 ### EXP-03 Staff can still step in
 - **Measure:** a staff member can renew or refuse any loan in under 1 minute.
 - **Hold:** may flex
+- **Sum:** Today the desk spends about 45 hours a month on about 900 renewals, so about 3 minutes each. The target is under 1 minute. LIM-01 is not moved by this.
+- **Rests on:** intake
 
 ## Appetite
 
 ### APP-01 Worth
 - **Time:** 4 weeks
-- **Cost:** not stated
+- **Cost:** not given
 
 ## Limits
 
