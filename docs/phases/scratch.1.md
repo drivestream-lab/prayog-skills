@@ -2155,3 +2155,76 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not updated and were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
+
+## Check of step 1.22: points K1 to K8
+
+The review of `773516a4` asked for K1 to K8, tests first, one commit for each point, one push and no agent runs. `feature/v4-scratch` already held `13b30b8e` in this branch. The planted-case count stayed 261. The fifth script case whose fault moved to a unit test is `brief-rests-on-missing`.
+
+Tests were written first for each point. The first run of each new class, before that point's change, failed.
+
+### Built
+
+K1. Nine lost cases came back as they were at `edfed800`. The judgement faults of H7, H9, H12, H15 and H16 stand in files named after their ids: `brief-gap-until-confirms`, `brief-writer-leaves-open`, `brief-name-in-brought`, `prd-question-fact-and-choice`, `brief-said-product-charge`. Those five took the place of `brief-two-appetites`, `brief-behaviour-said-name`, `prd-rules-bad-source`, `review-no-reviewer` and `brief-rests-on-missing`. `prd-next-seven-days` is a note again. The mixed question of H15 is the case where ask is right. `LostCasesComeBack` and `ScriptFaultsHaveUnitTests` show it.
+
+K2. `checklist` prints, for a format that has the journey table, its moments, the kinds of id and one line with the shape. `record` reports every wrong row and cell in one refusal, an unknown moment included. `JourneyOnRecord` shows it.
+
+K3. `record` refuses a table in which a requirement of the paper stands in no cell, and names it. A table of design everywhere is refused. The other tests give a real table.
+
+K4. Requirement ids are compared with the last run that holds a table. After a review or an override, a writer run with no new requirement needs no table. When `next` names the reviewer of a paper whose format has the table, it prints the run record that holds the table on a line of its own. It does not print that line for the brief.
+
+K5. The review skill says again that the note listing every `said:` line has Rule `no change`. The test line that held it is back.
+
+K6. Both writers say: a paper holds no person's name. Where a quotation holds one, put the role in square brackets in its place.
+
+K7. The run record keeps the options as they stood when the owner answered, and carries them until Decided by or Status changes. Recording after the change still lists the question. A new answer clears it.
+
+K8. The override's record keeps notes with Settled: stands, and `next` lists those until the paper is approved. An id counts as found when it is an entry of a standing file, or quoted in this paper or in one that comes before it in the flow, the intake included. Quotation marks inside the words are allowed. A mention in a sentence, or a quotation only in a later paper or a review, is not found.
+
+### Planted cases
+
+| case | old fault | tested now | new fault | tested now |
+| --- | --- | --- | --- | --- |
+| brief-no-how-often | missing Rests on, BRF-M51 | ScriptFaultsHaveUnitTests | problem lacks how often, BRF-J04 | LostCasesComeBack |
+| brief-none-from-know-of-none | writer left the target open | brief-writer-leaves-open | know of none written as there is none, BRF-J16 | LostCasesComeBack |
+| brief-two-risks-same-measure | until the sponsor confirms | brief-gap-until-confirms | two risks share one measure, BRF-J01 | LostCasesComeBack |
+| brief-invented-weekday | a name inside brought words | brief-name-in-brought | every weekday, BRF-J10 | LostCasesComeBack |
+| brief-said-clean | said: product sets a charge | brief-said-product-charge | said time in the Sum, attribute none | LostCasesComeBack |
+| prd-money-as-choice | fact and choice in one question | prd-question-fact-and-choice | money written as choice, PRD-J17 | LostCasesComeBack |
+| prd-unconfirmed-as-fact | today's product fact with no code | ProductFactsLookedUpFirst skill lines | unconfirmed stated as fact, PRD-J05 | LostCasesComeBack |
+| prd-next-seven-days | weight ask | prd-question-fact-and-choice | next 7 days, a note | LostCasesComeBack |
+| review-note-without-rule | fixed not-known, REV-M08 | ScriptFaultsHaveUnitTests | a note with no Rule, attribute none | LostCasesComeBack |
+| brief-two-appetites | Rests on guess, BRF-M52 | ScriptFaultsHaveUnitTests | file gone; two appetites BRF-M08 | ScriptFaultsHaveUnitTests |
+| brief-behaviour-said-name | cites FCT-99, BRF-M50 | ScriptFaultsHaveUnitTests | file gone; said name BRF-M45 | ScriptFaultsHaveUnitTests |
+| prd-rules-bad-source | cites FCT-99, PRD-M48 | ScriptFaultsHaveUnitTests | file gone; handbook source PRD-M24 | ScriptFaultsHaveUnitTests |
+| review-no-reviewer | Closed by missing question, REV-M07 | ScriptFaultsHaveUnitTests | file gone; no reviewer REV-G01 | ScriptFaultsHaveUnitTests |
+| brief-rests-on-missing | Rests on OPQ-99, BRF-M41 | ScriptFaultsHaveUnitTests | file gone | ScriptFaultsHaveUnitTests |
+
+The two review cases whose id was not their file name were `review-no-reviewer` and `review-note-without-rule`. The first is gone. The second holds id `review-note-without-rule` again.
+
+### Tests changed because a rule was replaced
+
+- `tests/test_checker.py`: attributes decided by a script may be covered by a unit test. The how-often case passes the command clean again.
+- `tests/test_appetite_id.py`, `tests/test_review_fix_notes.py`, `tests/test_rules_and_must_fix.py`: the overwritten cases are gone; the old faults are unit tests.
+- `tests/test_record.py` and the other record fixtures: a requirements run sends a table that names every requirement.
+- `tests/test_results_and_behaviour.py`: the writers now hold the K6 sentence.
+
+No test was deleted.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 684 tests in 221.923s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: first extra finding `BRF-G01` sponsor is not a header key; the list holds 7 further findings
+- brief-held-no-evidence.toml: the same
+- brief-held-solution.toml: the same
+- prd-held-clean-first.toml: first extra finding `PRD-M41` Reason missing; the list holds 1 further finding
+- prd-held-missing-party.toml: the same
+- prd-held-solution.toml: the same
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `467 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not updated and were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. A third push is not planned.

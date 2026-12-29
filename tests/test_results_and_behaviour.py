@@ -359,7 +359,7 @@ class ResultsAndBehaviourSkills(unittest.TestCase):
                 self.assertRegex(text, r"(?m)^1\. ")
                 self.assertIn("not-known", text)
                 self.assertIn("by a person", text)
-                self.assertNotIn("person's name", text.lower())
+                self.assertIn("a paper holds no person's name", text.lower())
 
     def test_shape_item_asks_how_reaching_a_target_could_make_people_do_the_opposite(self):
         text = (ROOT / "skills/shape-item/SKILL.md").read_text(encoding="utf-8").lower()
