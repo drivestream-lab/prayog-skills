@@ -515,6 +515,21 @@ class NamedGapIsAQuestion(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+class OutsideRoleReply(unittest.TestCase):
+    def test_writers_write_an_outside_reply_as_the_role_who_asked(self):
+        form = 'said: <role who asked>, <date>. I asked <role> "<the question>". <Role> replied "<the reply>".'
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name)
+            with self.subTest(skill=name):
+                self.assertIn(form, text)
+
+    def test_settle_paper_reads_those_lines_before_saying_nobody_was_asked(self):
+        text = skill("settle-paper").lower()
+        self.assertIn("i asked", text)
+        self.assertIn("replied", text)
+        self.assertIn("nobody was asked", text)
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
