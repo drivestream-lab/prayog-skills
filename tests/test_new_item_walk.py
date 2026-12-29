@@ -1127,6 +1127,27 @@ class TargetSaysWhoGaveIt(CommandCase):
                 self.assertEqual(text.count("- **Rests on:**"), 3)
 
 
+class ProductFactsLookedUpFirst(unittest.TestCase):
+    def test_the_requirements_skill_lists_todays_product_facts_apart(self):
+        text = skill("write-requirements")
+        step = text.split("## New paper", 1)[1].split("\n2. ", 1)[0]
+        lower = step.lower()
+        self.assertIn("today's product", lower)
+        self.assertIn("apart", lower)
+        self.assertIn("code:", step)
+        self.assertIn("ask a person only for what was not brought", lower)
+        self.assertEqual(text.lower().count("today's product"), 1)
+        for needle in ("graphiti", "arth", "company graph", "code graph", "search service"):
+            self.assertNotIn(needle, text.lower())
+
+    def test_the_changed_case_asks_a_person_what_the_product_does_today(self):
+        case = plant.load(ROOT / "evals/prd/cases/prd-unconfirmed-as-fact.toml")
+        self.assertIn("today", (case.get("fault") or "").lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/prd/cases/prd-unconfirmed-as-fact.toml", Path(tmp) / "w")
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
