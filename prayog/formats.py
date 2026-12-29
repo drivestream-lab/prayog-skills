@@ -20,7 +20,7 @@ RULES = {
     "header-field", "header-vocab", "section-required", "item-id", "item-field",
     "field-pattern", "ref-resolves", "ref-covers", "min-items",
     "field-count",     "field-when", "risk-names", "settled-question", "choice-fields",
-    "cited-found",
+    "cited-found", "repair-pair",
 }
 
 
@@ -154,6 +154,7 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         "settled-question": ("section",),
         "choice-fields": ("section", "fields"),
         "cited-found": (),
+        "repair-pair": ("section",),
     }[rule]
     for key in needed:
         if key not in attr:

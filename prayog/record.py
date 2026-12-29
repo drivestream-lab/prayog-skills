@@ -291,40 +291,81 @@ def _about_path_for(paper_path: Path) -> Path:
     return paper_path.with_name(steps.review_path(paper_path, about).name)
 
 
-def _exact_repair(paper_path: Path, paper, last_about: dict | None) -> bool:
-    if not last_about or not last_about.get("read_sha"):
-        return False
-    about_path = _about_path_for(paper_path)
-    if not about_path.is_file():
-        return False
-    try:
-        looked = read(about_path)
-    except Unreadable:
-        return False
+def repair_rows(looked, paper_text: str) -> list[dict]:
     findings = looked.sections.get("findings")
-    pairs = []
-    must = []
+    rows = []
     for row in findings.items if findings else []:
         weight = (row.fields.get("Weight") or "").strip().lower()
         if weight != "must fix":
             continue
-        must.append(row)
         replace = (row.fields.get("Replace") or "").strip()
         with_ = (row.fields.get("With") or "").strip()
-        if replace and with_:
-            pairs.append((replace, with_))
-    if not must or len(pairs) != len(must):
-        return False
-    text = paper_path.read_text(encoding="utf-8")
-    for replace, with_ in reversed(pairs):
-        if with_ == "-":
-            if text.count(replace) != 0:
-                return False
-            return False
-        if text.count(with_) != 1:
-            return False
+        if not replace or not with_:
+            return []
+        at = paper_text.find(replace)
+        if at < 0 or paper_text.count(replace) != 1:
+            return []
+        rows.append({"id": row.id, "replace": replace, "with": with_, "at": at})
+    return rows
+
+
+def restore_repairs(current: str, repairs: list[dict]) -> str | None:
+    if not repairs:
+        return None
+    text = current
+    subs = [row for row in repairs if row.get("with") != "-"]
+    dels = [row for row in repairs if row.get("with") == "-"]
+    for row in subs:
+        with_ = row.get("with") or ""
+        replace = row.get("replace") or ""
+        if not with_ or text.count(with_) != 1:
+            return None
         text = text.replace(with_, replace, 1)
-    return hashlib.sha256(text.encode()).hexdigest() == last_about.get("read_sha")
+    for row in sorted(dels, key=lambda item: int(item.get("at") or 0)):
+        replace = row.get("replace") or ""
+        at = int(row.get("at") or 0)
+        shift = sum(len(other.get("replace") or "") for other in dels if int(other.get("at") or 0) < at)
+        pos = at - shift
+        if pos < 0 or pos > len(text):
+            return None
+        text = text[:pos] + replace + text[pos:]
+    return text
+
+
+def repair_matches(paper_path: Path, last_about: dict | None) -> bool:
+    if not last_about or not last_about.get("read_sha"):
+        return False
+    repairs = list(last_about.get("repairs") or [])
+    about_path = _about_path_for(paper_path)
+    if about_path.is_file():
+        try:
+            looked = read(about_path)
+            live = repair_rows(looked, paper_path.read_text(encoding="utf-8"))
+        except (OSError, Unreadable):
+            live = []
+        if live:
+            repairs = live
+        elif not repairs:
+            return False
+        findings = looked.sections.get("findings")
+        must = [
+            row for row in (findings.items if findings else [])
+            if (row.fields.get("Weight") or "").strip().lower() == "must fix"
+        ]
+        paired = [
+            row for row in must
+            if (row.fields.get("Replace") or "").strip() and (row.fields.get("With") or "").strip()
+        ]
+        if not must or len(paired) != len(must):
+            return False
+    restored = restore_repairs(paper_path.read_text(encoding="utf-8"), repairs)
+    if restored is None:
+        return False
+    return hashlib.sha256(restored.encode()).hexdigest() == last_about.get("read_sha")
+
+
+def _exact_repair(paper_path: Path, paper, last_about: dict | None) -> bool:
+    return repair_matches(paper_path, last_about)
 
 
 def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: str | None, kind: str) -> list | None:
@@ -883,6 +924,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         run["tried"] = tried
     if paper.header.get("of"):
         run["read_sha"] = _paper_sha(about)
+        run["repairs"] = repair_rows(paper, about.read_text(encoding="utf-8"))
     if override is not None:
         looked, _ = _review_paper(root, paper, paper_path)
         if looked is not None:

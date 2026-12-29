@@ -88,6 +88,18 @@ def _open_findings(
     return False
 
 
+def _open_notes(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    findings = read(path).sections.get("findings")
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        status = (row.fields.get("Status") or "").strip().lower()
+        if weight == "note" and status == "open":
+            return True
+    return False
+
+
 def _open_asks(path: Path) -> bool:
     if not path.is_file():
         return False
@@ -100,14 +112,49 @@ def _open_asks(path: Path) -> bool:
     return False
 
 
+def _repair_passed(path: Path, root: Path | None, item: str | None, paper: str | None) -> bool:
+    if root is None or not path.is_file() or _open_findings(path, root, item, paper):
+        return False
+    of = read(path).header.get("of")
+    if not of or not isinstance(of, str):
+        return False
+    paper_path = path.parent / (of if of.endswith(".md") else of + ".md")
+    if not paper_path.is_file():
+        return False
+    abouts = record._about_runs(root, item, paper or "")
+    if not abouts:
+        return False
+    last = abouts[-1]
+    about_at = last.get("at")
+    writers = [fmt for fmt in steps.writer_formats(steps.load_all()) if fmt.get("paper") == paper]
+    if writers and item and not _writer_after(root, item, writers[0], about_at):
+        return False
+    return record.repair_matches(paper_path, last)
+
+
 def _passed(
     path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
 ) -> bool:
-    return (
+    if (
         path.is_file()
         and read(path).header.get("verdict") == "pass"
         and not _open_findings(path, root, item, paper)
-    )
+    ):
+        return True
+    return _repair_passed(path, root, item, paper)
+
+
+def _repair_list(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    findings = read(path).sections.get("findings")
+    rows = []
+    for row in findings.items if findings else []:
+        replace = (row.fields.get("Replace") or "").strip()
+        with_ = (row.fields.get("With") or "").strip()
+        if replace and with_:
+            rows.append({"id": row.id, "Replace": replace, "With": with_})
+    return rows
 
 
 def _rounds_used(path: Path) -> int:
@@ -582,7 +629,12 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unco
     header = steps.header_of(paper_path) or {}
     extra = _overrides(root, item, topic, header.get("paper"))
     allowed = _allowed(prog, extra)
-    if used >= allowed and written.is_file() and read(written).header.get("verdict") != "pass":
+    if (
+        used >= allowed
+        and written.is_file()
+        and read(written).header.get("verdict") != "pass"
+        and not _repair_passed(written, root, item, header.get("paper"))
+    ):
         return _answer(
             None, None, about["paper"], [],
             str(written.relative_to(root)), stopped="review_rounds", unconfirmed=unconfirmed,
@@ -751,7 +803,14 @@ def decide(root: Path, arg: str) -> dict:
                     continue
             elif fmt.get("after") and not all(ready(name) for name in fmt.get("after") or []):
                 continue
-            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
+            offered = _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
+            for prev_name in fmt.get("after") or []:
+                prev = by_name[prev_name]
+                prev_path = paper_of(prev)
+                prev_written = _about_path(prev_path, about) if about else None
+                if prev_written and _repair_passed(prev_written, root, item, prev["paper"]):
+                    offered["repairs"] = _repair_list(prev_written)
+            return offered
         status = header.get("status")
         written = _about_path(path, about) if about else None
         overturn_at = overturn_for(fmt)
@@ -824,14 +883,31 @@ def decide(root: Path, arg: str) -> dict:
                     return _offer_writer(
                         fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                     )
-                return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
+                offered = _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
+                if written and _writer_after(root, item, fmt, about_at) and _repair_list(written):
+                    offered["needs_review"] = True
+                return offered
             if not _writer_after(root, item, fmt, about_at):
-                return _offer_writer(
+                offered = _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
+                if written and _repair_passed(written, root, item, fmt["paper"]):
+                    offered["repairs"] = _repair_list(written)
+                return offered
+            if written and _repair_passed(written, root, item, fmt["paper"]) and (
+                _open_notes(written) or _open_asks(written)
+            ):
+                offered = _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
+                offered["repairs"] = _repair_list(written)
+                return offered
             continue
         if status != "approved":
-            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
+            offered = _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
+            if written and _repair_passed(written, root, item, fmt["paper"]):
+                offered["repairs"] = _repair_list(written)
+            return offered
         if written and _open_asks(written):
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if about and (not written or not _about_ok(written, overturn_at, about_at, root, item, fmt["paper"])):
@@ -1042,6 +1118,10 @@ def run(arg: str, as_json: bool) -> int:
     print("capabilities: " + (", ".join(answer["capabilities"]) or "none"))
     if answer.get("table_run"):
         print(answer["table_run"])
+    if answer.get("needs_review"):
+        print("The paper needs another look.")
+    for row in answer.get("repairs") or []:
+        print(f"{row.get('id')} {row.get('With')}")
     about = steps.about_format(steps.load_all())
     if not about or answer["skill"] != about.get("skill"):
         print("To stop after the understanding, say so when you start this step.")

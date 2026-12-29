@@ -580,6 +580,97 @@ def _papers_before(paper, fmt, root: Path) -> list[Path]:
     return found
 
 
+_NUMBER = re.compile(r"\d+")
+_HEAVY = {"target", "limit", "money", "personal-data"}
+
+
+def _item_chunk(text: str, ident: str) -> str:
+    mark = f"### {ident} "
+    start = text.find(mark)
+    if start < 0:
+        mark = f"### {ident}\n"
+        start = text.find(mark)
+    if start < 0:
+        return ""
+    rest = text[start + 4:]
+    nxt = re.search(r"\n### |\n## ", rest)
+    return text[start:start + 4 + (nxt.start() if nxt else len(rest))]
+
+
+def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
+    chunks = []
+    for key in ("expectations", "limits", "appetite"):
+        try:
+            title = formats.section_title(ofmt, key)
+        except Unreadable:
+            continue
+        section = looked.sections.get(title.lower())
+        if not section:
+            continue
+        for item in section.items:
+            chunks.append(_item_chunk(paper_text, item.id))
+        chunks.extend(section.bullets)
+        chunks.extend(section.prose)
+    try:
+        qtitle = formats.section_title(ofmt, "questions")
+        questions = looked.sections.get(qtitle.lower())
+    except Unreadable:
+        questions = None
+    if questions:
+        for item in questions.items:
+            status = (item.fields.get("Status") or "").strip().lower()
+            kind = (item.fields.get("Kind") or "").strip().lower()
+            if status == "confirmed" and item.fields.get("Answer"):
+                chunks.append(item.fields.get("Answer") or "")
+            if kind in _HEAVY:
+                chunks.append(_item_chunk(paper_text, item.id))
+            if item.fields.get("Replaced"):
+                chunks.append(item.fields.get("Replaced") or "")
+    try:
+        btitle = formats.section_title(ofmt, "behaviour")
+        behaviour = looked.sections.get(btitle.lower())
+    except Unreadable:
+        behaviour = None
+    if behaviour:
+        for item in behaviour.items:
+            if item.fields.get("Says"):
+                chunks.append(item.fields.get("Says") or "")
+            if item.fields.get("Replaced"):
+                chunks.append(item.fields.get("Replaced") or "")
+    return [c for c in chunks if c]
+
+
+def repair_pair(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    of = paper.header.get("of")
+    if not of or not isinstance(of, str):
+        return []
+    rel = of if of.endswith(".md") else of + ".md"
+    looked, ofmt = _open_named(paper, rel)
+    paper_text = looked.path.read_text(encoding="utf-8")
+    protected = _protected_chunks(paper_text, looked, ofmt)
+    out = []
+    for it in sec.items:
+        replace = (it.fields.get("Replace") or "").strip()
+        with_ = (it.fields.get("With") or "").strip()
+        if not replace and not with_:
+            continue
+        if not replace or not with_:
+            out.append((it.id, "Replace and With must both be present"))
+            continue
+        if paper_text.count(replace) != 1:
+            out.append((it.id, "Replace is not found exactly once in the paper"))
+        if any(replace in chunk for chunk in protected):
+            out.append((it.id, "Replace lies inside words the reviewer may not change"))
+        if with_ != "-":
+            for number in _NUMBER.findall(with_):
+                if number not in paper_text:
+                    out.append((it.id, f"With names {number}, which the paper does not hold"))
+    return out
+
+
 RULES = {
     "header-field": header_field,
     "header-vocab": header_vocab,
@@ -596,6 +687,7 @@ RULES = {
     "settled-question": settled_question,
     "choice-fields": choice_fields,
     "cited-found": cited_found,
+    "repair-pair": repair_pair,
 }
 
 
