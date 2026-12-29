@@ -66,3 +66,4 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
   (b) Gives: the second option. Costs: the first. Example: another case.
 - **Options:** (a) No limit in the first release. (b) A 2-week pause after 3 late returns.
 - **Recommendation:** (a). Decide again with 8 weeks of data.
+- **Reason:** Nobody has counted how many members return 3 loans late in a month, and a pause sends their renewals back to the desk.
