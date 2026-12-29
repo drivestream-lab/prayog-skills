@@ -241,6 +241,45 @@ def _paper_ids(paper) -> set[str]:
     return found
 
 
+def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set[str]:
+    found: set[str] = set()
+    runs = root / "runs"
+    overrides = []
+    if runs.is_dir() and item:
+        for path in runs.rglob("*.json"):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if data.get("item") == item and data.get("paper") == kind and data.get("override"):
+                overrides.append((str(data.get("at") or ""), data))
+    overrides.sort(key=lambda row: row[0])
+    abouts = _about_runs(root, item, kind)
+    last_about_at = str((abouts[-1] or {}).get("at") or "") if abouts else ""
+    if overrides and (not last_about_at or overrides[-1][0] >= last_about_at):
+        for row in overrides[-1][1].get("settled") or []:
+            settled = str(row.get("Settled") or "").strip().lower()
+            if settled.startswith("fix:") or settled.startswith("not-known:"):
+                if row.get("id"):
+                    found.add(str(row["id"]))
+        return found
+    if abouts:
+        last = abouts[-1]
+        review = paper_path.parent / f"{paper_path.stem}-review.md"
+        if review.is_file():
+            try:
+                looked = read(review)
+            except Unreadable:
+                looked = None
+            verdict = (looked.header.get("verdict") if looked else None) or ""
+            if str(verdict).strip().lower() == "pass" or last.get("repairs"):
+                findings = looked.sections.get("findings") if looked else None
+                for row in findings.items if findings else []:
+                    if row.id:
+                        found.add(row.id)
+    return found
+
+
 def _known_ids(paper, paper_path: Path, kind: str) -> set[str]:
     found = _paper_ids(paper)
     writers = steps.writer_formats(steps.load_all())
@@ -393,6 +432,8 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
         if ident:
             by_id[ident] = row
     ids = _known_ids(paper, paper_path, kind)
+    cover = _cover_ids(root, item, kind, paper_path)
+    ids.update(cover)
     for ident in changed:
         row = by_id.get(ident)
         if row is None:
@@ -402,9 +443,12 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
             if not str(row.get(cell) or "").strip():
                 faults.append(f"tried {ident} has an empty {cell}")
         against = str(row.get("against") or "")
-        for named in re.split(r"[,\s]+", against):
-            if named and named not in ids:
+        nameds = [named for named in re.split(r"[,\s]+", against) if named]
+        for named in nameds:
+            if named not in ids:
                 faults.append(f"tried {ident} names {named}, which this paper does not hold")
+        if cover and not (set(nameds) & cover):
+            faults.append(f"tried {ident} names no order or finding that covers it")
     if faults:
         raise Unreadable("bad-header", "; ".join(faults))
     return rows
@@ -725,7 +769,7 @@ def _settled_rows(paper) -> list[dict]:
     for item in findings.items if findings else []:
         weight = (item.fields.get("Weight") or "").strip().lower()
         settled = (item.fields.get("Settled") or "").strip()
-        if weight == "note" and settled.lower().startswith("stands:"):
+        if weight in ("note", "ask") and settled.lower().startswith("stands:"):
             rows.append({
                 "id": item.id,
                 "Settled": settled,

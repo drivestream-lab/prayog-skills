@@ -839,7 +839,61 @@ def repair_pair(paper, fmt, a):
             for number in _NUMBER.findall(with_):
                 if number not in held:
                     out.append((it.id, f"With names {number}, which the paper does not hold"))
+    settled_ids = {
+        row.id
+        for row in sec.items
+        if (row.fields.get("Settled") or "").strip()
+    }
+    if settled_ids:
+        for it in sec.items:
+            weight = (it.fields.get("Weight") or "").strip().lower()
+            status = (it.fields.get("Status") or "").strip().lower()
+            settled = (it.fields.get("Settled") or "").strip().lower()
+            if weight == "must fix" and status == "open":
+                if not (it.fields.get("Replace") and it.fields.get("With")):
+                    if it.id not in settled_ids or not settled.startswith("fix:"):
+                        out.append((it.id, "a review after a settlement holds a must-fix finding without the pair"))
+                settled_here = (it.fields.get("Settled") or "").strip().lower()
+                if it.id in settled_ids and not settled_here.startswith("fix:"):
+                    out.append((it.id, "a reopened finding that no order covers"))
+            if weight == "ask" and settled.startswith("stands:"):
+                quote = (it.fields.get("Quote") or "").strip().strip('"')
+                if quote and _quote_on_heavy(looked, ofmt, paper_text, quote):
+                    out.append((it.id, "an ask on a target, a limit, money, personal data or a confirmed answer may not stand"))
     return out
+
+
+def _quote_on_heavy(looked, ofmt, paper_text: str, quote: str) -> bool:
+    if not quote:
+        return False
+    for key in ("expectations", "limits", "appetite"):
+        try:
+            title = formats.section_title(ofmt, key)
+        except Unreadable:
+            continue
+        section = looked.sections.get(title.lower())
+        if not section:
+            continue
+        blob = " ".join(
+            [_item_chunk(paper_text, item.id) for item in section.items]
+            + list(section.bullets)
+            + list(section.prose)
+        )
+        if quote in blob:
+            return True
+    try:
+        qtitle = formats.section_title(ofmt, "questions")
+        questions = looked.sections.get(qtitle.lower())
+    except Unreadable:
+        questions = None
+    if questions:
+        for item in questions.items:
+            kind = (item.fields.get("Kind") or "").strip().lower()
+            status = (item.fields.get("Status") or "").strip().lower()
+            chunk = _item_chunk(paper_text, item.id)
+            if quote in chunk and (kind in _HEAVY or status == "confirmed"):
+                return True
+    return False
 
 
 RULES = {

@@ -442,12 +442,27 @@ class SettlingFlow(CommandCase):
     def test_failed_review_after_settlement_stops_for_a_person(self):
         self.stop_brief(SETTLED_FIX)
         self.override()
+        time.sleep(1.1)
+        self.record()
+        time.sleep(1.1)
+        sent = dict(STDIN_BRIEF, skill="review-paper", outcome="findings", must_fix=1)
         self.review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 3\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            + FINDING,
+            + SETTLED_FIX,
             encoding="utf-8",
         )
+        self.record(self.review, json.dumps(sent))
+        time.sleep(1.1)
+        self.record()
+        time.sleep(1.1)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 4\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            + SETTLED_FIX,
+            encoding="utf-8",
+        )
+        self.record(self.review, json.dumps(sent))
         data = self.next_json()
         self.assertEqual(data.get("stopped"), "review_rounds")
         self.assertIsNone(data.get("skill"))

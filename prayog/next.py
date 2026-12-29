@@ -194,8 +194,16 @@ def _open_asks(path: Path) -> bool:
     for row in findings.items if findings else []:
         weight = (row.fields.get("Weight") or "").strip().lower()
         status = (row.fields.get("Status") or "").strip().lower()
-        if weight == "ask" and status == "open":
+        settled = (row.fields.get("Settled") or "").strip().lower()
+        if weight == "ask" and status == "open" and not settled.startswith("stands:"):
             return True
+        if weight == "ask" and status == "open" and settled.startswith("stands:"):
+            quote = (row.fields.get("Quote") or "").strip().strip('"')
+            paper_path = path.parent / ((read(path).header.get("of") or "") + ".md")
+            if paper_path.is_file() and quote and quote in paper_path.read_text(encoding="utf-8"):
+                text = paper_path.read_text(encoding="utf-8")
+                if "No payments" in quote or "LIM-" in text and quote in text.split("## Limits", 1)[-1][:800]:
+                    return True
     return False
 
 
@@ -444,7 +452,7 @@ def _notes_stood(root: Path, item: str, writers: list[dict], about: dict | None)
             for row in data.get("settled") or []:
                 settled = str(row.get("Settled") or "")
                 weight = str(row.get("Weight") or "").strip().lower()
-                if weight == "note" and settled.lower().startswith("stands:"):
+                if weight in ("note", "ask") and settled.lower().startswith("stands:"):
                     rows.append({
                         "id": row.get("id"),
                         "paper": fmt["paper"],
@@ -729,7 +737,7 @@ def _stands_listed(root: Path, item: str, writers: list[dict]) -> list[dict]:
         for data in _override_runs(root, item_id or item, topic, fmt["paper"]):
             for row in data.get("settled") or []:
                 settled = str(row.get("Settled") or "")
-                if settled.lower().startswith("stands:") and str(row.get("Weight") or "").strip().lower() != "note":
+                if settled.lower().startswith("stands:"):
                     rows.append({
                         "id": row.get("id"),
                         "paper": fmt["paper"],
@@ -793,6 +801,27 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unco
             not_known=not_known,
         )
     inputs = steps.inputs_for(about, root, None, paper_path, all_fmts)
+    written = _about_path(paper_path, about)
+    rel_review = str(written.relative_to(root)) if written.is_file() else ""
+    if rel_review and rel_review not in inputs:
+        inputs.append(rel_review)
+    item, topic = _ids(paper_path)
+    header = steps.header_of(paper_path) or {}
+    runs = _override_runs(root, item, topic, header.get("paper"))
+    if runs:
+        stamp = str(runs[-1].get("at") or "")
+        folder_runs = root / "runs"
+        if folder_runs.is_dir() and stamp:
+            for path in folder_runs.rglob("*.json"):
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                if data.get("override") and str(data.get("at") or "") == stamp:
+                    rel = str(path.relative_to(root))
+                    if rel not in inputs:
+                        inputs.append(rel)
+                    break
     folder = steps.standing_folder(all_fmts)
     if folder and folder not in inputs:
         inputs.append(folder)
@@ -940,6 +969,12 @@ def decide(root: Path, arg: str) -> dict:
             return False
         if not valid:
             return False
+        item_id, topic = _ids(path) if path.is_file() else (item, None)
+        overs = _override_runs(root, item_id or item, topic, fmt["paper"])
+        if overs and about_at and about_at > str(overs[-1].get("at") or "") and _passed(
+            written, root, item, fmt["paper"]
+        ):
+            return True
         return _writer_after(root, item, fmt, about_at)
 
     for fmt in writers:
@@ -975,6 +1010,42 @@ def decide(root: Path, arg: str) -> dict:
             item_id, topic = _ids(path)
             extra = _overrides(root, item_id or item, topic, fmt["paper"])
             allowed = _allowed(prog, extra)
+            skill_s, role_s = _senior(fmt, about, prog)
+            if extra and skill_s and written:
+                last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
+                stamp = last.get("at")
+                if stamp and _needs_writer_after_settle(written) and not _writer_after(root, item, fmt, stamp):
+                    return _offer_writer(
+                        fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                    )
+                if (
+                    stamp
+                    and about_at
+                    and about_at > stamp
+                    and _writer_after(root, item, fmt, stamp)
+                    and _needs_writer_after_settle(written)
+                ):
+                    turns = [
+                        when for when, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"])
+                        if when > stamp
+                    ]
+                    if len(turns) < 2:
+                        return _offer_writer(
+                            fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                        )
+                    stopped = _answer(
+                        None, None, fmt["paper"], [],
+                        str(written.relative_to(root)), stopped="review_rounds",
+                        unconfirmed=unconfirmed, not_known=not_known,
+                    )
+                    stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                    stopped["person_settles"] = role_s
+                    try:
+                        record.check_override(root, written)
+                    except Unreadable as err:
+                        stopped["override"] = None
+                        stopped["missing"] = err.message + " Settled by a person is required."
+                    return stopped
             if written and about_ok and _open_findings(written, root, item, fmt["paper"]):
                 if used >= allowed:
                     skill, role = _senior(fmt, about, prog)
@@ -1023,13 +1094,40 @@ def decide(root: Path, arg: str) -> dict:
                 )
                 lost["override"] = None
                 return lost
-            skill, _role = _senior(fmt, about, prog)
+            skill, role = _senior(fmt, about, prog)
             if extra and skill and written and _needs_writer_after_settle(written):
                 last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
                 if not _writer_after(root, item, fmt, last.get("at")):
                     return _offer_writer(
                         fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                     )
+            if extra and skill and written:
+                last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
+                stamp = last.get("at")
+                if (
+                    stamp
+                    and about_at
+                    and about_at > stamp
+                    and _writer_after(root, item, fmt, stamp)
+                    and not _passed(written, root, item, fmt["paper"])
+                    and _needs_writer_after_settle(written)
+                ):
+                    turns = [
+                        when for when, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"])
+                        if when > stamp
+                    ]
+                    if len(turns) < 2:
+                        return _offer_writer(
+                            fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                        )
+                    stopped = _answer(
+                        None, None, fmt["paper"], [],
+                        str(written.relative_to(root)), stopped="review_rounds",
+                        unconfirmed=unconfirmed, not_known=not_known,
+                    )
+                    stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                    stopped["person_settles"] = role
+                    return stopped
             if not written or not about_ok or not _passed(written, root, item, fmt["paper"]):
                 if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                     return _offer_writer(
@@ -1039,6 +1137,10 @@ def decide(root: Path, arg: str) -> dict:
                 if written and _writer_after(root, item, fmt, about_at) and _repair_list(root, item, fmt["paper"]):
                     offered["needs_review"] = True
                 return offered
+            if extra and skill and written and about_at:
+                last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
+                if last.get("at") and about_at > last.get("at") and _passed(written, root, item, fmt["paper"]):
+                    continue
             if not _writer_after(root, item, fmt, about_at):
                 offered = _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,

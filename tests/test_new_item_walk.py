@@ -326,12 +326,27 @@ class PersonSettlesAfterAgent(CommandCase):
         self.stop_brief(SETTLED_FIX, rnd=2)
         code, out, err = self.override()
         self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        self.record()
+        time.sleep(1.1)
+        sent = dict(STDIN_BRIEF, skill="review-paper", outcome="findings", must_fix=1)
         self.review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 3\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            + FINDING,
+            + SETTLED_FIX,
             encoding="utf-8",
         )
+        self.record(self.review, json.dumps(sent))
+        time.sleep(1.1)
+        self.record()
+        time.sleep(1.1)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 4\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            + SETTLED_FIX,
+            encoding="utf-8",
+        )
+        self.record(self.review, json.dumps(sent))
 
     def override(self, reason="settled"):
         return self.run_cmd(["record", str(self.review), "--override", reason])
