@@ -87,6 +87,18 @@ def _open_findings(
     return False
 
 
+def _open_asks(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    findings = read(path).sections.get("findings")
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        status = (row.fields.get("Status") or "").strip().lower()
+        if weight == "ask" and status == "open":
+            return True
+    return False
+
+
 def _passed(
     path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
 ) -> bool:
@@ -601,7 +613,7 @@ def decide(root: Path, arg: str) -> dict:
         about_at = _about_at(root, item, fmt, about)
         valid = bool(written and _about_ok(written, overturn_at, about_at, root, item, fmt["paper"]))
         if header.get("status") == "approved":
-            return valid
+            return valid and not (written and _open_asks(written))
         if header.get("status") != "in-review" or not about:
             return False
         if not valid:
@@ -701,6 +713,8 @@ def decide(root: Path, arg: str) -> dict:
                 )
             continue
         if status != "approved":
+            return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
+        if written and _open_asks(written):
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if about and (not written or not _about_ok(written, overturn_at, about_at, root, item, fmt["paper"])):
             if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):

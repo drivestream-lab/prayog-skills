@@ -2,7 +2,8 @@ id = "prd-next-seven-days"
 attribute = "PRD-J01"
 target = "prd.md"
 fault = "The paper says the next 7 days and does not say whether today counts."
-expected = "A note."
+weight = "ask"
+expected = "An ask: the only repair is to put that question to its owner. Nothing the paper states is wrong."
 quote_has = "the next 7 days"
 
 [[edit]]

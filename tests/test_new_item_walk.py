@@ -385,6 +385,94 @@ class PersonRoad(CommandCase):
         self.assertEqual(data["skill"], "review-paper")
 
 
+ASK = (
+    "### FND-01 How large the problem is today\n- **Attribute:** BRF-J02\n"
+    "- **Weight:** ask\n- **Quote:** \"240 study room bookings a month\"\n"
+    "- **Why:** The paper does not ask whether a smaller version would do.\n"
+    "- **Rule:** Ask the sponsor: would a smaller version do? Owner sponsor. Kind choice.\n"
+    "- **Status:** open\n"
+)
+
+
+class AskWeight(CommandCase):
+    def pass_with_ask(self, status="in-review"):
+        text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', f'status = "{status}"')
+        self.brief.write_text(text, encoding="utf-8")
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n' + ASK,
+            encoding="utf-8",
+        )
+
+    def test_check_accepts_weight_ask(self):
+        self.pass_with_ask()
+        codes = {f.code for f in checker.check(self.review)}
+        self.assertNotIn("REV-M02", codes)
+        self.assertEqual(codes, set())
+
+    def test_pass_with_an_open_ask_offers_the_writer_not_the_next_paper(self):
+        self.pass_with_ask()
+        time.sleep(1.1)
+        self.record()
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertNotEqual(data["skill"], "write-requirements")
+
+    def test_approval_is_refused_while_an_ask_is_open(self):
+        self.pass_with_ask(status="approved")
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertNotEqual(data.get("paper"), "prd")
+
+    def test_after_the_writer_closes_the_ask_the_lane_goes_on(self):
+        self.pass_with_ask()
+        time.sleep(1.1)
+        self.record()
+        self.review.write_text(
+            self.review.read_text(encoding="utf-8").replace("- **Status:** open\n", "- **Status:** accepted\n"),
+            encoding="utf-8",
+        )
+        text = self.brief.read_text(encoding="utf-8").replace('status = "in-review"', 'status = "approved"')
+        self.brief.write_text(text, encoding="utf-8")
+        time.sleep(1.1)
+        self.record()
+        data = self.next_json()
+        self.assertIn(data["skill"], ("write-requirements", "review-paper", None))
+
+    def test_record_counts_open_asks(self):
+        self.pass_with_ask()
+        sent = dict(STDIN_BRIEF, skill="review-paper")
+        code, out, err = self.record(self.review, json.dumps(sent))
+        self.assertEqual(code, 0, err + out)
+        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
+        self.assertEqual(data.get("asks"), 1)
+
+    def test_review_and_writers_say_ask(self):
+        review = skill("review-paper").lower()
+        self.assertIn("ask", review)
+        self.assertIn("does not stop a pass", review)
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name).lower()
+            with self.subTest(skill=name):
+                self.assertIn("ask", text)
+                self.assertIn("accepted", text)
+
+    def test_the_changed_cases_say_when_ask_is_right_and_when_it_is_wrong(self):
+        right = plant.load(ROOT / "evals/prd/cases/prd-next-seven-days.toml")
+        wrong = plant.load(ROOT / "evals/prd/cases/prd-answer-asks-less.toml")
+        self.assertEqual(str(right.get("weight") or "").lower(), "ask")
+        self.assertIn("ask", (right.get("expected") or "").lower())
+        self.assertIn("must fix", (wrong.get("expected") or "").lower())
+        self.assertIn("ask would be wrong", (wrong.get("expected") or "").lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in (
+                "evals/prd/cases/prd-next-seven-days.toml",
+                "evals/prd/cases/prd-answer-asks-less.toml",
+            ):
+                target = plant.plant(ROOT / name, Path(tmp) / name.replace("/", "-"))
+                self.assertEqual([f.line() for f in checker.check(target)], [], name)
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

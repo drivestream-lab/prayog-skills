@@ -95,9 +95,10 @@ def _question_count(paper) -> int:
     return len(section.items) if section else 0
 
 
-def _finding_counts(paper) -> tuple[int, int]:
+def _finding_counts(paper) -> tuple[int, int, int]:
     must_fix = 0
     notes = 0
+    asks = 0
     findings = paper.sections.get("findings")
     for item in findings.items if findings else []:
         weight = (item.fields.get("Weight") or "").strip().lower()
@@ -106,7 +107,9 @@ def _finding_counts(paper) -> tuple[int, int]:
             must_fix += 1
         if weight == "note":
             notes += 1
-    return must_fix, notes
+        if weight == "ask" and status == "open":
+            asks += 1
+    return must_fix, notes, asks
 
 
 def _answered_from_context(paper) -> int:
@@ -549,6 +552,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "outcome": (given or {}).get("outcome"),
         "must_fix": None,
         "notes": None,
+        "asks": None,
         "questions": None,
 
         "answered_from_context": _answered_from_context(read(about) if paper.header.get("of") else paper),
@@ -568,11 +572,12 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         if looked is not None:
             run["settled"] = _settled_rows(looked)
     if paper.header.get("of"):
-        run["must_fix"], run["notes"] = _finding_counts(paper)
+        run["must_fix"], run["notes"], run["asks"] = _finding_counts(paper)
         run["questions"] = None
     else:
         run["must_fix"] = None
         run["notes"] = None
+        run["asks"] = None
         run["questions"] = _question_count(paper)
     folder = root / "runs" / month
     folder.mkdir(parents=True, exist_ok=True)

@@ -65,10 +65,11 @@ class SkillGuidance(unittest.TestCase):
     def test_review_paper_weighs_must_fix_on_the_ask_list_and_other_faults(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("must fix only when", text)
-        self.assertIn("ask about", text)
+        self.assertIn("the only repair is to put a question", text)
         self.assertIn("standing choice", text)
         self.assertIn("money", text)
         self.assertIn("one person's data", text)
+        self.assertIn("does not stop a pass", text)
         self.assertIn("contradiction", text)
         self.assertIn("missed target", text)
         self.assertIn("unconfirmed", text)

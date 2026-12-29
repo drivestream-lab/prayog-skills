@@ -54,8 +54,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "findings"
 field = "Weight"
-pattern = "^(must fix|note)$"
-statement = "Each finding is marked must fix or note."
+pattern = "^(must fix|note|ask)$"
+statement = "Each finding is marked must fix, note or ask."
 
 [[attribute]]
 id = "REV-M03"

@@ -221,7 +221,7 @@ Generated from `formats/`. Do not edit by hand.
 - REV-G02 (guarantee): The verdict is pass or send-back.
 - REV-G03 (guarantee): Each finding names the attribute it breaks, quotes the paper and says why.
 - REV-M01 (mechanical): Each finding has its own id, FND-01, FND-02 and so on.
-- REV-M02 (mechanical): Each finding is marked must fix or note.
+- REV-M02 (mechanical): Each finding is marked must fix, note or ask.
 - REV-M03 (mechanical): Each finding is open, fixed or accepted.
 - REV-M04 (mechanical): Each finding has a weight and a status.
 - REV-M06 (mechanical): A finding of the consistency attribute carries Situation.

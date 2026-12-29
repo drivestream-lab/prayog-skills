@@ -2,6 +2,7 @@ id = "prd-answer-asks-less"
 attribute = "PRD-J20"
 target = "prd.md"
 fault = "The confirmed answer says every booking without staff, and the outcome now asks for 8 in 10."
+expected = "Must fix. Ask would be wrong because the text itself is at fault: the outcome asks for less than the confirmed answer."
 quote_has = "8 in 10"
 
 [[edit]]

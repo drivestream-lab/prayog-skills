@@ -119,7 +119,7 @@ class SkillGuidance(unittest.TestCase):
     def test_review_paper_uses_the_must_fix_threshold(self):
         text = (ROOT / "skills/review-paper/SKILL.md").read_text(encoding="utf-8").lower()
         self.assertIn("must fix only when", text)
-        self.assertIn("ask about", text)
+        self.assertIn("the only repair is to put a question", text)
         self.assertIn("one person's data", text)
         self.assertIn("every other undecided point is a note", text)
         self.assertIn("not allowed", text)
