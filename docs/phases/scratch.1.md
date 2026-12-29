@@ -2228,3 +2228,79 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not updated and were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. A third push is not planned.
+
+## Step 1.23: what the first whole walk with step 1.22 taught
+
+The review of `029a6653` asked for step 1.23, points N1 to N9, tests first, one commit for each point, one push and no agent runs. `feature/v4-scratch` was merged into this branch first, without a rebase. The merge holds `297a690c`. The merge commit is `8bbc8214`. Decision 067 is on the branch. The planted-case count was 261 before the change and 261 after. No case was added. Two new judgement cases took the place of two script cases.
+
+Tests were written first for each point. The first run of each new class, before that point's change, failed.
+
+### Built
+
+N1. `record` keeps a checksum for each limit, behaviour, requirement and rule. From the first review on, a writer's run brings a `tried` row for each such item that is new or changed: the id, a case, the result, and the ids it was read against. `record` refuses a missing row, an empty cell or an unknown id in `against`, and names every one at once. `checklist` prints the shape of the row. Both writers try a new rule on one ordinary case and one where something changes. A first version needs no row. An unchanged item needs none. Words put in under N2 need none. `brief-answer-bad-status` took the place of the new judgement case `brief-rule-undoes-answer`. The old fault, a status the format does not allow, is `test_a_provisional_status_still_reports_brf_m30`. `TriedBeforeReview` shows the refusals.
+
+N2. A must-fix finding may carry `Replace` and `With`. `check` reports a pair fault as `REV-M09`. The review run keeps the checksum of the paper it read. When every open must-fix has the pair, `next` names the writer. After the writer, the command puts the old words back and compares the checksum. When it is the same, the paper counts as passed, including on the last allowed round. `next` lists the repairs for the approver. Asks and notes are then handled as after any pass. `SettledRepair` shows it.
+
+N3. Once a question is confirmed, the writer takes Options, Weighing, Recommendation and Reason out and writes the answer in full words. `record` keeps those four fields. `check` reports a confirmed question that still holds them, as `BRF-M53` and `PRD-M49`. A letter-only confirmed answer is still reported. `agreed-open`, `not-known` and `assumed` keep the four fields. `ConfirmedKeepsAnswer` shows it.
+
+N4. Status `agreed-open` needs Meanwhile and Look again, as `BRF-M54` and `PRD-M50`. It lets the next paper start and does not hold approval. `next` lists every such question under "open, the owner agreed to go on". A paper that states such a point as settled is must fix. A later answer of the owner makes it confirmed. After a second "I don't know", on a choice the product role may decide to go on in its own name; on a target, a limit, money or personal data only the owner may. `AgreedOpen` shows it.
+
+N5. A behaviour whose source is the writing role is `BRF-M55`. A question that role owns whose status is not `later` is the same code. A `later` question that is not a choice or a fact, or that lacks title, owner, kind or status, is `BRF-M56`. The requirements paper names each later item in Carries, as `PRD-M51`. `next` lists the later items. The review raises nothing on a later item except that it changes what the sponsor judges by. `brief-behaviour-bad-id` took the place of the new judgement case `brief-asks-prd-only`. The old fault, a behaviour id the format does not allow, is `test_a_behaviour_bad_id_is_still_reported`. `BriefHoldsSponsor` shows it.
+
+N6. `next` prints, in this order: answers still missing under "ask first"; the step; what holds approval, by id with the reason, from the first version on; the approving role. An open finding is printed with its weight and the first words of its Why. The line about a role held only by an agent is printed only when that role is next, and says what follows. The run-record line says that it holds the writer's journey table. `NextSaysFirst` holds each line, in text and in JSON.
+
+N7. `check` prints the words of the whole file, and beside it the number of questions and their words. It is information and stops nothing. `CheckCountsWhole` holds the line.
+
+N8. Both writing skills say: nothing is written for the reviewer. What a reviewer must know stands in the paper. Two `brought:` quotations on one line are both found. `NothingForReviewer` shows both.
+
+N9. `git cherry-pick b27b91cb` was run unopened. The held cases were not opened. After N3, N4 and N5, and after that cherry-pick, `tests.test_held` passed: every held case passed the command clean.
+
+### New format rules and the test that triggers each
+
+| Rule | Test |
+| --- | --- |
+| REV-M09 | `SettledRepair` |
+| BRF-M53 | `ConfirmedKeepsAnswer` |
+| PRD-M49 | `ConfirmedKeepsAnswer` |
+| BRF-M54 | `AgreedOpen` |
+| PRD-M50 | `AgreedOpen` |
+| BRF-M55 | `BriefHoldsSponsor` |
+| BRF-M56 | `BriefHoldsSponsor` |
+| PRD-M51 | `BriefHoldsSponsor` |
+| BRF-J21 | `brief-asks-prd-only`, which passes the command clean |
+
+### Planted cases
+
+| case | old fault | tested now | new fault | tested now |
+| --- | --- | --- | --- | --- |
+| brief-answer-bad-status | status the format does not allow, BRF-M30 | `test_a_provisional_status_still_reports_brf_m30` | a rule that reads well and undoes a confirmed answer, BRF-J16 | `brief-rule-undoes-answer` |
+| brief-behaviour-bad-id | behaviour id the format does not allow, BRF-M43 | `test_a_behaviour_bad_id_is_still_reported` | the brief asks the sponsor what only the requirements paper needs, BRF-J21 | `brief-asks-prd-only` |
+
+The count stayed 261. Planted bases that held confirmed questions lost Options, Weighing, Recommendation and Reason, and gained a full-word answer. `brief-passed-on-clean` now holds the product-owned question as `later`.
+
+### Sentences taken out of a skill
+
+- Both writers: "The owner's yes is a confirmed answer that says so." It went to status `agreed-open`, with Meanwhile, Look again and Decided by.
+- Both writers: "kept on a question that was asked with them." N3 took that back. A confirmed question loses Options, Weighing, Recommendation and Reason. A question that is agreed-open, not-known or assumed keeps them.
+
+No other sentence was taken out. Lines were added for N1, N2, N3, N4, N5 and N8.
+
+### Tests changed because a rule was replaced
+
+- `tests/test_prd_complete.py`: `check` now prints the whole-file count, the question count and the question words on one line.
+- `tests/test_skills_think.py`: a confirmed question no longer holds Reason. The clean PRD still holds the visibility words in the confirmed answer.
+- `tests/test_walk_eight_rules.py`: `brief-passed-on-clean` now holds the product-owned question as `later`. The case still stays clean.
+
+No test was deleted.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 752 tests in 270.717s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `481 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1582 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. N10 was not in this instruction and was not built. `feature/v4-scratch` now holds `0c39e964`; that tip was not merged on this push. There is one push of this step. A second push only if the review finds a fault.
