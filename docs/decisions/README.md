@@ -69,3 +69,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 063 | [The knowledge base is the truth wherever it sits, and what the four proof walks taught](063-what-the-proof-walks-taught.md) |
 | 064 | [A senior role settles a paper that stopped](064-a-senior-role-settles-a-stopped-paper.md) |
 | 065 | [What the walk of a new item taught](065-what-the-walk-of-a-new-item-taught.md) |
+| 066 | [What the trial of the requirements skill taught](066-what-the-trial-of-the-requirements-skill-taught.md) |
