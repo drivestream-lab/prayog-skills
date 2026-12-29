@@ -242,20 +242,16 @@ def _notes_stood(root: Path, item: str, writers: list[dict], about: dict | None)
         item_id, topic = _ids(path) if path.is_file() else (item, None)
         if not _override_runs(root, item_id or item, topic, fmt["paper"]):
             continue
-        written = _about_path(path, about)
-        if not written.is_file():
-            continue
-        paper = read(written)
-        findings = paper.sections.get("findings")
-        for finding in findings.items if findings else []:
-            weight = (finding.fields.get("Weight") or "").strip().lower()
-            status = (finding.fields.get("Status") or "").strip().lower()
-            if weight == "note" and status == "open":
-                rows.append({
-                    "id": finding.id,
-                    "paper": fmt["paper"],
-                    "Quote": finding.fields.get("Quote") or "",
-                })
+        for data in _override_runs(root, item_id or item, topic, fmt["paper"]):
+            for row in data.get("settled") or []:
+                settled = str(row.get("Settled") or "")
+                weight = str(row.get("Weight") or "").strip().lower()
+                if weight == "note" and settled.lower().startswith("stands:"):
+                    rows.append({
+                        "id": row.get("id"),
+                        "paper": fmt["paper"],
+                        "Quote": "",
+                    })
     return rows
 
 
@@ -534,7 +530,7 @@ def _stands_listed(root: Path, item: str, writers: list[dict]) -> list[dict]:
         for data in _override_runs(root, item_id or item, topic, fmt["paper"]):
             for row in data.get("settled") or []:
                 settled = str(row.get("Settled") or "")
-                if settled.lower().startswith("stands:"):
+                if settled.lower().startswith("stands:") and str(row.get("Weight") or "").strip().lower() != "note":
                     rows.append({
                         "id": row.get("id"),
                         "paper": fmt["paper"],

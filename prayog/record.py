@@ -487,7 +487,19 @@ def _settled_rows(paper) -> list[dict]:
             "id": item.id,
             "Settled": item.fields.get("Settled", ""),
             "Settled by": item.fields.get("Settled by", ""),
+            "Weight": item.fields.get("Weight", ""),
         })
+    findings = paper.sections.get("findings")
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        settled = (item.fields.get("Settled") or "").strip()
+        if weight == "note" and settled.lower().startswith("stands:"):
+            rows.append({
+                "id": item.id,
+                "Settled": settled,
+                "Settled by": item.fields.get("Settled by", ""),
+                "Weight": item.fields.get("Weight", ""),
+            })
     return rows
 
 

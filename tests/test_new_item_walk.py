@@ -1223,6 +1223,64 @@ class CitedEntryCanBeFound(CommandCase):
         details = " ".join(f.detail for f in checker.check(self.prd))
         self.assertNotIn("kg:room-limit", details)
 
+    def test_an_id_that_is_only_mentioned_in_a_standing_sentence_is_not_found(self):
+        standing = self.root / "context" / "programme.md"
+        standing.write_text(
+            standing.read_text(encoding="utf-8") + "\nThe desk log also names FCT-99 in passing.\n",
+            encoding="utf-8",
+        )
+        text = self.prd.read_text(encoding="utf-8").replace("(FCT-02)", "(FCT-99)")
+        self.prd.write_text(text, encoding="utf-8")
+        details = " ".join(f.detail for f in checker.check(self.prd))
+        self.assertIn("FCT-99", details)
+
+    def test_an_id_quoted_only_in_a_later_paper_or_a_review_is_not_found(self):
+        brief = self.brief.read_text(encoding="utf-8").replace(
+            "every booking goes through staff.",
+            "every booking goes through staff (FCT-99).",
+            1,
+        )
+        self.brief.write_text(brief, encoding="utf-8")
+        (self.item / "prd-review.md").write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            'brought: "A desk count of 4.", FCT-99, 2026-12-20\n',
+            encoding="utf-8",
+        )
+        self.prd.write_text(
+            self.prd.read_text(encoding="utf-8")
+            + '\nbrought: "A desk count of 4.", FCT-99, 2026-12-20\n',
+            encoding="utf-8",
+        )
+        details = " ".join(f.detail for f in checker.check(self.brief))
+        self.assertIn("FCT-99", details)
+
+    def test_an_id_quoted_with_quotation_marks_inside_the_words_is_found(self):
+        text = self.prd.read_text(encoding="utf-8").replace(
+            "A member holds at most 2 upcoming bookings (FCT-02).",
+            'A member holds at most 2 upcoming bookings (FCT-99).\n'
+            '- **Source:** brought: "the desk said "two at most".", FCT-99, 2026-12-20',
+        )
+        self.prd.write_text(text, encoding="utf-8")
+        details = " ".join(f.detail for f in checker.check(self.prd))
+        self.assertNotIn("FCT-99", details)
+
+    def test_an_id_quoted_as_brought_in_the_intake_is_found(self):
+        intake = self.item / "intake.md"
+        intake.write_text(
+            intake.read_text(encoding="utf-8")
+            + '\nbrought: "A desk count of 4.", FCT-99, 2026-12-20\n',
+            encoding="utf-8",
+        )
+        brief = self.brief.read_text(encoding="utf-8").replace(
+            "every booking goes through staff.",
+            "every booking goes through staff (FCT-99).",
+            1,
+        )
+        self.brief.write_text(brief, encoding="utf-8")
+        details = " ".join(f.detail for f in checker.check(self.brief))
+        self.assertNotIn("FCT-99", details)
+
     def test_a_cited_id_that_is_nowhere_is_reported(self):
         brief = self.brief.read_text(encoding="utf-8").replace(
             "every booking goes through staff.",
@@ -1365,6 +1423,8 @@ NOTE_STANDS = (
     "### FND-02 A small undecided point\n- **Attribute:** BRF-J04\n"
     "- **Weight:** note\n- **Quote:** \"Staff.\"\n- **Why:** A small point.\n"
     "- **Rule:** Name the member.\n- **Status:** open\n"
+    "- **Settled:** stands: the member is already named\n"
+    "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
 )
 
 NOT_KNOWN_CHOICE = """
@@ -1501,6 +1561,41 @@ class NotesTheSeniorLetStand(CommandCase):
         self.assertEqual(after["skill"], before["skill"])
         notes = after.get("notes_stood") or []
         self.assertTrue(any(row.get("id") == "FND-02" for row in notes))
+        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
+        kept = data.get("settled") or []
+        self.assertTrue(any(row.get("id") == "FND-02" for row in kept), data)
+
+    def test_a_note_let_stand_stays_listed_after_the_next_reviewer_accepts_it(self):
+        self.git_name("meera")
+        self.stop_brief(SETTLED_STANDS + NOTE_STANDS, rnd=2)
+        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
+        self.assertEqual(code, 0, err + out)
+        text = self.review.read_text(encoding="utf-8").replace(
+            "- **Status:** open\n- **Settled:** stands: the member is already named\n",
+            "- **Status:** accepted\n- **Settled:** stands: the member is already named\n",
+        )
+        self.review.write_text(text, encoding="utf-8")
+        time.sleep(1.1)
+        sent = dict(STDIN_BRIEF, skill="review-paper")
+        code, out, err = self.record(self.review, json.dumps(sent))
+        self.assertEqual(code, 0, err + out)
+        after = self.next_json()
+        notes = after.get("notes_stood") or []
+        self.assertTrue(any(row.get("id") == "FND-02" for row in notes), after)
+
+    def test_an_open_note_with_no_stands_is_not_listed_after_an_override(self):
+        self.git_name("meera")
+        bare = (
+            "### FND-02 A small undecided point\n- **Attribute:** BRF-J04\n"
+            "- **Weight:** note\n- **Quote:** \"Staff.\"\n- **Why:** A small point.\n"
+            "- **Rule:** Name the member.\n- **Status:** open\n"
+        )
+        self.stop_brief(SETTLED_STANDS + bare, rnd=2)
+        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
+        self.assertEqual(code, 0, err + out)
+        after = self.next_json()
+        notes = after.get("notes_stood") or []
+        self.assertFalse(any(row.get("id") == "FND-02" for row in notes), after)
 
 
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):

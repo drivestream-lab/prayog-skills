@@ -11,7 +11,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from prayog import formats, programme
+from prayog import formats, programme, steps
 from prayog.paper import Paper, Section, Unreadable, read
 
 QUESTION = "Is this paper well formed under its format?"
@@ -481,7 +481,7 @@ def risk_names(paper, fmt, a):
 
 
 _BROUGHT_ID = re.compile(
-    r'brought:\s*"[^"]*",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}'
+    r'brought:\s*"(.*)",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}'
 )
 
 
@@ -524,19 +524,60 @@ def cited_found(paper, fmt, a):
     known = set()
     for path in standing.glob("*.md"):
         try:
-            known.update(_ids_in(path.read_text(encoding="utf-8"), patterns))
-        except OSError as err:
-            raise Unreadable("no-file", f"cannot read {path}: {err.strerror}") from err
-    quoted = set(_BROUGHT_ID.findall(text))
-    for other in paper.path.parent.glob("*.md"):
-        if other.resolve() == paper.path.resolve():
+            held = read(path)
+        except (OSError, Unreadable):
             continue
+        for section in held.sections.values():
+            for item in section.items:
+                known.add(item.id)
+    quoted = {match[1] for match in _BROUGHT_ID.findall(text)}
+    for other in _papers_before(paper, fmt, root):
         try:
-            quoted.update(_BROUGHT_ID.findall(other.read_text(encoding="utf-8")))
+            quoted.update(match[1] for match in _BROUGHT_ID.findall(other.read_text(encoding="utf-8")))
         except OSError:
             continue
     missing = sorted(ident for ident in cited if ident not in known and ident not in quoted)
     return [(ident, f"{ident} is neither in the standing folder nor quoted as brought:") for ident in missing]
+
+
+def _papers_before(paper, fmt, root: Path) -> list[Path]:
+    found = []
+    kind = paper.header.get("paper")
+    of = paper.header.get("of")
+    reviewed = formats.load(of) if of else fmt
+    item_id = paper.header.get("id")
+    if of:
+        item_guess = item_id or paper.path.parent.name
+        about = root / steps.paper_path(reviewed, item=item_guess)
+        if about.is_file():
+            found.append(about)
+            try:
+                item_id = read(about).header.get("id") or item_id
+            except Unreadable:
+                pass
+    for name in reviewed.get("after") or []:
+        other = formats.load(name)
+        if item_id:
+            path = root / steps.paper_path(other, item=item_id)
+            if path.is_file():
+                found.append(path)
+        for earlier in other.get("after") or []:
+            prev = formats.load(earlier)
+            if item_id:
+                path = root / steps.paper_path(prev, item=item_id)
+                if path.is_file() and path not in found:
+                    found.append(path)
+        start = other.get("starts_from")
+        if start and item_id:
+            path = root / steps.fill(start, id=item_id)
+            if path.is_file() and path not in found:
+                found.append(path)
+    start = reviewed.get("starts_from")
+    if start and item_id:
+        path = root / steps.fill(start, id=item_id)
+        if path.is_file() and path not in found:
+            found.append(path)
+    return found
 
 
 RULES = {
