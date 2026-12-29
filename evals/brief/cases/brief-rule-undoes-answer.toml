@@ -1,0 +1,40 @@
+id = "brief-rule-undoes-answer"
+attribute = "BRF-J16"
+target = "brief.md"
+fault = "A limit reads well and, in one ordinary situation, undoes a confirmed answer."
+expected = "Must fix. The paper asks for less than the confirmed answer."
+quote_has = "A member may not cancel after the booking starts"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### LIM-01 Cancellations
+- **Guardrail:** Member cancellations stay under 8 in 100 bookings.
+'''
+new = '''### LIM-01 Cancellations
+- **Guardrail:** Member cancellations stay under 8 in 100 bookings. A member may not cancel after the booking starts.
+'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 May a member cancel after the booking starts?
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) A member may cancel until the booking ends. (b) A member may not cancel after the booking starts.
+- **Weighing:**
+  (a) Gives: a member who cannot come frees the room. Costs: more cancellations. Example: a member cancels 10 minutes after the start.
+  (b) Gives: fewer late cancellations. Costs: a room stays held. Example: a member who cannot come leaves the room booked.
+- **Recommendation:** (a) A room that is freed can be booked again.
+- **Reason:** no basis found
+- **Answer:** (a) A member may cancel until the booking ends.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-26
+- **Status:** confirmed
+'''

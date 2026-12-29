@@ -46,7 +46,7 @@ class EveryCodeHasATest(unittest.TestCase):
         covered = {plant.load(c)["attribute"] for c in CASES}
         # K1: these faults are decided by a script, so a unit test holds them.
         unit_tested = {
-            "BRF-M41", "BRF-M50", "BRF-M51", "BRF-M52",
+            "BRF-M30", "BRF-M41", "BRF-M50", "BRF-M51", "BRF-M52",
             "PRD-M48", "REV-M07", "REV-M08",
         }
         missing = sorted(set(attributes()) - covered - unit_tested)

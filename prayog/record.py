@@ -205,6 +205,170 @@ def _paper_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+TRIED_SECTIONS = ("limits", "behaviour", "requirements", "rules")
+TRIED_SHAPE = "each row is id, case, result, against"
+
+
+def item_checksums(paper) -> dict[str, str]:
+    kind = paper.header.get("paper")
+    if not kind:
+        return {}
+    try:
+        fmt = formats.load(kind)
+    except Unreadable:
+        return {}
+    held = {}
+    for key in TRIED_SECTIONS:
+        try:
+            title = formats.section_title(fmt, key)
+        except Unreadable:
+            continue
+        section = paper.sections.get(title.lower())
+        if not section:
+            continue
+        for item in section.items:
+            lines = [f"{item.id} {item.title}".rstrip()]
+            for name, value in item.fields.items():
+                lines.append(f"{name}: {value}")
+            held[item.id] = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    return held
+
+
+def _paper_ids(paper) -> set[str]:
+    found = set()
+    for section in paper.sections.values():
+        found.update(item.id for item in section.items)
+    return found
+
+
+def _about_skill() -> str:
+    return str((_about_fmt() or {}).get("skill") or "")
+
+
+def _about_runs(root: Path, item: str | None, paper: str) -> list[dict]:
+    runs = root / "runs"
+    if not runs.is_dir() or not item:
+        return []
+    skill = _about_skill()
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if data.get("item") == item and data.get("paper") == paper and data.get("skill") == skill:
+            found.append((str(data.get("at") or ""), path.name, data))
+    found.sort(key=lambda row: (row[0], row[1]))
+    return [row[2] for row in found]
+
+
+def _last_writer_sha(root: Path, item: str | None, paper: str) -> dict[str, str]:
+    runs = root / "runs"
+    if not runs.is_dir() or not item:
+        return {}
+    skill = _about_skill()
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (
+            data.get("item") == item
+            and data.get("paper") == paper
+            and data.get("skill") != skill
+            and data.get("item_sha")
+        ):
+            found.append((str(data.get("at") or ""), path.name, data))
+    if not found:
+        return {}
+    found.sort(key=lambda row: (row[0], row[1]))
+    return dict(found[-1][2].get("item_sha") or {})
+
+
+def _about_path_for(paper_path: Path) -> Path:
+    about = _about_fmt() or {}
+    return paper_path.with_name(steps.review_path(paper_path, about).name)
+
+
+def _exact_repair(paper_path: Path, paper, last_about: dict | None) -> bool:
+    if not last_about or not last_about.get("read_sha"):
+        return False
+    about_path = _about_path_for(paper_path)
+    if not about_path.is_file():
+        return False
+    try:
+        looked = read(about_path)
+    except Unreadable:
+        return False
+    findings = looked.sections.get("findings")
+    pairs = []
+    must = []
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        if weight != "must fix":
+            continue
+        must.append(row)
+        replace = (row.fields.get("Replace") or "").strip()
+        with_ = (row.fields.get("With") or "").strip()
+        if replace and with_:
+            pairs.append((replace, with_))
+    if not must or len(pairs) != len(must):
+        return False
+    text = paper_path.read_text(encoding="utf-8")
+    for replace, with_ in reversed(pairs):
+        if with_ == "-":
+            if text.count(replace) != 0:
+                return False
+            return False
+        if text.count(with_) != 1:
+            return False
+        text = text.replace(with_, replace, 1)
+    return hashlib.sha256(text.encode()).hexdigest() == last_about.get("read_sha")
+
+
+def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: str | None, kind: str) -> list | None:
+    abouts = _about_runs(root, item, kind)
+    if not abouts:
+        return None
+    if _exact_repair(paper_path, paper, abouts[-1]):
+        offered = (given or {}).get("tried")
+        return list(offered) if isinstance(offered, list) else []
+    now = item_checksums(paper)
+    prev = _last_writer_sha(root, item, kind)
+    changed = [ident for ident, digest in now.items() if prev.get(ident) != digest]
+    offered = (given or {}).get("tried")
+    rows = offered if isinstance(offered, list) else []
+    by_id = {}
+    faults = []
+    if offered is not None and not isinstance(offered, list):
+        faults.append("tried must be a list of rows")
+        rows = []
+    for row in rows:
+        if not isinstance(row, dict):
+            faults.append("tried row is not a table")
+            continue
+        ident = str(row.get("id") or "").strip()
+        if ident:
+            by_id[ident] = row
+    ids = _paper_ids(paper)
+    for ident in changed:
+        row = by_id.get(ident)
+        if row is None:
+            faults.append(f"tried has no row for {ident}")
+            continue
+        for cell in ("case", "result", "against"):
+            if not str(row.get(cell) or "").strip():
+                faults.append(f"tried {ident} has an empty {cell}")
+        against = str(row.get("against") or "")
+        for named in re.split(r"[,\s]+", against):
+            if named and named not in ids:
+                faults.append(f"tried {ident} names {named}, which this paper does not hold")
+    if faults:
+        raise Unreadable("bad-header", "; ".join(faults))
+    return rows
+
+
 def _not_known_options(paper, prev: dict | None = None) -> list[dict]:
     held = {
         row.get("id"): row
@@ -662,6 +826,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if held:
         table_prev = held[1]
     journey = None if paper.header.get("of") else _check_journey(paper, fmt, given, table_prev)
+    tried = None if paper.header.get("of") else _check_tried(paper, paper_path, given, root, item, kind)
     kept = list((prev or {}).get("confirmed") or [])
     kept_behaviour = list((prev or {}).get("behaviour") or [])
     lost = lost_answers(kept, about_paper) + lost_behaviour(kept_behaviour, about_paper)
@@ -702,6 +867,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "confirmed": watched_answers(kept, about_paper),
         "behaviour": watched_behaviour(kept_behaviour, about_paper),
         "paper_sha": _paper_sha(paper_path),
+        "item_sha": item_checksums(about_paper if paper.header.get("of") else paper),
         "not_known_options": _not_known_options(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
@@ -713,6 +879,10 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if journey is not None:
         run["journey"] = journey
         run["requirement_ids"] = _requirement_ids(paper, fmt)
+    if tried is not None:
+        run["tried"] = tried
+    if paper.header.get("of"):
+        run["read_sha"] = _paper_sha(about)
     if override is not None:
         looked, _ = _review_paper(root, paper, paper_path)
         if looked is not None:
