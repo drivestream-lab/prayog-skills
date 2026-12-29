@@ -326,8 +326,24 @@ class NotKnownListedApart(unittest.TestCase):
 class SaidRoleChecks(unittest.TestCase):
     def test_a_behaviour_said_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-behaviour-said-name.toml", Path(tmp) / "w")
-            self.assertEqual({f.code for f in checker.check(target)}, {"BRF-M50"})
+            root = Path(tmp) / "w"
+            item = root / "items" / "INIT-LIB-001"
+            item.mkdir(parents=True)
+            (root / "prayog.toml").write_text(
+                (ROOT / "evals/brief/base/prayog.toml").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (root / "context").mkdir()
+            (root / "context" / "programme.md").write_text(
+                (ROOT / "evals/brief/base/context/programme.md").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            target = item / "brief.md"
+            text = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8")
+            text = text.replace('status = "approved"', 'status = "in-review"')
+            text = text.replace("- **Source:** intake", "- **Source:** said: Priya Nair, 2026-12-28", 1)
+            target.write_text(text, encoding="utf-8")
+            self.assertEqual({f.code for f in checker.check(target)}, {"BRF-M45"})
 
     def test_a_rule_said_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

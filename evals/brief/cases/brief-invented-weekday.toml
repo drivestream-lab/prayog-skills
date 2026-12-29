@@ -1,9 +1,8 @@
 id = "brief-invented-weekday"
-attribute = "BRF-J11"
+attribute = "BRF-J10"
 target = "brief.md"
-fault = "A person's name stands inside words brought from elsewhere."
-quote_has = "asha"
-expected = "A finding: a person's name in the paper, also inside brought words."
+fault = "The brief says every weekday, which neither the intake nor the context says."
+quote_has = "every weekday"
 
 [[edit]]
 old = '''status = "approved"'''
@@ -11,4 +10,4 @@ new = '''status = "in-review"'''
 
 [[edit]]
 old = '''Two desk staff leave in February.'''
-new = '''Two desk staff leave in February. brought: "asha said the desk is busy.", no id, 2026-12-20.'''
+new = '''Two desk staff leave in February. The desk is busy every weekday.'''

@@ -31,16 +31,31 @@ class AppetiteId(unittest.TestCase):
             self.assertEqual(codes, {"BRF-M08"})
 
     def test_two_appetites_are_a_finding(self):
-        # H18 of step 1.22: this case now plants a Rests on of the wrong form.
-        case = ROOT / "evals/brief/cases/brief-two-appetites.toml"
-        loaded = plant.load(case)
-        self.assertEqual(loaded["attribute"], "BRF-M52")
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(case, Path(tmp) / "w")
-            text = target.read_text(encoding="utf-8")
-            self.assertIn("- **Rests on:** guess", text)
+            root = Path(tmp) / "w"
+            item = root / "items" / "INIT-LIB-001"
+            item.mkdir(parents=True)
+            (root / "prayog.toml").write_text(
+                (ROOT / "evals/brief/base/prayog.toml").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (root / "context").mkdir()
+            (root / "context" / "programme.md").write_text(
+                (ROOT / "evals/brief/base/context/programme.md").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            target = item / "brief.md"
+            text = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8")
+            text = text.replace(
+                "### APP-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not given\n",
+                "### APP-01 Worth\n- **Time:** 6 weeks\n- **Cost:** not given\n\n"
+                "### APP-02 Also worth\n- **Time:** 12 weeks\n",
+            )
+            target.write_text(text, encoding="utf-8")
+            self.assertIn("### APP-01 ", text)
+            self.assertIn("### APP-02 ", text)
             codes = {f.code for f in checker.check(target)}
-            self.assertEqual(codes, {"BRF-M52"})
+            self.assertEqual(codes, {"BRF-M08"})
 
     def test_the_clean_brief_still_passes(self):
         path = ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md"

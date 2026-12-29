@@ -168,10 +168,9 @@ class WalkEightCases(unittest.TestCase):
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
 
     def test_said_clean_puts_the_said_time_in_the_sum(self):
-        # H16 of step 1.22: a said: product line now sets a charge.
         text = (ROOT / "evals/brief/cases/brief-said-clean.toml").read_text(encoding="utf-8")
-        self.assertIn("said: product", text)
-        self.assertIn("charge", text)
+        self.assertIn("about 4 minutes (said: product, 2026-12-20)", text)
+        self.assertIn("EXP-03", text)
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])

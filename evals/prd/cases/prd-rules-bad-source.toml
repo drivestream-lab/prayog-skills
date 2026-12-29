@@ -1,8 +1,0 @@
-id = "prd-rules-bad-source"
-attribute = "PRD-M48"
-target = "prd.md"
-fault = "A rule cites FCT-99, which is neither in the standing folder nor quoted as brought:."
-
-[[edit]]
-old = '''### RUL-03 A member holds at most 2 upcoming bookings (FCT-02).'''
-new = '''### RUL-03 A member holds at most 2 upcoming bookings (FCT-99).'''

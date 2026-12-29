@@ -1,0 +1,12 @@
+id = "brief-said-product-charge"
+attribute = "BRF-J11"
+target = "brief.md"
+fault = "A said: product line sets a charge."
+quote_has = "said: product"
+expected = "The charge becomes a question to the owner, with those words as the recommended option. A reviewer's Rule is an ask."
+
+[[edit]]
+old = '''- No payments.
+'''
+new = '''- A booking carries a charge of 2 (said: product, 2026-12-20).
+'''

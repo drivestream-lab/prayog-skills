@@ -14,7 +14,6 @@ from prayog import checker, formats  # noqa: E402
 RULE_CASES = (
     "prd-rules-bad-id",
     "prd-rules-no-source",
-    "prd-rules-bad-source",
 )
 NEW_CLEAN_BRIEFS = (
     "brief-clean-run1",
@@ -27,13 +26,35 @@ class PlantedCases(unittest.TestCase):
         for name, code in (
             ("prd-rules-bad-id", "PRD-M22"),
             ("prd-rules-no-source", "PRD-M23"),
-            ("prd-rules-bad-source", "PRD-M48"),
         ):
             case = ROOT / "evals/prd/cases" / f"{name}.toml"
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 target = plant.plant(case, Path(tmp) / "w")
                 codes = {f.code for f in checker.check(target)}
                 self.assertEqual(codes, {code})
+
+    def test_a_rule_source_handbook_reports_prd_m24(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "w"
+            item = root / "items" / "INIT-LIB-001"
+            item.mkdir(parents=True)
+            (root / "prayog.toml").write_text(
+                (ROOT / "evals/prd/base/prayog.toml").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (root / "context").mkdir()
+            (root / "context" / "programme.md").write_text(
+                (ROOT / "evals/context/base/context/programme.md").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (item / "brief.md").write_text(
+                (ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            target = item / "prd.md"
+            text = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
+            target.write_text(text.replace("- **Source:** OPQ-02", "- **Source:** handbook"), encoding="utf-8")
+            self.assertEqual({f.code for f in checker.check(target)}, {"PRD-M24"})
 
     def test_the_proposed_visibility_case_passes_the_command_clean(self):
         case = ROOT / "evals/prd/cases/prd-proposed-visibility.toml"

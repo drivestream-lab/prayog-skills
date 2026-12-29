@@ -46,7 +46,6 @@ NEW_ATTRS = {
 MECHANICAL = {
     "evals/brief/cases/brief-no-sum.toml": "BRF-M39",
     "evals/brief/cases/brief-no-reason.toml": "BRF-M40",
-    "evals/brief/cases/brief-rests-on-missing.toml": "BRF-M41",
     "evals/prd/cases/prd-no-reason.toml": "PRD-M41",
 }
 
