@@ -426,18 +426,21 @@ def _confirmed_choice(paper, prev: dict | None = None) -> list[dict]:
     rows = []
     for item in _question_items(paper):
         status = (item.fields.get("Status") or "").strip().lower()
-        if status != "confirmed":
-            continue
         old = held.get(item.id) or {}
         row = {"id": item.id}
+        holds = False
         for key, field in (
             ("options", "Options"),
             ("weighing", "Weighing"),
             ("recommendation", "Recommendation"),
             ("reason", "Reason"),
         ):
-            row[key] = item.fields.get(field) or old.get(key) or ""
-        rows.append(row)
+            now = item.fields.get(field) or ""
+            if now:
+                holds = True
+            row[key] = now or (old.get(key) or "" if status == "confirmed" else "")
+        if holds or status == "confirmed":
+            rows.append(row)
     return rows
 
 
