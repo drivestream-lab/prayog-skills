@@ -2072,3 +2072,86 @@ Python 3.11 and 3.13 were not run on this machine.
 ### Not done
 
 No agent run. The four settling cases were not run by an agent. The held fourth case was not written. `evals/score_settle.py` was not run on an agent settlement. The peela walk was not started. The held cases were not updated and were not opened. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
+
+## Step 1.22: what the walk of a new item and the trial of the requirements skill taught
+
+The review of `edfed800` asked for step 1.22, points H1 to H21, tests first, one commit for each point, one push and no agent runs. `feature/v4-scratch` was merged into this branch first, without a rebase. The merge holds `13b30b8e`. The merge commit is `af892366`. Decisions 065 and 066 are on the branch. The planted-case count was 261 before the change and 261 after. No case was added.
+
+Tests were written first for each point. The first run of each new class, before that point's change, failed. After H21 a full suite still failed three tests that check a paper outside a programme: `check` now needs the standing folder when a paper cites a standing id. Those tests now give the paper a programme file and that folder. The assertions stayed.
+
+### Built
+
+H1. Both writers name one order: a later answer of the point's owner; a settled order; a person's words; the limits; the open findings; the skill's own recommendation. `InstructionOrder` shows it.
+
+H2. A finding may carry `Closed by`. `check` reports a `Closed by` that names a question the paper lacks, as `REV-M07`. `next` prints the open must-fix ids when it names a writer because of findings. The review skill reads `Closed by`. `review-no-reviewer` now plants that code. `ClosedByAndOpenIds` shows it.
+
+H3. `next` treats `stands` and `not-known` as closed only when an override holds the same words. `Settled` takes `not-known: <role>, <question id>`. After the writer, a finding settled so may be `fixed` only if that question exists and is either not-known with that role in Finds out, or confirmed by that role. The settlement run record names `settle-paper` and the senior role. `review-note-without-rule` now plants `REV-M08`. `SettlementHolds` shows it.
+
+H4. After an agent settlement, a failed next review stops, names the open findings, and says a person in the senior role must settle them. `next` prints the override only when `record` would accept it. A senior role held only by an agent is reported. `PersonSettlesAfterAgent`, `PersonRoad` and `SeniorRoleHeldOnlyByAgent` show it.
+
+H5. Weight `ask` does not stop a pass. It holds the next paper and approval. The writer adds the question after the pass and marks the finding accepted. `record` counts open asks as `asks`. `prd-next-seven-days` is right as `ask`. `prd-answer-asks-less` is wrong as `ask`. `AskWeight` shows it.
+
+H6. The brief's first round always asks size, a smaller version, worth, and what the affected person gets on failure. `shape-appetite-too-small` now asks for a smaller version. `FirstRoundSize` shows it.
+
+H7. A named gap becomes a question with an owner. The review treats "until X confirms" with no question as an ask. `brief-two-risks-same-measure` was changed. `NamedGapIsAQuestion` shows it.
+
+H8. A reply from outside the roles is written as the asker's `said:` line. `settle-paper` reads those lines before it says nobody was asked. `OutsideRoleReply` shows it.
+
+H9. After "I don't know", the owner may confirm going on with the point open. BRF-M47 is unchanged. `brief-none-from-know-of-none` was changed. `DontKnowWayForward` shows it.
+
+H10. A behaviour may carry `Replaced`. A withdrawn one keeps its id and has `Says: withdrawn`. The PRD need not carry a withdrawn one. `check` and `record` stop counting such a change as lost words. `brief-behaviour-weaker` was changed. `BehaviourChangeAndWithdraw` shows it.
+
+H11. Options, Weighing, Recommendation and Reason are required only while there is something to choose. `Replaced` holds the last replaced confirmed answer. This takes back 1.21 F1a. `OptionsOnlyWhileChoosing` shows it.
+
+H12. `settle-target-not-given` is rewritten around an expectation's measure. `next` says when a review round has no run record. A person's name in a paper is a reviewer finding. `brief-invented-weekday` now plants a name inside brought words. `SmallRepairs` shows it.
+
+H13. The requirements format declares the journey moments. `record` refuses a missing, empty or unknown table, and keeps it as `journey`. The skill lists the moments no more. `JourneyOnRecord` shows it.
+
+H14. The ordinary course is settled first. A missing ordinary step is must fix. A rare case is a note unless it breaks a target, a limit, money or privacy. `prd-missing-step` now plants both. `OrdinaryCourseFirst` shows it.
+
+H15. A question holds one decision. Who does it is a choice. An option against a rule names the rule. `prd-money-as-choice` now holds a fact and a choice, and the right finding is an ask. `OneQuestionOneDecision` shows it.
+
+H16. A target, a limit, money or personal data counts only from its owner. A reviewer's Rule on these is an ask. `brief-said-clean` now plants `said: product` setting a charge. `WhoseWordItIs` shows it.
+
+H17. `check` reports a cited standing id that is neither in the standing folder nor quoted as `brought:`. `prd-rules-bad-source` and `brief-behaviour-said-name` now cite `FCT-99`. `brief-record-outside-question` and `prd-record-outside-question` cite `FCT-01` so they still fire only their own code. `CitedEntryCanBeFound` shows it.
+
+H18. `Rests on` is required on every expectation: `intake`, a `said:` line, or a question id. Limits stay as they were. `brief-no-how-often` now plants `BRF-M51`. `brief-two-appetites` now plants `BRF-M52`. `brief-rests-on-missing` still plants `BRF-M41`. The example papers and the clean cases carry the field. `TargetSaysWhoGaveIt` shows it.
+
+H19. The requirements skill lists today's-product facts first, apart from other facts, and says they may be brought as `code:`. It asks a person only for what was not brought. It names no source of knowledge. `prd-unconfirmed-as-fact` now plants a fact about today's product. `ProductFactsLookedUpFirst` shows it.
+
+H20. `next` lists once each role in Finds out or Owner that the programme lacks. It stops nothing. `RoleNobodyHolds` shows it.
+
+H21. The run record keeps `paper_sha`. `next` says when the paper changed after its last recorded run, and names the writer. Options changed after not-known are listed for the owner. `next` lists notes the senior role let stand. The writers say what to do with notes. `review-note-with-rule` now says the writer works in a note that serves the expectations. `RecordMatchesThePaper` and `NotesTheSeniorLetStand` show it. The next step does not change.
+
+### Planted cases changed
+
+The count stayed 261. These cases were changed: `review-no-reviewer`, `review-note-without-rule`, `prd-next-seven-days`, `prd-answer-asks-less`, `shape-appetite-too-small`, `brief-two-risks-same-measure`, `brief-none-from-know-of-none`, `brief-behaviour-weaker`, `settle-target-not-given`, `brief-invented-weekday`, `prd-missing-step`, `prd-money-as-choice`, `brief-said-clean`, `prd-rules-bad-source`, `brief-behaviour-said-name`, `brief-record-outside-question`, `prd-record-outside-question`, `brief-no-how-often`, `brief-two-appetites`, `brief-rests-on-missing`, `prd-unconfirmed-as-fact`, `review-note-with-rule`. Clean cases and example briefs gained `Rests on: intake`. `answer-already` gained the same line because its brief is a copy of a clean brief.
+
+### Tests changed because a rule was replaced
+
+- `tests/test_checker.py` and `tests/test_appetite_id.py`: H18. The old how-often and two-appetites cases now fire `BRF-M51` and `BRF-M52`.
+- `tests/test_walk_eight_rules.py` and `tests/test_proof_walk_rules.py`: H16. `brief-said-clean` now sets a charge, and the review no longer says Rule `no change` on that line.
+- `tests/test_rules_and_must_fix.py` and `tests/test_review_fix_notes.py`: H17. The old source cases now cite an id that is nowhere.
+- `tests/test_new_item_walk.py`, `tests/test_results_and_behaviour.py`, `tests/test_writer_asking.py`: H13. The skill no longer lists the journey moments. Record of a requirements paper needs the table.
+- `tests/test_prd_complete.py` and `tests/test_score_shape.py`: H17. A paper that cites a standing id is checked inside a programme that has the standing folder.
+
+No test was deleted.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 651 tests in 208.809s` and `FAILED (failures=6)`. The six failures are held cases, named from the test output without opening the held files:
+
+- brief-held-clean.toml: first extra finding `BRF-G01` sponsor is not a header key; the list holds 7 further findings
+- brief-held-no-evidence.toml: the same
+- brief-held-solution.toml: the same
+- prd-held-clean-first.toml: first extra finding `PRD-M41` Reason missing; the list holds 1 further finding
+- prd-held-missing-party.toml: the same
+- prd-held-solution.toml: the same
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `467 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1357 words` and `pass: no findings from the command's checks`.
+
+Python 3.11 and 3.13 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not updated and were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
