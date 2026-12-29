@@ -643,6 +643,21 @@ def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
 _CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
 
 
+def agreed_open_fields(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "agreed-open":
+            continue
+        for name in ("Meanwhile", "Look again", "Decided by"):
+            if not it.fields.get(name):
+                out.append((it.id, f"{name!r} is missing"))
+    return out
+
+
 def confirmed_plain(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
@@ -707,6 +722,7 @@ RULES = {
     "cited-found": cited_found,
     "repair-pair": repair_pair,
     "confirmed-plain": confirmed_plain,
+    "agreed-open-fields": agreed_open_fields,
 }
 
 

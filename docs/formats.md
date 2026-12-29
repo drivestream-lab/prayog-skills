@@ -69,7 +69,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M27 (mechanical): An answer comes with a Source.
 - BRF-M28 (mechanical): An answer comes with Decided by.
 - BRF-M29 (mechanical): An answer comes with a Status.
-- BRF-M30 (mechanical): Status is assumed, confirmed or not-known.
+- BRF-M30 (mechanical): Status is assumed, confirmed, not-known or agreed-open.
 - BRF-M31 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - BRF-M32 (mechanical): An approved brief has no assumed answer.
 - BRF-M33 (mechanical): Record, if present, starts with conflict:.
@@ -107,6 +107,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M52 (mechanical): Rests on is intake, a question's id, or said: role, date.
 - BRF-M50 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 - BRF-M53 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
+- BRF-M54 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
 
 ## context
 
@@ -190,7 +191,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M29 (mechanical): An answer comes with a Source.
 - PRD-M30 (mechanical): An answer comes with Decided by.
 - PRD-M31 (mechanical): An answer comes with a Status.
-- PRD-M32 (mechanical): Status is assumed, confirmed or not-known.
+- PRD-M32 (mechanical): Status is assumed, confirmed, not-known or agreed-open.
 - PRD-M33 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - PRD-M34 (mechanical): An approved PRD has no assumed answer.
 - PRD-M35 (mechanical): Record, if present, starts with conflict:.
@@ -214,6 +215,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-J21 (judgement): Each behaviour of the brief is carried in full: not lost, weakened or narrowed.
 - PRD-M48 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 - PRD-M49 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
+- PRD-M50 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
 
 ## review
 

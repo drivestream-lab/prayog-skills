@@ -397,8 +397,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Status"
-pattern = "^(assumed|confirmed|not-known)$"
-statement = "Status is assumed, confirmed or not-known."
+pattern = "^(assumed|confirmed|not-known|agreed-open)$"
+statement = "Status is assumed, confirmed, not-known or agreed-open."
 
 [[attribute]]
 id = "PRD-M33"
@@ -602,3 +602,10 @@ kind = "mechanical"
 rule = "confirmed-plain"
 section = "questions"
 statement = "A confirmed question holds none of Options, Weighing, Recommendation and Reason."
+
+[[attribute]]
+id = "PRD-M50"
+kind = "mechanical"
+rule = "agreed-open-fields"
+section = "questions"
+statement = "An agreed-open question has Meanwhile, Look again and Decided by."

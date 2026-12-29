@@ -555,7 +555,7 @@ class DontKnowWayForward(unittest.TestCase):
                 self.assertIn("do we go on with this open", text)
                 self.assertIn("until when", text)
                 self.assertIn("what holds or is counted meanwhile", text)
-                self.assertIn("the owner's yes is a confirmed answer", text)
+                self.assertIn("the owner's yes is status agreed-open", text)
                 self.assertIn("on a target, a limit, money or personal data", text)
                 self.assertIn("an agent too", text)
 

@@ -222,6 +222,29 @@ def _assumed_items(path: Path) -> list:
     return [item for item in _question_items(read(path)) if item.fields.get("Status") == "assumed"]
 
 
+def _agreed_open_items(path: Path) -> list:
+    if not path.is_file():
+        return []
+    return [item for item in _question_items(read(path)) if item.fields.get("Status") == "agreed-open"]
+
+
+def _agreed_open(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        for question in _agreed_open_items(path):
+            rows.append({
+                "id": question.id,
+                "paper": fmt["paper"],
+                "owner": question.fields.get("Owner", ""),
+                "meanwhile": question.fields.get("Meanwhile", ""),
+                "look_again": question.fields.get("Look again", ""),
+            })
+    return rows
+
+
 def _not_known_items(path: Path) -> list:
     if not path.is_file():
         return []
@@ -500,7 +523,7 @@ def _about_ok(
 
 def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, capabilities=None,
             questions=None, unconfirmed=None, confirm=None, not_known=None,
-            waits_for=None) -> dict:
+            waits_for=None, agreed_open=None) -> dict:
     return {
         "skill": skill,
         "role": role,
@@ -511,6 +534,7 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "waiting_for_answers": waiting,
         "unconfirmed": list(unconfirmed or []),
         "not_known": list(not_known or []),
+        "agreed_open": list(agreed_open or []),
         "waits_for": waits_for,
         "confirm": confirm,
         "stopped": stopped,
@@ -996,6 +1020,17 @@ def _print_not_known(rows: list[dict]) -> None:
         print(f"{row['id']} {row['paper']} finds out: {row['role']}")
 
 
+def _print_agreed_open(rows: list[dict]) -> None:
+    if not rows:
+        return
+    print("open, the owner agreed to go on")
+    for row in rows:
+        print(
+            f"{row['id']} {row['paper']} owner: {row['owner']}: "
+            f"Meanwhile: {row.get('meanwhile') or ''}. Look again: {row.get('look_again') or ''}"
+        )
+
+
 def _print_stands(rows: list[dict]) -> None:
     for row in rows:
         print(f"{row.get('id')} {row.get('Settled')} ({row.get('Settled by')})")
@@ -1044,6 +1079,7 @@ def run(arg: str, as_json: bool) -> int:
             answer["paper_changed"] = _paper_changed(root, arg, writers)
             answer["options_changed"] = _options_changed(root, arg, writers)
             answer["notes_stood"] = _notes_stood(root, arg, writers, about)
+            answer["agreed_open"] = _agreed_open(root, arg, writers)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -1076,6 +1112,7 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("stopped") == "review-lost":
             print("Put it back.")
         _print_record_notes(answer)
+        _print_agreed_open(answer.get("agreed_open") or [])
         if answer.get("roles_report"):
             print(answer["roles_report"])
         return 0
@@ -1086,12 +1123,14 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer.get("unconfirmed") or [])
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
     if answer.get("waits_for") and not answer["skill"]:
         print(f"waiting for {answer['waits_for']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
     if answer["waiting_for_answers"]:
@@ -1104,12 +1143,14 @@ def run(arg: str, as_json: bool) -> int:
             print(f"{row['id']} owner: {row['owner']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
     if not answer["skill"]:
         print("nothing to do")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
     print(f"{answer['skill']} ({answer['role']})")
@@ -1129,6 +1170,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer["unconfirmed"])
     if answer.get("not_known"):
         _print_not_known(answer["not_known"])
+    _print_agreed_open(answer.get("agreed_open") or [])
     _print_record_notes(answer)
     for ident in answer.get("open_findings") or []:
         print(ident)
