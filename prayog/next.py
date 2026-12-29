@@ -205,6 +205,10 @@ def _repair_passed(path: Path, root: Path | None, item: str | None, paper: str |
     writers = [fmt for fmt in steps.writer_formats(steps.load_all()) if fmt.get("paper") == paper]
     if writers and item and not _writer_after(root, item, writers[0], about_at):
         return False
+    if writers and item:
+        for stamp, data in _writer_runs(root, item, paper or "", writers[0]["skill"]):
+            if about_at and stamp > about_at and data.get("repair_proven") == about_at:
+                return True
     return record.repair_matches(paper_path, last)
 
 
@@ -1020,11 +1024,18 @@ def decide(root: Path, arg: str) -> dict:
             if written and _repair_passed(written, root, item, fmt["paper"]) and (
                 _open_notes(written) or _open_asks(written)
             ):
-                offered = _offer_writer(
-                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                abouts = record._about_runs(root, item, fmt["paper"])
+                of = read(written).header.get("of")
+                paper_path = written.parent / (
+                    (of if isinstance(of, str) and of.endswith(".md") else f"{of}.md")
+                    if of else path.name
                 )
-                offered["repairs"] = _repair_list(root, item, fmt["paper"])
-                return offered
+                if abouts and paper_path.is_file() and record.repair_matches(paper_path, abouts[-1]):
+                    offered = _offer_writer(
+                        fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                    )
+                    offered["repairs"] = _repair_list(root, item, fmt["paper"])
+                    return offered
             continue
         if status != "approved":
             offered = _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)

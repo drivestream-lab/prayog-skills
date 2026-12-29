@@ -931,6 +931,9 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if paper.header.get("of"):
         run["read_sha"] = _paper_sha(about)
         run["repairs"] = repair_rows(paper, about.read_text(encoding="utf-8"))
+    elif abouts := _about_runs(root, item, kind):
+        if repair_matches(paper_path, abouts[-1]):
+            run["repair_proven"] = abouts[-1].get("at")
     if override is not None:
         looked, _ = _review_paper(root, paper, paper_path)
         if looked is not None:
