@@ -296,7 +296,8 @@ def repair_rows(looked, paper_text: str) -> list[dict]:
     rows = []
     for row in findings.items if findings else []:
         weight = (row.fields.get("Weight") or "").strip().lower()
-        if weight != "must fix":
+        status = (row.fields.get("Status") or "").strip().lower()
+        if weight != "must fix" or status != "open":
             continue
         replace = (row.fields.get("Replace") or "").strip()
         with_ = (row.fields.get("With") or "").strip()
@@ -351,12 +352,15 @@ def repair_matches(paper_path: Path, last_about: dict | None) -> bool:
         must = [
             row for row in (findings.items if findings else [])
             if (row.fields.get("Weight") or "").strip().lower() == "must fix"
+            and (row.fields.get("Status") or "").strip().lower() == "open"
         ]
         paired = [
             row for row in must
             if (row.fields.get("Replace") or "").strip() and (row.fields.get("With") or "").strip()
         ]
-        if not must or len(paired) != len(must):
+        if must and len(paired) != len(must):
+            return False
+        if not repairs:
             return False
     restored = restore_repairs(paper_path.read_text(encoding="utf-8"), repairs)
     if restored is None:
