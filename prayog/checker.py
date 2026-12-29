@@ -480,6 +480,65 @@ def risk_names(paper, fmt, a):
     return out
 
 
+_BROUGHT_ID = re.compile(
+    r'brought:\s*"[^"]*",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}'
+)
+
+
+def _standing_ids_and_folder():
+    folder = None
+    patterns = []
+    for name in formats.names():
+        other = formats.load(name)
+        if other.get("per") != "programme":
+            continue
+        folder = str(other.get("path") or "").split("/", 1)[0]
+        for sec in other.get("section") or []:
+            if sec.get("item_id"):
+                patterns.append(re.compile(sec["item_id"]))
+    return folder, patterns
+
+
+def _ids_in(text: str, patterns: list) -> set[str]:
+    found = set()
+    for pattern in patterns:
+        found.update(re.findall(pattern.pattern, text))
+    return found
+
+
+def cited_found(paper, fmt, a):
+    folder, patterns = _standing_ids_and_folder()
+    if not folder or not patterns:
+        return []
+    text = paper.path.read_text(encoding="utf-8")
+    cited = _ids_in(text, patterns)
+    if not cited:
+        return []
+    try:
+        root = programme.find_root(paper.path.parent)
+    except Unreadable:
+        raise
+    standing = root / folder
+    if not standing.is_dir():
+        raise Unreadable("no-file", f"{paper.path}: the folder of standing entries is not there")
+    known = set()
+    for path in standing.glob("*.md"):
+        try:
+            known.update(_ids_in(path.read_text(encoding="utf-8"), patterns))
+        except OSError as err:
+            raise Unreadable("no-file", f"cannot read {path}: {err.strerror}") from err
+    quoted = set(_BROUGHT_ID.findall(text))
+    for other in paper.path.parent.glob("*.md"):
+        if other.resolve() == paper.path.resolve():
+            continue
+        try:
+            quoted.update(_BROUGHT_ID.findall(other.read_text(encoding="utf-8")))
+        except OSError:
+            continue
+    missing = sorted(ident for ident in cited if ident not in known and ident not in quoted)
+    return [(ident, f"{ident} is neither in the standing folder nor quoted as brought:") for ident in missing]
+
+
 RULES = {
     "header-field": header_field,
     "header-vocab": header_vocab,
@@ -495,6 +554,7 @@ RULES = {
     "risk-names": risk_names,
     "settled-question": settled_question,
     "choice-fields": choice_fields,
+    "cited-found": cited_found,
 }
 
 

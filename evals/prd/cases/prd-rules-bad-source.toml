@@ -1,8 +1,8 @@
 id = "prd-rules-bad-source"
-attribute = "PRD-M24"
+attribute = "PRD-M48"
 target = "prd.md"
-fault = "A rule Source is not brief, context, a question id, or proposed."
+fault = "A rule cites FCT-99, which is neither in the standing folder nor quoted as brought:."
 
 [[edit]]
-old = '''- **Source:** OPQ-02'''
-new = '''- **Source:** handbook'''
+old = '''### RUL-03 A member holds at most 2 upcoming bookings (FCT-02).'''
+new = '''### RUL-03 A member holds at most 2 upcoming bookings (FCT-99).'''

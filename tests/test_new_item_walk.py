@@ -1002,6 +1002,66 @@ class WhoseWordItIs(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+class CitedEntryCanBeFound(CommandCase):
+    def setUp(self):
+        super().setUp()
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.item / "brief.md")
+        shutil.copy(ROOT / "evals/prd/base/context/programme.md", self.root / "context" / "programme.md")
+        self.prd = self.item / "prd.md"
+
+    def codes(self, path):
+        return {f.code for f in checker.check(path)}
+
+    def test_an_id_in_the_context_folder_is_found(self):
+        self.assertEqual(self.codes(self.prd), set())
+        self.assertIn("FCT-02", self.prd.read_text(encoding="utf-8"))
+
+    def test_an_id_quoted_as_brought_in_this_paper_is_found(self):
+        text = self.prd.read_text(encoding="utf-8").replace(
+            "A member holds at most 2 upcoming bookings (FCT-02).",
+            'A member holds at most 2 upcoming bookings (FCT-99).\n- **Source:** brought: "A member holds at most 2 upcoming bookings.", FCT-99, 2026-12-20',
+        )
+        self.prd.write_text(text, encoding="utf-8")
+        found = self.codes(self.prd)
+        self.assertFalse(any(code.endswith("M48") or code.endswith("M50") for code in found), found)
+        self.assertNotIn("FCT-99", "".join(f.detail for f in checker.check(self.prd)))
+
+    def test_an_id_quoted_as_brought_in_an_earlier_paper_is_found(self):
+        brief = self.brief.read_text(encoding="utf-8")
+        brief += '\nsaid: sponsor, 2026-12-20. brought: "A desk count of 4.", FCT-99, 2026-12-20\n'
+        self.brief.write_text(brief, encoding="utf-8")
+        text = self.prd.read_text(encoding="utf-8").replace("(FCT-02)", "(FCT-99)")
+        self.prd.write_text(text, encoding="utf-8")
+        details = " ".join(f.detail for f in checker.check(self.prd))
+        self.assertNotIn("FCT-99", details)
+
+    def test_an_id_found_nowhere_is_reported(self):
+        text = self.prd.read_text(encoding="utf-8").replace("(FCT-02)", "(FCT-99)")
+        self.prd.write_text(text, encoding="utf-8")
+        details = " ".join(f.detail + f.code for f in checker.check(self.prd))
+        self.assertIn("FCT-99", details)
+
+    def test_an_id_of_another_shape_in_a_brought_line_is_left_alone(self):
+        text = self.prd.read_text(encoding="utf-8").replace(
+            "- **Source:** proposed\n",
+            '- **Source:** brought: "Staff may cancel any booking.", kg:room-limit, 2026-12-20\n',
+            1,
+        )
+        self.prd.write_text(text, encoding="utf-8")
+        details = " ".join(f.detail for f in checker.check(self.prd))
+        self.assertNotIn("kg:room-limit", details)
+
+    def test_the_changed_cases_cite_an_id_that_is_nowhere(self):
+        for name, code in (
+            ("evals/prd/cases/prd-rules-bad-source.toml", "PRD-M48"),
+            ("evals/brief/cases/brief-behaviour-said-name.toml", "BRF-M50"),
+        ):
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
+                target = plant.plant(ROOT / name, Path(tmp) / "w")
+                self.assertEqual({f.code for f in checker.check(target)}, {code})
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

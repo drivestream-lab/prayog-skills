@@ -103,6 +103,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-J18 (judgement): The words in Says are not weaker than the words in the source.
 - BRF-J19 (judgement): No expectation repeats the rules of a behaviour item.
 - BRF-J20 (judgement): Where reaching a target could make people do the opposite, a bet names that way and its measure.
+- BRF-M50 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 
 ## context
 
@@ -208,6 +209,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M46 (mechanical): An approved PRD has no not-known answer except on a fact.
 - PRD-M47 (mechanical): An approved PRD with a not-known fact has a risk that names that question.
 - PRD-J21 (judgement): Each behaviour of the brief is carried in full: not lost, weakened or narrowed.
+- PRD-M48 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 
 ## review
 

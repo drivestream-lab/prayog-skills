@@ -327,7 +327,7 @@ class SaidRoleChecks(unittest.TestCase):
     def test_a_behaviour_said_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/brief/cases/brief-behaviour-said-name.toml", Path(tmp) / "w")
-            self.assertEqual({f.code for f in checker.check(target)}, {"BRF-M45"})
+            self.assertEqual({f.code for f in checker.check(target)}, {"BRF-M50"})
 
     def test_a_rule_said_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

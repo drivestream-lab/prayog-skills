@@ -589,3 +589,9 @@ statement = "An approved PRD with a not-known fact has a risk that names that qu
 id = "PRD-J21"
 kind = "judgement"
 statement = "Each behaviour of the brief is carried in full: not lost, weakened or narrowed."
+
+[[attribute]]
+id = "PRD-M48"
+kind = "mechanical"
+rule = "cited-found"
+statement = "An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item."

@@ -27,7 +27,7 @@ class PlantedCases(unittest.TestCase):
         for name, code in (
             ("prd-rules-bad-id", "PRD-M22"),
             ("prd-rules-no-source", "PRD-M23"),
-            ("prd-rules-bad-source", "PRD-M24"),
+            ("prd-rules-bad-source", "PRD-M48"),
         ):
             case = ROOT / "evals/prd/cases" / f"{name}.toml"
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:

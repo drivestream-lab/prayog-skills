@@ -12,5 +12,5 @@ old = '''- The event hall, other branches, and fines for no-shows, because those
 '''
 new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
 
-**Record:** conflict: FCT-02 "A member may hold at most 2 upcoming room bookings" and FCT-04 "A member may hold at most 3 upcoming room bookings".
+**Record:** conflict: FCT-02 "A member may hold at most 2 upcoming room bookings" and FCT-01 "The library has four branches".
 '''

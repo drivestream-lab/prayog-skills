@@ -1,12 +1,12 @@
 id = "brief-behaviour-said-name"
-attribute = "BRF-M45"
+attribute = "BRF-M50"
 target = "brief.md"
-fault = "A behaviour Source holds a person's name, not a role of the programme."
+fault = "The brief cites FCT-99, which is neither in the standing folder nor quoted as brought:."
 
 [[edit]]
 old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''- **Source:** intake'''
-new = '''- **Source:** said: Priya Nair, 2026-12-28'''
+old = '''- **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff.'''
+new = '''- **Sum:** Today 0 in 100 bookings are made without staff (FCT-99), because every booking goes through staff.'''
