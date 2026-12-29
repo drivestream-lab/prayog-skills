@@ -973,6 +973,35 @@ class OneQuestionOneDecision(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+class WhoseWordItIs(unittest.TestCase):
+    def test_the_writers_take_a_target_limit_money_or_personal_data_only_from_the_owner(self):
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name).lower()
+            with self.subTest(skill=name):
+                self.assertIn("counts only from the owner", text)
+                self.assertIn("recommended option", text)
+                self.assertIn("personal data", text)
+
+    def test_the_review_writes_a_rule_on_those_as_an_ask(self):
+        text = skill("review-paper").lower()
+        self.assertIn("never as a rule to adopt", text)
+        self.assertIn("ask", text)
+
+    def test_the_changed_case_has_product_set_a_charge(self):
+        case = plant.load(ROOT / "evals/brief/cases/brief-said-clean.toml")
+        blob = json.dumps(case).lower()
+        self.assertIn("said: product", blob)
+        self.assertIn("charge", blob)
+        expected = (case.get("expected") or "").lower()
+        self.assertIn("owner", expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
+            paper = target.read_text(encoding="utf-8")
+            self.assertIn("said: product", paper)
+            self.assertRegex(paper.lower(), r"charge|costs")
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

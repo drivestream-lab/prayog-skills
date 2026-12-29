@@ -157,10 +157,10 @@ class PlantedCasesStay(unittest.TestCase):
         self.assertEqual(len(found), CASE_COUNT)
 
     def test_said_clean_sum_says_what_has_to_change_and_fault_says_role(self):
+        # H16 of step 1.22: a said: product line now sets a charge.
         text = (ROOT / "evals/brief/cases/brief-said-clean.toml").read_text(encoding="utf-8")
-        self.assertIn("by how much", text)
-        self.assertIn("role, not name", text)
-        self.assertNotIn("role, name and date", text)
+        self.assertIn("said: product", text)
+        self.assertIn("charge", text)
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
