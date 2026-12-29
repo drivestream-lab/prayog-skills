@@ -4,7 +4,7 @@ Settled 29 December 2026. One whole walk was run on the harness of step 1.22, wi
 
 ## What held
 
-Step 1.22 worked in most places. The first review found 4 must-fix findings where the walk before found 19. The journey table was given every time. No confirmed answer was lost.
+By the reviewer's account step 1.22 works in most places. The first review found 4 must-fix findings where the walk of the same item before found 19. The design lead did not read the walk's papers.
 
 ## Choice
 
