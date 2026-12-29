@@ -19,6 +19,8 @@ Never lose a person's words. Never change or remove a confirmed answer. When two
 
 A fact or standing choice on record is used and cited. Do not ask what the intake or the context already answers. Never cite the intake as its own evidence. Two entries of the context that disagree always become a question with Record: conflict: naming both ids and their words. Never a silent choice, and never a dropped limit. Otherwise leave Record out.
 
+A gap the writer names, or a person names in the session, is written as a question with its owner before the paper is handed over, never only in the run's output, in a risk, or inside an answered question. A condition that one role sets on another role's target, limit, money or date is such a gap.
+
 Every item is full until a later release says otherwise.
 
 After the last step of the list this run follows, the run ends. The writer never starts a review: not in its own session, not in a helper, not in a new session.

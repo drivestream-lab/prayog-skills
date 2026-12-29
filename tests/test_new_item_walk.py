@@ -491,6 +491,30 @@ class FirstRoundSize(unittest.TestCase):
             self.assertTrue(target.is_file())
 
 
+class NamedGapIsAQuestion(unittest.TestCase):
+    def test_both_writers_turn_a_named_gap_into_a_question(self):
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name).lower()
+            with self.subTest(skill=name):
+                self.assertIn("a gap the writer names", text)
+                self.assertIn("question with its owner", text)
+
+    def test_review_treats_until_x_confirms_with_no_question_as_ask(self):
+        text = skill("review-paper").lower()
+        self.assertIn("until", text)
+        self.assertIn("confirms", text)
+        self.assertIn("no question", text)
+        self.assertIn("ask", text)
+
+    def test_the_changed_review_case_asks_when_a_risk_waits_for_a_confirm(self):
+        case = plant.load(ROOT / "evals/brief/cases/brief-two-risks-same-measure.toml")
+        self.assertIn("until the sponsor confirms", case.get("quote_has", "").lower())
+        self.assertIn("ask", (case.get("expected") or "").lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/brief/cases/brief-two-risks-same-measure.toml", Path(tmp) / "w")
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
