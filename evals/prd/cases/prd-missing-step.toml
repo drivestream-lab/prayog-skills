@@ -1,9 +1,14 @@
 id = "prd-missing-step"
 attribute = "PRD-J15"
 target = "prd.md"
-fault = "A member cannot see which rooms are free before booking."
+fault = "A member cannot see which rooms are free before booking, and a rare leftover hour after a release is not said."
 quote_has = "Book a free study room"
+expected = "Must fix: the ordinary step of seeing which rooms are free is missing. Note: the rare leftover hour after a release is missing."
 
 [[edit]]
 old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''
 new = '''- **Can:** Book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''
+
+[[edit]]
+old = ''' When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.'''
+new = ''''''

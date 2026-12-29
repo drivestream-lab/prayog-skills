@@ -903,6 +903,44 @@ class JourneyOnRecord(CommandCase):
         self.assertIn("journey", text)
 
 
+class OrdinaryCourseFirst(unittest.TestCase):
+    def test_the_writer_settles_the_ordinary_course_before_the_rare_cases(self):
+        text = skill("write-requirements").lower()
+        self.assertIn("ordinary course", text)
+        self.assertIn("what they are told", text)
+        self.assertIn("in what order", text)
+        self.assertIn("what they pay or are paid", text)
+        self.assertIn("when it is over", text)
+        self.assertLess(text.find("ordinary course"), text.find("rare"))
+        self.assertIn("one simple rule", text)
+        self.assertIn("only what was ordered", text)
+        self.assertIn("what rested on", text)
+
+    def test_the_review_weighs_how_often_and_how_bad(self):
+        text = skill("review-paper").lower()
+        self.assertIn("ordinary course", text)
+        self.assertIn("how often", text)
+        self.assertIn("how bad", text)
+        self.assertIn("must fix", text)
+        self.assertIn("note", text)
+        self.assertIn("accepted as a risk", text)
+        self.assertIn("design", text)
+
+    def test_the_changed_case_misses_an_ordinary_step_and_a_rare_one(self):
+        case = plant.load(ROOT / "evals/prd/cases/prd-missing-step.toml")
+        expected = (case.get("expected") or "").lower()
+        self.assertIn("must fix", expected)
+        self.assertIn("note", expected)
+        self.assertIn("ordinary", expected)
+        self.assertIn("rare", expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/prd/cases/prd-missing-step.toml", Path(tmp) / "w")
+            paper = target.read_text(encoding="utf-8")
+            self.assertNotIn("See which of the 6 Central study rooms are free", paper)
+            self.assertNotIn("the rest of the slot stays unused until it ends", paper)
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
