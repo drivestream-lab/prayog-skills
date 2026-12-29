@@ -74,7 +74,11 @@ def _ask_first(root: Path, item: str, writers: list[dict]) -> list[dict]:
         path = root / steps.paper_path(fmt, item=item)
         if not path.is_file():
             continue
-        for question in _open_questions(path):
+        seen = set()
+        for question in _open_questions(path) + _unanswered_owners(path):
+            if question["id"] in seen:
+                continue
+            seen.add(question["id"])
             rows.append({
                 "id": question["id"],
                 "owner": question["owner"],
@@ -104,11 +108,18 @@ def _holds_approval(root: Path, item: str, writers: list[dict], about: dict | No
         if about:
             written = _about_path(path, about)
             for finding in _open_finding_rows(written, root, item, fmt["paper"]):
-                if (finding.get("weight") or "").strip().lower() == "must fix":
+                weight = (finding.get("weight") or "").strip().lower()
+                if weight == "must fix":
                     rows.append({
                         "id": finding["id"],
                         "paper": fmt["paper"],
                         "reason": "must fix still open",
+                    })
+                elif weight == "ask":
+                    rows.append({
+                        "id": finding["id"],
+                        "paper": fmt["paper"],
+                        "reason": finding.get("why") or "ask still open",
                     })
     return rows
 
@@ -297,6 +308,20 @@ def _open_questions(path: Path) -> list[dict]:
         if status == "later":
             continue
         if not item.fields.get("Answer"):
+            rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
+    return rows
+
+
+def _unanswered_owners(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    paper = read(path)
+    rows = []
+    for item in _question_items(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status in ("later", "confirmed", "agreed-open", "not-known"):
+            continue
+        if status == "assumed" or not item.fields.get("Answer"):
             rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
     return rows
 
