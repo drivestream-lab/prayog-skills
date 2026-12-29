@@ -530,6 +530,35 @@ class OutsideRoleReply(unittest.TestCase):
         self.assertIn("nobody was asked", text)
 
 
+class DontKnowWayForward(unittest.TestCase):
+    def test_writers_ask_once_whether_to_go_on_with_it_open(self):
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name).lower()
+            with self.subTest(skill=name):
+                self.assertIn("do we go on with this open", text)
+                self.assertIn("until when", text)
+                self.assertIn("what holds or is counted meanwhile", text)
+                self.assertIn("the owner's yes is a confirmed answer", text)
+                self.assertIn("on a target, a limit, money or personal data", text)
+                self.assertIn("an agent too", text)
+
+    def test_review_reads_whether_the_brief_still_holds_what_the_sponsor_can_judge(self):
+        text = skill("review-paper").lower()
+        self.assertIn("what the sponsor can judge", text)
+        self.assertIn("after launch", text)
+
+    def test_the_changed_case_lets_the_owner_leave_it_open_and_not_the_writer(self):
+        case = plant.load(ROOT / "evals/brief/cases/brief-none-from-know-of-none.toml")
+        expected = (case.get("expected") or "").lower()
+        self.assertIn("owner", expected)
+        self.assertIn("writer", expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(
+                ROOT / "evals/brief/cases/brief-none-from-know-of-none.toml", Path(tmp) / "w"
+            )
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
