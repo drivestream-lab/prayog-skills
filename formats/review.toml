@@ -16,7 +16,7 @@ settle_prefix = "senior-"
 key = "findings"
 title = "Findings"
 item_id = "FND-\\d{2,}"
-fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation", "Settled", "Settled by"]
+fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation", "Settled", "Settled by", "Closed by"]
 
 [[attribute]]
 id = "REV-G01"
@@ -83,3 +83,14 @@ field = "Situation"
 when = "Attribute"
 equals = "PRD-J14"
 statement = "A finding of the consistency attribute carries Situation."
+
+[[attribute]]
+id = "REV-M07"
+kind = "mechanical"
+rule = "ref-resolves"
+section = "findings"
+field = "Closed by"
+target = "of:questions"
+optional = true
+only = "OPQ-\\d{2,}"
+statement = "Closed by, when it names a question, names one that is in the paper under review."

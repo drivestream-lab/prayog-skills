@@ -96,6 +96,8 @@ def _other(paper: Paper, target: str, fmt: dict | None = None) -> tuple[dict, Se
     rel = paper.header.get(link)
     if not rel or not isinstance(rel, str):
         raise Unreadable("no-file", f"{paper.path}: the header has no {link!r}, so its references cannot be checked")
+    if "/" not in rel and not rel.endswith(".md"):
+        rel = f"{rel}.md"
     other, ofmt = _open_named(paper, rel)
     return ofmt, _section(other, ofmt, key)
 
@@ -250,7 +252,12 @@ def ref_resolves(paper, fmt, a):
         if a.get("optional") and not raw:
             continue
         refs = _ids(raw)
-        if not refs:
+        if a.get("only"):
+            only = re.compile(a["only"])
+            refs = [r for r in refs if only.fullmatch(r)]
+            if not refs:
+                continue
+        elif not refs:
             out.append((it.id, f"{a['field']!r} names nothing"))
         out += [(it.id, f"{r} is not in the {where}") for r in refs if r not in known]
     return out
@@ -418,6 +425,8 @@ def _follow_header_links(paper: Paper, fmt: dict) -> None:
         field = target.partition(":")[0]
         rel = paper.header.get(field)
         if isinstance(rel, str) and rel:
+            if "/" not in rel and not rel.endswith(".md"):
+                rel = f"{rel}.md"
             links.add(rel)
         elif attr.get("rule") in ("ref-resolves", "ref-covers"):
             raise Unreadable("no-file", f"{paper.path}: the header has no {field!r}, so its references cannot be checked")

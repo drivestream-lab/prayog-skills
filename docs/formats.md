@@ -225,3 +225,4 @@ Generated from `formats/`. Do not edit by hand.
 - REV-M03 (mechanical): Each finding is open, fixed or accepted.
 - REV-M04 (mechanical): Each finding has a weight and a status.
 - REV-M06 (mechanical): A finding of the consistency attribute carries Situation.
+- REV-M07 (mechanical): Closed by, when it names a question, names one that is in the paper under review.

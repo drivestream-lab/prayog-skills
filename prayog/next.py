@@ -25,6 +25,20 @@ def _about_path(paper: Path, about: dict) -> Path:
     return steps.review_path(paper, about)
 
 
+def _open_must_fix_ids(path: Path) -> list[str]:
+    if not path.is_file():
+        return []
+    paper = read(path)
+    findings = paper.sections.get("findings")
+    ids = []
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        if weight == "must fix" and status == "open":
+            ids.append(item.id)
+    return ids
+
+
 def _open_findings(path: Path) -> bool:
     if not path.is_file():
         return False
@@ -294,6 +308,7 @@ def _answer(skill, role, paper, inputs, output, waiting=False, stopped=None, cap
         "confirm": confirm,
         "stopped": stopped,
         "questions": list(questions or []),
+        "open_findings": [],
         "override": (
             f'.prayog/bin/prayog record {output} --override "<reason>"' if stopped and output else
             ('.prayog/bin/prayog record <paper> --override "<reason>"' if stopped else None)
@@ -603,9 +618,11 @@ def decide(root: Path, arg: str) -> dict:
                             fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                         )
                     return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
-                return _offer_writer(
+                offered = _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
+                offered["open_findings"] = _open_must_fix_ids(written)
+                return offered
             if about_at and (overturn_at is None or about_at > overturn_at) and not (written and written.is_file()):
                 lost = _answer(
                     None, None, fmt["paper"], [],
@@ -802,4 +819,6 @@ def run(arg: str, as_json: bool) -> int:
     if answer.get("not_known"):
         _print_not_known(answer["not_known"])
     _print_stands(answer.get("stands") or [])
+    for ident in answer.get("open_findings") or []:
+        print(ident)
     return 0

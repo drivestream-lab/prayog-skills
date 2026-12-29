@@ -1,9 +1,18 @@
-id = "review-no-reviewer"
-attribute = "REV-G01"
+id = "review-closed-by-missing-question"
+attribute = "REV-M07"
 target = "prd-review.md"
-fault = "The header does not name the reviewer."
+fault = "Closed by names a question that is not in the paper under review."
 
 [[edit]]
-old = '''reviewer = "Reviewer"
+old = '''## Findings
 '''
-new = ''''''
+new = '''## Findings
+
+### FND-01 Closed otherwise
+- **Attribute:** PRD-J04
+- **Weight:** must fix
+- **Quote:** "Staff."
+- **Why:** The member is missing.
+- **Status:** fixed
+- **Closed by:** OPQ-99
+'''

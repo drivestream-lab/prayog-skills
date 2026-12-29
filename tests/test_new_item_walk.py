@@ -1,17 +1,121 @@
-"""Step 1.22 H1: a settled order outranks a person's wish."""
+"""Step 1.22: what the walk of a new item and the trial of the requirements skill taught."""
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "evals"))
+
+import plant  # noqa: E402
+from prayog import checker, formats  # noqa: E402
+from prayog.cli import main  # noqa: E402
 
 ORDER = (
     "a later answer of the point's owner; a settled order; a person's words; "
     "the limits; the open findings; the skill's own recommendation"
 )
 
+PROGRAMME = """
+programme = "LIB"
+release = "4.0.0-scratch.1"
+
+[roles]
+sponsor = ["asha"]
+product = ["asha", "agent"]
+reviewer = ["ravi", "agent"]
+approver = ["ravi"]
+
+[limits]
+review_rounds = 2
+"""
+
+STDIN_BRIEF = {
+    "skill": "shape-item",
+    "model": "test-model",
+    "outcome": "pass",
+    "must_fix": 0,
+    "notes": 0,
+    "questions": 1,
+    "seconds": None,
+    "cost": None,
+    "caused_by": None,
+}
+
+FINDING = (
+    "### FND-01 A requirement names no other party\n- **Attribute:** BRF-J04\n"
+    "- **Weight:** must fix\n- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
+    "- **Status:** open\n"
+)
+
 
 def skill(name: str) -> str:
     return (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+
+
+class CommandCase(unittest.TestCase):
+    programme = PROGRAMME
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "prayog.toml").write_text(self.programme, encoding="utf-8")
+        (self.root / "runs").mkdir()
+        (self.root / "context").mkdir()
+        item = self.root / "items" / "INIT-LIB-001"
+        item.mkdir(parents=True)
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", item / "brief.md")
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/intake.md", item / "intake.md")
+        shutil.copy(ROOT / "evals/context/base/context/programme.md", self.root / "context" / "programme.md")
+        self.brief = item / "brief.md"
+        self.item = item
+        self.review = item / "brief-review.md"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cmd(self, argv, stdin=""):
+        out, err = io.StringIO(), io.StringIO()
+        cwd = Path.cwd()
+        try:
+            os.chdir(self.root)
+            with redirect_stdout(out), redirect_stderr(err):
+                old = sys.stdin
+                sys.stdin = io.StringIO(stdin)
+                try:
+                    code = main(argv)
+                finally:
+                    sys.stdin = old
+        finally:
+            os.chdir(cwd)
+        return code, out.getvalue(), err.getvalue()
+
+    def record(self, path=None, stdin=None):
+        return self.run_cmd(["record", str(path or self.brief)], stdin or json.dumps(STDIN_BRIEF))
+
+    def next_text(self):
+        return self.run_cmd(["next", "INIT-LIB-001"])
+
+    def next_json(self):
+        code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
+        self.assertEqual(code, 0, err + out)
+        return json.loads(out)
+
+    def stop_brief(self, finding=FINDING, rnd=1):
+        text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"')
+        self.brief.write_text(text, encoding="utf-8")
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\n'
+            f'round = {rnd}\nverdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n'
+            "## Findings\n\n" + finding,
+            encoding="utf-8",
+        )
 
 
 class InstructionOrder(unittest.TestCase):
@@ -37,5 +141,52 @@ class InstructionOrder(unittest.TestCase):
                 self.assertLess(findings, rec)
 
 
+class ClosedByAndOpenIds(CommandCase):
+    def test_next_prints_the_open_must_fix_ids(self):
+        self.stop_brief()
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertIn("shape-item", out)
+        self.assertIn("FND-01", out)
+        data = self.next_json()
+        self.assertIn("FND-01", data.get("open_findings") or [])
+
+    def test_closed_by_naming_a_missing_question_is_a_finding(self):
+        review = self.item / "prd-review.md"
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.brief)
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### FND-01 Closed otherwise\n- **Attribute:** PRD-J04\n"
+            "- **Weight:** must fix\n- **Quote:** \"x\"\n- **Why:** y.\n"
+            "- **Status:** fixed\n- **Closed by:** OPQ-99\n",
+            encoding="utf-8",
+        )
+        codes = {f.code for f in checker.check(review)}
+        self.assertIn("REV-M07", codes)
+
+    def test_review_format_lists_closed_by(self):
+        fmt = formats.load("review")
+        fields = next(sec["fields"] for sec in fmt["section"] if sec["key"] == "findings")
+        self.assertIn("Closed by", fields)
+
+    def test_writers_and_review_say_closed_by(self):
+        for name in ("shape-item", "write-requirements"):
+            self.assertIn("Closed by", skill(name))
+        text = skill("review-paper")
+        self.assertIn("Closed by", text)
+        self.assertIn("reopen", text.lower())
+
+    def test_the_changed_review_case_plants_closed_by(self):
+        case = plant.load(ROOT / "evals/review/cases/review-no-reviewer.toml")
+        self.assertEqual(case["attribute"], "REV-M07")
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/review/cases/review-no-reviewer.toml", Path(tmp) / "w")
+            codes = {f.code for f in checker.check(target)}
+            self.assertEqual(codes, {"REV-M07"})
+
+
 if __name__ == "__main__":
     unittest.main()
+
