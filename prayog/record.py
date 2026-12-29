@@ -337,31 +337,8 @@ def repair_matches(paper_path: Path, last_about: dict | None) -> bool:
     if not last_about or not last_about.get("read_sha"):
         return False
     repairs = list(last_about.get("repairs") or [])
-    about_path = _about_path_for(paper_path)
-    if about_path.is_file():
-        try:
-            looked = read(about_path)
-            live = repair_rows(looked, paper_path.read_text(encoding="utf-8"))
-        except (OSError, Unreadable):
-            live = []
-        if live:
-            repairs = live
-        elif not repairs:
-            return False
-        findings = looked.sections.get("findings")
-        must = [
-            row for row in (findings.items if findings else [])
-            if (row.fields.get("Weight") or "").strip().lower() == "must fix"
-            and (row.fields.get("Status") or "").strip().lower() == "open"
-        ]
-        paired = [
-            row for row in must
-            if (row.fields.get("Replace") or "").strip() and (row.fields.get("With") or "").strip()
-        ]
-        if must and len(paired) != len(must):
-            return False
-        if not repairs:
-            return False
+    if not repairs:
+        return False
     restored = restore_repairs(paper_path.read_text(encoding="utf-8"), repairs)
     if restored is None:
         return False
