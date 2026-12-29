@@ -596,11 +596,19 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unco
     folder = steps.standing_folder(all_fmts)
     if folder and folder not in inputs:
         inputs.append(folder)
-    return _answer(
+    offered = _answer(
         about["skill"], about["role"], about["paper"], inputs,
         str(written.relative_to(root)), capabilities=about.get("needs"), unconfirmed=unconfirmed,
         not_known=not_known,
     )
+    kind = header.get("paper")
+    if kind:
+        fmt = formats.load(kind)
+        if fmt.get("journey"):
+            held = record._prev_table_run(root, item, kind)
+            if held:
+                offered["table_run"] = str(held[0].relative_to(root))
+    return offered
 
 
 def _offer_writer(fmt, root, item, all_fmts, waiting=False, questions=None, unconfirmed=None,
@@ -1036,6 +1044,8 @@ def run(arg: str, as_json: bool) -> int:
     print("inputs: " + ", ".join(answer["inputs"]))
     print("output: " + str(answer["output"]))
     print("capabilities: " + (", ".join(answer["capabilities"]) or "none"))
+    if answer.get("table_run"):
+        print(answer["table_run"])
     about = steps.about_format(steps.load_all())
     if not about or answer["skill"] != about.get("skill"):
         print("To stop after the understanding, say so when you start this step.")

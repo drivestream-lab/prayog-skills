@@ -41,13 +41,21 @@ STDIN = {
     "caused_by": None,
     "journey": {
         "member": {
-            "first": "design",
-            "when something changes": "design",
-            "when it is late": "design",
+            "first": "REQ-01",
+            "when something changes": "REQ-02",
+            "when it is late": "REQ-03",
+            "when it is not known": "RUL-04",
+            "when it ends": "REQ-02",
+            "when a limit is broken after launch": "REQ-05",
+        },
+        "staff": {
+            "first": "REQ-04",
+            "when something changes": "REQ-04",
+            "when it is late": "RUL-10",
             "when it is not known": "design",
-            "when it ends": "design",
-            "when a limit is broken after launch": "design",
-        }
+            "when it ends": "REQ-04",
+            "when a limit is broken after launch": "REQ-06",
+        },
     },
 }
 
@@ -285,7 +293,18 @@ class RecordWrites(unittest.TestCase):
             "- **Answer:** (b) Three.\n",
             encoding="utf-8",
         )
-        code, err = self.run_record(["record", str(paper)], json.dumps(STDIN))
+        sent = dict(STDIN)
+        sent["journey"] = {
+            "member": {
+                "first": "design",
+                "when something changes": "design",
+                "when it is late": "design",
+                "when it is not known": "design",
+                "when it ends": "design",
+                "when a limit is broken after launch": "design",
+            }
+        }
+        code, err = self.run_record(["record", str(paper)], json.dumps(sent))
         self.assertEqual(code, 0, err)
         data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
         self.assertEqual(data["recommendations_rejected"], 1)

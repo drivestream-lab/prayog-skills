@@ -47,13 +47,21 @@ STDIN = {
     "caused_by": None,
     "journey": {
         "member": {
-            "first": "design",
-            "when something changes": "design",
-            "when it is late": "design",
+            "first": "REQ-01",
+            "when something changes": "REQ-02",
+            "when it is late": "REQ-03",
+            "when it is not known": "RUL-04",
+            "when it ends": "REQ-02",
+            "when a limit is broken after launch": "REQ-05",
+        },
+        "staff": {
+            "first": "REQ-04",
+            "when something changes": "REQ-04",
+            "when it is late": "RUL-10",
             "when it is not known": "design",
-            "when it ends": "design",
-            "when a limit is broken after launch": "design",
-        }
+            "when it ends": "REQ-04",
+            "when a limit is broken after launch": "REQ-06",
+        },
     },
 }
 
@@ -179,7 +187,18 @@ class QuestionLookup(unittest.TestCase):
         try:
             os.chdir(self.root)
             with redirect_stdout(out), redirect_stderr(err):
-                sys.stdin = io.StringIO(json.dumps(STDIN))
+                sent = dict(STDIN)
+                sent["journey"] = {
+                    "member": {
+                        "first": "design",
+                        "when something changes": "design",
+                        "when it is late": "design",
+                        "when it is not known": "design",
+                        "when it ends": "design",
+                        "when a limit is broken after launch": "design",
+                    }
+                }
+                sys.stdin = io.StringIO(json.dumps(sent))
                 try:
                     code = main(["record", str(path), "--json"])
                 finally:

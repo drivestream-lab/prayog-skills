@@ -977,6 +977,100 @@ class JourneyOnRecord(CommandCase):
         self.assertIn("after", text)
         self.assertIn("journey", text)
 
+    def _prd_review(self, verdict="pass"):
+        review = self.item / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            f'verdict = "{verdict}"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        return review
+
+    def test_a_writer_after_a_review_needs_no_table_when_no_requirement_changed(self):
+        code, out, err = self.record_prd(JOURNEY)
+        self.assertEqual(code, 0, err + out)
+        review = self._prd_review()
+        time.sleep(1.1)
+        sent = dict(STDIN_PRD, skill="review-paper")
+        code, out, err = self.run_cmd(["record", str(review)], json.dumps(sent))
+        self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        code, out, err = self.record_prd()
+        self.assertEqual(code, 0, err + out)
+
+    def test_a_writer_after_an_override_needs_no_table_when_no_requirement_changed(self):
+        self.git_name("meera")
+        code, out, err = self.record_prd(JOURNEY)
+        self.assertEqual(code, 0, err + out)
+        review = self._prd_review("send-back")
+        review.write_text(
+            review.read_text(encoding="utf-8")
+            + "\n### FND-01 A requirement names no other party\n"
+            "- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
+            "- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
+            "- **Status:** open\n"
+            "- **Settled:** stands: the member is named in Affects\n"
+            "- **Settled by:** senior-product, by a person, 2026-12-28\n",
+            encoding="utf-8",
+        )
+        time.sleep(1.1)
+        sent = dict(STDIN_PRD, skill="review-paper")
+        code, out, err = self.run_cmd(["record", str(review)], json.dumps(sent))
+        self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        code, out, err = self.run_cmd(["record", str(review), "--override", "settled"])
+        self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        code, out, err = self.record_prd()
+        self.assertEqual(code, 0, err + out)
+
+    def test_next_prints_the_table_run_for_the_reviewer_and_not_for_the_brief(self):
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.brief)
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        time.sleep(1.1)
+        sent = dict(STDIN_BRIEF, skill="review-paper")
+        code, out, err = self.record(self.review, json.dumps(sent))
+        self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        code, out, err = self.record_prd(JOURNEY)
+        self.assertEqual(code, 0, err + out)
+        runs = sorted((self.root / "runs").rglob("*.json"))
+        table_run = None
+        for path in runs:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data.get("journey"):
+                table_run = path
+        self.assertIsNotNone(table_run)
+        rel = str(table_run.relative_to(self.root))
+        code, nxt, err = self.next_text()
+        self.assertEqual(code, 0, err + nxt)
+        self.assertIn("review-paper", nxt)
+        lines = nxt.splitlines()
+        self.assertIn(rel, lines)
+        inputs = next(line for line in lines if line.startswith("inputs:"))
+        self.assertNotIn(rel, inputs)
+
+    def test_next_does_not_print_a_table_run_for_the_brief(self):
+        self.brief.write_text(
+            self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"'),
+            encoding="utf-8",
+        )
+        (self.item / "prd.md").unlink()
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        code, brief_next, err = self.next_text()
+        self.assertEqual(code, 0, err + brief_next)
+        self.assertIn("review-paper", brief_next)
+        self.assertNotIn("runs/", brief_next)
+
 
 class OrdinaryCourseFirst(unittest.TestCase):
     def test_the_writer_settles_the_ordinary_course_before_the_rare_cases(self):

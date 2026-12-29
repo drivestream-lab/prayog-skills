@@ -252,6 +252,24 @@ def _prev_run(root: Path, item: str | None, paper: str) -> dict | None:
     return found[-1][2]
 
 
+def _prev_table_run(root: Path, item: str | None, paper: str) -> tuple[Path, dict] | None:
+    runs = root / "runs"
+    if not runs.is_dir() or not item:
+        return None
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if data.get("item") == item and data.get("paper") == paper and data.get("journey"):
+            found.append((str(data.get("at") or ""), path.name, path, data))
+    if not found:
+        return None
+    found.sort(key=lambda row: (row[0], row[1]))
+    return found[-1][2], found[-1][3]
+
+
 def _whole(hay: str, needle: str) -> bool:
     if not needle:
         return False
@@ -615,7 +633,11 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     about_kind = read(about).header.get("paper") if about.resolve() != paper.path.resolve() else kind
     about_paper = read(about) if paper.header.get("of") else paper
     prev = _prev_run(root, item, about_kind or kind)
-    journey = None if paper.header.get("of") else _check_journey(paper, fmt, given, prev)
+    table_prev = None
+    held = _prev_table_run(root, item, about_kind or kind)
+    if held:
+        table_prev = held[1]
+    journey = None if paper.header.get("of") else _check_journey(paper, fmt, given, table_prev)
     kept = list((prev or {}).get("confirmed") or [])
     kept_behaviour = list((prev or {}).get("behaviour") or [])
     lost = lost_answers(kept, about_paper) + lost_behaviour(kept_behaviour, about_paper)
