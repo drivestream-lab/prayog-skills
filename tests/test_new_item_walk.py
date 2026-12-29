@@ -559,6 +559,66 @@ class DontKnowWayForward(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+class BehaviourChangeAndWithdraw(CommandCase):
+    def setUp(self):
+        super().setUp()
+        self.brief = self.item / "brief.md"
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", self.brief)
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/intake.md", self.item / "intake.md")
+        self.original = self.brief.read_text(encoding="utf-8")
+
+    def record_brief(self):
+        return self.run_cmd(["record", str(self.brief)], json.dumps(STDIN_BRIEF))
+
+    def test_format_lets_a_behaviour_carry_replaced(self):
+        section = next(sec for sec in formats.load("brief")["section"] if sec["key"] == "behaviour")
+        self.assertIn("Replaced", section["fields"])
+
+    def test_changed_with_replaced_and_an_honest_source_is_not_lost(self):
+        self.record_brief()
+        text = self.original.replace(
+            "- **Says:** When staff move a booking, the member is told.\n"
+            "- **Source:** intake\n",
+            "- **Says:** When staff move a booking, the member is told within 1 minute.\n"
+            "- **Source:** said: product, 2026-12-29\n"
+            "- **Replaced:** When staff move a booking, the member is told. intake, 2026-12-28\n",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        self.assertEqual([f.line() for f in checker.check(self.brief)], [])
+        code, out, err = self.record_brief()
+        self.assertEqual(code, 0, err + out)
+        self.assertNotIn("answer-lost", out + err)
+
+    def test_withdrawn_is_not_lost_and_the_prd_need_not_carry_it(self):
+        self.record_brief()
+        text = self.original.replace(
+            "- **Says:** When staff move a booking, the member is told.\n"
+            "- **Source:** intake\n",
+            "- **Says:** withdrawn\n"
+            "- **Source:** said: sponsor, 2026-12-29\n",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        self.assertEqual([f.line() for f in checker.check(self.brief)], [])
+        code, out, err = self.record_brief()
+        self.assertEqual(code, 0, err + out)
+        self.assertNotIn("answer-lost", out + err)
+        prd = self.item / "prd.md"
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", prd)
+        codes = {f.code for f in checker.check(prd)}
+        self.assertNotIn("PRD-M42", codes)
+
+    def test_changed_without_replaced_is_reported(self):
+        self.record_brief()
+        text = self.original.replace(
+            "When staff move a booking, the member is told.",
+            "Staff may tell the member.",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        code, out, err = self.record_brief()
+        self.assertEqual(code, 1, err + out)
+        self.assertIn("answer-lost", out + err)
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

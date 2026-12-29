@@ -106,7 +106,7 @@ class ResultsAndBehaviourFormats(unittest.TestCase):
         self.assertIn("behaviour", keys)
         section = next(sec for sec in formats.load("brief")["section"] if sec["key"] == "behaviour")
         self.assertEqual(section["title"], "Behaviour for the PRD")
-        self.assertEqual(section["fields"], ["Says", "Source", "About"])
+        self.assertEqual(section["fields"], ["Says", "Source", "About", "Replaced"])
 
     def test_j01_asks_only_for_what_is_counted_the_target_and_by_when(self):
         text = next(a["statement"] for a in formats.load("brief")["attribute"] if a["id"] == "BRF-J01")

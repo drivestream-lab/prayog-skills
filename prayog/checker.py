@@ -284,7 +284,9 @@ def ref_covers(paper, fmt, a):
         if other:
             named = _tokens(" ".join(other.bullets + other.prose + [it.id + " " + it.title for it in other.items]))
     return [(it.id, "nothing in this paper answers it")
-            for it in target.items if it.id not in used and it.id not in named]
+            for it in target.items
+            if it.id not in used and it.id not in named
+            and (it.fields.get("Says") or "").strip().lower() != "withdrawn"]
 
 
 def min_items(paper, fmt, a):

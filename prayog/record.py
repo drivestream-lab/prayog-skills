@@ -153,6 +153,12 @@ def lost_behaviour(prev: list[dict] | None, paper) -> list[dict]:
         source = (item.fields.get("Source") if item else "") or ""
         if item and words == (row.get("words") or ""):
             continue
+        replaced = ((item.fields.get("Replaced") if item else "") or "")
+        old = row.get("words") or ""
+        if item and old and _whole(replaced, old) and words:
+            continue
+        if item and words.strip().lower() == "withdrawn":
+            continue
         question = questions.get(source)
         status = ((question.fields.get("Status") if question else "") or "").strip().lower()
         if item and status == "confirmed" and words:

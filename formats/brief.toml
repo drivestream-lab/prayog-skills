@@ -53,7 +53,7 @@ fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason", "R
 key = "behaviour"
 title = "Behaviour for the PRD"
 item_id = "BHV-\\d{2,}"
-fields = ["Says", "Source", "About"]
+fields = ["Says", "Source", "About", "Replaced"]
 
 [[attribute]]
 id = "BRF-G01"
