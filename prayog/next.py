@@ -642,11 +642,22 @@ def decide(root: Path, arg: str) -> dict:
                             fmt, root, path, written, about, skill, role, all_fmts,
                             unconfirmed, not_known,
                         )
-                    return _answer(
+                    stopped = _answer(
                         None, None, fmt["paper"], [],
                         str(written.relative_to(root)), stopped="review_rounds",
                         unconfirmed=unconfirmed, not_known=not_known,
                     )
+                    stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                    if extra and skill and record._prior_agent_settlement(
+                        root, item_id or item, topic, fmt["paper"],
+                    ):
+                        stopped["person_settles"] = role
+                        try:
+                            record.check_override(root, written)
+                        except Unreadable as err:
+                            stopped["override"] = None
+                            stopped["missing"] = err.message
+                    return stopped
                 skill, role = _senior(fmt, about, prog)
                 if extra and skill:
                     last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
@@ -786,6 +797,7 @@ def run(arg: str, as_json: bool) -> int:
     try:
         root = programme.find_root()
         answer = decide(root, arg)
+        answer["roles_report"] = programme.report(root)
         if "/" not in arg:
             writers = steps.writer_formats(steps.load_all())
             answer["stands"] = _stands_listed(root, arg, writers)
@@ -806,6 +818,12 @@ def run(arg: str, as_json: bool) -> int:
             print(f"paper: {answer['paper']}")
         if answer.get("override"):
             print(f"override: {answer['override']}")
+        for ident in answer.get("open_findings") or []:
+            print(ident)
+        if answer.get("person_settles"):
+            print(f"A person in {answer['person_settles']} must settle them.")
+        if answer.get("missing"):
+            print(answer["missing"])
         for row in answer.get("lost") or []:
             print(f"{row.get('question')}: {row.get('words')}")
         if answer.get("stopped") == "answer-lost":
@@ -813,6 +831,8 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("stopped") == "review-lost":
             print("Put it back.")
         _print_stands(answer.get("stands") or [])
+        if answer.get("roles_report"):
+            print(answer["roles_report"])
         return 0
     if answer.get("confirm") and not answer["skill"]:
         print("waiting for the person")
@@ -861,4 +881,6 @@ def run(arg: str, as_json: bool) -> int:
     _print_stands(answer.get("stands") or [])
     for ident in answer.get("open_findings") or []:
         print(ident)
+    if answer.get("roles_report"):
+        print(answer["roles_report"])
     return 0

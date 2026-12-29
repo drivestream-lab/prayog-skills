@@ -38,6 +38,28 @@ def load(root: Path) -> dict:
     return data
 
 
+def report(root: Path) -> str:
+    data = load(root)
+    from prayog import steps
+
+    about = steps.about_format(steps.load_all())
+    prefix = (about or {}).get("settle_prefix") or ""
+    if not prefix:
+        return ""
+    lines = []
+    roles = data["roles"]
+    seen = []
+    for fmt in steps.writer_formats(steps.load_all()):
+        role = prefix + (fmt.get("role") or "")
+        if not role or role in seen or role not in roles:
+            continue
+        seen.append(role)
+        holders = _people(roles, role)
+        if holders and all(name == "agent" for name in holders):
+            lines.append(f"{role} is held only by an agent")
+    return "\n".join(lines)
+
+
 def _people(roles: dict, name: str) -> list[str]:
     value = roles.get(name, [])
     if not isinstance(value, list) or not all(isinstance(x, str) for x in value):

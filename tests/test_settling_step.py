@@ -450,6 +450,8 @@ class SettlingFlow(CommandCase):
         data = self.next_json()
         self.assertEqual(data.get("stopped"), "review_rounds")
         self.assertIsNone(data.get("skill"))
+        self.assertIn("FND-01", data.get("open_findings") or [])
+        self.assertEqual(data.get("person_settles"), "senior-product")
 
     def test_stands_left_out_of_the_next_review_are_still_listed(self):
         self.stop_brief(SETTLED_STANDS)

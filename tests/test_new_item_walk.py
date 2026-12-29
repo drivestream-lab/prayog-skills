@@ -2,9 +2,12 @@
 import io
 import json
 import os
+import shlex
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -14,8 +17,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
 import plant  # noqa: E402
-from prayog import checker, formats  # noqa: E402
+from prayog import checker, formats, programme  # noqa: E402
 from prayog.cli import main  # noqa: E402
+from prayog.paper import Unreadable  # noqa: E402
 
 ORDER = (
     "a later answer of the point's owner; a settled order; a person's words; "
@@ -79,6 +83,11 @@ class CommandCase(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def git_name(self, name: str):
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", name], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "t@example.test"], cwd=self.root, check=True, capture_output=True)
 
     def run_cmd(self, argv, stdin=""):
         out, err = io.StringIO(), io.StringIO()
@@ -274,6 +283,118 @@ class SettlementHolds(CommandCase):
             target = plant.plant(ROOT / "evals/review/cases/review-note-without-rule.toml", Path(tmp) / "w")
             codes = {f.code for f in checker.check(target)}
             self.assertEqual(codes, {"REV-M08"})
+
+
+SETTLED_FIX = FINDING + (
+    "- **Settled:** fix: put the member back in the paper\n"
+    "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
+)
+PERSON_FIX = FINDING + (
+    "- **Settled:** fix: put the member back in the paper\n"
+    "- **Settled by:** senior-product, by a person, 2026-12-28\n"
+)
+PROGRAMME_SENIOR_PERSON = PROGRAMME.replace(
+    'approver = ["ravi"]\n',
+    'approver = ["ravi"]\nsenior-product = ["meera"]\n',
+)
+PROGRAMME_SENIOR_AGENT_ONLY = PROGRAMME.replace(
+    'approver = ["ravi"]\n',
+    'approver = ["ravi"]\nsenior-product = ["agent"]\n',
+)
+
+
+class PersonSettlesAfterAgent(CommandCase):
+    programme = PROGRAMME_SENIOR
+
+    def setUp(self):
+        super().setUp()
+        self.git_name("meera")
+        self.stop_brief(SETTLED_FIX, rnd=2)
+        code, out, err = self.override()
+        self.assertEqual(code, 0, err + out)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 3\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            + FINDING,
+            encoding="utf-8",
+        )
+
+    def override(self, reason="settled"):
+        return self.run_cmd(["record", str(self.review), "--override", reason])
+
+    def test_failed_review_after_agent_settlement_names_findings_and_a_person(self):
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertIn("FND-01", out)
+        self.assertIn("person", out.lower())
+        self.assertIn("senior-product", out)
+        data = self.next_json()
+        self.assertIsNone(data.get("skill"))
+        self.assertIn("FND-01", data.get("open_findings") or [])
+
+    def test_override_is_printed_only_when_record_would_accept_it(self):
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("--override", out)
+        self.assertIn("Settled", out)
+        self.stop_brief(PERSON_FIX, rnd=3)
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertIn("--override", out)
+        printed = [line.split("override: ", 1)[1] for line in out.splitlines() if line.startswith("override: ")]
+        self.assertTrue(printed)
+        command = printed[0].replace("<reason>", "a person settles")
+        argv = shlex.split(command)
+        self.assertEqual(argv[0], ".prayog/bin/prayog")
+        run = self.run_cmd(argv[1:])
+        self.assertEqual(run[0], 0, run[1] + run[2])
+
+    def test_a_printed_override_is_never_refused_for_a_reason_next_knew(self):
+        self.stop_brief(PERSON_FIX, rnd=3)
+        data = self.next_json()
+        command = data.get("override")
+        self.assertTrue(command)
+        argv = shlex.split(command.replace("<reason>", "a person settles"))
+        code, out, err = self.run_cmd(argv[1:])
+        self.assertNotEqual(code, 2, err + out)
+
+
+class PersonRoad(CommandCase):
+    programme = PROGRAMME_SENIOR_PERSON
+
+    def setUp(self):
+        super().setUp()
+        self.git_name("meera")
+        self.stop_brief(rnd=2)
+
+    def override(self, reason="settled"):
+        return self.run_cmd(["record", str(self.review), "--override", reason])
+
+    def test_a_person_settles_overrides_fixes_and_the_review_is_offered(self):
+        data = self.next_json()
+        self.assertEqual(data["skill"], "settle-paper")
+        self.stop_brief(PERSON_FIX, rnd=2)
+        code, out, err = self.override("a person settles")
+        self.assertEqual(code, 0, err + out)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "review-paper")
+
+
+class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
+    def test_a_senior_role_held_only_by_an_agent_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prayog.toml").write_text(PROGRAMME_SENIOR_AGENT_ONLY, encoding="utf-8")
+            data = programme.load(root)
+            self.assertEqual(data["programme"], "LIB")
+            text = programme.report(root)
+            self.assertIn("senior-product", text)
+            self.assertIn("agent", text.lower())
 
 
 if __name__ == "__main__":
