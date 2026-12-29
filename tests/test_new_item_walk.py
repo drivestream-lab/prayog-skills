@@ -1185,6 +1185,109 @@ class RoleNobodyHolds(CommandCase):
         self.assertEqual(after.get("missing_roles"), ["counsel"])
 
 
+NOTE_STANDS = (
+    "### FND-02 A small undecided point\n- **Attribute:** BRF-J04\n"
+    "- **Weight:** note\n- **Quote:** \"Staff.\"\n- **Why:** A small point.\n"
+    "- **Rule:** Name the member.\n- **Status:** open\n"
+)
+
+NOT_KNOWN_CHOICE = """
+## Open questions
+
+### OPQ-01 Whether a smaller version would do
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) The full change. (b) A smaller version.
+- **Weighing:**
+  (a) Gives: the full change. Costs: more work. Example: every booking.
+  (b) Gives: a smaller version. Costs: less of the target. Example: half the bookings.
+- **Recommendation:** (a).
+- **Reason:** no basis found
+- **Answer:** not known
+- **Status:** not-known
+- **Finds out:** sponsor
+"""
+
+
+class RecordMatchesThePaper(CommandCase):
+    def in_review(self):
+        text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"')
+        self.brief.write_text(text, encoding="utf-8")
+
+    def test_paper_sha_is_kept_and_next_says_when_the_paper_changed(self):
+        self.in_review()
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
+        self.assertTrue(data.get("paper_sha"))
+        before = self.next_json()
+        self.assertEqual(before["skill"], "review-paper")
+        text = self.brief.read_text(encoding="utf-8") + "\nA later sentence.\n"
+        self.brief.write_text(text, encoding="utf-8")
+        code, printed, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertIn("changed", printed.lower())
+        self.assertIn("shape-item", printed)
+        after = self.next_json()
+        self.assertEqual(after["skill"], before["skill"])
+        self.assertTrue(after.get("paper_changed"))
+
+    def test_options_changed_after_not_known_are_listed_for_the_owner(self):
+        self.in_review()
+        self.brief.write_text(self.brief.read_text(encoding="utf-8") + NOT_KNOWN_CHOICE, encoding="utf-8")
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        before = self.next_json()
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "(a) The full change. (b) A smaller version.",
+            "(a) The full change. (b) Wait a year.",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        code, printed, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertIn("OPQ-01", printed)
+        self.assertIn("sponsor", printed)
+        after = self.next_json()
+        self.assertEqual(after["skill"], before["skill"])
+        changed = after.get("options_changed") or []
+        self.assertTrue(any(row.get("id") == "OPQ-01" for row in changed))
+
+    def test_writers_say_what_to_do_with_notes_after_a_review(self):
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name)
+            fixes = text.split("## Fixes after a review", 1)[1].split("## ", 1)[0].lower()
+            with self.subTest(skill=name):
+                self.assertIn("notes", fixes)
+                self.assertIn("serve the expectations", fixes)
+                self.assertIn("another role", fixes)
+                self.assertIn("leave the rest open", fixes)
+
+    def test_the_changed_note_case_still_passes_check(self):
+        case = plant.load(ROOT / "evals/review/cases/review-note-with-rule.toml")
+        self.assertIn("note", (case.get("fault") or "").lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/review/cases/review-note-with-rule.toml", Path(tmp) / "w")
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
+class NotesTheSeniorLetStand(CommandCase):
+    programme = PROGRAMME_SENIOR
+
+    def test_next_lists_notes_the_senior_role_let_stand_and_the_step_stays(self):
+        self.git_name("meera")
+        self.stop_brief(SETTLED_STANDS + NOTE_STANDS, rnd=2)
+        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
+        self.assertEqual(code, 0, err + out)
+        before = self.next_json()
+        code, printed, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        self.assertIn("FND-02", printed)
+        after = self.next_json()
+        self.assertEqual(after["skill"], before["skill"])
+        notes = after.get("notes_stood") or []
+        self.assertTrue(any(row.get("id") == "FND-02" for row in notes))
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

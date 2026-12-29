@@ -1,6 +1,7 @@
 """The module of next: the one next step for an item or a standing paper."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -178,6 +179,84 @@ def _not_known_items(path: Path) -> list:
     if not path.is_file():
         return []
     return [item for item in _question_items(read(path)) if item.fields.get("Status") == "not-known"]
+
+
+def _paper_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        runs = _writer_runs(root, item, fmt["paper"], fmt.get("skill") or "")
+        if not runs:
+            continue
+        held = runs[-1][1].get("paper_sha")
+        if held and held != _paper_sha(path):
+            rows.append({"paper": fmt["paper"], "skill": fmt.get("skill") or ""})
+    return rows
+
+
+def _options_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        runs = _writer_runs(root, item, fmt["paper"], fmt.get("skill") or "")
+        if not runs:
+            continue
+        held = {
+            row.get("id"): row
+            for row in (runs[-1][1].get("not_known_options") or [])
+            if row.get("id")
+        }
+        if not held:
+            continue
+        for question in _not_known_items(path):
+            old = held.get(question.id)
+            if not old:
+                continue
+            now = question.fields.get("Options", "")
+            if now != (old.get("options") or ""):
+                rows.append({
+                    "id": question.id,
+                    "paper": fmt["paper"],
+                    "owner": question.fields.get("Owner") or old.get("owner") or "",
+                })
+    return rows
+
+
+def _notes_stood(root: Path, item: str, writers: list[dict], about: dict | None) -> list[dict]:
+    if not about:
+        return []
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        header = steps.header_of(path) or {}
+        if header.get("status") == "approved":
+            continue
+        item_id, topic = _ids(path) if path.is_file() else (item, None)
+        if not _override_runs(root, item_id or item, topic, fmt["paper"]):
+            continue
+        written = _about_path(path, about)
+        if not written.is_file():
+            continue
+        paper = read(written)
+        findings = paper.sections.get("findings")
+        for finding in findings.items if findings else []:
+            weight = (finding.fields.get("Weight") or "").strip().lower()
+            status = (finding.fields.get("Status") or "").strip().lower()
+            if weight == "note" and status == "open":
+                rows.append({
+                    "id": finding.id,
+                    "paper": fmt["paper"],
+                    "Quote": finding.fields.get("Quote") or "",
+                })
+    return rows
 
 
 def _missing_roles(root: Path, item: str, writers: list[dict], prog: dict) -> list[str]:
@@ -847,6 +926,29 @@ def _print_missing_roles(roles: list[str]) -> None:
         print(f"{role} is not a role of this programme")
 
 
+def _print_paper_changed(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"the paper changed after its last recorded run; {row.get('skill')}")
+
+
+def _print_options_changed(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"{row.get('id')} options changed for {row.get('owner')}")
+
+
+def _print_notes_stood(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"{row.get('id')} note let stand")
+
+
+def _print_record_notes(answer: dict) -> None:
+    _print_stands(answer.get("stands") or [])
+    _print_notes_stood(answer.get("notes_stood") or [])
+    _print_missing_roles(answer.get("missing_roles") or [])
+    _print_paper_changed(answer.get("paper_changed") or [])
+    _print_options_changed(answer.get("options_changed") or [])
+
+
 def run(arg: str, as_json: bool) -> int:
     try:
         root = programme.find_root()
@@ -859,6 +961,9 @@ def run(arg: str, as_json: bool) -> int:
             answer["stands"] = _stands_listed(root, arg, writers)
             answer["unrecorded_reviews"] = _unrecorded_reviews(root, arg, writers, about)
             answer["missing_roles"] = _missing_roles(root, arg, writers, programme.load(root))
+            answer["paper_changed"] = _paper_changed(root, arg, writers)
+            answer["options_changed"] = _options_changed(root, arg, writers)
+            answer["notes_stood"] = _notes_stood(root, arg, writers, about)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -890,8 +995,7 @@ def run(arg: str, as_json: bool) -> int:
             print("Put the lost words back, or get another confirmed answer.")
         if answer.get("stopped") == "review-lost":
             print("Put it back.")
-        _print_stands(answer.get("stands") or [])
-        _print_missing_roles(answer.get("missing_roles") or [])
+        _print_record_notes(answer)
         if answer.get("roles_report"):
             print(answer["roles_report"])
         return 0
@@ -902,15 +1006,13 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer.get("unconfirmed") or [])
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
-        _print_stands(answer.get("stands") or [])
-        _print_missing_roles(answer.get("missing_roles") or [])
+        _print_record_notes(answer)
         return 0
     if answer.get("waits_for") and not answer["skill"]:
         print(f"waiting for {answer['waits_for']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
-        _print_stands(answer.get("stands") or [])
-        _print_missing_roles(answer.get("missing_roles") or [])
+        _print_record_notes(answer)
         return 0
     if answer["waiting_for_answers"]:
         print("waiting for answers")
@@ -922,15 +1024,13 @@ def run(arg: str, as_json: bool) -> int:
             print(f"{row['id']} owner: {row['owner']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
-        _print_stands(answer.get("stands") or [])
-        _print_missing_roles(answer.get("missing_roles") or [])
+        _print_record_notes(answer)
         return 0
     if not answer["skill"]:
         print("nothing to do")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
-        _print_stands(answer.get("stands") or [])
-        _print_missing_roles(answer.get("missing_roles") or [])
+        _print_record_notes(answer)
         return 0
     print(f"{answer['skill']} ({answer['role']})")
     print("inputs: " + ", ".join(answer["inputs"]))
@@ -943,8 +1043,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer["unconfirmed"])
     if answer.get("not_known"):
         _print_not_known(answer["not_known"])
-    _print_stands(answer.get("stands") or [])
-    _print_missing_roles(answer.get("missing_roles") or [])
+    _print_record_notes(answer)
     for ident in answer.get("open_findings") or []:
         print(ident)
     if answer.get("roles_report"):

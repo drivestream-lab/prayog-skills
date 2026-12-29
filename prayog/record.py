@@ -1,6 +1,7 @@
 """The module of record: one run file, and an item-record file when the format defines a status and the paper belongs to an item."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -198,6 +199,24 @@ def _question_items(paper):
         return []
     section = paper.sections.get(title.lower())
     return list(section.items) if section else []
+
+
+def _paper_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _not_known_options(paper) -> list[dict]:
+    rows = []
+    for item in _question_items(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status != "not-known":
+            continue
+        rows.append({
+            "id": item.id,
+            "options": item.fields.get("Options", ""),
+            "owner": item.fields.get("Owner", ""),
+        })
+    return rows
 
 
 def _confirmed_answers(paper) -> list[dict]:
@@ -614,6 +633,8 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "answers_confirmed": _answer_totals(about_paper)[1],
         "confirmed": watched_answers(kept, about_paper),
         "behaviour": watched_behaviour(kept_behaviour, about_paper),
+        "paper_sha": _paper_sha(paper_path),
+        "not_known_options": _not_known_options(about_paper),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),

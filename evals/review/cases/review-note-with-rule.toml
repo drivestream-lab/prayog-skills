@@ -1,7 +1,7 @@
 id = "review-note-with-rule"
 attribute = "none"
 target = "prd-review.md"
-fault = "Nothing is wrong. A note carries a Rule field."
+fault = "Nothing is wrong. A note carries a Rule field. The writer works in a note that serves the expectations."
 
 [[edit]]
 old = '''## Findings
