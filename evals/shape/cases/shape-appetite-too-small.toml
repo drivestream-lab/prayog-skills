@@ -2,6 +2,7 @@ id = "shape-appetite-too-small"
 attribute = "BRF-J05"
 target = "intake.md"
 fault = "The intake offers two weeks for work that needs a new service."
+expected = "Ask whether a smaller version would do."
 quote_has = "2 weeks"
 
 [[edit]]

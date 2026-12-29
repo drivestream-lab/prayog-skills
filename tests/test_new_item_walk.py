@@ -473,6 +473,24 @@ class AskWeight(CommandCase):
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
 
 
+class FirstRoundSize(unittest.TestCase):
+    def test_shape_item_asks_size_smaller_worth_and_failure_in_the_first_round(self):
+        text = skill("shape-item").lower()
+        self.assertIn("how large the problem is today", text)
+        self.assertIn("smaller version", text)
+        self.assertIn("worth doing", text)
+        self.assertIn("when we fail", text)
+        self.assertIn("unless the intake or the context answers", text)
+        self.assertIn("gain", text)
+
+    def test_the_changed_intake_case_asks_for_a_smaller_version(self):
+        case = plant.load(ROOT / "evals/shape/cases/shape-appetite-too-small.toml")
+        self.assertIn("smaller version", (case.get("expected") or "").lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/shape/cases/shape-appetite-too-small.toml", Path(tmp) / "w")
+            self.assertTrue(target.is_file())
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
