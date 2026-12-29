@@ -619,8 +619,34 @@ def _item_chunk(text: str, ident: str) -> str:
     return text[start:start + 4 + (nxt.start() if nxt else len(rest))]
 
 
-def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
-    chunks = []
+def _ranges_of(paper_text: str, chunk: str) -> list[tuple[int, int]]:
+    found = []
+    if not chunk:
+        return found
+    start = 0
+    while True:
+        at = paper_text.find(chunk, start)
+        if at < 0:
+            return found
+        found.append((at, at + len(chunk)))
+        start = at + 1
+
+
+def _field_range(paper_text: str, ident: str, value: str) -> tuple[int, int] | None:
+    if not value:
+        return None
+    chunk = _item_chunk(paper_text, ident)
+    if not chunk:
+        return None
+    base = paper_text.find(chunk)
+    rel = chunk.find(value)
+    if base < 0 or rel < 0:
+        return None
+    return (base + rel, base + rel + len(value))
+
+
+def _protected_ranges(paper_text: str, looked, ofmt: dict) -> list[tuple[int, int]]:
+    ranges = []
     for key in ("expectations", "limits", "appetite"):
         try:
             title = formats.section_title(ofmt, key)
@@ -630,9 +656,9 @@ def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
         if not section:
             continue
         for item in section.items:
-            chunks.append(_item_chunk(paper_text, item.id))
-        chunks.extend(section.bullets)
-        chunks.extend(section.prose)
+            ranges.extend(_ranges_of(paper_text, _item_chunk(paper_text, item.id)))
+        for chunk in list(section.bullets) + list(section.prose):
+            ranges.extend(_ranges_of(paper_text, chunk))
     try:
         qtitle = formats.section_title(ofmt, "questions")
         questions = looked.sections.get(qtitle.lower())
@@ -642,12 +668,11 @@ def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
         for item in questions.items:
             status = (item.fields.get("Status") or "").strip().lower()
             kind = (item.fields.get("Kind") or "").strip().lower()
-            if status == "confirmed" and item.fields.get("Answer"):
-                chunks.append(item.fields.get("Answer") or "")
-            if kind in _HEAVY:
-                chunks.append(_item_chunk(paper_text, item.id))
-            if item.fields.get("Replaced"):
-                chunks.append(item.fields.get("Replaced") or "")
+            if status in ("confirmed", "agreed-open") or kind in _HEAVY:
+                ranges.extend(_ranges_of(paper_text, _item_chunk(paper_text, item.id)))
+            held = _field_range(paper_text, item.id, item.fields.get("Replaced") or "")
+            if held:
+                ranges.append(held)
     try:
         btitle = formats.section_title(ofmt, "behaviour")
         behaviour = looked.sections.get(btitle.lower())
@@ -655,11 +680,21 @@ def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
         behaviour = None
     if behaviour:
         for item in behaviour.items:
-            if item.fields.get("Says"):
-                chunks.append(item.fields.get("Says") or "")
-            if item.fields.get("Replaced"):
-                chunks.append(item.fields.get("Replaced") or "")
-    return [c for c in chunks if c]
+            for name in ("Says", "Source", "Replaced"):
+                held = _field_range(paper_text, item.id, item.fields.get(name) or "")
+                if held:
+                    ranges.append(held)
+    return ranges
+
+
+def _shares_protected(paper_text: str, replace: str, ranges: list[tuple[int, int]]) -> bool:
+    if not replace:
+        return False
+    at = paper_text.find(replace)
+    if at < 0:
+        return False
+    end = at + len(replace)
+    return any(at < stop and start < end for start, stop in ranges)
 
 
 _CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
@@ -765,7 +800,7 @@ def repair_pair(paper, fmt, a):
     rel = of if of.endswith(".md") else of + ".md"
     looked, ofmt = _open_named(paper, rel)
     paper_text = looked.path.read_text(encoding="utf-8")
-    protected = _protected_chunks(paper_text, looked, ofmt)
+    protected = _protected_ranges(paper_text, looked, ofmt)
     out = []
     for it in sec.items:
         replace = (it.fields.get("Replace") or "").strip()
@@ -777,11 +812,12 @@ def repair_pair(paper, fmt, a):
             continue
         if paper_text.count(replace) != 1:
             out.append((it.id, "Replace is not found exactly once in the paper"))
-        if any(replace in chunk for chunk in protected):
+        if _shares_protected(paper_text, replace, protected):
             out.append((it.id, "Replace lies inside words the reviewer may not change"))
         if with_ != "-":
+            held = set(_NUMBER.findall(paper_text))
             for number in _NUMBER.findall(with_):
-                if number not in paper_text:
+                if number not in held:
                     out.append((it.id, f"With names {number}, which the paper does not hold"))
     return out
 
