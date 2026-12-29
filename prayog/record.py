@@ -586,6 +586,20 @@ def _check_journey(paper, fmt: dict, given: dict | None, prev: dict | None) -> d
             for ident in re.split(r"[,\s]+", cell):
                 if ident and ident not in known:
                     faults.append(f"journey names {ident}, which this paper does not hold")
+    named = set()
+    for row in offered.values():
+        if not isinstance(row, dict):
+            continue
+        for cell in row.values():
+            text = str(cell or "").strip()
+            if text.lower() == "design":
+                continue
+            for ident in re.split(r"[,\s]+", text):
+                if ident:
+                    named.add(ident)
+    for ident in _requirement_ids(paper, fmt):
+        if ident not in named:
+            faults.append(f"journey names no cell for {ident}")
     if faults:
         raise Unreadable("bad-header", "; ".join(faults))
     return offered

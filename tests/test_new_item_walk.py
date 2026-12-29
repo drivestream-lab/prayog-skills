@@ -941,6 +941,19 @@ class JourneyOnRecord(CommandCase):
         code, rec_out, rec_err = self.record_prd(table)
         self.assertEqual(code, 0, rec_err + rec_out)
 
+    def test_a_table_of_design_everywhere_is_refused_and_names_the_requirement(self):
+        fmt = formats.load("prd")
+        moments = list((fmt.get("journey") or {}).get("moments") or [])
+        table = {
+            "member": {moment: "design" for moment in moments},
+            "staff": {moment: "design" for moment in moments},
+        }
+        code, out, err = self.record_prd(table)
+        self.assertEqual(code, 2, err + out)
+        text = err + out
+        self.assertIn("REQ-01", text)
+        self.assertIn("REQ-06", text)
+
     def test_record_reports_every_wrong_journey_cell_in_one_refusal(self):
         table = json.loads(json.dumps(JOURNEY))
         table["member"]["first"] = ""
