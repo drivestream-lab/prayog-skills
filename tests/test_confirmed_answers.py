@@ -261,10 +261,14 @@ class ConfirmedAnswerSkills(unittest.TestCase):
         for name in ("shape-item", "write-requirements"):
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8").lower()
             with self.subTest(skill=name):
-                person = text.index("person's words")
-                limits = text.index("limits", person)
-                findings = text.index("open findings", limits)
-                rec = text.index("recommendation", findings)
+                later = text.index("later answer of the point's owner")
+                settled = text.index("a settled order", later)
+                person = text.index("a person's words", settled)
+                limits = text.index("the limits", person)
+                findings = text.index("the open findings", limits)
+                rec = text.index("the skill's own recommendation", findings)
+                self.assertLess(later, settled)
+                self.assertLess(settled, person)
                 self.assertLess(person, limits)
                 self.assertLess(limits, findings)
                 self.assertLess(findings, rec)

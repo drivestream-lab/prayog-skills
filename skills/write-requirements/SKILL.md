@@ -11,7 +11,7 @@ Start by asking `.prayog/bin/prayog next` for the item. Do only the step it name
 
 Ask `.prayog/bin/prayog checklist` with `--all` for the kind of paper next named.
 
-Which instruction wins, in this order: a person's words, then the limits, then the open findings, then the skill's own recommendation. When a person's words break a limit, say so and ask. Do not choose.
+Which instruction wins, in this order: a later answer of the point's owner; a settled order; a person's words; the limits; the open findings; the skill's own recommendation. When a person's words break a limit, say so and ask. Do not choose.
 
 How an answer is recorded: write the recommended option as each answer, source recommendation, status assumed, and write the whole paper on it. This holds for every kind. When the person does not know, write status not-known and Finds out with the role that can find out, and the paper goes on with the recommended option. Do not ask that point again in the item. "I don't know" is never saved as a confirmed answer. Decided by is the role, by a person or by an agent, and the date. A person may pass on the owner's decision: write Decided by as the owner, by a person, the date, then `, passed on by` the role. An agent never passes a decision on. If a reply does not say whose decision it is, ask that once. Never write confirmed without the person's word. What a person in the session says is written `said:` with role and date, and is never written by the agent for itself. What was brought is written `brought:` with the words exactly, the id or `no id`, and the date. "Not known" is brought the same way.
 
