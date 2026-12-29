@@ -180,6 +180,21 @@ def _not_known_items(path: Path) -> list:
     return [item for item in _question_items(read(path)) if item.fields.get("Status") == "not-known"]
 
 
+def _missing_roles(root: Path, item: str, writers: list[dict], prog: dict) -> list[str]:
+    known = set((prog.get("roles") or {}))
+    found = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        for question in _question_items(read(path)):
+            for field in ("Finds out", "Owner"):
+                role = (question.fields.get(field) or "").strip()
+                if role and role not in known and role not in found:
+                    found.append(role)
+    return found
+
+
 def _risk_blob(path: Path, fmt: dict) -> str:
     paper = read(path)
     try:
@@ -827,6 +842,11 @@ def _print_stands(rows: list[dict]) -> None:
         print(f"{row.get('id')} {row.get('Settled')} ({row.get('Settled by')})")
 
 
+def _print_missing_roles(roles: list[str]) -> None:
+    for role in roles:
+        print(f"{role} is not a role of this programme")
+
+
 def run(arg: str, as_json: bool) -> int:
     try:
         root = programme.find_root()
@@ -838,6 +858,7 @@ def run(arg: str, as_json: bool) -> int:
             about = steps.about_format(all_fmts)
             answer["stands"] = _stands_listed(root, arg, writers)
             answer["unrecorded_reviews"] = _unrecorded_reviews(root, arg, writers, about)
+            answer["missing_roles"] = _missing_roles(root, arg, writers, programme.load(root))
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -870,6 +891,7 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("stopped") == "review-lost":
             print("Put it back.")
         _print_stands(answer.get("stands") or [])
+        _print_missing_roles(answer.get("missing_roles") or [])
         if answer.get("roles_report"):
             print(answer["roles_report"])
         return 0
@@ -881,12 +903,14 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
         _print_stands(answer.get("stands") or [])
+        _print_missing_roles(answer.get("missing_roles") or [])
         return 0
     if answer.get("waits_for") and not answer["skill"]:
         print(f"waiting for {answer['waits_for']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
         _print_stands(answer.get("stands") or [])
+        _print_missing_roles(answer.get("missing_roles") or [])
         return 0
     if answer["waiting_for_answers"]:
         print("waiting for answers")
@@ -899,12 +923,14 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
         _print_stands(answer.get("stands") or [])
+        _print_missing_roles(answer.get("missing_roles") or [])
         return 0
     if not answer["skill"]:
         print("nothing to do")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
         _print_stands(answer.get("stands") or [])
+        _print_missing_roles(answer.get("missing_roles") or [])
         return 0
     print(f"{answer['skill']} ({answer['role']})")
     print("inputs: " + ", ".join(answer["inputs"]))
@@ -918,6 +944,7 @@ def run(arg: str, as_json: bool) -> int:
     if answer.get("not_known"):
         _print_not_known(answer["not_known"])
     _print_stands(answer.get("stands") or [])
+    _print_missing_roles(answer.get("missing_roles") or [])
     for ident in answer.get("open_findings") or []:
         print(ident)
     if answer.get("roles_report"):

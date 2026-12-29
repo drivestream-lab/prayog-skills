@@ -1148,6 +1148,43 @@ class ProductFactsLookedUpFirst(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+MISSING_ROLE_QUESTION = """
+## Open questions
+
+### OPQ-01 Who holds the desk rule
+- **Owner:** counsel
+- **Kind:** choice
+- **Options:** (a) Staff keep the desk rule. (b) Members keep it.
+- **Weighing:**
+  (a) Gives: staff keep the rule. Costs: members wait. Example: a booking at the desk.
+  (b) Gives: members keep the rule. Costs: staff lose the list. Example: a member books alone.
+- **Recommendation:** (a).
+- **Reason:** no basis found
+- **Answer:** not known
+- **Status:** not-known
+- **Finds out:** counsel
+"""
+
+
+class RoleNobodyHolds(CommandCase):
+    def setUp(self):
+        super().setUp()
+        text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"')
+        self.brief.write_text(text + MISSING_ROLE_QUESTION, encoding="utf-8")
+
+    def test_a_role_the_programme_lacks_is_printed_once_and_the_step_stays(self):
+        before = self.next_json()
+        self.assertEqual(before["skill"], "review-paper")
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err)
+        listed = [line for line in out.splitlines() if "counsel" in line.lower() and "finds out" not in line.lower()]
+        self.assertEqual(len(listed), 1)
+        after = self.next_json()
+        self.assertEqual(after["skill"], before["skill"])
+        self.assertEqual(after.get("output"), before.get("output"))
+        self.assertEqual(after.get("missing_roles"), ["counsel"])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
