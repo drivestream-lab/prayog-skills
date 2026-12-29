@@ -15,6 +15,7 @@ Patients book visits through the desk.
 - **Measure:** patients should hear at once.
 - **Hold:** must
 - **Sum:** The clock is not known.
+- **Rests on:** intake
 
 ## Appetite
 

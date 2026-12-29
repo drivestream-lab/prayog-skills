@@ -6,6 +6,7 @@ fault = "An expectation rests on a question that is not in the paper."
 [[edit]]
 old = '''- **Hold:** must
 - **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
+- **Rests on:** intake
 '''
 new = '''- **Hold:** must
 - **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.

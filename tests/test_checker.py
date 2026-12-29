@@ -697,10 +697,11 @@ class ReviewFindings(unittest.TestCase):
             self.assertNotIn("240 study room bookings", intake.read_text())
 
     def test_the_how_often_case_passes_the_command_clean(self):
+        # H18 of step 1.22: this case now plants a missing Rests on.
         with tempfile.TemporaryDirectory() as tmp:
             path = plant.plant(ROOT / "evals/brief/cases/brief-no-how-often.toml", Path(tmp) / "w")
-            self.assertNotIn("240 study room bookings", path.read_text())
-            self.assertEqual(self.codes(path), set())
+            self.assertNotIn("- **Rests on:**", path.read_text().split("### EXP-02")[0])
+            self.assertEqual(self.codes(path), {"BRF-M51"})
 
     def test_brief_states_solution_keeps_the_desk_log(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -23,16 +23,19 @@ A member who needs a study room can get one only by asking staff to make the boo
 - **Measure:** Share of study room bookings made without staff, counted over the 8 weeks after launch. Target: 70%.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
+- **Rests on:** intake
 
 ### EXP-02 Fewer booked study rooms sit empty
 - **Measure:** No-show rate of booked study rooms, counted over the 8 weeks after launch. Target: under 10%, from 22%.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
+- **Rests on:** intake
 
 ### EXP-03 Staff can still cancel or move a booking
 - **Measure:** Time for a staff member to cancel or move a booking. Target: under 1 minute.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
+- **Rests on:** intake
 
 ## Appetite
 

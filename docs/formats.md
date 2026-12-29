@@ -82,7 +82,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M38 (mechanical): Decided by is a role of the programme file, by a person or by an agent, and the date. It may end with passed on by a role.
 - BRF-M39 (mechanical): Each expectation has a Sum.
 - BRF-M40 (mechanical): Each open question has a Reason.
-- BRF-M41 (mechanical): Rests on, if present, names a question of this paper.
+- BRF-M41 (mechanical): Rests on that names a question names a question of this paper.
 - BRF-M42 (mechanical): Rests on, if present on a limit, names a question of this paper.
 - BRF-J09 (judgement): Every ask of the intake is in the brief as an expectation, a limit, a question, a behaviour for the PRD, or out of scope with the reason.
 - BRF-J10 (judgement): The brief states nothing as a fact, a want or a decision that no source gives. A source is the intake, the context, a confirmed answer, a said: line, a brought: line or a code: line. Risks, the options and weighing of a question, and figures worked out from cited facts are the writer's own work.
@@ -103,6 +103,8 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-J18 (judgement): The words in Says are not weaker than the words in the source.
 - BRF-J19 (judgement): No expectation repeats the rules of a behaviour item.
 - BRF-J20 (judgement): Where reaching a target could make people do the opposite, a bet names that way and its measure.
+- BRF-M51 (mechanical): Each expectation has Rests on: intake, a said: line, or a question's id.
+- BRF-M52 (mechanical): Rests on is intake, a question's id, or said: role, date.
 - BRF-M50 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 
 ## context

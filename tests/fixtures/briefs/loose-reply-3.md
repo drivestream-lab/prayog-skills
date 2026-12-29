@@ -15,6 +15,7 @@ Patients book visits through the desk.
 - **Measure:** patients should hear at once.
 - **Hold:** must
 - **Sum:** Staff reply within 2 minutes when the desk is quiet.
+- **Rests on:** intake
 
 ## Appetite
 

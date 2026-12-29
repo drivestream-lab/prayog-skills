@@ -19,7 +19,7 @@ title = "Problem"
 key = "expectations"
 title = "Expectations"
 item_id = "EXP-\\d{2,}"
-fields = ["Measure", "Hold", "Sum"]
+fields = ["Measure", "Hold", "Sum", "Rests on"]
 
 [[section]]
 key = "appetite"
@@ -464,8 +464,8 @@ rule = "ref-resolves"
 section = "expectations"
 field = "Rests on"
 target = "questions"
-optional = true
-statement = "Rests on, if present, names a question of this paper."
+only = "OPQ-\\d{2,}"
+statement = "Rests on that names a question names a question of this paper."
 
 [[attribute]]
 id = "BRF-M42"
@@ -601,6 +601,23 @@ statement = "No expectation repeats the rules of a behaviour item."
 id = "BRF-J20"
 kind = "judgement"
 statement = "Where reaching a target could make people do the opposite, a bet names that way and its measure."
+
+[[attribute]]
+id = "BRF-M51"
+kind = "mechanical"
+rule = "item-field"
+section = "expectations"
+fields = ["Rests on"]
+statement = "Each expectation has Rests on: intake, a said: line, or a question's id."
+
+[[attribute]]
+id = "BRF-M52"
+kind = "mechanical"
+rule = "field-pattern"
+section = "expectations"
+field = "Rests on"
+pattern = "^(intake|OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2})$"
+statement = "Rests on is intake, a question's id, or said: role, date."
 
 [[attribute]]
 id = "BRF-M50"

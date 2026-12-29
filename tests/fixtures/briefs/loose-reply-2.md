@@ -15,6 +15,7 @@ Patients book visits through the desk. A late patient may say so within 10 minut
 - **Measure:** patients should hear at once.
 - **Hold:** must
 - **Sum:** The clock is not known.
+- **Rests on:** intake
 
 ## Appetite
 

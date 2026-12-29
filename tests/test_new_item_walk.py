@@ -1062,6 +1062,71 @@ class CitedEntryCanBeFound(CommandCase):
                 self.assertEqual({f.code for f in checker.check(target)}, {code})
 
 
+class TargetSaysWhoGaveIt(CommandCase):
+    def setUp(self):
+        super().setUp()
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", self.brief)
+
+    def findings(self):
+        return checker.check(self.brief)
+
+    def test_rests_on_intake_passes(self):
+        text = self.brief.read_text(encoding="utf-8")
+        self.assertIn("- **Rests on:** intake", text)
+        self.assertEqual([f.line() for f in self.findings()], [])
+
+    def test_rests_on_a_said_line_passes(self):
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "- **Rests on:** intake",
+            "- **Rests on:** said: sponsor, 2026-12-20",
+            1,
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        self.assertEqual([f.line() for f in self.findings()], [])
+
+    def test_rests_on_a_question_id_passes(self):
+        text = self.brief.read_text(encoding="utf-8")
+        text = text.replace('status = "approved"', 'status = "in-review"')
+        text = text.replace("- **Rests on:** intake", "- **Rests on:** OPQ-01", 1)
+        text += (
+            "\n## Open questions\n\n### OPQ-01 The self-booking target\n"
+            "- **Owner:** sponsor\n- **Kind:** target\n"
+            "- **Options:** (a) 70%. (b) 50%.\n"
+            "- **Weighing:**\n  (a) Gives: more self-booking. Costs: members learn. Example: 7 in 10.\n"
+            "  (b) Gives: a smaller change. Costs: the desk stays busy. Example: 5 in 10.\n"
+            "- **Recommendation:** (a).\n- **Reason:** The intake asks for 70%.\n"
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        codes = {f.code for f in self.findings()}
+        self.assertNotIn("BRF-M41", codes)
+        self.assertNotIn("BRF-M51", codes)
+
+    def test_an_expectation_without_rests_on_is_reported(self):
+        text = self.brief.read_text(encoding="utf-8").replace("- **Rests on:** intake\n", "", 1)
+        self.brief.write_text(text, encoding="utf-8")
+        codes = {f.code for f in self.findings()}
+        self.assertIn("BRF-M51", codes)
+
+    def test_rests_on_a_question_the_paper_lacks_is_reported(self):
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "- **Rests on:** intake", "- **Rests on:** OPQ-99", 1
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        codes = {f.code for f in self.findings()}
+        self.assertIn("BRF-M41", codes)
+
+    def test_the_example_and_clean_briefs_carry_rests_on(self):
+        for path in (
+            ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md",
+            ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md",
+            ROOT / "evals/review/base/items/INIT-LIB-001/brief.md",
+            ROOT / "evals/settle/base/items/INIT-LIB-001/brief.md",
+        ):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertEqual(text.count("- **Rests on:**"), 3)
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,17 +1,12 @@
 id = "brief-two-appetites"
-attribute = "BRF-M08"
+attribute = "BRF-M52"
 target = "brief.md"
-fault = "Appetite holds APP-01 and APP-02."
+fault = "Rests on is neither intake, a said: line, nor a question id."
 
 [[edit]]
-old = '''### APP-01 Worth
-- **Time:** 6 weeks
-- **Cost:** not given
+old = '''- **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
+- **Rests on:** intake
 '''
-new = '''### APP-01 Worth
-- **Time:** 6 weeks
-- **Cost:** not given
-
-### APP-02 Also worth
-- **Time:** 12 weeks
+new = '''- **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
+- **Rests on:** guess
 '''
