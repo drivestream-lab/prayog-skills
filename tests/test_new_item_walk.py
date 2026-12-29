@@ -816,6 +816,8 @@ class SmallRepairs(CommandCase):
             with self.subTest(skill=name):
                 self.assertIn("square brackets", text)
                 self.assertIn("role", text)
+                self.assertIn("person's name", text)
+                self.assertIn("holds no person's name", text)
 
     def test_the_changed_case_plants_a_name_inside_brought_words(self):
         case = plant.load(ROOT / "evals/brief/cases/brief-name-in-brought.toml")
@@ -1425,6 +1427,45 @@ class RecordMatchesThePaper(CommandCase):
         self.assertEqual(after["skill"], before["skill"])
         changed = after.get("options_changed") or []
         self.assertTrue(any(row.get("id") == "OPQ-01" for row in changed))
+
+    def test_recording_after_the_options_change_still_lists_the_question(self):
+        self.in_review()
+        self.brief.write_text(self.brief.read_text(encoding="utf-8") + NOT_KNOWN_CHOICE, encoding="utf-8")
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "(a) The full change. (b) A smaller version.",
+            "(a) The full change. (b) Wait a year.",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        after = self.next_json()
+        changed = after.get("options_changed") or []
+        self.assertTrue(any(row.get("id") == "OPQ-01" for row in changed), after)
+
+    def test_a_new_answer_clears_the_options_changed_list(self):
+        self.in_review()
+        self.brief.write_text(self.brief.read_text(encoding="utf-8") + NOT_KNOWN_CHOICE, encoding="utf-8")
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "(a) The full change. (b) A smaller version.",
+            "(a) The full change. (b) Wait a year.",
+        )
+        text = text.replace(
+            "- **Answer:** not known\n- **Status:** not-known\n- **Finds out:** sponsor\n",
+            "- **Answer:** (a) The full change.\n- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-29\n- **Status:** confirmed\n",
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        time.sleep(1.1)
+        code, out, err = self.record()
+        self.assertEqual(code, 0, err + out)
+        after = self.next_json()
+        changed = after.get("options_changed") or []
+        self.assertFalse(any(row.get("id") == "OPQ-01" for row in changed), after)
 
     def test_writers_say_what_to_do_with_notes_after_a_review(self):
         for name in ("shape-item", "write-requirements"):
