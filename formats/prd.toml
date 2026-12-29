@@ -595,3 +595,10 @@ id = "PRD-M48"
 kind = "mechanical"
 rule = "cited-found"
 statement = "An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item."
+
+[[attribute]]
+id = "PRD-M49"
+kind = "mechanical"
+rule = "confirmed-plain"
+section = "questions"
+statement = "A confirmed question holds none of Options, Weighing, Recommendation and Reason."

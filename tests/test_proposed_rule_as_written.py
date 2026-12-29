@@ -99,7 +99,7 @@ class SamplePapers(unittest.TestCase):
             self.assertIn("When the member confirms before the start", case_text)
             self.assertNotIn("### RUL-08", text)
             self.assertNotIn("When the member confirms before the start", text)
-            self.assertIn("**Answer:** (a).", text)
+            self.assertIn("**Answer:** No limit in the first release.", text)
             self.assertIn("**Source:** owner", text)
             self.assertIn("**Status:** confirmed", text)
             self.assertEqual([f.line() for f in checker.check(target)], [])

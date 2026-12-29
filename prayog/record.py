@@ -436,6 +436,30 @@ def _not_known_options(paper, prev: dict | None = None) -> list[dict]:
     return rows
 
 
+def _confirmed_choice(paper, prev: dict | None = None) -> list[dict]:
+    held = {
+        row.get("id"): row
+        for row in (prev or {}).get("confirmed_choice") or []
+        if row.get("id")
+    }
+    rows = []
+    for item in _question_items(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status != "confirmed":
+            continue
+        old = held.get(item.id) or {}
+        row = {"id": item.id}
+        for key, field in (
+            ("options", "Options"),
+            ("weighing", "Weighing"),
+            ("recommendation", "Recommendation"),
+            ("reason", "Reason"),
+        ):
+            row[key] = item.fields.get(field) or old.get(key) or ""
+        rows.append(row)
+    return rows
+
+
 def _confirmed_answers(paper) -> list[dict]:
     rows = []
     for item in _question_items(paper):
@@ -910,6 +934,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "paper_sha": _paper_sha(paper_path),
         "item_sha": item_checksums(about_paper if paper.header.get("of") else paper),
         "not_known_options": _not_known_options(about_paper, prev),
+        "confirmed_choice": _confirmed_choice(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
         "seconds": (given or {}).get("seconds"),
         "cost": (given or {}).get("cost"),

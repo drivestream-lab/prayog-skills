@@ -624,3 +624,10 @@ id = "BRF-M50"
 kind = "mechanical"
 rule = "cited-found"
 statement = "An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item."
+
+[[attribute]]
+id = "BRF-M53"
+kind = "mechanical"
+rule = "confirmed-plain"
+section = "questions"
+statement = "A confirmed question holds none of Options, Weighing, Recommendation and Reason."

@@ -27,12 +27,6 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 ### OPQ-01 May a member cancel after the booking starts?
 - **Owner:** sponsor
 - **Kind:** choice
-- **Options:** (a) A member may cancel until the booking ends. (b) A member may not cancel after the booking starts.
-- **Weighing:**
-  (a) Gives: a member who cannot come frees the room. Costs: more cancellations. Example: a member cancels 10 minutes after the start.
-  (b) Gives: fewer late cancellations. Costs: a room stays held. Example: a member who cannot come leaves the room booked.
-- **Recommendation:** (a) A room that is freed can be booked again.
-- **Reason:** no basis found
 - **Answer:** (a) A member may cancel until the booking ends.
 - **Source:** owner
 - **Decided by:** sponsor, by a person, 2026-12-26

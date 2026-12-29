@@ -27,12 +27,6 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 ### OPQ-01 How soon staff can step in
 - **Owner:** sponsor
 - **Kind:** choice
-- **Options:** (a) Under 1 minute. (b) Under 5 minutes.
-- **Weighing:**
-  (a) Gives: staff can fix a clash before the member arrives. Costs: staff must watch the desk. Example: a move takes under 1 minute.
-  (b) Gives: staff have more time. Costs: a member may wait. Example: a move takes 4 minutes.
-- **Recommendation:** (a) Under 1 minute.
-- **Reason:** The intake asks for under a minute.
 - **Answer:** (a) Under 1 minute.
 - **Source:** owner
 - **Decided by:** sponsor, by a person, 2026-12-28

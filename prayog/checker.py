@@ -640,6 +640,24 @@ def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
     return [c for c in chunks if c]
 
 
+_CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
+
+
+def confirmed_plain(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "confirmed":
+            continue
+        held = [name for name in _CHOICE_FOUR if it.fields.get(name)]
+        if held:
+            out.append((it.id, "a confirmed question still holds " + ", ".join(held)))
+    return out
+
+
 def repair_pair(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
@@ -688,6 +706,7 @@ RULES = {
     "choice-fields": choice_fields,
     "cited-found": cited_found,
     "repair-pair": repair_pair,
+    "confirmed-plain": confirmed_plain,
 }
 
 

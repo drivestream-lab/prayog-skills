@@ -47,7 +47,7 @@ class EveryCodeHasATest(unittest.TestCase):
         # K1: these faults are decided by a script, so a unit test holds them.
         unit_tested = {
             "BRF-M30", "BRF-M41", "BRF-M50", "BRF-M51", "BRF-M52",
-            "PRD-M48", "REV-M07", "REV-M08", "REV-M09",
+            "PRD-M48", "PRD-M49", "BRF-M53", "REV-M07", "REV-M08", "REV-M09",
         }
         missing = sorted(set(attributes()) - covered - unit_tested)
         self.assertEqual(missing, [], "attributes with no planted-fault case")

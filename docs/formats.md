@@ -106,6 +106,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M51 (mechanical): Each expectation has Rests on: intake, a said: line, or a question's id.
 - BRF-M52 (mechanical): Rests on is intake, a question's id, or said: role, date.
 - BRF-M50 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
+- BRF-M53 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
 
 ## context
 
@@ -212,6 +213,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M47 (mechanical): An approved PRD with a not-known fact has a risk that names that question.
 - PRD-J21 (judgement): Each behaviour of the brief is carried in full: not lost, weakened or narrowed.
 - PRD-M48 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
+- PRD-M49 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
 
 ## review
 

@@ -64,11 +64,11 @@ STDIN = {
 }
 
 CONFIRMED_OPQ02 = (
-    "- **Answer:** (a).\n- **Source:** owner\n"
+    "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n"
     "- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed"
 )
 ASSUMED_SAME = (
-    "- **Answer:** (a).\n- **Source:** owner\n"
+    "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n"
     "- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** assumed"
 )
 ASSUMED_OTHER = (
@@ -171,7 +171,7 @@ class WatchedAnswerRecord(unittest.TestCase):
         self.assertEqual(code, 0, err + out)
         watched = {row["question"]: row["words"] for row in self.latest_confirmed()}
         self.assertIn("OPQ-02", watched)
-        self.assertEqual(watched["OPQ-02"], "(a).")
+        self.assertEqual(watched["OPQ-02"], "A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.")
         self.prd.write_text(self.original.replace(CONFIRMED_OPQ02, ASSUMED_OTHER), encoding="utf-8")
         code, out, err = self.record()
         self.assertEqual(code, 1, err + out)
@@ -202,7 +202,7 @@ class WatchedAnswerRecord(unittest.TestCase):
         code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
         self.assertEqual(code, 0, err)
         self.assertIn("OPQ-02", out)
-        self.assertIn("(a).", out)
+        self.assertIn("A member sees only their own bookings", out)
         self.assertIn("put", out.lower())
         self.assertIn("confirmed", out.lower())
         code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
@@ -211,7 +211,7 @@ class WatchedAnswerRecord(unittest.TestCase):
         self.assertEqual(data["stopped"], "answer-lost")
         blob = json.dumps(data)
         self.assertIn("OPQ-02", blob)
-        self.assertIn("(a).", blob)
+        self.assertIn("A member sees only their own bookings", blob)
 
 
 class PassedOnFormats(unittest.TestCase):
