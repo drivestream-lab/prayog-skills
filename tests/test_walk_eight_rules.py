@@ -120,6 +120,7 @@ class WalkEightSkills(unittest.TestCase):
     def test_a_no_change_note_is_accepted_and_changes_nothing(self):
         review = skill("review-paper")
         self.assertIn("List in one note for the approver every `said:`", review)
+        self.assertIn("Its Rule is `no change`", review)
         self.assertIn("never as a rule to adopt", review)
         for name in ("shape-item", "write-requirements"):
             text = skill(name)
