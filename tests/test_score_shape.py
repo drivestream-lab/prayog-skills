@@ -1,5 +1,6 @@
 """The shape-item scorer never passes work it cannot judge."""
 import io
+import shutil
 import sys
 import tempfile
 import unittest
@@ -37,11 +38,17 @@ class ShapeScore(unittest.TestCase):
         self.addCleanup(lambda: None)
         return path
 
-    def write(self, text: str) -> Path:
+    def programme(self) -> Path:
         folder = Path(tempfile.mkdtemp())
+        shutil.copy(ROOT / "evals/shape/base/prayog.toml", folder / "prayog.toml")
+        shutil.copytree(ROOT / "evals/shape/base/context", folder / "context")
+        self.addCleanup(lambda: None)
+        return folder
+
+    def write(self, text: str) -> Path:
+        folder = self.programme()
         path = folder / "brief.md"
         path.write_text(text, encoding="utf-8")
-        self.addCleanup(lambda: None)
         return path
 
     def test_a_question_that_does_not_name_the_fault_is_not_caught(self):
@@ -141,18 +148,24 @@ class ShapeScore(unittest.TestCase):
             sys.argv = argv
         return out.getvalue()
 
+    def in_programme(self, brief: Path) -> Path:
+        folder = self.programme()
+        path = folder / "brief.md"
+        path.write_text(brief.read_text(encoding="utf-8"), encoding="utf-8")
+        return path
+
     def test_a_cancellation_limit_that_allows_8_is_reported(self):
-        printed = self.printed(CLEAN_CASE, ALLOWS_8)
+        printed = self.printed(CLEAN_CASE, self.in_programme(ALLOWS_8))
         self.assertIn("cancellation limit allows 8", printed)
         self.assertNotIn("clean-pass", printed)
         self.assertNotIn("caught", printed)
 
     def test_a_cancellation_limit_that_says_under_8_and_allows_8_is_reported(self):
-        printed = self.printed(CLEAN_CASE, BOTH_8)
+        printed = self.printed(CLEAN_CASE, self.in_programme(BOTH_8))
         self.assertIn("cancellation limit allows 8", printed)
 
     def test_a_cancellation_limit_that_stays_under_8_is_not_reported(self):
-        printed = self.printed(CLEAN_CASE, UNDER_8)
+        printed = self.printed(CLEAN_CASE, self.in_programme(UNDER_8))
         self.assertNotIn("cancellation limit allows 8", printed)
 
     def test_shape_states_solution_keeps_the_desk_log(self):

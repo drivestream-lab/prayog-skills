@@ -1,5 +1,6 @@
 """CC-01 to CC-04 and DD-01 to DD-05: Otherwise, the new judgements, and size as a signal."""
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -84,6 +85,7 @@ class FormatRules(unittest.TestCase):
             brief = Path(tmp) / "brief.md"
             brief.write_text((ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8"))
             (Path(tmp) / "prayog.toml").write_text((ROOT / "examples" / "prayog.toml").read_text(encoding="utf-8"), encoding="utf-8")
+            shutil.copytree(ROOT / "evals/prd/base/context", Path(tmp) / "context")
             codes = {f.code for f in checker.check(path)}
             self.assertNotIn("PRD-M11", codes)
             self.assertEqual(codes, set())
