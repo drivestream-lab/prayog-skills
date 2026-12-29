@@ -941,6 +941,38 @@ class OrdinaryCourseFirst(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+class OneQuestionOneDecision(unittest.TestCase):
+    def test_the_writers_split_a_question_and_keep_who_does_it_as_a_choice(self):
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name).lower()
+            with self.subTest(skill=name):
+                self.assertIn("one decision or one fact", text)
+                self.assertIn("who does it", text)
+                self.assertIn("choice", text)
+                self.assertIn("names the one that would change", text)
+                self.assertIn("breaks a limit", text)
+
+    def test_the_review_reads_a_mixed_question_and_an_option_against_a_rule(self):
+        text = skill("review-paper").lower()
+        self.assertIn("one decision or one fact", text)
+        self.assertIn("who does it", text)
+        self.assertIn("names the one that would change", text)
+        self.assertIn("ask", text)
+
+    def test_the_changed_case_holds_a_fact_and_a_choice(self):
+        case = plant.load(ROOT / "evals/prd/cases/prd-money-as-choice.toml")
+        expected = (case.get("expected") or "").lower()
+        self.assertIn("ask", expected)
+        self.assertIn("fact", expected)
+        self.assertIn("choice", expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/prd/cases/prd-money-as-choice.toml", Path(tmp) / "w")
+            paper = target.read_text(encoding="utf-8")
+            self.assertIn("How many no-shows", paper)
+            self.assertIn("who pauses", paper.lower())
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
