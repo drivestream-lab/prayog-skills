@@ -852,7 +852,7 @@ def repair_pair(paper, fmt, a):
             if weight == "must fix" and status == "open":
                 if not (it.fields.get("Replace") and it.fields.get("With")):
                     if it.id not in settled_ids or not settled.startswith("fix:"):
-                        out.append((it.id, "a review after a settlement holds a must-fix finding without the pair"))
+                        out.append((it.id, "a closing check after a settlement holds a must-fix finding without the pair"))
                 settled_here = (it.fields.get("Settled") or "").strip().lower()
                 if it.id in settled_ids and not settled_here.startswith("fix:"):
                     out.append((it.id, "a reopened finding that no order covers"))

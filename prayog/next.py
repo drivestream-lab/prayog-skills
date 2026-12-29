@@ -1153,10 +1153,8 @@ def decide(root: Path, arg: str) -> dict:
             ):
                 abouts = record._about_runs(root, item, fmt["paper"])
                 of = read(written).header.get("of")
-                paper_path = written.parent / (
-                    (of if isinstance(of, str) and of.endswith(".md") else f"{of}.md")
-                    if of else path.name
-                )
+                named = of if isinstance(of, str) and of.endswith(".md") else (str(of) + ".md" if of else path.name)
+                paper_path = written.parent / named
                 if abouts and paper_path.is_file() and record.repair_matches(paper_path, abouts[-1]):
                     offered = _offer_writer(
                         fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,

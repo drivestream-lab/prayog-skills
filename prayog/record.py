@@ -265,10 +265,10 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
         return found
     if abouts:
         last = abouts[-1]
-        review = paper_path.parent / f"{paper_path.stem}-review.md"
-        if review.is_file():
+        looked_path = _about_path_for(paper_path)
+        if looked_path.is_file():
             try:
-                looked = read(review)
+                looked = read(looked_path)
             except Unreadable:
                 looked = None
             verdict = (looked.header.get("verdict") if looked else None) or ""
