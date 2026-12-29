@@ -194,6 +194,7 @@ class ResultsAndBehaviourFormats(unittest.TestCase):
                             "brief-decided-by-name.toml",
                             "prd-decided-by-name.toml",
                             "context-decided-by-name.toml",
+                            "brief-invented-weekday.toml",
                         }:
                             continue
                         self.assertNotRegex(text, rf"\b{name}\b")

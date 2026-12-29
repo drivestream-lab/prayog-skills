@@ -301,6 +301,26 @@ def _about_at(root: Path, item: str, fmt: dict, about: dict | None) -> str | Non
     return runs[-1][0] if runs else None
 
 
+def _unrecorded_reviews(root: Path, item: str, writers: list[dict], about: dict | None) -> list[str]:
+    if not about:
+        return []
+    missing = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        written = _about_path(path, about)
+        if not written.is_file():
+            continue
+        header = read(written).header
+        round_n = header.get("round")
+        runs = _skill_runs(root, item, fmt["paper"], about["skill"])
+        last_round = runs[-1][1].get("round") if runs else None
+        if not runs or last_round != round_n:
+            missing.append(str(written.relative_to(root)))
+    return missing
+
+
 def _writer_after(root: Path, item: str, fmt: dict, about_at: str | None) -> bool:
     if not about_at:
         return False
@@ -813,8 +833,11 @@ def run(arg: str, as_json: bool) -> int:
         answer = decide(root, arg)
         answer["roles_report"] = programme.report(root)
         if "/" not in arg:
-            writers = steps.writer_formats(steps.load_all())
+            all_fmts = steps.load_all()
+            writers = steps.writer_formats(all_fmts)
+            about = steps.about_format(all_fmts)
             answer["stands"] = _stands_listed(root, arg, writers)
+            answer["unrecorded_reviews"] = _unrecorded_reviews(root, arg, writers, about)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -824,6 +847,8 @@ def run(arg: str, as_json: bool) -> int:
     if as_json:
         print(json.dumps(answer))
         return 0
+    for rel in answer.get("unrecorded_reviews") or []:
+        print(f"{rel} has no run record")
     if answer["stopped"]:
         print(f"stopped: {answer['stopped']}")
         if answer.get("skill"):

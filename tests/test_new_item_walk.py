@@ -755,6 +755,59 @@ class OptionsOnlyWhileChoosing(CommandCase):
         self.assertIn("review-paper", out)
 
 
+class SmallRepairs(CommandCase):
+    def test_the_settling_case_is_about_an_expectation_measure(self):
+        case = plant.load(ROOT / "evals/settle/cases/settle-target-not-given.toml")
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/settle/cases/settle-target-not-given.toml", Path(tmp) / "w")
+            review = (target.parent / "brief-review.md").read_text(encoding="utf-8")
+            brief = (target.parent / "brief.md").read_text(encoding="utf-8")
+        self.assertIn("EXP-03", review)
+        self.assertNotIn("When staff move a booking, the member is told.", review)
+        self.assertIn("Measure:", brief)
+        self.assertEqual(case["right"], "not-known")
+
+    def test_next_says_when_the_review_round_has_no_run_record(self):
+        text = self.brief.read_text(encoding="utf-8").replace(
+            'status = "approved"', 'status = "in-review"'
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        self.record()
+        self.review.write_text(
+            "+++\n"
+            'paper = "review"\n'
+            "format = 1\n"
+            'of = "brief"\n'
+            "round = 1\n"
+            'verdict = "pass"\n'
+            'reviewer = "Reviewer"\n'
+            "+++\n\n"
+            "## Findings\n",
+            encoding="utf-8",
+        )
+        code, out, err = self.next_text()
+        self.assertEqual(code, 0, err + out)
+        self.assertIn("brief-review.md", out)
+        self.assertIn("no run record", out.lower())
+
+    def test_review_treats_a_persons_name_as_a_finding_and_writers_bracket_the_role(self):
+        review = skill("review-paper").lower()
+        self.assertIn("name", review)
+        self.assertIn("brought", review)
+        for name in ("shape-item", "write-requirements"):
+            text = skill(name).lower()
+            with self.subTest(skill=name):
+                self.assertIn("square brackets", text)
+                self.assertIn("role", text)
+
+    def test_the_changed_case_plants_a_name_inside_brought_words(self):
+        case = plant.load(ROOT / "evals/brief/cases/brief-invented-weekday.toml")
+        self.assertIn("name", (case.get("fault") or "").lower())
+        with tempfile.TemporaryDirectory() as tmp:
+            target = plant.plant(ROOT / "evals/brief/cases/brief-invented-weekday.toml", Path(tmp) / "w")
+            self.assertEqual([f.line() for f in checker.check(target)], [])
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
