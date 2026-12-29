@@ -305,29 +305,25 @@ def min_items(paper, fmt, a):
 
 
 def counted_words(paper, fmt) -> int:
-    skip_key = None
+    return len(paper.path.read_text(encoding="utf-8").split())
+
+
+def counted_questions(paper, fmt) -> tuple[int, int]:
     try:
-        formats.section_title(fmt, "questions")
-        skip_key = "questions"
+        title = formats.section_title(fmt, "questions")
     except Unreadable:
-        return paper.words
-    try:
-        title = formats.section_title(fmt, skip_key)
-    except Unreadable:
-        return paper.words
+        return 0, 0
+    section = paper.sections.get(title.lower())
+    count = len(section.items) if section else 0
     text = paper.path.read_text(encoding="utf-8")
-    end = text.find("\n+++\n", 3)
-    body = text[end + 5:] if end >= 0 else text
-    lines = body.splitlines()
-    kept = []
-    skip = False
     heading = f"## {title}"
-    for line in lines:
-        if line.startswith("## "):
-            skip = line.strip() == heading
-        if not skip:
-            kept.append(line)
-    return len("\n".join(kept).split())
+    start = text.find(heading)
+    if start < 0:
+        return count, 0
+    rest = text[start:]
+    nxt = rest.find("\n## ", 1)
+    block = rest if nxt < 0 else rest[:nxt]
+    return count, len(block.split())
 
 
 _LETTER_ONLY = re.compile(r"^\([a-z]\)\.?$")
@@ -853,14 +849,17 @@ def run(paper: str, as_json: bool) -> int:
         return 2
     paper, fmt = open_paper(Path(paper))
     words = counted_words(paper, fmt)
+    questions, question_words = counted_questions(paper, fmt)
     if as_json:
         print(json.dumps({
             "findings": [f.as_dict() for f in findings],
             "words": words,
+            "questions": questions,
+            "question_words": question_words,
         }))
     else:
         for finding in findings:
             print(finding.line())
-        print(f"{words} words")
+        print(f"{words} words; {questions} questions, {question_words} words")
         print(f"{len(findings)} finding(s)" if findings else "pass: no findings from the command's checks")
     return 1 if findings else 0
