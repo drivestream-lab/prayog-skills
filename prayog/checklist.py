@@ -31,10 +31,22 @@ def heading(kind: str) -> str:
     return f"{fmt['paper']} format {fmt['version']}"
 
 
+def journey(kind: str) -> dict | None:
+    table = formats.load(kind).get("journey")
+    if not table:
+        return None
+    return {
+        "moments": list(table.get("moments") or []),
+        "ids": list(table.get("ids") or []),
+        "shape": "each row is a person; each cell is design, or one or more of those ids",
+    }
+
+
 def run(kind: str, include_all: bool, as_json: bool) -> int:
     try:
         rows = attributes(kind, include_all)
         title = heading(kind)
+        table = journey(kind)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -48,10 +60,17 @@ def run(kind: str, include_all: bool, as_json: bool) -> int:
             print(f"refused: bad-format: {err}", file=sys.stderr)
         return 2
     if as_json:
-        print(json.dumps({"attributes": rows}))
+        payload = {"attributes": rows}
+        if table:
+            payload["journey"] = table
+        print(json.dumps(payload))
         return 0
     print(title)
     for row in rows:
         weight = "must fix" if row["must_fix"] else "note"
         print(f"{row['code']} [{row['kind']}, {weight}] {row['statement']}")
+    if table:
+        print("journey moments: " + "; ".join(table["moments"]))
+        print("journey ids: " + ", ".join(table["ids"]))
+        print("journey shape: " + table["shape"])
     return 0

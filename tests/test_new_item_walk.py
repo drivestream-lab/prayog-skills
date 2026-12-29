@@ -908,6 +908,51 @@ class JourneyOnRecord(CommandCase):
         code, out, err = self.record_prd()
         self.assertEqual(code, 2, err + out)
 
+    def test_checklist_prints_the_journey_moments_ids_and_shape(self):
+        code, out, err = self.run_cmd(["checklist", "prd"])
+        self.assertEqual(code, 0, err + out)
+        lower = out.lower()
+        self.assertIn("first", lower)
+        self.assertIn("when something changes", lower)
+        self.assertIn("requirements", lower)
+        self.assertIn("rules", lower)
+        self.assertIn("questions", lower)
+        self.assertIn("design", lower)
+        code, brief_out, err = self.run_cmd(["checklist", "brief"])
+        self.assertEqual(code, 0, err + brief_out)
+        self.assertNotIn("when a limit is broken after launch", brief_out.lower())
+
+    def test_a_table_built_from_what_checklist_printed_is_taken(self):
+        code, out, err = self.run_cmd(["checklist", "prd"])
+        self.assertEqual(code, 0, err + out)
+        moments = []
+        for line in out.splitlines():
+            if line.lower().startswith("journey moments:"):
+                moments = [part.strip() for part in line.split(":", 1)[1].split(";") if part.strip()]
+        self.assertTrue(moments)
+        table = {
+            "member": {moment: "REQ-01" for moment in moments},
+            "staff": {moment: "REQ-04" for moment in moments},
+        }
+        table["staff"][moments[0]] = "REQ-02"
+        table["member"][moments[-1]] = "REQ-03"
+        table["staff"][moments[-1]] = "REQ-05"
+        table["member"][moments[1]] = "REQ-06"
+        code, rec_out, rec_err = self.record_prd(table)
+        self.assertEqual(code, 0, rec_err + rec_out)
+
+    def test_record_reports_every_wrong_journey_cell_in_one_refusal(self):
+        table = json.loads(json.dumps(JOURNEY))
+        table["member"]["first"] = ""
+        table["member"]["when it is late"] = "REQ-99"
+        table["staff"]["a moment nobody named"] = "REQ-04"
+        code, out, err = self.record_prd(table)
+        self.assertEqual(code, 2, err + out)
+        text = (err + out).lower()
+        self.assertIn("empty", text)
+        self.assertIn("req-99", text)
+        self.assertIn("a moment nobody named", text)
+
     def test_the_writer_hands_the_table_to_record_and_lists_no_moments(self):
         text = skill("write-requirements")
         self.assertIn("journey", text.lower())

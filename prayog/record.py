@@ -568,18 +568,26 @@ def _check_journey(paper, fmt: dict, given: dict | None, prev: dict | None) -> d
         raise Unreadable("bad-header", "journey must be a table of rows")
     known = _ids_of(paper, fmt, list(table.get("ids") or []))
     moments = list(table.get("moments") or [])
+    faults = []
     for person, row in offered.items():
         if not isinstance(row, dict):
-            raise Unreadable("bad-header", f"journey row {person!r} is not a table")
+            faults.append(f"journey row {person!r} is not a table")
+            continue
+        for moment in row:
+            if moment not in moments:
+                faults.append(f"journey names moment {moment!r}, which this format does not hold")
         for moment in moments:
             cell = str(row.get(moment) or "").strip()
             if not cell:
-                raise Unreadable("bad-header", f"journey cell {person!r} / {moment!r} is empty")
+                faults.append(f"journey cell {person!r} / {moment!r} is empty")
+                continue
             if cell.lower() == "design":
                 continue
             for ident in re.split(r"[,\s]+", cell):
                 if ident and ident not in known:
-                    raise Unreadable("bad-header", f"journey names {ident}, which this paper does not hold")
+                    faults.append(f"journey names {ident}, which this paper does not hold")
+    if faults:
+        raise Unreadable("bad-header", "; ".join(faults))
     return offered
 
 
