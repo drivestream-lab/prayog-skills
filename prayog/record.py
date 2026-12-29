@@ -241,6 +241,25 @@ def _paper_ids(paper) -> set[str]:
     return found
 
 
+def _known_ids(paper, paper_path: Path, kind: str) -> set[str]:
+    found = _paper_ids(paper)
+    writers = steps.writer_formats(steps.load_all())
+    names = [fmt.get("paper") for fmt in writers]
+    if kind not in names:
+        return found
+    here = names.index(kind)
+    folder = paper_path.parent
+    for fmt in writers[:here]:
+        path = folder / Path(steps.paper_path(fmt, item=folder.name)).name
+        if not path.is_file():
+            continue
+        try:
+            found.update(_paper_ids(read(path)))
+        except Unreadable:
+            continue
+    return found
+
+
 def _about_skill() -> str:
     return str((_about_fmt() or {}).get("skill") or "")
 
@@ -373,7 +392,7 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
         ident = str(row.get("id") or "").strip()
         if ident:
             by_id[ident] = row
-    ids = _paper_ids(paper)
+    ids = _known_ids(paper, paper_path, kind)
     for ident in changed:
         row = by_id.get(ident)
         if row is None:
