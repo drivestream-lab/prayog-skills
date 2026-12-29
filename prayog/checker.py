@@ -264,6 +264,10 @@ def ref_resolves(paper, fmt, a):
         return out
     _, target = _other(paper, a["target"], fmt)
     known = {row.id for row in target.items} if target else set()
+    if a.get("also_target"):
+        _, extra = _other(paper, a["also_target"], fmt)
+        if extra:
+            known |= {row.id for row in extra.items}
     for ident, refs in pending:
         out += [(ident, f"{r} is not in the {where}") for r in refs if r not in known]
     return out
@@ -335,6 +339,8 @@ def _needs_choice(item) -> bool:
     answer = (item.fields.get("Answer") or "").strip()
     status = (item.fields.get("Status") or "").strip().lower()
     kind = (item.fields.get("Kind") or "").strip().lower()
+    if status == "later":
+        return False
     if not answer:
         return True
     if status == "assumed":
@@ -406,6 +412,10 @@ def field_when(paper, fmt, a):
         elif and_when and and_equals is not None and it.fields.get(and_when) != and_equals:
             watch = False
         if not watch:
+            continue
+        skip_when = a.get("skip_when")
+        skip_in = a.get("skip_in")
+        if skip_when and skip_in and (it.fields.get(skip_when) or "").strip().lower() in skip_in:
             continue
         got = it.fields.get(a["field"])
         if not got:
@@ -643,6 +653,66 @@ def _protected_chunks(paper_text: str, looked, ofmt: dict) -> list[str]:
 _CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
 
 
+def writer_owned(paper, fmt, a):
+    role = (fmt.get("role") or "").strip().lower()
+    out = []
+    behaviour = _section(paper, fmt, "behaviour")
+    if behaviour:
+        for it in behaviour.items:
+            source = (it.fields.get("Source") or "").strip()
+            said = _SAID_ROLE.match(source)
+            if said and said.group(1).strip().lower() == role:
+                out.append((it.id, "the source is the role that writes this paper"))
+    questions = _section(paper, fmt, "questions")
+    if questions:
+        for it in questions.items:
+            owner = (it.fields.get("Owner") or "").strip().lower()
+            status = (it.fields.get("Status") or "").strip().lower()
+            if owner == role and status != "later":
+                out.append((it.id, "a question this role owns is not later"))
+    return out
+
+
+def later_shape(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "later":
+            continue
+        kind = (it.fields.get("Kind") or "").strip().lower()
+        if kind not in ("choice", "fact"):
+            out.append((it.id, "later is only for a choice or a fact"))
+        if not it.fields.get("Owner"):
+            out.append((it.id, "'Owner' is missing"))
+        if not it.fields.get("Kind"):
+            out.append((it.id, "'Kind' is missing"))
+    return out
+
+
+def later_carried(paper, fmt, a):
+    earlier = (fmt.get("after") or [None])[0]
+    if not earlier:
+        return []
+    _, held = _other(paper, f"{earlier}:questions", fmt)
+    if held is None:
+        return []
+    used = set()
+    for key in ("requirements", "rules", "questions"):
+        sec = _section(paper, fmt, key)
+        if not sec:
+            continue
+        for it in sec.items:
+            used |= set(_ids(it.fields.get("Carries", "")))
+            if it.id:
+                used.add(it.id)
+    return [(it.id, "nothing in this paper carries it")
+            for it in held.items
+            if (it.fields.get("Status") or "").strip().lower() == "later" and it.id not in used]
+
+
 def agreed_open_fields(paper, fmt, a):
     sec = _section(paper, fmt, a["section"])
     if sec is None:
@@ -723,6 +793,9 @@ RULES = {
     "repair-pair": repair_pair,
     "confirmed-plain": confirmed_plain,
     "agreed-open-fields": agreed_open_fields,
+    "writer-owned": writer_owned,
+    "later-shape": later_shape,
+    "later-carried": later_carried,
 }
 
 

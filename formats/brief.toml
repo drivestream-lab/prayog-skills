@@ -230,6 +230,8 @@ section = "questions"
 field = "Answer"
 when = "status"
 equals = "approved"
+skip_when = "Status"
+skip_in = ["later"]
 statement = "A brief whose status is approved has an answer on every question."
 
 [[attribute]]
@@ -338,8 +340,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Status"
-pattern = "^(assumed|confirmed|not-known|agreed-open)$"
-statement = "Status is assumed, confirmed, not-known or agreed-open."
+pattern = "^(assumed|confirmed|not-known|agreed-open|later)$"
+statement = "Status is assumed, confirmed, not-known, agreed-open or later."
 
 [[attribute]]
 id = "BRF-M31"
@@ -638,3 +640,21 @@ kind = "mechanical"
 rule = "agreed-open-fields"
 section = "questions"
 statement = "An agreed-open question has Meanwhile, Look again and Decided by."
+
+[[attribute]]
+id = "BRF-M55"
+kind = "mechanical"
+rule = "writer-owned"
+statement = "A behaviour comes from the intake, from what was brought, or from an owner other than the role that writes the paper. A question that role owns has status later."
+
+[[attribute]]
+id = "BRF-M56"
+kind = "mechanical"
+rule = "later-shape"
+section = "questions"
+statement = "A later question is a choice or a fact, with title, owner, kind and status."
+
+[[attribute]]
+id = "BRF-J21"
+kind = "judgement"
+statement = "The brief asks the sponsor only what could change an expectation, a limit, or whether to do the work."

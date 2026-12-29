@@ -597,7 +597,7 @@ class BehaviourChangeAndWithdraw(CommandCase):
             "- **Says:** When staff move a booking, the member is told.\n"
             "- **Source:** intake\n",
             "- **Says:** When staff move a booking, the member is told within 1 minute.\n"
-            "- **Source:** said: product, 2026-12-29\n"
+            "- **Source:** said: sponsor, 2026-12-29\n"
             "- **Replaced:** When staff move a booking, the member is told. intake, 2026-12-28\n",
         )
         self.brief.write_text(text, encoding="utf-8")

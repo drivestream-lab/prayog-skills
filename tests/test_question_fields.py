@@ -120,7 +120,7 @@ class PlantedQuestions(unittest.TestCase):
     def test_provisional_is_a_bad_status(self):
         fmt = formats.load("brief")
         status = next(a for a in fmt["attribute"] if a["id"] == "BRF-M30")
-        self.assertEqual(status["pattern"], "^(assumed|confirmed|not-known|agreed-open)$")
+        self.assertEqual(status["pattern"], "^(assumed|confirmed|not-known|agreed-open|later)$")
         self.assertNotIn("provisional", status["pattern"])
 
     def test_not_on_record_is_a_bad_record(self):

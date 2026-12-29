@@ -211,6 +211,9 @@ def _open_questions(path: Path) -> list[dict]:
     paper = read(path)
     rows = []
     for item in _question_items(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status == "later":
+            continue
         if not item.fields.get("Answer"):
             rows.append({"id": item.id, "owner": item.fields.get("Owner", "")})
     return rows
@@ -220,6 +223,24 @@ def _assumed_items(path: Path) -> list:
     if not path.is_file():
         return []
     return [item for item in _question_items(read(path)) if item.fields.get("Status") == "assumed"]
+
+
+def _later_items(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        for question in _question_items(read(path)):
+            if (question.fields.get("Status") or "").strip().lower() != "later":
+                continue
+            rows.append({
+                "id": question.id,
+                "paper": fmt["paper"],
+                "owner": question.fields.get("Owner", ""),
+                "title": question.title,
+            })
+    return rows
 
 
 def _agreed_open_items(path: Path) -> list:
@@ -1020,6 +1041,14 @@ def _print_not_known(rows: list[dict]) -> None:
         print(f"{row['id']} {row['paper']} finds out: {row['role']}")
 
 
+def _print_later(rows: list[dict]) -> None:
+    if not rows:
+        return
+    print("later")
+    for row in rows:
+        print(f"{row['id']} {row['paper']} owner: {row['owner']}: {row.get('title') or ''}")
+
+
 def _print_agreed_open(rows: list[dict]) -> None:
     if not rows:
         return
@@ -1080,6 +1109,7 @@ def run(arg: str, as_json: bool) -> int:
             answer["options_changed"] = _options_changed(root, arg, writers)
             answer["notes_stood"] = _notes_stood(root, arg, writers, about)
             answer["agreed_open"] = _agreed_open(root, arg, writers)
+            answer["later"] = _later_items(root, arg, writers)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -1112,6 +1142,7 @@ def run(arg: str, as_json: bool) -> int:
         if answer.get("stopped") == "review-lost":
             print("Put it back.")
         _print_record_notes(answer)
+        _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         if answer.get("roles_report"):
             print(answer["roles_report"])
@@ -1123,6 +1154,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer.get("unconfirmed") or [])
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
@@ -1130,6 +1162,7 @@ def run(arg: str, as_json: bool) -> int:
         print(f"waiting for {answer['waits_for']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
@@ -1143,6 +1176,7 @@ def run(arg: str, as_json: bool) -> int:
             print(f"{row['id']} owner: {row['owner']}")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
@@ -1150,6 +1184,7 @@ def run(arg: str, as_json: bool) -> int:
         print("nothing to do")
         if answer.get("not_known"):
             _print_not_known(answer["not_known"])
+        _print_later(answer.get("later") or [])
         _print_agreed_open(answer.get("agreed_open") or [])
         _print_record_notes(answer)
         return 0
@@ -1170,6 +1205,7 @@ def run(arg: str, as_json: bool) -> int:
         _print_unconfirmed(answer["unconfirmed"])
     if answer.get("not_known"):
         _print_not_known(answer["not_known"])
+    _print_later(answer.get("later") or [])
     _print_agreed_open(answer.get("agreed_open") or [])
     _print_record_notes(answer)
     for ident in answer.get("open_findings") or []:

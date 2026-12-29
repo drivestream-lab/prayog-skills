@@ -26,8 +26,5 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 ### OPQ-02 How the 70% is counted
 - **Owner:** product
 - **Kind:** choice
-- **Answer:** (a) Count every booking a member makes without asking staff.
-- **Source:** owner
-- **Decided by:** product, by a person, 2026-12-28
-- **Status:** confirmed
+- **Status:** later
 '''

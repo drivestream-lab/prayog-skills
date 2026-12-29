@@ -69,7 +69,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M27 (mechanical): An answer comes with a Source.
 - BRF-M28 (mechanical): An answer comes with Decided by.
 - BRF-M29 (mechanical): An answer comes with a Status.
-- BRF-M30 (mechanical): Status is assumed, confirmed, not-known or agreed-open.
+- BRF-M30 (mechanical): Status is assumed, confirmed, not-known, agreed-open or later.
 - BRF-M31 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - BRF-M32 (mechanical): An approved brief has no assumed answer.
 - BRF-M33 (mechanical): Record, if present, starts with conflict:.
@@ -108,6 +108,9 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M50 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 - BRF-M53 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
 - BRF-M54 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
+- BRF-M55 (mechanical): A behaviour comes from the intake, from what was brought, or from an owner other than the role that writes the paper. A question that role owns has status later.
+- BRF-M56 (mechanical): A later question is a choice or a fact, with title, owner, kind and status.
+- BRF-J21 (judgement): The brief asks the sponsor only what could change an expectation, a limit, or whether to do the work.
 
 ## context
 
@@ -216,6 +219,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M48 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
 - PRD-M49 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
 - PRD-M50 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
+- PRD-M51 (mechanical): Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own.
 
 ## review
 

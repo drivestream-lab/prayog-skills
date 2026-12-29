@@ -540,6 +540,7 @@ rule = "ref-resolves"
 section = "requirements"
 field = "Carries"
 target = "brief:behaviour"
+also_target = "brief:questions"
 optional = true
 statement = "Carries, if present on a requirement, names a behaviour item of the brief."
 
@@ -550,6 +551,7 @@ rule = "ref-resolves"
 section = "rules"
 field = "Carries"
 target = "brief:behaviour"
+also_target = "brief:questions"
 optional = true
 statement = "Carries, if present on a rule, names a behaviour item of the brief."
 
@@ -609,3 +611,9 @@ kind = "mechanical"
 rule = "agreed-open-fields"
 section = "questions"
 statement = "An agreed-open question has Meanwhile, Look again and Decided by."
+
+[[attribute]]
+id = "PRD-M51"
+kind = "mechanical"
+rule = "later-carried"
+statement = "Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own."

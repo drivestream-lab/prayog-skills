@@ -21,6 +21,7 @@ RULES = {
     "field-pattern", "ref-resolves", "ref-covers", "min-items",
     "field-count",     "field-when", "risk-names", "settled-question", "choice-fields",
     "cited-found", "repair-pair", "confirmed-plain", "agreed-open-fields",
+    "writer-owned", "later-shape", "later-carried",
 }
 
 
@@ -157,6 +158,9 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         "repair-pair": ("section",),
         "confirmed-plain": ("section",),
         "agreed-open-fields": ("section",),
+        "writer-owned": (),
+        "later-shape": ("section",),
+        "later-carried": (),
     }[rule]
     for key in needed:
         if key not in attr:
