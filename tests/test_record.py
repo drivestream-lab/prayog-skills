@@ -39,6 +39,16 @@ STDIN = {
     "seconds": 1,
     "cost": None,
     "caused_by": None,
+    "journey": {
+        "member": {
+            "first": "design",
+            "when something changes": "design",
+            "when it is late": "design",
+            "when it is not known": "design",
+            "when it ends": "design",
+            "when a limit is broken after launch": "design",
+        }
+    },
 }
 
 
@@ -218,7 +228,9 @@ class RecordWrites(unittest.TestCase):
             bad = dict(STDIN)
             del bad[key]
             code, err = self.run_record(["record", str(self.prd)], json.dumps(bad))
-            if key == "answered_from_context":
+            if key in ("answered_from_context", "journey"):
+                # journey is needed on the first run of a paper whose format asks for it;
+                # this loop has already recorded once, so a later run may omit it.
                 self.assertEqual(code, 0, err)
                 continue
             self.assertEqual(code, 2, key)

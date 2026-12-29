@@ -367,11 +367,11 @@ class ResultsAndBehaviourSkills(unittest.TestCase):
         self.assertIn("bet", text)
 
     def test_write_requirements_follows_one_case_over_time(self):
-        # E4 of step 1.20 replaces the prose on following one case with the journey table.
+        # H13 of step 1.22: the moments live in the format, and the skill lists them no more.
         text = (ROOT / "skills/write-requirements/SKILL.md").read_text(encoding="utf-8").lower()
-        self.assertIn("one row per affected person", text)
-        self.assertIn("when a limit is broken after launch", text)
-        self.assertIn("late", text)
+        self.assertIn("one row", text)
+        self.assertIn("moment", text)
+        self.assertNotIn("when a limit is broken after launch", text)
 
     def test_writers_check_a_new_number_after_a_fix(self):
         for name in ("shape-item", "write-requirements"):

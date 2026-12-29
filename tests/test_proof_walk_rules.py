@@ -117,8 +117,10 @@ class WriterAndReviewSkills(unittest.TestCase):
         self.assertNotIn("Follow one case over time", writer)
         for text in (writer, review):
             self.assertIn("one row", text.lower())
-            self.assertIn("when a limit is broken after launch", text.lower())
+            self.assertIn("moment", text.lower())
             self.assertIn("design", text)
+        self.assertNotIn("when a limit is broken after launch", writer.lower())
+        self.assertNotIn("when a limit is broken after launch", review.lower())
         self.assertIn("through which channel is product", writer.lower())
         self.assertIn("through which channel is product", review.lower())
         self.assertIn("how it looks, sounds or is worded is design", writer.lower())

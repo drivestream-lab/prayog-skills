@@ -511,6 +511,59 @@ def check_override(root: Path, paper_path: Path) -> list[dict]:
     return _settled_rows(looked)
 
 
+def _ids_of(paper, fmt: dict, keys: list[str]) -> set[str]:
+    found: set[str] = set()
+    for key in keys:
+        try:
+            title = formats.section_title(fmt, key)
+        except Unreadable:
+            continue
+        section = paper.sections.get(title.lower())
+        if section:
+            found.update(item.id for item in section.items)
+    return found
+
+
+def _requirement_ids(paper, fmt: dict) -> list[str]:
+    try:
+        title = formats.section_title(fmt, "requirements")
+    except Unreadable:
+        return []
+    section = paper.sections.get(title.lower())
+    return [item.id for item in section.items] if section else []
+
+
+def _check_journey(paper, fmt: dict, given: dict | None, prev: dict | None) -> dict | None:
+    table = fmt.get("journey")
+    if not table:
+        return None
+    offered = (given or {}).get("journey")
+    ids_now = _requirement_ids(paper, fmt)
+    ids_then = list((prev or {}).get("requirement_ids") or [])
+    needed = prev is None or ids_now != ids_then
+    if offered is None:
+        if needed:
+            raise Unreadable("bad-header", "this run needs a journey table")
+        return (prev or {}).get("journey")
+    if not isinstance(offered, dict) or not offered:
+        raise Unreadable("bad-header", "journey must be a table of rows")
+    known = _ids_of(paper, fmt, list(table.get("ids") or []))
+    moments = list(table.get("moments") or [])
+    for person, row in offered.items():
+        if not isinstance(row, dict):
+            raise Unreadable("bad-header", f"journey row {person!r} is not a table")
+        for moment in moments:
+            cell = str(row.get(moment) or "").strip()
+            if not cell:
+                raise Unreadable("bad-header", f"journey cell {person!r} / {moment!r} is empty")
+            if cell.lower() == "design":
+                continue
+            for ident in re.split(r"[,\s]+", cell):
+                if ident and ident not in known:
+                    raise Unreadable("bad-header", f"journey names {ident}, which this paper does not hold")
+    return offered
+
+
 def write(root: Path, paper_path: Path, given: dict | None, override: str | None) -> Path:
     paper = read(paper_path)
     kind = paper.header.get("paper")
@@ -521,6 +574,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     about_kind = read(about).header.get("paper") if about.resolve() != paper.path.resolve() else kind
     about_paper = read(about) if paper.header.get("of") else paper
     prev = _prev_run(root, item, about_kind or kind)
+    journey = None if paper.header.get("of") else _check_journey(paper, fmt, given, prev)
     kept = list((prev or {}).get("confirmed") or [])
     kept_behaviour = list((prev or {}).get("behaviour") or [])
     lost = lost_answers(kept, about_paper) + lost_behaviour(kept_behaviour, about_paper)
@@ -567,6 +621,9 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "role": role,
         "override": override,
     }
+    if journey is not None:
+        run["journey"] = journey
+        run["requirement_ids"] = _requirement_ids(paper, fmt)
     if override is not None:
         looked, _ = _review_paper(root, paper, paper_path)
         if looked is not None:

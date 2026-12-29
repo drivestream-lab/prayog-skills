@@ -125,10 +125,14 @@ class ReviewFixSkills(unittest.TestCase):
                 self.assertIn("recommended option", text)
 
     def test_a_broken_limit_after_launch_is_asked_in_the_prd(self):
+        # H13 of step 1.22: the moments live in the format, and no skill lists them.
         brief = skill_text("shape-item").lower()
         prd = skill_text("write-requirements").lower()
+        fmt = (ROOT / "formats" / "prd.toml").read_text(encoding="utf-8").lower()
         self.assertNotIn("limit is broken after launch", brief)
-        self.assertIn("limit is broken after launch", prd)
+        self.assertNotIn("limit is broken after launch", prd)
+        self.assertIn("limit is broken after launch", fmt)
+        self.assertIn("journey", prd)
 
     def test_write_requirements_asks_a_loose_target_and_proposes_a_loose_behaviour(self):
         text = skill_text("write-requirements").lower()

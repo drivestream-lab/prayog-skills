@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FORMATS = ROOT / "formats"
 KINDS = ("guarantee", "mechanical", "judgement")
 REQUIRED = ("paper", "version", "path", "skill", "role", "home", "per", "keeps", "attribute")
-OPTIONAL = ("after", "starts_from", "needs", "blocks", "section", "settle_skill", "settle_prefix")
+OPTIONAL = ("after", "starts_from", "needs", "blocks", "section", "settle_skill", "settle_prefix", "journey")
 ALLOWED = set(REQUIRED) | set(OPTIONAL)
 HOMES = ("meta", "solution-design", "service", "same")
 PERS = ("item", "repo", "contract", "paper", "programme")
@@ -79,6 +79,16 @@ def load(paper: str) -> dict:
         raise Unreadable("bad-format", f"{path.name}: needs must be a list")
     if not isinstance(fmt["blocks"], bool):
         raise Unreadable("bad-format", f"{path.name}: blocks must be true or false")
+    if "journey" in fmt:
+        table = fmt["journey"]
+        if not isinstance(table, dict):
+            raise Unreadable("bad-format", f"{path.name}: journey must be a table")
+        moments = table.get("moments")
+        ids = table.get("ids")
+        if not isinstance(moments, list) or not moments or not all(isinstance(x, str) and x for x in moments):
+            raise Unreadable("bad-format", f"{path.name}: journey moments must be a list of names")
+        if not isinstance(ids, list) or not ids or not all(isinstance(x, str) and x for x in ids):
+            raise Unreadable("bad-format", f"{path.name}: journey ids must be a list of section names")
     if not isinstance(fmt["section"], list) or not fmt["section"]:
         raise Unreadable("bad-format", f"{path.name}: section must be a non-empty list")
     for sec in fmt["section"]:

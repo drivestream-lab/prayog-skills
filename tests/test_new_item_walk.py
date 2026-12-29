@@ -808,6 +808,101 @@ class SmallRepairs(CommandCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
+STDIN_PRD = dict(STDIN_BRIEF, skill="write-requirements")
+
+JOURNEY = {
+    "member": {
+        "first": "REQ-01",
+        "when something changes": "REQ-02",
+        "when it is late": "REQ-03",
+        "when it is not known": "RUL-04",
+        "when it ends": "REQ-02",
+        "when a limit is broken after launch": "REQ-05",
+    },
+    "staff": {
+        "first": "REQ-04",
+        "when something changes": "REQ-04",
+        "when it is late": "RUL-10",
+        "when it is not known": "design",
+        "when it ends": "REQ-04",
+        "when a limit is broken after launch": "REQ-06",
+    },
+}
+
+
+class JourneyOnRecord(CommandCase):
+    def setUp(self):
+        super().setUp()
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", self.item / "brief.md")
+        self.prd = self.item / "prd.md"
+
+    def record_prd(self, journey=None):
+        payload = dict(STDIN_PRD)
+        if journey is not None:
+            payload["journey"] = journey
+        return self.run_cmd(["record", str(self.prd)], json.dumps(payload))
+
+    def test_the_format_declares_the_moments_and_the_ids_a_cell_may_hold(self):
+        fmt = formats.load("prd")
+        table = fmt.get("journey") or {}
+        self.assertTrue(table.get("moments"))
+        self.assertIn("requirements", table.get("ids") or [])
+        self.assertIn("rules", table.get("ids") or [])
+        self.assertIn("questions", table.get("ids") or [])
+
+    def test_the_first_run_without_a_table_is_refused(self):
+        code, out, err = self.record_prd()
+        self.assertEqual(code, 2, err + out)
+        self.assertIn("journey", (err + out).lower())
+
+    def test_an_empty_cell_is_refused(self):
+        table = json.loads(json.dumps(JOURNEY))
+        table["member"]["first"] = ""
+        code, out, err = self.record_prd(table)
+        self.assertEqual(code, 2, err + out)
+
+    def test_an_id_the_paper_lacks_is_refused(self):
+        table = json.loads(json.dumps(JOURNEY))
+        table["member"]["first"] = "REQ-99"
+        code, out, err = self.record_prd(table)
+        self.assertEqual(code, 2, err + out)
+
+    def test_the_run_record_keeps_the_table(self):
+        code, out, err = self.record_prd(JOURNEY)
+        self.assertEqual(code, 0, err + out)
+        runs = list((self.root / "runs").rglob("*.json"))
+        data = json.loads(runs[-1].read_text(encoding="utf-8"))
+        self.assertEqual(data.get("journey"), JOURNEY)
+
+    def test_a_later_run_whose_requirement_ids_did_not_change_needs_no_table(self):
+        code, out, err = self.record_prd(JOURNEY)
+        self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        code, out, err = self.record_prd()
+        self.assertEqual(code, 0, err + out)
+
+    def test_a_run_after_requirement_ids_changed_needs_the_table(self):
+        code, out, err = self.record_prd(JOURNEY)
+        self.assertEqual(code, 0, err + out)
+        text = self.prd.read_text(encoding="utf-8").replace("### REQ-06", "### REQ-07")
+        self.prd.write_text(text, encoding="utf-8")
+        time.sleep(1.1)
+        code, out, err = self.record_prd()
+        self.assertEqual(code, 2, err + out)
+
+    def test_the_writer_hands_the_table_to_record_and_lists_no_moments(self):
+        text = skill("write-requirements")
+        self.assertIn("journey", text.lower())
+        self.assertIn("record", text.lower())
+        self.assertNotIn("when a limit is broken after launch", text.lower())
+
+    def test_the_review_compares_its_table_only_after_making_its_own(self):
+        text = skill("review-paper").lower()
+        self.assertIn("after", text)
+        self.assertIn("journey", text)
+
+
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
     def test_a_senior_role_held_only_by_an_agent_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:

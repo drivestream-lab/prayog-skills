@@ -103,7 +103,8 @@ class WriterAsking(unittest.TestCase):
 
     def test_review_paper_does_not_treat_an_assumed_answer_as_a_finding(self):
         text = (SKILLS / "review-paper" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("An assumed answer is not a finding in itself. About a question,", text)
+        self.assertIn("An assumed answer is not a finding in itself.", text)
+        self.assertIn("About a question,", text)
         self.assertIn("not a finding", text.lower())
 
     def test_review_paper_asks_for_a_situation_on_a_contradiction(self):

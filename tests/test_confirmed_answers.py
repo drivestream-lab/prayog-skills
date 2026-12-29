@@ -42,6 +42,16 @@ STDIN = {
     "seconds": None,
     "cost": None,
     "caused_by": None,
+    "journey": {
+        "member": {
+            "first": "design",
+            "when something changes": "design",
+            "when it is late": "design",
+            "when it is not known": "design",
+            "when it ends": "design",
+            "when a limit is broken after launch": "design",
+        }
+    },
 }
 
 NEW_ATTRS = {"BRF-J16", "PRD-J20"}

@@ -11,6 +11,17 @@ keeps = "record"
 needs = []
 blocks = false
 
+[journey]
+moments = [
+  "first",
+  "when something changes",
+  "when it is late",
+  "when it is not known",
+  "when it ends",
+  "when a limit is broken after launch",
+]
+ids = ["requirements", "rules", "questions"]
+
 [[section]]
 key = "outcome"
 title = "Outcome"
