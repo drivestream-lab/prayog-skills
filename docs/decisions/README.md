@@ -73,3 +73,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 067 | [What the first whole walk after the two trials taught](067-what-the-first-whole-walk-taught.md) |
 | 068 | [A settlement ends the matter](068-a-settlement-ends-the-matter.md) |
 | 069 | [A pass belongs to the text that was read, and the faults nobody reported](069-a-pass-belongs-to-the-text-that-was-read.md) |
+| 070 | [A PRD is one increment](070-a-prd-is-one-increment.md) |
