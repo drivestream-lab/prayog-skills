@@ -331,7 +331,7 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
                 for row in findings.items if findings else []:
                     if row.id:
                         found.add(row.id)
-    found.update(_owner_answer_ids(root, item, kind, paper_path))
+                found.update(_owner_answer_ids(root, item, kind, paper_path))
     return found
 
 

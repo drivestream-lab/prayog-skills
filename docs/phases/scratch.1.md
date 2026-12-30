@@ -2400,3 +2400,5 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. Nothing else was asked for before the next walk.
+
+T1. After an ordinary send-back, an owner's new answer does not switch on the cover rule: `SendBackOwnerAnswer.test_after_a_send_back_a_changed_limit_may_name_an_expectation` takes send-back, a new owner answer, a changed limit whose row names an expectation, and `record` accepts it.
