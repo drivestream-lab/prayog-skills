@@ -80,7 +80,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M36 (mechanical): An assumed answer has Source recommendation.
 - BRF-M37 (mechanical): A Record line that is not a field of a question is a finding.
 - BRF-M38 (mechanical): Decided by is a role of the programme file, by a person or by an agent, and the date. It may end with passed on by a role.
-- BRF-M39 (mechanical): Each expectation has a Sum.
+- BRF-M39 (mechanical): Each expectation has a Sum and Met while the goal fails when.
 - BRF-M40 (mechanical): Each open question has a Reason.
 - BRF-M41 (mechanical): Rests on that names a question names a question of this paper.
 - BRF-M42 (mechanical): Rests on, if present on a limit, names a question of this paper.

@@ -24,18 +24,21 @@ A member who needs a study room can get one only by asking staff to make the boo
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-02 Fewer booked study rooms sit empty
 - **Measure:** No-show rate of booked study rooms, counted over the 8 weeks after launch. Target: under 10%, from 22%.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-03 Staff can still cancel or move a booking
 - **Measure:** Time for a staff member to cancel or move a booking. Target: under 1 minute.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ## Appetite
 

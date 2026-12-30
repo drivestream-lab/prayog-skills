@@ -23,6 +23,7 @@ Members can book a study room only through staff, and 22% of booked rooms sit em
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ## Appetite
 
