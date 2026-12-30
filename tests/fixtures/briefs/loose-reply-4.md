@@ -16,12 +16,14 @@ Patients book visits through the desk.
 - **Hold:** must
 - **Sum:** The clock is not known.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-02 A slot is free
 - **Measure:** a patient sees a free slot within 1 minute.
 - **Hold:** may flex
 - **Sum:** Today's time is not known.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ## Appetite
 

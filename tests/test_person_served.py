@@ -37,6 +37,21 @@ class PersonServed(unittest.TestCase):
         self.assertIn("ask", lower)
         self.assertIn("requirements", lower)
 
+    def test_an_expectation_without_the_line_is_brf_m39(self):
+        brief = ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md"
+        text = brief.read_text(encoding="utf-8").replace(
+            "- **Met while the goal fails when:** Staff enter the booking in the member's name, so the count of bookings made without staff rises while members still cannot book a room themselves. Guard: a booking counts only when the member made it.\n",
+            "",
+            1,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "brief.md"
+            path.write_text(text, encoding="utf-8")
+            found = checker.check(path)
+            self.assertIn("BRF-M39", {f.code for f in found})
+            blob = " ".join(f.line() for f in found)
+            self.assertIn("Met while the goal fails when", blob)
+
     def test_an_expectation_without_sum_is_still_brf_m39(self):
         brief = ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md"
         text = brief.read_text(encoding="utf-8").replace(

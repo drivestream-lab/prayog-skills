@@ -238,7 +238,7 @@ def earlier_pass_shas(paper_path: Path, kind: str) -> dict[str, str]:
 
 
 TRIED_SECTIONS = ("expectations", "limits", "behaviour", "requirements", "rules")
-TRIED_SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against"
+TRIED_SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against; a semicolon parts two entries"
 
 
 def item_checksums(paper, every: bool = False) -> dict[str, str]:
@@ -532,9 +532,33 @@ def _said_tokens(text: str) -> set[str]:
     return found
 
 
+def _against_starts(part: str) -> bool:
+    text = (part or "").strip()
+    if not text:
+        return False
+    if SAID.match(text):
+        return True
+    if ":" not in text:
+        return False
+    ident = text.split(":", 1)[0].strip()
+    return bool(re.match(r"^[A-Z]{3}-\d+$", ident))
+
+
 def _against_entries(against: str) -> list[tuple[str, str]]:
     entries = []
+    parts = []
+    held = ""
     for part in (against or "").split(";"):
+        piece = part.strip()
+        if held and not _against_starts(piece):
+            held = held + "; " + piece
+            continue
+        if held:
+            parts.append(held)
+        held = piece
+    if held:
+        parts.append(held)
+    for part in parts:
         part = part.strip()
         if not part:
             continue
@@ -678,6 +702,47 @@ def checksums_hold(root: Path, item: str | None, kind: str, paper_path: Path) ->
     return True
 
 
+def _item_block(text: str, ident: str) -> str | None:
+    match = re.search(rf"(?ms)^### {re.escape(ident)}\b.*?(?=^### |^## |\Z)", text)
+    return match.group(0) if match else None
+
+
+def _paper_items(paper) -> list:
+    found = []
+    for section in paper.sections.values():
+        found.extend(section.items or [])
+    return found
+
+
+def _undo_note_rule(text: str, paper, rule: str, last: dict) -> str:
+    old = set((last.get("item_sha_all") or last.get("item_sha") or {}).keys())
+    for item in _paper_items(paper):
+        block = _item_block(text, item.id) or ""
+        if not block or rule not in block:
+            continue
+        if item.id not in old:
+            fields = set(item.fields)
+            holds = rule in (item.title or "") or rule in (item.fields.get("Says") or "")
+            allowed = {"Says", "Source", "About"} if item.fields.get("Says") else {"Source"}
+            if fields <= allowed and (item.fields.get("Source") or "").strip() and holds:
+                text = text.replace(block, "", 1)
+                text = re.sub(r"\n{3,}", "\n\n", text)
+                if text.endswith("\n\n"):
+                    text = text[:-1]
+                return text
+            continue
+        heading = block.splitlines()[0] if block else ""
+        in_field = any(rule in (value or "") for value in item.fields.values())
+        if rule not in heading and not in_field:
+            continue
+        stripped = block.replace(" " + rule, "", 1)
+        if stripped == block:
+            stripped = block.replace(rule, "", 1)
+        if stripped != block:
+            return text.replace(block, stripped, 1)
+    return text
+
+
 def _question_block(text: str, ident: str) -> str | None:
     match = re.search(rf"(?ms)^### {re.escape(ident)}\b.*?(?=^### |^## |\Z)", text)
     return match.group(0) if match else None
@@ -700,11 +765,7 @@ def _undo_proven(paper_path: Path, paper, root: Path, item: str | None, kind: st
         weight = (row.fields.get("Weight") or "").strip().lower()
         rule = (row.fields.get("Rule") or "").strip()
         if weight == "note" and rule and rule != "no change":
-            if rule in text:
-                text = text.replace(rule, "", 1)
-                text = re.sub(r"\n{3,}", "\n\n", text)
-                if text.endswith("\n\n"):
-                    text = text[:-1]
+            text = _undo_note_rule(text, paper, rule, last)
         if weight == "ask" and rule:
             owner = ""
             kind_asked = ""
@@ -716,27 +777,31 @@ def _undo_proven(paper_path: Path, paper, root: Path, item: str | None, kind: st
                 kind_asked = asked.group(1).strip().lower()
             words = re.sub(r"Owner\s+[a-z][a-z0-9-]*\.?", "", rule, flags=re.I)
             words = re.sub(r"Kind\s+[a-z][a-z0-9-]*\.?", "", words, flags=re.I).strip()
-            for question in _question_items(paper):
-                if question.id in old_questions:
-                    continue
-                status = (question.fields.get("Status") or "").strip().lower()
-                qowner = (question.fields.get("Owner") or "").strip().lower()
-                qkind = (question.fields.get("Kind") or "").strip().lower()
-                block = _question_block(text, question.id) or ""
-                if status not in ("open", "not-known", "assumed"):
-                    continue
-                if owner and qowner != owner:
-                    continue
-                if kind_asked and qkind != kind_asked:
-                    continue
-                blob = (block + " " + (question.title or "")).lower()
-                if words and words.lower() not in blob:
-                    if not all(part.lower() in blob for part in words.replace("?", "").split() if len(part) > 3):
-                        if not (owner and qowner == owner and (not kind_asked or qkind == kind_asked)):
-                            continue
-                if block:
-                    text = text.replace(block, "", 1)
-                    text = re.sub(r"\n{3,}", "\n\n", text)
+            allowed = {
+                "Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason", "Status",
+            }
+            fresh = [question for question in _question_items(paper) if question.id not in old_questions]
+            if len(fresh) != 1:
+                continue
+            question = fresh[0]
+            status = (question.fields.get("Status") or "").strip().lower()
+            qowner = (question.fields.get("Owner") or "").strip().lower()
+            qkind = (question.fields.get("Kind") or "").strip().lower()
+            block = _question_block(text, question.id) or ""
+            if status not in ("open", "not-known"):
+                continue
+            if owner and qowner != owner:
+                continue
+            if kind_asked and qkind != kind_asked:
+                continue
+            if any(key not in allowed for key in question.fields):
+                continue
+            blob = block + " " + (question.title or "")
+            if words and words not in blob and rule not in blob:
+                continue
+            if block:
+                text = text.replace(block, "", 1)
+                text = re.sub(r"\n{3,}", "\n\n", text)
     try:
         qtitle = formats.section_title(formats.load(kind), "questions")
         text = re.sub(rf"\n## {re.escape(qtitle)}\n+(?=## |\Z)", "\n", text)
@@ -803,15 +868,38 @@ def _heavy_ids(paper) -> set[str]:
     return found
 
 
-def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: str | None, kind: str) -> bool:
-    text = paper_path.read_text(encoding="utf-8")
-    said = _said_tokens(text)
-    owners = _owner_answer_ids(root, item, kind, paper_path)
+def _may_own(root: Path, kind: str, role: str) -> bool:
+    role = (role or "").strip().lower()
+    if not role:
+        return False
+    try:
+        held = programme.load(root).get("roles") or {}
+    except Unreadable:
+        return False
+    names = {str(name).strip().lower() for name in held}
+    if role not in names:
+        return False
     writer = ""
+    reviewer = ""
     try:
         writer = str(formats.load(kind).get("role") or "").strip().lower()
     except Unreadable:
         writer = ""
+    about = steps.about_format(steps.load_all()) or {}
+    reviewer = str(about.get("role") or "").strip().lower()
+    senior = ""
+    prefix = str(about.get("settle_prefix") or "")
+    if prefix and writer:
+        senior = (prefix + writer).lower()
+    blocked = {writer, reviewer, "approver", senior}
+    blocked.discard("")
+    return role not in blocked
+
+
+def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: str | None, kind: str) -> bool:
+    text = paper_path.read_text(encoding="utf-8")
+    said = _said_tokens(text)
+    owners = _owner_answer_ids(root, item, kind, paper_path)
     for named in nameds:
         if named in owners:
             return True
@@ -819,7 +907,7 @@ def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: s
             role = named
             if named.lower().startswith("said:"):
                 role = named.split(":", 1)[1].split(",", 1)[0].strip()
-            if role.lower() != writer:
+            if _may_own(root, kind, role):
                 return True
     return False
 
@@ -844,8 +932,16 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
     if after_pass:
         changed.extend(ident for ident in prev if ident not in now)
         qids = {row.id for row in _question_items(paper)}
-        qids.update((_last_writer_run(root, item, kind).get("question_rows") or {}).keys())
-        changed = [ident for ident in changed if ident not in qids]
+        old_q = (_last_writer_run(root, item, kind).get("question_rows") or {})
+        qids.update(old_q.keys())
+        gone_heavy = set()
+        now_ids = {row.id for row in _question_items(paper)}
+        for ident, row in old_q.items():
+            qkind = str((row or {}).get("Kind") or "").strip().lower()
+            if ident not in now_ids and qkind in ("target", "limit", "money", "personal-data"):
+                gone_heavy.add(ident)
+        changed = [ident for ident in changed if ident not in qids or ident in gone_heavy]
+        changed.extend(ident for ident in gone_heavy if ident not in changed)
     offered = (given or {}).get("tried")
     rows = offered if isinstance(offered, list) else []
     by_id = {}
@@ -867,6 +963,13 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
     ids.update(cover)
     ids.update(said)
     heavy = _heavy_ids(paper) if after_pass else set()
+    if after_pass:
+        held = _last_writer_run(root, item, kind)
+        heavy.update(held.get("heavy") or [])
+        for ident, row in (held.get("question_rows") or {}).items():
+            qkind = str((row or {}).get("Kind") or "").strip().lower()
+            if qkind in ("target", "limit", "money", "personal-data"):
+                heavy.add(ident)
     for ident in changed:
         row = by_id.get(ident)
         if row is None:
@@ -991,7 +1094,12 @@ def _prev_table_run(root: Path, item: str | None, paper: str) -> tuple[Path, dic
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if data.get("item") == item and data.get("paper") == paper and data.get("journey"):
+        if (
+            data.get("item") == item
+            and data.get("paper") == paper
+            and data.get("journey")
+            and data.get("skill") != _about_skill()
+        ):
             found.append((str(data.get("at") or ""), path.name, path, data))
     if not found:
         return None
@@ -1417,7 +1525,13 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         if given is None:
             journey = (table_prev or {}).get("journey")
         else:
-            journey = _check_journey(looked, looked_fmt, given, None)
+            closing = (
+                last_review_passed(root, about, item, about_kind or kind)
+                and not checksums_hold(root, item, about_kind or kind, about)
+            )
+            journey = _check_journey(
+                looked, looked_fmt, given, table_prev if closing else None,
+            )
     else:
         journey = _check_journey(paper, fmt, given, table_prev)
     tried = None if paper.header.get("of") else _check_tried(paper, paper_path, given, root, item, kind)
@@ -1466,6 +1580,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "item_sha_all": all_item_checksums(about_paper if paper.header.get("of") else paper),
         "question_sha": question_checksums(about_paper if paper.header.get("of") else paper),
         "question_rows": question_rows(about_paper if paper.header.get("of") else paper),
+        "heavy": sorted(_heavy_ids(about_paper if paper.header.get("of") else paper)),
         "not_known_options": _not_known_options(about_paper, prev),
         "confirmed_choice": _confirmed_choice(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
@@ -1474,6 +1589,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "caused_by": (given or {}).get("caused_by"),
         "role": role,
         "override": override,
+        "status": paper.header.get("status"),
     }
     if journey is not None:
         run["journey"] = journey
@@ -1483,7 +1599,23 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if tried is not None:
         run["tried"] = tried
     if paper.header.get("of"):
-        run["read_sha"] = _paper_sha(about)
+        held_writer = _last_writer_run(root, item, about_kind or kind)
+        held_pass = held_writer.get("pass_sha") or ""
+        if held_pass and pass_sha(about) == held_pass:
+            run["read_sha"] = _paper_sha(about)
+        else:
+            run["read_sha"] = held_writer.get("paper_sha") or _paper_sha(about)
+        run["pass_sha"] = held_pass or run["pass_sha"]
+        if held_writer.get("item_sha"):
+            run["item_sha"] = held_writer.get("item_sha")
+        if held_writer.get("item_sha_all"):
+            run["item_sha_all"] = held_writer.get("item_sha_all")
+        if held_writer.get("question_sha"):
+            run["question_sha"] = held_writer.get("question_sha")
+        if held_writer.get("question_rows"):
+            run["question_rows"] = held_writer.get("question_rows")
+        if held_writer.get("heavy"):
+            run["heavy"] = held_writer.get("heavy")
         run["earlier_sha"] = earlier_pass_shas(about, about_kind or kind)
         run["repairs"] = repair_rows(paper, about.read_text(encoding="utf-8"))
         prior = _about_runs(root, item, about_kind or kind)

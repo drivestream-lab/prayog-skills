@@ -112,7 +112,7 @@ ASK = (
 QUESTION = """
 ## Open questions
 
-### OPQ-01 Would a smaller version do
+### OPQ-01 Ask the sponsor: would a smaller version do?
 - **Owner:** sponsor
 - **Kind:** choice
 - **Options:** (a) Keep the full work. (b) A smaller first release.
@@ -222,6 +222,17 @@ class ClosingAsk(unittest.TestCase):
         given = dict(STDIN_BRIEF, questions=1)
         self.assertEqual(self.record(self.brief, given)[0], 0)
         data = self.next_json()
+        self.assertEqual(data["skill"], "review-paper")
+        self.write_review(
+            self.review.read_text(encoding="utf-8").split("## Findings", 1)[-1],
+            rnd=4,
+            verdict="pass",
+        )
+        self.assertEqual(
+            self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0],
+            0,
+        )
+        data = self.next_json()
         self.assertEqual(data["skill"], "write-requirements")
         shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
         prd = self.item / "prd.md"
@@ -259,5 +270,5 @@ class ClosingAsk(unittest.TestCase):
         self.assertIn("OPQ-01", asked)
         self.assertIn("sponsor", asked)
         brief = self.brief.read_text(encoding="utf-8")
-        self.assertIn("### OPQ-01 Would a smaller version do", brief)
+        self.assertIn("### OPQ-01 Ask the sponsor: would a smaller version do?", brief)
         self.assertIn("- **Owner:** sponsor", brief)

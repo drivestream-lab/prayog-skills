@@ -448,8 +448,8 @@ id = "BRF-M39"
 kind = "mechanical"
 rule = "item-field"
 section = "expectations"
-fields = ["Sum"]
-statement = "Each expectation has a Sum."
+fields = ["Sum", "Met while the goal fails when"]
+statement = "Each expectation has a Sum and Met while the goal fails when."
 
 [[attribute]]
 id = "BRF-M40"

@@ -23,13 +23,39 @@ def skill(name: str) -> str:
     return (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
 
 
+REVIEW_LOOKS = (
+    "meanwhile says who does what, from when",
+    "if it goes against another owner's recorded words, that owner says yes too",
+    "not-known holds the owner's reply",
+    "a question that has not been put yet",
+    "when several questions hang on one fact",
+    "who replies, a person or an agent",
+    "an answer holds only the owner's words",
+    "the writer's reading of it stands beside it, marked as such",
+)
+
+
 class StopgapAndOpenAnswer(unittest.TestCase):
     def test_each_writing_skill_and_the_review_skill_hold_the_six_lines(self):
-        for name in SKILLS:
+        for name in WRITERS:
             text = skill(name).lower()
             with self.subTest(skill=name):
                 for line in LINES:
                     self.assertIn(line, text, line)
+        text = skill("review-paper").lower()
+        for line in REVIEW_LOOKS:
+            self.assertIn(line, text, line)
+        self.assertNotIn("ask that fact first", text)
+        self.assertNotIn("ask who replies", text)
+
+    def test_the_agreed_open_sentences_stand_together(self):
+        text = skill("review-paper")
+        old = (
+            "A question whose status is agreed-open is open, and the owner agreed to go on. "
+            "A paper that states such a point as settled is must fix. "
+            "Such an answer is now agreed-open."
+        )
+        self.assertIn(old, text)
 
     def test_the_reviewer_weighs_a_stopgap_that_names_nobody(self):
         text = skill("review-paper").lower()

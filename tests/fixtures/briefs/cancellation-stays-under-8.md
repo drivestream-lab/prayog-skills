@@ -20,18 +20,21 @@ This is needed now because two desk staff leave in February. The Head of library
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-02 Booked rooms that sit empty fall
 - **Measure:** Within 8 weeks, count booked study room slots where nobody turned up and divide by booked slots. The share is under 10 in 100. The desk log of November 2026 recorded 22 in 100.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-03 Staff can still cancel or move a booking
 - **Measure:** Time from a staff member starting to cancel or move a booking until that booking is cancelled or moved. Each such action finishes in under 1 minute.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ## Appetite
 

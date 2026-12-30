@@ -16,6 +16,7 @@ Patients book visits through the desk. A late patient may say so within 10 minut
 - **Hold:** must
 - **Sum:** The clock is not known.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ## Appetite
 

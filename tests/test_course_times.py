@@ -98,3 +98,29 @@ class CourseTimes(unittest.TestCase):
         self.assertIn("16:40", planted)
         self.assertIn("Giving it on takes 15 minutes", planted)
         self.assertIn("under 10%", planted)
+        self.assertNotIn("late cases", planted.lower())
+        blocks = []
+        current = []
+        for line in planted.splitlines():
+            if line.startswith("### "):
+                if current:
+                    blocks.append("\n".join(current))
+                current = [line]
+            elif current:
+                current.append(line)
+        if current:
+            blocks.append("\n".join(current))
+        marks = (
+            "asked at 16:40",
+            "until 16:40",
+            "Giving it on takes 15 minutes",
+        )
+        holds = []
+        for mark in marks:
+            found = [index for index, block in enumerate(blocks) if mark in block]
+            self.assertEqual(len(found), 1, mark)
+            holds.append(found[0])
+        self.assertEqual(len(set(holds)), 3)
+        ordered = sorted(holds)
+        self.assertGreater(ordered[1] - ordered[0], 1)
+        self.assertGreater(ordered[2] - ordered[1], 1)

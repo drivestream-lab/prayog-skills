@@ -486,13 +486,88 @@ def _writer_holds_text(root: Path, item: str, fmt: dict, path: Path) -> bool:
     return held == record.pass_sha(path)
 
 
-def _closing_open(root: Path, item: str, fmt: dict, written: Path | None) -> bool:
+def _closing_follow(root: Path, item: str, fmt: dict, written: Path | None) -> str | None:
     if not written or not written.is_file():
-        return False
+        return None
     abouts = record._about_runs(root, item, fmt["paper"])
-    if not abouts or not abouts[-1].get("closing"):
+    closing = None
+    closing_at = ""
+    for run in abouts:
+        if run.get("closing"):
+            closing = run
+            closing_at = str(run.get("at") or "")
+    if not closing or not closing_at:
+        return None
+    if str(closing.get("outcome") or "").strip().lower() == "pass":
+        return None
+    later = [run for run in abouts if str(run.get("at") or "") > closing_at]
+    if not _writer_after(root, item, fmt, closing_at):
+        if _open_findings(written, root, item, fmt["paper"]):
+            return "writer"
+        return None
+    if not later:
+        return "look"
+    last = abouts[-1]
+    outcome = str(last.get("outcome") or "").strip().lower()
+    if outcome == "pass" or _passed(written, root, item, fmt["paper"]):
+        return None
+    if _open_findings(written, root, item, fmt["paper"]):
+        return "settle"
+    return None
+
+
+def _pass_settled_at(root: Path, item: str, fmt: dict) -> str:
+    stamp = ""
+    held = ""
+    abouts = record._about_runs(root, item, fmt["paper"])
+    if abouts and (
+        str(abouts[-1].get("outcome") or "").strip().lower() == "pass"
+        or record.last_review_passed(
+            root, root / steps.paper_path(fmt, item=item), item, fmt["paper"]
+        )
+    ):
+        stamp = str(abouts[-1].get("at") or "")
+        held = str(abouts[-1].get("pass_sha") or "")
+    for when, data in _writer_runs(root, item, fmt["paper"], fmt.get("skill") or ""):
+        moved = str(data.get("pass_moved") or "")
+        if moved and when > stamp and moved != held:
+            stamp = when
+            held = moved
+    return stamp
+
+
+def _approval_holds(root: Path, item: str, fmt: dict, path: Path) -> bool:
+    header = steps.header_of(path) or {}
+    if header.get("status") != "approved":
         return False
-    return _open_findings(written, root, item, fmt["paper"])
+    if not path.is_file() or not record.checksums_hold(root, item, fmt["paper"], path):
+        return False
+    settled = _pass_settled_at(root, item, fmt)
+    if not settled:
+        return True
+    writers = _writer_runs(root, item, fmt["paper"], fmt.get("skill") or "")
+    if not writers:
+        return True
+    if all("status" not in data for _, data in writers):
+        return True
+    before = [data for stamp, data in writers if stamp <= settled]
+    already = bool(before) and (before[-1].get("status") or "") == "approved"
+    after = [(stamp, data) for stamp, data in writers if stamp > settled]
+    if not already:
+        if not after:
+            return False
+        return (after[-1][1].get("status") or "") == "approved"
+    if not after:
+        abouts = record._about_runs(root, item, fmt["paper"])
+        review_stamp = str((abouts[-1] if abouts else {}).get("at") or "")
+        if settled != review_stamp:
+            return False
+        passes = [
+            run for run in abouts
+            if str(run.get("outcome") or "").strip().lower() == "pass"
+        ]
+        return len(passes) <= 1
+    return len(after) >= 2 and (after[-1][1].get("status") or "") == "approved"
 
 
 def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
@@ -886,7 +961,10 @@ def _offer_settle(fmt, root, path, written, about, skill, role, all_fmts, unconf
     )
 
 
-def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unconfirmed, not_known=None) -> dict:
+def _offer_about(
+    root, paper_path: Path, about: dict, prog: dict, all_fmts, unconfirmed, not_known=None,
+    hold_rounds: bool = False,
+) -> dict:
     written = _about_path(paper_path, about)
     used = _rounds_used(written)
     item, topic = _ids(paper_path)
@@ -894,7 +972,8 @@ def _offer_about(root, paper_path: Path, about: dict, prog: dict, all_fmts, unco
     extra = _overrides(root, item, topic, header.get("paper"))
     allowed = _allowed(prog, extra)
     if (
-        used >= allowed
+        not hold_rounds
+        and used >= allowed
         and written.is_file()
         and read(written).header.get("verdict") != "pass"
         and not _repair_passed(written, root, item, header.get("paper"))
@@ -1030,7 +1109,7 @@ def decide(root: Path, arg: str) -> dict:
         if not path.is_file():
             continue
         questions = _open_questions(path)
-        if questions:
+        if questions and not _pass_stale(root, item, fmt, path):
             return _offer_writer(
                 fmt, root, item, all_fmts, waiting=True, questions=questions,
                 unconfirmed=unconfirmed, not_known=not_known,
@@ -1078,6 +1157,8 @@ def decide(root: Path, arg: str) -> dict:
             if path.is_file() and not record.checksums_hold(root, item, fmt["paper"], path):
                 if record._about_runs(root, item, fmt["paper"]):
                     return False
+            if path.is_file() and not _approval_holds(root, item, fmt, path):
+                return False
             return valid and not (written and _open_asks(written))
         if header.get("status") != "in-review" or not about:
             return False
@@ -1132,34 +1213,56 @@ def decide(root: Path, arg: str) -> dict:
             and record.checksums_hold(root, item, fmt["paper"], path)
         ):
             about_ok = True
+        if about and written:
+            follow = _closing_follow(root, item, fmt, written)
+            if follow == "writer":
+                offered = _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
+                offered["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                return offered
+            if follow == "look":
+                return _offer_about(
+                    root, path, about, prog, all_fmts, unconfirmed, not_known, hold_rounds=True,
+                )
+            if follow == "settle":
+                item_id, topic = _ids(path)
+                skill_s, role_s = _senior(fmt, about, prog)
+                if skill_s and not record._prior_agent_settlement(root, item_id or item, topic, fmt["paper"]):
+                    return _offer_settle(
+                        fmt, root, path, written, about, skill_s, role_s, all_fmts,
+                        unconfirmed, not_known,
+                    )
+                stopped = _answer(
+                    None, None, fmt["paper"], [],
+                    str(written.relative_to(root)), stopped="review_rounds",
+                    unconfirmed=unconfirmed, not_known=not_known,
+                )
+                stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                stopped["person_settles"] = role_s
+                return stopped
         if about and _pass_stale(root, item, fmt, path):
             if not _writer_holds_text(root, item, fmt, path):
                 return _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
             return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
-        if about and written and _closing_open(root, item, fmt, written):
-            if not _writer_after(root, item, fmt, about_at):
-                offered = _offer_writer(
-                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+        if (
+            status == "approved"
+            and path.is_file()
+            and record.checksums_hold(root, item, fmt["paper"], path)
+            and not _approval_holds(root, item, fmt, path)
+        ):
+            settled = _pass_settled_at(root, item, fmt)
+            if settled and _writer_after(root, item, fmt, settled):
+                return _answer(
+                    None, _approving_role(prog), fmt["paper"], [],
+                    str(path.relative_to(root)),
+                    unconfirmed=unconfirmed, not_known=not_known,
                 )
-                offered["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
-                return offered
-            item_id, topic = _ids(path)
-            skill_s, role_s = _senior(fmt, about, prog)
-            if skill_s and not record._prior_agent_settlement(root, item_id or item, topic, fmt["paper"]):
-                return _offer_settle(
-                    fmt, root, path, written, about, skill_s, role_s, all_fmts,
-                    unconfirmed, not_known,
-                )
-            stopped = _answer(
-                None, None, fmt["paper"], [],
-                str(written.relative_to(root)), stopped="review_rounds",
-                unconfirmed=unconfirmed, not_known=not_known,
+            return _offer_writer(
+                fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
             )
-            stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
-            stopped["person_settles"] = role_s
-            return stopped
         if status == "draft":
             if about and record._about_runs(root, item, fmt["paper"]) and not record.checksums_hold(
                 root, item, fmt["paper"], path

@@ -17,6 +17,7 @@ Members get a Central study room without a staff member entering the booking.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-02 Fewer booked rooms sit empty
 A booked Central study room is used by the member who booked it.
@@ -24,6 +25,7 @@ A booked Central study room is used by the member who booked it.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-03 Unused rooms go back to other members
 A Central study room that nobody uses after it was booked can be taken by another member.
@@ -31,6 +33,7 @@ A Central study room that nobody uses after it was booked can be taken by anothe
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ### EXP-04 Staff stay in control of study-room bookings
 Desk staff can still see and act on every Central study-room booking.
@@ -38,6 +41,7 @@ Desk staff can still see and act on every Central study-room booking.
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 ## Appetite
 
