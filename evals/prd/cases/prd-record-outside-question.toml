@@ -4,9 +4,9 @@ target = "prd.md"
 fault = "Record sits under Out of scope, not on a question."
 
 [[edit]]
-old = '''- Payments.
+old = '''- **Why:** Payments.
 '''
-new = '''- Payments.
+new = '''- **Why:** Payments.
 
 **Record:** conflict: FCT-02 "A member may hold at most 2 upcoming room bookings" and FCT-01 "The library has four branches".
 '''

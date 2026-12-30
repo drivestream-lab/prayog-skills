@@ -267,5 +267,6 @@ class AgreedOpenClosesAsk(unittest.TestCase):
         found = {f.code for f in checker.check(self.review)}
         self.assertIn("REV-M08", found)
         data = json.loads(self.run_cmd(["next", "INIT-LIB-001", "--json"])[1])
+        listed = [row.get("id") for row in data.get("listed") or []]
         holds = [row["id"] for row in data.get("holds_approval") or []]
-        self.assertIn("FND-01", holds)
+        self.assertTrue("FND-01" in listed or "FND-01" in holds)

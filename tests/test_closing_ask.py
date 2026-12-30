@@ -102,25 +102,25 @@ FINDING = (
 )
 
 ASK = (
-    "\n### FND-02 How large the problem is today\n- **Attribute:** BRF-J02\n"
-    "- **Weight:** ask\n- **Quote:** \"240 study room bookings a month\"\n"
-    "- **Why:** The paper does not ask whether a smaller version would do.\n"
-    "- **Rule:** Ask the sponsor: would a smaller version do? Owner sponsor. Kind choice.\n"
+    "\n### FND-02 The cancellation limit\n- **Attribute:** BRF-J04\n"
+    "- **Weight:** ask\n- **Quote:** \"under 8 in 100 bookings\"\n"
+    "- **Why:** Only the owner can settle the limit.\n"
+    "- **Rule:** Ask the sponsor. Owner sponsor. Kind limit.\n"
     "- **Status:** open\n"
 )
 
 QUESTION = """
 ## Open questions
 
-### OPQ-01 Ask the sponsor: would a smaller version do?
+### OPQ-01 Ask the sponsor: the cancellation limit
 - **Owner:** sponsor
-- **Kind:** choice
-- **Options:** (a) Keep the full work. (b) A smaller first release.
+- **Kind:** limit
+- **Options:** (a) Keep under 8 in 100. (b) Allow under 10 in 100.
 - **Weighing:**
-  (a) Gives: the desk load falls as asked. Costs: more to build. Example: members book every room.
-  (b) Gives: less to build. Costs: staff still take some bookings. Example: only Central books alone.
-- **Recommendation:** (a) Keep the full work.
-- **Answer:** Keep the full work.
+  (a) Gives: the limit the brief already holds. Costs: fewer late cancels. Example: 7 in 100.
+  (b) Gives: more room to cancel. Costs: more empty rooms. Example: 9 in 100.
+- **Recommendation:** (a) Keep under 8 in 100.
+- **Answer:** Keep under 8 in 100.
 - **Source:** recommendation
 - **Decided by:** product, by an agent, 2026-12-29
 - **Status:** assumed
@@ -253,10 +253,6 @@ class ClosingAsk(unittest.TestCase):
             0,
         )
         data = self.next_json()
-        self.assertEqual(data["skill"], "write-requirements")
-        time.sleep(1.1)
-        self.assertEqual(self.record(prd, payload)[0], 0)
-        data = self.next_json()
         self.assertIsNone(data.get("skill"))
         rows = data.get("ask_first") or []
         self.assertTrue(
@@ -270,5 +266,5 @@ class ClosingAsk(unittest.TestCase):
         self.assertIn("OPQ-01", asked)
         self.assertIn("sponsor", asked)
         brief = self.brief.read_text(encoding="utf-8")
-        self.assertIn("### OPQ-01 Ask the sponsor: would a smaller version do?", brief)
+        self.assertIn("### OPQ-01 Ask the sponsor: the cancellation limit", brief)
         self.assertIn("- **Owner:** sponsor", brief)

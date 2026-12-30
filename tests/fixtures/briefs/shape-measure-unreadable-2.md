@@ -84,6 +84,17 @@ The 22% empty-room figure can be checked now against the November 2026 desk log.
 
 ## Out of scope
 
-- The event hall, because booking it needs a separate policy review.
-- The other three branches, because the first release is Central only and those branches need a separate policy review.
-- Fines for no-shows, because fines need a separate policy review.
+### OUT-01 The event hall,
+- **Why:** booking it needs a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-02 The other three branches,
+- **Why:** the first release is Central only and those branches need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Fines for no-shows,
+- **Why:** fines need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said

@@ -74,7 +74,18 @@ Members need a study room for quiet work. Today they can get one only by asking 
 
 ## Out of scope
 
-- The event hall stays out, because it needs a separate policy review.
-- The other branches stay out, because they need a separate policy review.
-- Fines for no-shows stay out, because they need a separate policy review.
+### OUT-01 The event hall stays out,
+- **Why:** it needs a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-02 The other branches stay out,
+- **Why:** they need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Fines for no-shows stay out,
+- **Why:** they need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
 '''

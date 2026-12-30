@@ -1674,10 +1674,35 @@ def _print_listed(rows: list[dict]) -> None:
         print(f"{row.get('id')} {row.get('weight') or ''}: {row.get('why') or ''}".rstrip())
 
 
+def _go_live_rows(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        try:
+            paper = read(path)
+            title = formats.section_title(fmt, "out-of-scope")
+        except Unreadable:
+            continue
+        section = paper.sections.get(title.lower())
+        for row in section.items if section else []:
+            live = (row.fields.get("Before go-live") or "").strip().lower()
+            if live == "yes":
+                rows.append({"id": row.id, "Before go-live": "yes"})
+    return rows
+
+
+def _print_go_live(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"{row.get('id')} Before go-live: yes")
+
+
 def _print_record_notes(answer: dict) -> None:
     _print_stands(answer.get("stands") or [])
     _print_notes_stood(answer.get("notes_stood") or [])
     _print_listed(answer.get("listed") or [])
+    _print_go_live(answer.get("go_live") or [])
     _print_missing_roles(answer.get("missing_roles") or [])
     _print_paper_changed(answer.get("paper_changed") or [])
     _print_options_changed(answer.get("options_changed") or [])
@@ -1725,6 +1750,7 @@ def run(arg: str, as_json: bool) -> int:
             for fmt in writers:
                 listed.extend(record.listed_from_runs(root, arg, fmt["paper"]))
             answer["listed"] = listed
+            answer["go_live"] = _go_live_rows(root, arg, writers)
             rows = []
             for fmt in writers:
                 path = root / steps.paper_path(fmt, item=arg)

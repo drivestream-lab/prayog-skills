@@ -53,8 +53,12 @@ Members renew book loans themselves. Within 8 weeks of launch, 60% of renewals a
 
 ## Out of scope
 
-- DVD loans and inter-branch loans.
-- Payments.
+### OUT-01
+
+### OUT-02 Payments
+- **Why:** Payments.
+- **Leaves:** nothing
+- **Before go-live:** not said
 
 ## Open questions
 

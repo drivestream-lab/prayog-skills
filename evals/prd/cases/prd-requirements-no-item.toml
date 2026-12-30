@@ -60,12 +60,28 @@ new = '''TBD
 '''
 
 [[edit]]
-old = '''- The event hall and the other three branches.
-- Fines or penalties for no-shows.
-- Payments.
+old = '''### OUT-01
+
+### OUT-02 Fines or penalties for no-shows
+- **Why:** Fines or penalties for no-shows.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Payments
+- **Why:** Payments.
+- **Leaves:** nothing
+- **Before go-live:** not said
 '''
-new = '''- The event hall and the other three branches.
-- Fines or penalties for no-shows.
-- Payments.
+new = '''### OUT-01
+
+### OUT-02 Fines or penalties for no-shows
+- **Why:** Fines or penalties for no-shows.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Payments
+- **Why:** Payments.
+- **Leaves:** nothing
+- **Before go-live:** not said
 - EXP-01, EXP-02 and EXP-03, until the requirements are written.
 '''

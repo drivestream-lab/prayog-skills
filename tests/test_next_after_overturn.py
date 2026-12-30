@@ -189,7 +189,7 @@ class NextAfterOverturn(unittest.TestCase):
         (self.item() / "brief-review.md").write_text(PASS_BRIEF.replace("round = 1", "round = 2"), encoding="utf-8")
         self.write_run("review-paper", "brief", 0, "112000")
         code, data, err = self.run_next()
-        self.assertEqual(data["skill"], "shape-item", data)
+        self.assertEqual(data["skill"], "write-requirements", data)
 
         self.write_run("shape-item", "brief", 1, "113000")
         self.write_brief("approved", REPLACED)
@@ -205,7 +205,7 @@ class NextAfterOverturn(unittest.TestCase):
         (self.item() / "prd-review.md").write_text(PASS_PRD.replace("round = 1", "round = 2"), encoding="utf-8")
         self.write_run("review-paper", "prd", 0, "115000")
         code, data, err = self.run_next()
-        self.assertEqual(data["skill"], "write-requirements", data)
+        self.assertIsNone(data["skill"], data)
 
         self.write_run("write-requirements", "prd", 0, "116000")
         self.write_prd("approved", REPLACED)

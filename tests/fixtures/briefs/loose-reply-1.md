@@ -32,4 +32,7 @@ The desk opens within 5 minutes of 09:00.
 
 ## Out of scope
 
-- The other site, because it needs a separate review.
+### OUT-01 The other site,
+- **Why:** it needs a separate review.
+- **Leaves:** nothing
+- **Before go-live:** not said

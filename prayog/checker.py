@@ -904,6 +904,52 @@ def quote_on_heavy(looked, ofmt, paper_text: str, quote: str) -> bool:
     return False
 
 
+_GO_LIVE = {"yes", "no", "not said"}
+_OUT_FIELDS = ("Why", "Leaves", "Before go-live")
+
+
+def out_scope(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    if sec.bullets:
+        out.append((sec.title, "an entry is not an item"))
+    earlier = set()
+    prev = (fmt.get("after") or [None])[0]
+    if prev:
+        try:
+            _, other = _other(paper, f"{prev}:out-of-scope", fmt)
+        except Unreadable:
+            other = None
+        if other:
+            earlier = {row.id for row in other.items}
+            named = {row.id for row in sec.items}
+            if named:
+                for ident in sorted(earlier - named):
+                    out.append((ident, "the earlier entry is not named by id"))
+    pattern = None
+    try:
+        pattern = re.compile(formats.section_def(fmt, a["section"]).get("item_id") or "")
+    except (Unreadable, re.error):
+        pattern = None
+    for row in sec.items:
+        if pattern and not pattern.fullmatch(row.id):
+            out.append((sec.title, f"{row.id!r} is not a valid id"))
+        if row.id in earlier:
+            for field in _OUT_FIELDS:
+                if (row.fields.get(field) or "").strip():
+                    out.append((row.id, f"{field} repeats the earlier entry"))
+            continue
+        for field in _OUT_FIELDS:
+            if not (row.fields.get(field) or "").strip():
+                out.append((row.id, f"{field!r} is missing or empty"))
+        live = (row.fields.get("Before go-live") or "").strip().lower()
+        if live and live not in _GO_LIVE:
+            out.append((row.id, "Before go-live is yes, no or not said"))
+    return out
+
+
 RULES = {
     "header-field": header_field,
     "header-vocab": header_vocab,
@@ -926,6 +972,7 @@ RULES = {
     "writer-owned": writer_owned,
     "later-shape": later_shape,
     "later-carried": later_carried,
+    "out-scope": out_scope,
 }
 
 

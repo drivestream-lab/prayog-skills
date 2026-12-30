@@ -8,6 +8,6 @@ old = "- **Expectation:** EXP-03"
 new = "- **Expectation:** EXP-09"
 
 [[edit]]
-old = "- Payments."
-new = '''- Payments.
+old = "- **Why:** Payments."
+new = '''- **Why:** Payments.
 - EXP-03 is named here so coverage still holds.'''

@@ -113,7 +113,7 @@ class FormatIds(unittest.TestCase):
                         seen[prefix] = kind
         self.assertEqual(
             set(seen),
-            {"EXP", "APP", "LIM", "RSK", "OPQ", "BHV", "REQ", "RUL", "FND", "FCT", "CHC"},
+            {"EXP", "APP", "LIM", "RSK", "OPQ", "BHV", "REQ", "RUL", "FND", "FCT", "CHC", "OUT"},
         )
 
     def test_the_prd_rule_source_accepts_a_question_id_that_may_grow(self):
@@ -129,7 +129,7 @@ class FormatIds(unittest.TestCase):
         text = formats_text()
         held = (ROOT / "docs" / "formats.md").read_text(encoding="utf-8")
         self.assertEqual(held, text)
-        for prefix in ("EXP", "APP", "LIM", "RSK", "OPQ", "BHV", "REQ", "RUL", "FND", "FCT", "CHC"):
+        for prefix in ("EXP", "APP", "LIM", "RSK", "OPQ", "BHV", "REQ", "RUL", "FND", "FCT", "CHC", "OUT"):
             self.assertIn(prefix, text)
         self.assertIn("REQ-01", text)
         self.assertNotRegex(text, r"\bR-01\b")
