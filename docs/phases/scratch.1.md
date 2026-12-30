@@ -2360,3 +2360,43 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. A second push only if the review finds a fault.
+
+## Check of `c5092e72`: S1 to S4
+
+The review of `c5092e72` closed P1 to P8 and asked for S1 to S4, tests first, one commit for each point, one push and no agent runs. The planted-case count was 261 before the change and 261 after. No case was added.
+
+Tests were written first for each point. The first run of each new class, before that point's change, failed.
+
+### Built
+
+S1. `next`, `check` and `record --override` ask one function whether an ask lies on a target, a limit, money, personal data or a confirmed answer. `record --override` refuses such a `stands`. No words of a planted paper stand under `prayog/`. `AskOnHeavy.test_an_ask_let_stand_on_an_expectation_reports_rev_m09`, `test_an_ask_let_stand_on_a_limit_after_the_first_800_characters_reports_rev_m09`, `test_an_ask_let_stand_on_a_money_question_reports_rev_m09` and `test_an_ask_let_stand_on_a_confirmed_answer_reports_rev_m09` each check `REV-M09`. `test_override_refuses_an_ask_let_stand_on_an_expectation` holds the refusal. `test_no_sentence_of_a_planted_paper_stands_in_the_command` reads `prayog/` and the planted papers outside `evals/held/`.
+
+S2. A changed item is also covered by a question whose owner gave or changed the answer since the last recorded run. This holds after a settlement too. `OwnerAnswerCovers.test_the_owners_new_answer_covers_the_change` and `test_after_a_settlement_the_owners_new_answer_covers_the_change` take those courses. `test_a_question_that_did_not_change_does_not_cover_the_change` and `test_the_answer_of_a_role_that_does_not_own_the_question_does_not_cover` hold the refusals.
+
+S3. After a closing check that passed, `next` goes on as after any pass: when asks or notes are open, the writer gets its one turn. With nothing open, the next paper starts at once. `ClosingAsk.test_an_ask_from_the_closing_check_is_a_question_under_ask_first` takes the course to the end of the requirements paper: the ask is a question with an owner, and it stands under "ask first".
+
+S4. The list "After a settlement" now stands after the writing of the findings and the end of the run. Those steps stand under "Writing the findings". `ReviewHeadings.test_the_closing_steps_do_not_stand_under_after_a_settlement` holds the order.
+
+### Sentences taken out of a skill
+
+- review-paper: "A fault only an owner can settle is an ask, which becomes a question that holds approval while the next paper starts." It became: "A fault only an owner can settle is an ask. After the pass the writer writes it as a question, and it holds approval."
+
+### Tests changed because a rule was replaced
+
+- `tests/test_settlement_closes.py`: after a closing check that passes with an open ask, the writer is offered. The ask still stands under "holds approval". The old course started the next paper at once.
+
+No test was deleted.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 805 tests in 402.778s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `481 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1582 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The planted-case count is 261.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. Nothing else was asked for before the next walk.
