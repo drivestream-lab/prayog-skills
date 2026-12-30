@@ -63,6 +63,7 @@ JUDGEMENT = (
     "evals/prd/cases/prd-note-against-expectation.toml",
     "evals/prd/cases/prd-builder-alone.toml",
     "evals/brief/cases/brief-person-not-served.toml",
+    "evals/review/cases/review-notice-when-rescue-ends.toml",
 )
 
 
