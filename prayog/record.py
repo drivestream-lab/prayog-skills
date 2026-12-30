@@ -1576,8 +1576,12 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         run["tried"] = tried
     if paper.header.get("of"):
         held_writer = _last_writer_run(root, item, about_kind or kind)
-        run["read_sha"] = held_writer.get("paper_sha") or _paper_sha(about)
-        run["pass_sha"] = held_writer.get("pass_sha") or run["pass_sha"]
+        held_pass = held_writer.get("pass_sha") or ""
+        if held_pass and pass_sha(about) == held_pass:
+            run["read_sha"] = _paper_sha(about)
+        else:
+            run["read_sha"] = held_writer.get("paper_sha") or _paper_sha(about)
+        run["pass_sha"] = held_pass or run["pass_sha"]
         if held_writer.get("item_sha"):
             run["item_sha"] = held_writer.get("item_sha")
         if held_writer.get("item_sha_all"):
