@@ -20,14 +20,14 @@ from probe import command_v  # noqa: E402
 REVIEW = (
     [HERE / "brief" / "cases" / f"{name}.toml" for name in (
         "brief-appetite-too-small", "brief-measure-unreadable", "brief-no-evidence",
-        "brief-no-how-often", "brief-no-target", "brief-no-why-now", "brief-out-of-scope-no-why",
+        "brief-no-how-often", "brief-no-target", "brief-no-why-now",
         "brief-states-solution", "brief-clean",
     )]
     + [HERE / "prd" / "cases" / f"{name}.toml" for name in (
         "prd-asks-known-answer", "prd-brief-risk-dropped", "prd-measure-changed",
         "prd-missing-party", "prd-scope-exceeded", "prd-states-solution",
         "prd-unconfirmed-as-fact", "prd-untestable-example", "prd-missing-party-three",
-        "prd-answered-question", "prd-clean",
+        "prd-answered-question", "prd-unnamed-scope-edge", "prd-named-scope-edge", "prd-clean",
     )]
     + [HERE / "context" / "cases" / f"{name}.toml" for name in (
         "context-opinion-as-fact", "context-facts-contradict", "context-clean",

@@ -2530,3 +2530,42 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. Nothing else was asked for.
+
+## Step 1.25
+
+`feature/v4-scratch` was merged first, without a rebase, at `e94dd229`. That merge holds `598b7fd8`. The merge was pushed because the branch was asked to match origin. V1 to V5 then stayed local until this one push.
+
+V1. Every finding that carries `Settled` is kept. `_settled_rows` no longer drops a note or an ask. Ten courses ran from the first version through settle, override, writer record, closing check, and the next paper. `python3 -m unittest tests.test_settlement_orders` printed `OK`. The last line `next` printed at the end of each course was `approving role: approver ravi`.
+
+V2. After a pass only a must fix, a heavy ask, or an owner's differing answer on a question that already stood changes the paper. The rest goes on the list. Eight courses ran to their end. `python3 -m unittest tests.test_passed_paper_rests` printed `OK`. Last lines of `next`:
+- course 1: `FND-06 note: The branches can wait for the later paper.`
+- course 2: `FND-06 note: The branches can wait for the later paper.`
+- course 3: `approving role: approver ravi`
+- course 4: `FND-07 ask: The writing role can choose the wording.`
+- course 5: `approving role: approver ravi`
+- course 6, exact words: `approving role: approver ravi`
+- course 6, senior role: `approving role: approver ravi`
+- course 7: `approving role: approver ravi`
+- course 8: `approving role: approver ravi`
+
+V3. `record` refuses a changed paper whose header still says `approved`. Approval holds only when `approved` is recorded after the last pass.
+
+V4. Out of scope entries are items with Why, Leaves and Before go-live. `check` reports an entry that is not whole. The requirements paper names the brief's entries by id. `next` lists Before go-live: yes. `python3 -m unittest tests.test_out_of_scope_items tests.test_item_ids tests.test_checker` printed `OK`.
+
+V5. The four skills cut the scope, judge inside it, and leave a small point after a pass to the list. Two judgement cases, `prd-unnamed-scope-edge` and `prd-named-scope-edge`, took the place of `brief-out-of-scope-no-why` and `prd-no-out-of-scope`. Those two faults moved into `tests/test_scope_judgement.py`. `python3 -m unittest tests.test_scope_judgement -v` printed `Ran 9 tests in 0.110s` and `OK`.
+
+### Suite
+
+The first full run after V4, `python3 -m unittest discover -s tests -t .` on Python 3.15.3, printed `Ran 921 tests in 1241.225s` and `FAILED (failures=31)`. After the papers kept the words the older walks change, and the older courses followed the rest after a pass, the same command printed `Ran 921 tests in 1256.045s` and `OK`.
+
+After V5, `python3 -m unittest discover -s tests -t .` printed `Ran 930 tests in 1257.423s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `630 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1603 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The planted-case count is 261.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. Parked points were not added. `record.py` and `next.py` were not tidied. There is one push of V1 to V5. Nothing else was asked for.

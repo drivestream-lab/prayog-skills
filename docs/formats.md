@@ -223,6 +223,8 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M50 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
 - PRD-M51 (mechanical): Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own.
 - PRD-M52 (mechanical): Each out of scope entry is whole, and the requirements paper names the brief's entries by id without repeating them.
+- PRD-J22 (judgement): An ordinary journey that runs out of scope unnamed is must fix.
+- PRD-J23 (judgement): A named edge is finished: the review asks for nothing on what is out.
 
 ## review
 

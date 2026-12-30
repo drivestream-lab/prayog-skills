@@ -627,3 +627,13 @@ kind = "mechanical"
 rule = "out-scope"
 section = "out-of-scope"
 statement = "Each out of scope entry is whole, and the requirements paper names the brief's entries by id without repeating them."
+
+[[attribute]]
+id = "PRD-J22"
+kind = "judgement"
+statement = "An ordinary journey that runs out of scope unnamed is must fix."
+
+[[attribute]]
+id = "PRD-J23"
+kind = "judgement"
+statement = "A named edge is finished: the review asks for nothing on what is out."
