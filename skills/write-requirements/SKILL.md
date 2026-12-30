@@ -49,6 +49,8 @@ If a review of this paper has an open must-fix finding, fix those findings, set 
 
 ## A passed review
 
+If the paper changed after its pass, record it. A change the command can prove needs no tried row: an exact repair, a note's rule copied word for word, an assumed answer confirmed in the same words, or a new question that holds an ask's Rule. Any other changed, new or removed item needs a tried row and a cover. On a target, a limit, money or personal data only the owner's word covers. Then next names the closing check.
+
 If a review has verdict pass, add each open ask as a question with a recommended option, as for any question, and mark that finding accepted. Then judge each suggested rule against the expectations. Add one that serves them to Rules, word for word or shorter, with Source proposed, and mark that note accepted. When a note's Rule holds the exact words for a measure, those words replace the wording of the measure they are about, exactly as given, and the note is then marked accepted. Change no number that the owner did not give. Leave a note you disagree with open for the approver, and say why in this run's output. Delete none. Add no rule of its own. After a passing review each changed item in tried names the finding it closes. A note whose Rule is `no change` is marked accepted and changes nothing. Then run `.prayog/bin/prayog check`. When no answer is assumed, and the paper's latest review has passed and is newer than the last overturn, and every not-known answer is a fact named by a risk, and no ask is still open, set the status to approved. Call `.prayog/bin/prayog record`.
 
 ## Confirmations

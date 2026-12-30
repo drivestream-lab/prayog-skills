@@ -205,11 +205,43 @@ def _paper_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def pass_text(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("+++\n"):
+        return text
+    end = text.find("\n+++\n", 3)
+    if end < 0:
+        return text
+    header = text[4:end + 1]
+    rest = text[end + 1:]
+    header = re.sub(r'(?m)^status = "[^"]*"\n?', "", header)
+    return "+++\n" + header + rest
+
+
+def pass_sha(path: Path) -> str:
+    return hashlib.sha256(pass_text(path).encode()).hexdigest()
+
+
+def earlier_pass_shas(paper_path: Path, kind: str) -> dict[str, str]:
+    writers = steps.writer_formats(steps.load_all())
+    names = [fmt.get("paper") for fmt in writers]
+    if kind not in names:
+        return {}
+    here = names.index(kind)
+    held = {}
+    folder = paper_path.parent
+    for fmt in writers[:here]:
+        path = folder / Path(steps.paper_path(fmt, item=folder.name)).name
+        if path.is_file():
+            held[str(fmt["paper"])] = pass_sha(path)
+    return held
+
+
 TRIED_SECTIONS = ("limits", "behaviour", "requirements", "rules")
 TRIED_SHAPE = "each row is id, case, result, against"
 
 
-def item_checksums(paper) -> dict[str, str]:
+def item_checksums(paper, every: bool = False) -> dict[str, str]:
     kind = paper.header.get("paper")
     if not kind:
         return {}
@@ -218,11 +250,18 @@ def item_checksums(paper) -> dict[str, str]:
     except Unreadable:
         return {}
     held = {}
-    for key in TRIED_SECTIONS:
-        try:
-            title = formats.section_title(fmt, key)
-        except Unreadable:
-            continue
+    titles = []
+    if every:
+        for section in fmt.get("section") or []:
+            if section.get("item_id"):
+                titles.append(section.get("title") or "")
+    else:
+        for key in TRIED_SECTIONS:
+            try:
+                titles.append(formats.section_title(fmt, key))
+            except Unreadable:
+                continue
+    for title in titles:
         section = paper.sections.get(title.lower())
         if not section:
             continue
@@ -232,6 +271,10 @@ def item_checksums(paper) -> dict[str, str]:
                 lines.append(f"{name}: {value}")
             held[item.id] = hashlib.sha256("\n".join(lines).encode()).hexdigest()
     return held
+
+
+def all_item_checksums(paper) -> dict[str, str]:
+    return item_checksums(paper, every=True)
 
 
 def _paper_ids(paper) -> set[str]:
@@ -332,6 +375,7 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
                     if row.id:
                         found.add(row.id)
                 found.update(_owner_answer_ids(root, item, kind, paper_path))
+                found.update(_said_tokens(paper_path.read_text(encoding="utf-8")))
     return found
 
 
@@ -462,6 +506,274 @@ def _exact_repair(paper_path: Path, paper, last_about: dict | None) -> bool:
     return repair_matches(paper_path, last_about)
 
 
+SAID = re.compile(r"said:\s*([^,\n]+),\s*(\d{4}-\d{2}-\d{2})", re.I)
+HEAVY_SECTIONS = ("expectations", "limits", "appetite")
+
+
+def question_rows(paper) -> dict[str, dict]:
+    held = {}
+    for item in _question_items(paper):
+        held[item.id] = {
+            "Answer": item.fields.get("Answer") or "",
+            "Status": item.fields.get("Status") or "",
+            "Decided by": item.fields.get("Decided by") or "",
+            "Source": item.fields.get("Source") or "",
+            "Owner": item.fields.get("Owner") or "",
+            "Kind": item.fields.get("Kind") or "",
+        }
+    return held
+
+
+def _said_tokens(text: str) -> set[str]:
+    found = set()
+    for match in SAID.finditer(text or ""):
+        found.add(f"said: {match.group(1).strip()}, {match.group(2)}")
+        found.add(match.group(1).strip())
+    return found
+
+
+def _against_named(against: str) -> list[str]:
+    named = []
+    rest = against or ""
+    for match in SAID.finditer(rest):
+        named.append(f"said: {match.group(1).strip()}, {match.group(2)}")
+    rest = SAID.sub(" ", rest)
+    named.extend(part for part in re.split(r"[,\s]+", rest) if part)
+    return named
+
+
+def last_review_passed(root: Path, paper_path: Path, item: str | None, kind: str) -> bool:
+    abouts = _about_runs(root, item, kind)
+    if not abouts:
+        return False
+    last = abouts[-1]
+    outcome = str(last.get("outcome") or "").strip().lower()
+    if outcome == "pass":
+        return True
+    if not outcome:
+        looked = _about_path_for(paper_path)
+        if looked.is_file():
+            try:
+                if str(read(looked).header.get("verdict") or "").strip().lower() == "pass":
+                    return True
+            except Unreadable:
+                pass
+    if last.get("repairs"):
+        for _, data in _writer_runs_after(root, item, kind, str(last.get("at") or "")):
+            if data.get("repair_proven") == last.get("at"):
+                return True
+        if repair_matches(paper_path, last):
+            return True
+    return False
+
+
+def _writer_runs_after(root: Path, item: str | None, paper: str, stamp: str) -> list[tuple[str, dict]]:
+    runs = root / "runs"
+    if not runs.is_dir() or not item:
+        return []
+    skill = _about_skill()
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (
+            data.get("item") == item
+            and data.get("paper") == paper
+            and data.get("skill") != skill
+            and str(data.get("at") or "") > stamp
+        ):
+            found.append((str(data.get("at") or ""), data))
+    found.sort(key=lambda row: row[0])
+    return found
+
+
+def held_pass_sha(root: Path, item: str | None, kind: str) -> str | None:
+    abouts = _about_runs(root, item, kind)
+    if not abouts:
+        return None
+    last = abouts[-1]
+    held = last.get("pass_sha")
+    stamp = str(last.get("at") or "")
+    for _, data in _writer_runs_after(root, item, kind, stamp):
+        if data.get("pass_moved"):
+            held = data.get("pass_moved")
+    return held
+
+
+def checksums_hold(root: Path, item: str | None, kind: str, paper_path: Path) -> bool:
+    abouts = _about_runs(root, item, kind)
+    if not abouts:
+        return True
+    if not last_review_passed(root, paper_path, item, kind):
+        return False
+    held = held_pass_sha(root, item, kind)
+    if not held:
+        return True
+    if pass_sha(paper_path) != held:
+        return False
+    earlier = dict(abouts[-1].get("earlier_sha") or {})
+    writers = steps.writer_formats(steps.load_all())
+    folder = paper_path.parent
+    for fmt in writers:
+        name = fmt.get("paper")
+        if name == kind:
+            break
+        if name not in earlier:
+            continue
+        path = folder / Path(steps.paper_path(fmt, item=folder.name)).name
+        if path.is_file() and pass_sha(path) != earlier[name]:
+            return False
+    return True
+
+
+def _question_block(text: str, ident: str) -> str | None:
+    match = re.search(rf"(?ms)^### {re.escape(ident)}\b.*?(?=^### |^## |\Z)", text)
+    return match.group(0) if match else None
+
+
+def _undo_proven(paper_path: Path, paper, root: Path, item: str | None, kind: str) -> str:
+    text = pass_text(paper_path)
+    looked_path = _about_path_for(paper_path)
+    looked = None
+    if looked_path.is_file():
+        try:
+            looked = read(looked_path)
+        except Unreadable:
+            looked = None
+    findings = looked.sections.get("findings") if looked else None
+    abouts = _about_runs(root, item, kind)
+    last = abouts[-1] if abouts else {}
+    old_questions = dict(last.get("question_rows") or {})
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        rule = (row.fields.get("Rule") or "").strip()
+        if weight == "note" and rule and rule != "no change":
+            if rule in text:
+                text = text.replace(rule, "", 1)
+                text = re.sub(r"\n{3,}", "\n\n", text)
+                if text.endswith("\n\n"):
+                    text = text[:-1]
+        if weight == "ask" and rule:
+            owner = ""
+            kind_asked = ""
+            asked = re.search(r"Owner\s+([a-z][a-z0-9-]*)", rule, re.I)
+            if asked:
+                owner = asked.group(1).strip().lower()
+            asked = re.search(r"Kind\s+([a-z][a-z0-9-]*)", rule, re.I)
+            if asked:
+                kind_asked = asked.group(1).strip().lower()
+            words = re.sub(r"Owner\s+[a-z][a-z0-9-]*\.?", "", rule, flags=re.I)
+            words = re.sub(r"Kind\s+[a-z][a-z0-9-]*\.?", "", words, flags=re.I).strip()
+            for question in _question_items(paper):
+                if question.id in old_questions:
+                    continue
+                status = (question.fields.get("Status") or "").strip().lower()
+                qowner = (question.fields.get("Owner") or "").strip().lower()
+                qkind = (question.fields.get("Kind") or "").strip().lower()
+                block = _question_block(text, question.id) or ""
+                if status not in ("open", "not-known", "assumed"):
+                    continue
+                if owner and qowner != owner:
+                    continue
+                if kind_asked and qkind != kind_asked:
+                    continue
+                blob = (block + " " + (question.title or "")).lower()
+                if words and words.lower() not in blob:
+                    if not all(part.lower() in blob for part in words.replace("?", "").split() if len(part) > 3):
+                        if not (owner and qowner == owner and (not kind_asked or qkind == kind_asked)):
+                            continue
+                if block:
+                    text = text.replace(block, "", 1)
+                    text = re.sub(r"\n{3,}", "\n\n", text)
+    try:
+        qtitle = formats.section_title(formats.load(kind), "questions")
+        text = re.sub(rf"\n## {re.escape(qtitle)}\n+(?=## |\Z)", "\n", text)
+    except Unreadable:
+        pass
+    now_rows = question_rows(paper)
+    for ident, now in now_rows.items():
+        old = old_questions.get(ident) or {}
+        if (old.get("Status") or "").strip().lower() != "assumed":
+            continue
+        if (now.get("Status") or "").strip().lower() != "confirmed":
+            continue
+        if (now.get("Answer") or "") != (old.get("Answer") or ""):
+            continue
+        decided = "- **" + "Decided by:** "
+        status = "- **" + "Status:** "
+        text = text.replace(
+            f"{decided}{now.get('Decided by')}\n{status}confirmed\n",
+            f"{decided}{old.get('Decided by')}\n{status}assumed\n",
+            1,
+        )
+    return text
+
+
+def proven_after_pass(paper_path: Path, paper, root: Path, item: str | None, kind: str) -> bool:
+    if not last_review_passed(root, paper_path, item, kind):
+        return False
+    held = held_pass_sha(root, item, kind)
+    if not held:
+        return False
+    if pass_sha(paper_path) == held:
+        return True
+    abouts = _about_runs(root, item, kind)
+    if abouts and repair_matches(paper_path, abouts[-1]):
+        return True
+    undone = _undo_proven(paper_path, paper, root, item, kind)
+    if hashlib.sha256(undone.encode()).hexdigest() == held:
+        return True
+    collapsed = re.sub(r"\n+$", "\n", undone)
+    return hashlib.sha256(collapsed.encode()).hexdigest() == held
+
+
+def _heavy_ids(paper) -> set[str]:
+    kind = paper.header.get("paper")
+    if not kind:
+        return set()
+    try:
+        fmt = formats.load(kind)
+    except Unreadable:
+        return set()
+    found = set()
+    for key in HEAVY_SECTIONS:
+        try:
+            title = formats.section_title(fmt, key)
+        except Unreadable:
+            continue
+        section = paper.sections.get(title.lower())
+        for item in section.items if section else []:
+            found.add(item.id)
+    for item in _question_items(paper):
+        qkind = (item.fields.get("Kind") or "").strip().lower()
+        if qkind in ("target", "limit", "money", "personal-data"):
+            found.add(item.id)
+    return found
+
+
+def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: str | None, kind: str) -> bool:
+    text = paper_path.read_text(encoding="utf-8")
+    said = _said_tokens(text)
+    owners = _owner_answer_ids(root, item, kind, paper_path)
+    writer = ""
+    try:
+        writer = str(formats.load(kind).get("role") or "").strip().lower()
+    except Unreadable:
+        writer = ""
+    for named in nameds:
+        if named in owners:
+            return True
+        if named in said:
+            role = named
+            if named.lower().startswith("said:"):
+                role = named.split(":", 1)[1].split(",", 1)[0].strip()
+            if role.lower() != writer:
+                return True
+    return False
+
+
 def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: str | None, kind: str) -> list | None:
     abouts = _about_runs(root, item, kind)
     if not abouts:
@@ -469,9 +781,21 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
     if _exact_repair(paper_path, paper, abouts[-1]):
         offered = (given or {}).get("tried")
         return list(offered) if isinstance(offered, list) else []
-    now = item_checksums(paper)
+    after_pass = last_review_passed(root, paper_path, item, kind)
+    if after_pass and proven_after_pass(paper_path, paper, root, item, kind):
+        offered = (given or {}).get("tried")
+        return list(offered) if isinstance(offered, list) else []
+    now = all_item_checksums(paper) if after_pass else item_checksums(paper)
     prev = _last_writer_sha(root, item, kind)
+    if after_pass:
+        prev_all = dict(_last_writer_run(root, item, kind).get("item_sha_all") or prev)
+        prev = prev_all or prev
     changed = [ident for ident, digest in now.items() if prev.get(ident) != digest]
+    if after_pass:
+        changed.extend(ident for ident in prev if ident not in now)
+        qids = {row.id for row in _question_items(paper)}
+        qids.update((_last_writer_run(root, item, kind).get("question_rows") or {}).keys())
+        changed = [ident for ident in changed if ident not in qids]
     offered = (given or {}).get("tried")
     rows = offered if isinstance(offered, list) else []
     by_id = {}
@@ -488,7 +812,11 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
             by_id[ident] = row
     ids = _known_ids(paper, paper_path, kind)
     cover = _cover_ids(root, item, kind, paper_path)
+    text = paper_path.read_text(encoding="utf-8")
+    said = _said_tokens(text)
     ids.update(cover)
+    ids.update(said)
+    heavy = _heavy_ids(paper) if after_pass else set()
     for ident in changed:
         row = by_id.get(ident)
         if row is None:
@@ -498,11 +826,14 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
             if not str(row.get(cell) or "").strip():
                 faults.append(f"tried {ident} has an empty {cell}")
         against = str(row.get("against") or "")
-        nameds = [named for named in re.split(r"[,\s]+", against) if named]
+        nameds = _against_named(against)
         for named in nameds:
             if named not in ids:
                 faults.append(f"tried {ident} names {named}, which this paper does not hold")
-        if cover and not (set(nameds) & cover):
+        if ident in heavy:
+            if not _owner_cover(paper, paper_path, nameds, root, item, kind):
+                faults.append(f"tried {ident} needs the owner's word")
+        elif cover and not (set(nameds) & cover):
             faults.append(f"tried {ident} names no order or finding that covers it")
     if faults:
         raise Unreadable("bad-header", "; ".join(faults))
@@ -1056,8 +1387,11 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "confirmed": watched_answers(kept, about_paper),
         "behaviour": watched_behaviour(kept_behaviour, about_paper),
         "paper_sha": _paper_sha(paper_path),
+        "pass_sha": pass_sha(about if paper.header.get("of") else paper_path),
         "item_sha": item_checksums(about_paper if paper.header.get("of") else paper),
+        "item_sha_all": all_item_checksums(about_paper if paper.header.get("of") else paper),
         "question_sha": question_checksums(about_paper if paper.header.get("of") else paper),
+        "question_rows": question_rows(about_paper if paper.header.get("of") else paper),
         "not_known_options": _not_known_options(about_paper, prev),
         "confirmed_choice": _confirmed_choice(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
@@ -1074,10 +1408,17 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         run["tried"] = tried
     if paper.header.get("of"):
         run["read_sha"] = _paper_sha(about)
+        run["earlier_sha"] = earlier_pass_shas(about, about_kind or kind)
         run["repairs"] = repair_rows(paper, about.read_text(encoding="utf-8"))
+        prior = _about_runs(root, item, about_kind or kind)
+        if prior and last_review_passed(root, about, item, about_kind or kind):
+            if not checksums_hold(root, item, about_kind or kind, about):
+                run["closing"] = True
     elif abouts := _about_runs(root, item, kind):
         if repair_matches(paper_path, abouts[-1]):
             run["repair_proven"] = abouts[-1].get("at")
+        if proven_after_pass(paper_path, paper, root, item, kind):
+            run["pass_moved"] = pass_sha(paper_path)
     if override is not None:
         looked, _ = _review_paper(root, paper, paper_path)
         if looked is not None:

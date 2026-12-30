@@ -196,11 +196,53 @@ class RepairThenAsk(unittest.TestCase):
         )
 
     def test_after_a_proven_repair_a_note_does_not_send_the_paper_back(self):
-        self.prove_then_add_question(NOTE, rnd=1, mark_ask=False)
+        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        time.sleep(1.1)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\n'
+            'round = 1\nverdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n'
+            "## Findings\n\n"
+            "### FND-01 Settled words\n- **Attribute:** BRF-J04\n"
+            "- **Weight:** must fix\n- **Quote:** \"policy review\"\n"
+            "- **Why:** OPQ-01 already settles this.\n- **Status:** open\n"
+            f"- **Replace:** {OLD}\n- **With:** {NEW}\n"
+            + NOTE,
+            encoding="utf-8",
+        )
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, notes=1))[0], 0)
+        time.sleep(1.1)
+        text = self.brief.read_text(encoding="utf-8").replace(OLD, NEW, 1)
+        self.brief.write_text(text, encoding="utf-8")
+        self.review.write_text(
+            self.review.read_text(encoding="utf-8").replace(
+                "- **Why:** OPQ-01 already settles this.\n- **Status:** open\n",
+                "- **Why:** OPQ-01 already settles this.\n- **Status:** fixed\n",
+                1,
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
         self.assertEqual(code, 0, err)
         self.assertNotIn("review-paper (reviewer)", out)
         self.assertNotIn("needs another look", out.lower())
+        if "shape-item (product)" in out:
+            time.sleep(1.1)
+            text = self.brief.read_text(encoding="utf-8")
+            if "Say how often." not in text:
+                self.brief.write_text(text + "\nSay how often.\n", encoding="utf-8")
+            self.review.write_text(
+                self.review.read_text(encoding="utf-8").replace(
+                    "- **Status:** open\n- **Rule:** Say how often.\n",
+                    "- **Status:** accepted\n- **Rule:** Say how often.\n",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+            code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
+            self.assertEqual(code, 0, err)
+            self.assertNotIn("review-paper (reviewer)", out)
         self.assertIn("write-requirements (product)", out)
 
     def test_the_last_round_with_an_ask_still_starts_the_next_paper(self):

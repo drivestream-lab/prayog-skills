@@ -395,6 +395,31 @@ def _paper_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _pass_stale(root: Path, item: str, fmt: dict, path: Path) -> bool:
+    if not path.is_file():
+        return False
+    if not record.last_review_passed(root, path, item, fmt["paper"]):
+        return False
+    return not record.checksums_hold(root, item, fmt["paper"], path)
+
+
+def _writer_holds_text(root: Path, item: str, fmt: dict, path: Path) -> bool:
+    last = record._last_writer_run(root, item, fmt["paper"])
+    held = last.get("pass_sha")
+    if not held:
+        return False
+    return held == record.pass_sha(path)
+
+
+def _closing_open(root: Path, item: str, fmt: dict, written: Path | None) -> bool:
+    if not written or not written.is_file():
+        return False
+    abouts = record._about_runs(root, item, fmt["paper"])
+    if not abouts or not abouts[-1].get("closing"):
+        return False
+    return _open_findings(written, root, item, fmt["paper"])
+
+
 def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
     rows = []
     for fmt in writers:
@@ -967,7 +992,17 @@ def decide(root: Path, arg: str) -> dict:
         overturn_at = overturn_for(fmt)
         about_at = _about_at(root, item, fmt, about)
         valid = bool(written and _about_ok(written, overturn_at, about_at, root, item, fmt["paper"]))
+        if (
+            path.is_file()
+            and record.held_pass_sha(root, item, fmt["paper"])
+            and record.last_review_passed(root, path, item, fmt["paper"])
+            and record.checksums_hold(root, item, fmt["paper"], path)
+        ):
+            valid = True
         if header.get("status") == "approved":
+            if path.is_file() and not record.checksums_hold(root, item, fmt["paper"], path):
+                if record._about_runs(root, item, fmt["paper"]):
+                    return False
             return valid and not (written and _open_asks(written))
         if header.get("status") != "in-review" or not about:
             return False
@@ -979,9 +1014,15 @@ def decide(root: Path, arg: str) -> dict:
             written, root, item, fmt["paper"]
         ):
             if written and (_open_notes(written) or _open_asks(written)):
-                return _writer_after(root, item, fmt, about_at)
-            return True
-        return _writer_after(root, item, fmt, about_at)
+                held = _writer_after(root, item, fmt, about_at)
+            else:
+                held = True
+        else:
+            held = _writer_after(root, item, fmt, about_at)
+        if path.is_file() and record._about_runs(root, item, fmt["paper"]):
+            if not record.checksums_hold(root, item, fmt["paper"], path):
+                return False
+        return held
 
     for fmt in writers:
         if fmt.get("home") not in ("meta", "same"):
@@ -1009,7 +1050,51 @@ def decide(root: Path, arg: str) -> dict:
         overturn_at = overturn_for(fmt)
         about_at = _about_at(root, item, fmt, about)
         about_ok = bool(written and _about_counts(written, overturn_at, about_at))
+        if (
+            path.is_file()
+            and record.held_pass_sha(root, item, fmt["paper"])
+            and record.last_review_passed(root, path, item, fmt["paper"])
+            and record.checksums_hold(root, item, fmt["paper"], path)
+        ):
+            about_ok = True
+        if about and _pass_stale(root, item, fmt, path):
+            if not _writer_holds_text(root, item, fmt, path):
+                return _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
+            return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
+        if about and written and _closing_open(root, item, fmt, written):
+            if not _writer_after(root, item, fmt, about_at):
+                offered = _offer_writer(
+                    fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                )
+                offered["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+                return offered
+            item_id, topic = _ids(path)
+            skill_s, role_s = _senior(fmt, about, prog)
+            if skill_s and not record._prior_agent_settlement(root, item_id or item, topic, fmt["paper"]):
+                return _offer_settle(
+                    fmt, root, path, written, about, skill_s, role_s, all_fmts,
+                    unconfirmed, not_known,
+                )
+            stopped = _answer(
+                None, None, fmt["paper"], [],
+                str(written.relative_to(root)), stopped="review_rounds",
+                unconfirmed=unconfirmed, not_known=not_known,
+            )
+            stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
+            stopped["person_settles"] = role_s
+            return stopped
         if status == "draft":
+            if about and record._about_runs(root, item, fmt["paper"]) and not record.checksums_hold(
+                root, item, fmt["paper"], path
+            ):
+                if record.last_review_passed(root, path, item, fmt["paper"]):
+                    if not _writer_holds_text(root, item, fmt, path):
+                        return _offer_writer(
+                            fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                        )
+                    return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
             return _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)
         if status == "in-review" and about:
             used = _rounds_used(written) if written and about_ok else 0
@@ -1163,11 +1248,16 @@ def decide(root: Path, arg: str) -> dict:
                 named = of if isinstance(of, str) and of.endswith(".md") else (str(of) + ".md" if of else path.name)
                 paper_path = written.parent / named
                 if abouts and paper_path.is_file() and record.repair_matches(paper_path, abouts[-1]):
-                    offered = _offer_writer(
-                        fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
-                    )
-                    offered["repairs"] = _repair_list(root, item, fmt["paper"])
-                    return offered
+                    turns = [
+                        when for when, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"])
+                        if about_at and when > about_at
+                    ]
+                    if len(turns) < 2:
+                        offered = _offer_writer(
+                            fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+                        )
+                        offered["repairs"] = _repair_list(root, item, fmt["paper"])
+                        return offered
             continue
         if status != "approved":
             offered = _offer_writer(fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known)

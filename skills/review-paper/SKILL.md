@@ -42,3 +42,7 @@ End with `outcome:` and one of pass, findings, needs-input, failed.
 ## After a settlement
 
 Confirm each order as carried out or not. Read only the changed text against the confirmed answers, targets, limits, money rules and privacy. Read the reason of each point let stand. A fault the recorded answers settle is must fix with Replace and With. A fault only an owner can settle is an ask. After the pass the writer writes it as a question, and it holds approval. A fault on a target, a limit, money, personal data or a confirmed answer is such an ask wherever it stands, in unchanged text too. All else, unchanged text included, is a note, listed for the approver and carried to the next paper as later. A point settled not-known does not fail the paper again. Keep Settled and Settled by on their findings. An order that was not carried out is left open.
+
+## After a pass, when the paper changed
+
+When next names this review because a paper changed after its pass, do the same closing check as after a settlement. Read only the changed text. The same three kinds of fault. One return for an order not carried out. This check does not count as a review round. A review of a later paper that read a changed earlier paper does not pass the earlier paper.
