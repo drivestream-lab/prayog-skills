@@ -689,20 +689,33 @@ class PassBelongsToText(unittest.TestCase):
 
     def test_12_an_approved_paper_changed_is_not_approved_until_approved_again(self):
         self.walk_brief_to_pass()
-        text = self.brief.read_text(encoding="utf-8")
-        text = text.replace("- **Source:** recommendation\n", "- **Source:** owner\n") if "Status:** assumed" in text else text
         self.set_status(self.brief, "approved")
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         data = self.next_json()
         self.assertEqual(data["skill"], "write-requirements")
-        self.set_status(self.brief, "approved")
-        data = self.next_json()
-        self.assertEqual(data["skill"], "write-requirements")
         changed = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
+        changed += "\nsaid: sponsor, 2026-12-29. The limit is 6 in 100.\n"
         self.brief.write_text(changed, encoding="utf-8")
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "write-requirements")
-        self.assertIn(data["skill"], ("shape-item", "review-paper", None))
+        self.assertEqual(data["skill"], "shape-item")
+        given = dict(STDIN_BRIEF)
+        given["tried"] = [{
+            "id": "LIM-01",
+            "case": "A member cancels twice.",
+            "result": "The new count holds.",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
+        }]
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "review-paper")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(data.get("paper"), "brief")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
 
     def test_13_an_item_removed_and_text_changed_outside_any_item(self):
         self.walk_brief_to_pass()

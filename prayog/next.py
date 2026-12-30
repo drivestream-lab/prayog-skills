@@ -516,6 +516,38 @@ def _closing_follow(root: Path, item: str, fmt: dict, written: Path | None) -> s
     return None
 
 
+def _pass_settled_at(root: Path, item: str, fmt: dict) -> str:
+    stamp = ""
+    held = ""
+    abouts = record._about_runs(root, item, fmt["paper"])
+    if abouts and (
+        str(abouts[-1].get("outcome") or "").strip().lower() == "pass"
+        or record.last_review_passed(
+            root, root / steps.paper_path(fmt, item=item), item, fmt["paper"]
+        )
+    ):
+        stamp = str(abouts[-1].get("at") or "")
+        held = str(abouts[-1].get("pass_sha") or "")
+    for when, data in _writer_runs(root, item, fmt["paper"], fmt.get("skill") or ""):
+        moved = str(data.get("pass_moved") or "")
+        if moved and when > stamp and moved != held:
+            stamp = when
+            held = moved
+    return stamp
+
+
+def _approval_holds(root: Path, item: str, fmt: dict, path: Path) -> bool:
+    header = steps.header_of(path) or {}
+    if header.get("status") != "approved":
+        return False
+    if not path.is_file() or not record.checksums_hold(root, item, fmt["paper"], path):
+        return False
+    settled = _pass_settled_at(root, item, fmt)
+    if not settled:
+        return True
+    return _writer_after(root, item, fmt, settled)
+
+
 def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
     rows = []
     for fmt in writers:
@@ -1103,6 +1135,8 @@ def decide(root: Path, arg: str) -> dict:
             if path.is_file() and not record.checksums_hold(root, item, fmt["paper"], path):
                 if record._about_runs(root, item, fmt["paper"]):
                     return False
+            if path.is_file() and not _approval_holds(root, item, fmt, path):
+                return False
             return valid and not (written and _open_asks(written))
         if header.get("status") != "in-review" or not about:
             return False
@@ -1191,6 +1225,15 @@ def decide(root: Path, arg: str) -> dict:
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
             return _offer_about(root, path, about, prog, all_fmts, unconfirmed, not_known)
+        if (
+            status == "approved"
+            and path.is_file()
+            and record.checksums_hold(root, item, fmt["paper"], path)
+            and not _approval_holds(root, item, fmt, path)
+        ):
+            return _offer_writer(
+                fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
+            )
         if status == "draft":
             if about and record._about_runs(root, item, fmt["paper"]) and not record.checksums_hold(
                 root, item, fmt["paper"], path
