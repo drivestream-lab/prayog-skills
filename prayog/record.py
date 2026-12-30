@@ -1073,9 +1073,8 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
         listed = _list_ids(root, item, kind) if after_pass else set()
         named_listed = [name for name in nameds if name in listed]
         real_cover = (set(nameds) & cover) | (set(nameds) & said)
-        if after_pass and not real_cover:
-            stand = named_listed[0] if named_listed else (next(iter(listed), "the list"))
-            faults.append(f"{stand} now stands on the list")
+        if after_pass and named_listed and not real_cover:
+            faults.append(f"{named_listed[0]} now stands on the list")
             continue
         if after_pass and named_listed and not (set(nameds) & (cover - listed)):
             faults.append(
@@ -1620,6 +1619,19 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     held = _prev_table_run(root, item, about_kind or kind)
     if held:
         table_prev = held[1]
+    looked_path = about if paper.header.get("of") else paper_path
+    looked_header = about_paper.header if paper.header.get("of") else paper.header
+    looked_kind = about_kind or kind
+    held = held_pass_sha(root, item, looked_kind)
+    if (
+        looked_header.get("status") == "approved"
+        and held
+        and pass_sha(looked_path) != held
+    ):
+        raise Unreadable(
+            "bad-header",
+            "the paper changed; the status goes back to in-review first",
+        )
     if paper.header.get("of"):
         looked = about_paper
         looked_fmt = formats.load(looked.header.get("paper") or about_kind or kind)

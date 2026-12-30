@@ -603,24 +603,10 @@ def _approval_holds(root: Path, item: str, fmt: dict, path: Path) -> bool:
         return True
     if all("status" not in data for _, data in writers):
         return True
-    before = [data for stamp, data in writers if stamp <= settled]
-    already = bool(before) and (before[-1].get("status") or "") == "approved"
-    after = [(stamp, data) for stamp, data in writers if stamp > settled]
-    if not already:
-        if not after:
-            return False
-        return (after[-1][1].get("status") or "") == "approved"
+    after = [data for stamp, data in writers if stamp > settled]
     if not after:
-        abouts = record._about_runs(root, item, fmt["paper"])
-        review_stamp = str((abouts[-1] if abouts else {}).get("at") or "")
-        if settled != review_stamp:
-            return False
-        passes = [
-            run for run in abouts
-            if str(run.get("outcome") or "").strip().lower() == "pass"
-        ]
-        return len(passes) <= 1
-    return len(after) >= 2 and (after[-1][1].get("status") or "") == "approved"
+        return False
+    return (after[-1].get("status") or "") == "approved"
 
 
 def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
