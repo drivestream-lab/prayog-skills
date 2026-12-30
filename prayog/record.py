@@ -1307,24 +1307,17 @@ def _open_must_fix(paper) -> list:
 
 def _settled_rows(paper) -> list[dict]:
     rows = []
-    for item in _open_must_fix(paper):
+    findings = paper.sections.get("findings") if paper else None
+    for item in findings.items if findings else []:
+        settled = (item.fields.get("Settled") or "").strip()
+        if not settled:
+            continue
         rows.append({
             "id": item.id,
-            "Settled": item.fields.get("Settled", ""),
+            "Settled": settled,
             "Settled by": item.fields.get("Settled by", ""),
             "Weight": item.fields.get("Weight", ""),
         })
-    findings = paper.sections.get("findings")
-    for item in findings.items if findings else []:
-        weight = (item.fields.get("Weight") or "").strip().lower()
-        settled = (item.fields.get("Settled") or "").strip()
-        if weight in ("note", "ask") and settled.lower().startswith("stands:"):
-            rows.append({
-                "id": item.id,
-                "Settled": settled,
-                "Settled by": item.fields.get("Settled by", ""),
-                "Weight": item.fields.get("Weight", ""),
-            })
     return rows
 
 
@@ -1368,13 +1361,25 @@ def check_override(root: Path, paper_path: Path) -> list[dict]:
     who = _actor(root)
     bad = []
     agent_now = False
-    for item in _open_must_fix(looked):
+    findings = looked.sections.get("findings")
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
         settled = (item.fields.get("Settled") or "").strip()
         by = (item.fields.get("Settled by") or "").strip()
+        must_settle = weight == "must fix" and status == "open"
+        if not must_settle and not settled:
+            continue
         match = _settled_form(writer).match(settled)
         by_match = SETTLED_BY.match(by)
         if not match or not by_match:
-            bad.append(item.id)
+            if must_settle:
+                bad.append(item.id)
+            elif settled:
+                raise Unreadable(
+                    "bad-header",
+                    f"{item.id}: Settled or Settled by is not in the required form",
+                )
             continue
         if by_match.group(1) != role:
             raise Unreadable("bad-header", f"{item.id}: Settled by names {by_match.group(1)}, not {role}")

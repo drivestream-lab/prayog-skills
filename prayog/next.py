@@ -935,7 +935,7 @@ def _needs_writer_after_settle(path: Path) -> bool:
         weight = (item.fields.get("Weight") or "").strip().lower()
         status = (item.fields.get("Status") or "").strip().lower()
         settled = (item.fields.get("Settled") or "").strip().lower()
-        if weight == "must fix" and status == "open" and (
+        if status == "open" and (
             settled.startswith("fix:") or settled.startswith("not-known:")
         ):
             return True
