@@ -371,8 +371,9 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
             verdict = (looked.header.get("verdict") if looked else None) or ""
             if str(verdict).strip().lower() == "pass" or last.get("repairs"):
                 findings = looked.sections.get("findings") if looked else None
+                listed = _list_ids(root, item, kind) if last_review_passed(root, paper_path, item, kind) else set()
                 for row in findings.items if findings else []:
-                    if row.id:
+                    if row.id and row.id not in listed:
                         found.add(row.id)
                 found.update(_owner_answer_ids(root, item, kind, paper_path))
                 found.update(_said_tokens(paper_path.read_text(encoding="utf-8")))
@@ -714,11 +715,92 @@ def _paper_items(paper) -> list:
     return found
 
 
+def _ask_kind(row) -> str:
+    rule = (row.fields.get("Rule") or "") if row else ""
+    match = re.search(r"Kind\s+([a-z][a-z0-9-]*)", rule, re.I)
+    return (match.group(1) if match else "").strip().lower()
+
+
+def _ask_is_heavy(row, paper_path: Path) -> bool:
+    if _ask_kind(row) in ("target", "limit", "money", "personal-data"):
+        return True
+    quote = (row.fields.get("Quote") or "").strip().strip('"')
+    if not quote or not paper_path.is_file():
+        return False
+    try:
+        looked = read(paper_path)
+        ofmt = formats.load(looked.header.get("paper") or "")
+    except Unreadable:
+        return False
+    return checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote)
+
+
+def listed_rows(looked, paper_path: Path) -> list[dict]:
+    rows = []
+    findings = looked.sections.get("findings") if looked else None
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        status = (row.fields.get("Status") or "").strip().lower()
+        if status not in ("open", "accepted"):
+            continue
+        if weight == "note" or (weight == "ask" and not _ask_is_heavy(row, paper_path)):
+            rows.append({
+                "id": row.id,
+                "weight": weight,
+                "why": (row.fields.get("Why") or "").strip(),
+                "rule": (row.fields.get("Rule") or "").strip(),
+            })
+    return rows
+
+
+def listed_from_runs(root: Path, item: str | None, kind: str) -> list[dict]:
+    held = {}
+    for run in _about_runs(root, item, kind):
+        for row in run.get("listed") or []:
+            if row.get("id"):
+                held[row["id"]] = row
+    return [held[key] for key in held]
+
+
+def _list_ids(root: Path, item: str | None, kind: str) -> set[str]:
+    return {str(row.get("id")) for row in listed_from_runs(root, item, kind) if row.get("id")}
+
+
+def _note_rule_in_heavy(paper, ident: str, root: Path, item: str | None, kind: str) -> bool:
+    if ident not in _heavy_ids(paper):
+        return False
+    looked_path = None
+    paper_path = getattr(paper, "path", None)
+    if paper_path:
+        looked_path = _about_path_for(paper_path)
+    if not looked_path or not looked_path.is_file():
+        return False
+    try:
+        looked = read(looked_path)
+    except Unreadable:
+        return False
+    block = ""
+    for row in _paper_items(paper):
+        if row.id == ident:
+            block = " ".join([row.title or "", *row.fields.values()])
+            break
+    findings = looked.sections.get("findings")
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        rule = (row.fields.get("Rule") or "").strip()
+        if weight == "note" and rule and rule != "no change" and rule in block:
+            return True
+    return False
+
+
 def _undo_note_rule(text: str, paper, rule: str, last: dict) -> str:
     old = set((last.get("item_sha_all") or last.get("item_sha") or {}).keys())
+    heavy = _heavy_ids(paper)
     for item in _paper_items(paper):
         block = _item_block(text, item.id) or ""
         if not block or rule not in block:
+            continue
+        if item.id in heavy:
             continue
         if item.id not in old:
             fields = set(item.fields)
@@ -988,8 +1070,22 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
                 faults.append(f"tried {ident} names {named} without the words it was held against")
             elif not _held_words(paper_path, paper, named, words, root):
                 faults.append(f"tried {ident} names words that do not stand in {named}")
+        listed = _list_ids(root, item, kind) if after_pass else set()
+        named_listed = [name for name in nameds if name in listed]
+        real_cover = (set(nameds) & cover) | (set(nameds) & said)
+        if after_pass and not real_cover:
+            stand = named_listed[0] if named_listed else (next(iter(listed), "the list"))
+            faults.append(f"{stand} now stands on the list")
+            continue
+        if after_pass and named_listed and not (set(nameds) & (cover - listed)):
+            faults.append(
+                f"{named_listed[0]} now stands on the list"
+            )
+            continue
         if ident in heavy:
-            if not _owner_cover(paper, paper_path, nameds, root, item, kind):
+            if _note_rule_in_heavy(paper, ident, root, item, kind):
+                faults.append(f"tried {ident} needs the owner's word")
+            elif not _owner_cover(paper, paper_path, nameds, root, item, kind):
                 faults.append(f"tried {ident} needs the owner's word")
         elif cover and not (set(nameds) & cover):
             faults.append(f"tried {ident} names no order or finding that covers it")
@@ -1638,6 +1734,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
             run["settled"] = _settled_rows(looked)
     if paper.header.get("of"):
         run["must_fix"], run["notes"], run["asks"] = _finding_counts(paper)
+        run["listed"] = listed_rows(paper, about)
         run["questions"] = None
     else:
         run["must_fix"] = None
