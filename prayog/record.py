@@ -1554,6 +1554,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "caused_by": (given or {}).get("caused_by"),
         "role": role,
         "override": override,
+        "status": paper.header.get("status"),
     }
     if journey is not None:
         run["journey"] = journey

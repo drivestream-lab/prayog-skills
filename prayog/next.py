@@ -545,7 +545,15 @@ def _approval_holds(root: Path, item: str, fmt: dict, path: Path) -> bool:
     settled = _pass_settled_at(root, item, fmt)
     if not settled:
         return True
-    return _writer_after(root, item, fmt, settled)
+    writers = _writer_runs(root, item, fmt["paper"], fmt.get("skill") or "")
+    before = [data for stamp, data in writers if stamp <= settled]
+    already = bool(before) and (before[-1].get("status") or "") == "approved"
+    after = [(stamp, data) for stamp, data in writers if stamp > settled]
+    if not after:
+        return False
+    if not already:
+        return (after[-1][1].get("status") or "") == "approved"
+    return len(after) >= 2 and (after[-1][1].get("status") or "") == "approved"
 
 
 def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
@@ -1231,6 +1239,13 @@ def decide(root: Path, arg: str) -> dict:
             and record.checksums_hold(root, item, fmt["paper"], path)
             and not _approval_holds(root, item, fmt, path)
         ):
+            settled = _pass_settled_at(root, item, fmt)
+            if settled and _writer_after(root, item, fmt, settled):
+                return _answer(
+                    None, _approving_role(prog), fmt["paper"], [],
+                    str(path.relative_to(root)),
+                    unconfirmed=unconfirmed, not_known=not_known,
+                )
             return _offer_writer(
                 fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
             )

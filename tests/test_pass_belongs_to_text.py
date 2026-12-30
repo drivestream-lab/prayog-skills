@@ -817,6 +817,12 @@ class PassBelongsToText(unittest.TestCase):
         self.assertEqual(data.get("paper"), "brief")
         self.assertEqual(self.record(self.brief, given)[0], 0)
         data = self.next_json()
+        self.assertIsNone(data.get("skill"))
+        self.assertEqual(data.get("approving_role"), "approver")
+        self.assertEqual(data.get("paper"), "brief")
+        self.set_status(self.brief, "approved")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
         self.assertEqual(data["skill"], "write-requirements")
 
     def test_13_an_item_removed_and_text_changed_outside_any_item(self):
