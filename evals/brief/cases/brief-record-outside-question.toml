@@ -8,9 +8,15 @@ old = '''status = "approved"'''
 new = '''status = "in-review"'''
 
 [[edit]]
-old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+old = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
 '''
-new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+new = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
 
 **Record:** conflict: FCT-02 "A member may hold at most 2 upcoming room bookings" and FCT-01 "The library has four branches".
 '''

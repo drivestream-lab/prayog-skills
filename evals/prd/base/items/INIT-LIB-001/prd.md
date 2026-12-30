@@ -116,9 +116,17 @@ booking. The staff time goes down when staff can find and change a booking in on
 
 ## Out of scope
 
-- The event hall and the other three branches.
-- Fines or penalties for no-shows.
-- Payments.
+### OUT-01
+
+### OUT-02 Fines or penalties for no-shows
+- **Why:** Fines or penalties for no-shows.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Payments
+- **Why:** Payments.
+- **Leaves:** nothing
+- **Before go-live:** not said
 
 ## Open questions
 

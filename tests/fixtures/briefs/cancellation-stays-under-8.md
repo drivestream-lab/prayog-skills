@@ -68,6 +68,17 @@ The first release is the Central branch and its 6 study rooms. Six weeks fits th
 
 ## Out of scope
 
-- The event hall stays out, because it needs a separate policy review.
-- The other branches stay out, because they need a separate policy review. The library has four branches (Library handbook, 2026).
-- Fines for no-shows stay out, because they need a separate policy review.
+### OUT-01 The event hall stays out,
+- **Why:** it needs a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-02 The other branches stay out,
+- **Why:** they need a separate policy review. The library has four branches (Library handbook, 2026).
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Fines for no-shows stay out,
+- **Why:** they need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said

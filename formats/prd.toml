@@ -20,7 +20,7 @@ moments = [
   "when it ends",
   "when a limit is broken after launch",
 ]
-ids = ["requirements", "rules", "questions"]
+ids = ["requirements", "rules", "questions", "out-of-scope"]
 alone = true
 
 [[section]]
@@ -48,6 +48,8 @@ fields = ["Kind"]
 [[section]]
 key = "out-of-scope"
 title = "Out of scope"
+item_id = "OUT-\\d{2,}"
+fields = ["Why", "Leaves", "Before go-live"]
 
 [[section]]
 key = "questions"
@@ -618,3 +620,20 @@ id = "PRD-M51"
 kind = "mechanical"
 rule = "later-carried"
 statement = "Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own."
+
+[[attribute]]
+id = "PRD-M52"
+kind = "mechanical"
+rule = "out-scope"
+section = "out-of-scope"
+statement = "Each out of scope entry is whole, and the requirements paper names the brief's entries by id without repeating them."
+
+[[attribute]]
+id = "PRD-J22"
+kind = "judgement"
+statement = "An ordinary journey that runs out of scope unnamed is must fix."
+
+[[attribute]]
+id = "PRD-J23"
+kind = "judgement"
+statement = "A named edge is finished: the review asks for nothing on what is out."

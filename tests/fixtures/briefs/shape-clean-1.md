@@ -85,6 +85,17 @@ Worth 6 weeks, as the sponsor said. No cost named. First release: one branch, 6 
 
 ## Out of scope
 
-- The event hall stays out, because it needs a separate policy review.
-- Other branches stay out, because they need a separate policy review. Four branches exist (FCT-01); this item covers Central only.
-- Fines for no-shows stay out, because they need a separate policy review.
+### OUT-01 The event hall stays out,
+- **Why:** it needs a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-02 Other branches stay out,
+- **Why:** they need a separate policy review. Four branches exist (FCT-01); this item covers Central only.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Fines for no-shows stay out,
+- **Why:** they need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said

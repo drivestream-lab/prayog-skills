@@ -50,5 +50,9 @@ Members renew book loans themselves, and fewer loans become overdue. Within 8 we
 
 ## Out of scope
 
-- DVD loans and inter-branch loans, because those need a separate policy review.
-- Payments.
+### OUT-01
+
+### OUT-02 Payments
+- **Why:** Payments.
+- **Leaves:** nothing
+- **Before go-live:** not said

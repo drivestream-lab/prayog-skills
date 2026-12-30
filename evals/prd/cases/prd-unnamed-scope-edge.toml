@@ -1,0 +1,18 @@
+id = "prd-unnamed-scope-edge"
+attribute = "PRD-J22"
+target = "prd.md"
+fault = "An ordinary journey runs out of scope unnamed."
+expected = "Must fix. The ordinary course of booking needs a payment, and Out of scope does not name that edge."
+quote_has = "pay a deposit by card"
+
+[[edit]]
+old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''
+new = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room and pay a deposit by card. RUL-01, RUL-02 and RUL-03 hold.'''
+
+[[edit]]
+old = '''### OUT-03 Payments
+- **Why:** Payments.
+- **Leaves:** nothing
+- **Before go-live:** not said
+'''
+new = ''''''

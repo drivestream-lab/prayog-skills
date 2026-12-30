@@ -42,6 +42,8 @@ fields = ["Kind"]
 [[section]]
 key = "out-of-scope"
 title = "Out of scope"
+item_id = "OUT-\\d{2,}"
+fields = ["Why", "Leaves", "Before go-live"]
 
 [[section]]
 key = "questions"
@@ -653,6 +655,13 @@ kind = "mechanical"
 rule = "later-shape"
 section = "questions"
 statement = "A later question is a choice or a fact, with title, owner, kind and status."
+
+[[attribute]]
+id = "BRF-M57"
+kind = "mechanical"
+rule = "out-scope"
+section = "out-of-scope"
+statement = "Each out of scope entry is an item with Why, Leaves and Before go-live."
 
 [[attribute]]
 id = "BRF-J21"

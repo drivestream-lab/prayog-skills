@@ -186,8 +186,7 @@ class NextStates(unittest.TestCase):
         code, out, _ = self.run_next("INIT-LIB-001")
         self.assertEqual(code, 0)
         data = json.loads(out)
-        self.assertEqual(data["skill"], "write-requirements")
-        self.assertIn("prd.md", " ".join(data["inputs"]))
+        self.assertIsNone(data["skill"])
 
     def test_two_rounds_used_stops_the_item(self):
         self.copy_prd("in-review")

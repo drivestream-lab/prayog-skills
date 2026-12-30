@@ -21,6 +21,7 @@ The faults that were left are faults nobody reported, so the senior role never s
 7. A stopgap says who does what from when, and another owner whose words it goes against says yes too. `not-known` holds the owner's own reply.
 8. A measure that two papers count differently is must fix, and what a target is counted from must be cleared for recording.
 9. Four messages of `next` and `record` are made plain.
+10. Added by the person's choice on 30 December: the review skill and the writer of the requirements paper put the times of the ordinary course in order, and the brief's writer only when the brief gives such times, so that a rescue can still happen after the moment that calls for it. Skill guidance only, with no new field, command or demand of `record`.
 
 ## What this changes in earlier decisions
 
@@ -46,7 +47,7 @@ Decision 066 listed a paper changed after its record as information that stops n
 
 ## What was not done
 
-No more power for the senior role. No second approver in the settings: to be weighed. No limit on size (rule 20). No planted case is added: two judgement cases take the place of script cases, as in decision 067.
+No more power for the senior role. No second approver in the settings: to be weighed. No limit on size (rule 20). No planted case is added: judgement cases take the place of three script cases, as in decision 067.
 
 ## Not known
 

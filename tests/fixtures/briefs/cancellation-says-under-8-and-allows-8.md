@@ -67,6 +67,17 @@ A library member who needs a study room must get that room held for a chosen tim
 
 ## Out of scope
 
-- The event hall, because it needs a separate policy review.
-- The other branches, because the first release is the Central branch only and the other branches need a separate policy review.
-- Fines for no-shows, because they need a separate policy review.
+### OUT-01 The event hall,
+- **Why:** it needs a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-02 The other branches,
+- **Why:** the first release is the Central branch only and the other branches need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+### OUT-03 Fines for no-shows,
+- **Why:** they need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said

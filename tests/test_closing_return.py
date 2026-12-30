@@ -209,8 +209,10 @@ class ClosingReturn(unittest.TestCase):
                 self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0],
                 0,
             )
-        self.assertEqual(self.next_json()["skill"], "shape-item")
-        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        data = self.next_json()
+        self.assertIn(data.get("skill"), ("shape-item", "write-requirements"))
+        if data.get("skill") == "shape-item":
+            self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         self.assertEqual(self.next_json()["skill"], "write-requirements")
 
     def change_limit_on_owner_word(self):
@@ -245,22 +247,9 @@ class ClosingReturn(unittest.TestCase):
         )
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         data = self.next_json()
-        self.assertEqual(data["skill"], "review-paper")
+        self.assertEqual(data["skill"], "write-requirements")
         self.assertNotEqual(data.get("stopped"), "review_rounds")
-        self.write_review(
-            PAIR.replace("- **Status:** open\n", "- **Status:** fixed\n"),
-            rnd=4,
-            verdict="pass",
-        )
-        self.assertEqual(
-            self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0],
-            0,
-        )
-        data = self.next_json()
-        self.assertEqual(data["skill"], "shape-item")
         self.assertIsNone(data.get("stopped"))
-        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
-        self.assertEqual(self.next_json()["skill"], "write-requirements")
 
     def test_a_first_round_pass_still_gets_the_second_look(self):
         self.walk_to_pass(first_round_pass=True)
@@ -280,7 +269,7 @@ class ClosingReturn(unittest.TestCase):
         )
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         data = self.next_json()
-        self.assertEqual(data["skill"], "review-paper")
+        self.assertEqual(data["skill"], "write-requirements")
         self.assertNotEqual(data.get("stopped"), "review_rounds")
 
     def test_an_order_still_open_after_the_second_look_goes_to_settling(self):

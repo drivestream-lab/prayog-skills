@@ -75,9 +75,28 @@ def _question_closes_for(path: Path, qid: str, role: str) -> bool:
     return False
 
 
+def _ask_is_heavy(path: Path, row) -> bool:
+    rule = row.fields.get("Rule") or ""
+    match = re.search(r"Kind\s+(target|limit|money|personal-data)", rule, re.I)
+    if match:
+        return True
+    quote = (row.fields.get("Quote") or "").strip().strip('"')
+    of = read(path).header.get("of")
+    if not of or not isinstance(of, str) or not quote:
+        return False
+    paper_path = path.parent / (of if of.endswith(".md") else of + ".md")
+    if not paper_path.is_file():
+        return False
+    looked = read(paper_path)
+    ofmt = formats.load(looked.header.get("paper") or of)
+    return checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote)
+
+
 def _ask_still_holds(path: Path, row) -> bool:
     weight = (row.fields.get("Weight") or "").strip().lower()
     if weight != "ask":
+        return False
+    if not _ask_is_heavy(path, row):
         return False
     status = (row.fields.get("Status") or "").strip().lower()
     settled = (row.fields.get("Settled") or "").strip()
@@ -173,6 +192,8 @@ def _holds_approval(root: Path, item: str, writers: list[dict], about: dict | No
             })
         if about:
             written = _about_path(path, about)
+            findings = read(written).sections.get("findings") if written.is_file() else None
+            by_id = {row.id: row for row in (findings.items if findings else [])}
             for finding in _open_finding_rows(written, root, item, fmt["paper"]):
                 weight = (finding.get("weight") or "").strip().lower()
                 if weight == "must fix":
@@ -181,7 +202,7 @@ def _holds_approval(root: Path, item: str, writers: list[dict], about: dict | No
                         "paper": fmt["paper"],
                         "reason": "must fix still open",
                     })
-                elif weight == "ask":
+                elif weight == "ask" and finding["id"] in by_id and _ask_is_heavy(written, by_id[finding["id"]]):
                     rows.append({
                         "id": finding["id"],
                         "paper": fmt["paper"],
@@ -486,6 +507,19 @@ def _writer_holds_text(root: Path, item: str, fmt: dict, path: Path) -> bool:
     return held == record.pass_sha(path)
 
 
+def _must_fix_without_pair(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    findings = read(path).sections.get("findings")
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        status = (row.fields.get("Status") or "").strip().lower()
+        if weight == "must fix" and status == "open":
+            if not ((row.fields.get("Replace") or "").strip() and (row.fields.get("With") or "").strip()):
+                return True
+    return False
+
+
 def _closing_follow(root: Path, item: str, fmt: dict, written: Path | None) -> str | None:
     if not written or not written.is_file():
         return None
@@ -503,15 +537,34 @@ def _closing_follow(root: Path, item: str, fmt: dict, written: Path | None) -> s
     later = [run for run in abouts if str(run.get("at") or "") > closing_at]
     if not _writer_after(root, item, fmt, closing_at):
         if _open_findings(written, root, item, fmt["paper"]):
+            item_id, topic = _ids(root / steps.paper_path(fmt, item=item))
+            overs = _override_runs(root, item_id or item, topic, fmt["paper"])
+            if overs and str(overs[-1].get("at") or "") > closing_at:
+                return None
+            if _must_fix_without_pair(written):
+                return "settle"
             return "writer"
         return None
     if not later:
+        paper_path = root / steps.paper_path(fmt, item=item)
+        if paper_path.is_file() and (
+            _repair_passed(written, root, item, fmt["paper"])
+            or (
+                record.last_review_passed(root, paper_path, item, fmt["paper"])
+                and record.checksums_hold(root, item, fmt["paper"], paper_path)
+            )
+        ):
+            return None
         return "look"
     last = abouts[-1]
     outcome = str(last.get("outcome") or "").strip().lower()
     if outcome == "pass" or _passed(written, root, item, fmt["paper"]):
         return None
     if _open_findings(written, root, item, fmt["paper"]):
+        item_id, topic = _ids(root / steps.paper_path(fmt, item=item))
+        overs = _override_runs(root, item_id or item, topic, fmt["paper"])
+        if overs and str(overs[-1].get("at") or "") > closing_at:
+            return None
         return "settle"
     return None
 
@@ -550,24 +603,10 @@ def _approval_holds(root: Path, item: str, fmt: dict, path: Path) -> bool:
         return True
     if all("status" not in data for _, data in writers):
         return True
-    before = [data for stamp, data in writers if stamp <= settled]
-    already = bool(before) and (before[-1].get("status") or "") == "approved"
-    after = [(stamp, data) for stamp, data in writers if stamp > settled]
-    if not already:
-        if not after:
-            return False
-        return (after[-1][1].get("status") or "") == "approved"
+    after = [data for stamp, data in writers if stamp > settled]
     if not after:
-        abouts = record._about_runs(root, item, fmt["paper"])
-        review_stamp = str((abouts[-1] if abouts else {}).get("at") or "")
-        if settled != review_stamp:
-            return False
-        passes = [
-            run for run in abouts
-            if str(run.get("outcome") or "").strip().lower() == "pass"
-        ]
-        return len(passes) <= 1
-    return len(after) >= 2 and (after[-1][1].get("status") or "") == "approved"
+        return False
+    return (after[-1].get("status") or "") == "approved"
 
 
 def _paper_changed(root: Path, item: str, writers: list[dict]) -> list[dict]:
@@ -935,7 +974,7 @@ def _needs_writer_after_settle(path: Path) -> bool:
         weight = (item.fields.get("Weight") or "").strip().lower()
         status = (item.fields.get("Status") or "").strip().lower()
         settled = (item.fields.get("Settled") or "").strip().lower()
-        if weight == "must fix" and status == "open" and (
+        if status == "open" and (
             settled.startswith("fix:") or settled.startswith("not-known:")
         ):
             return True
@@ -1164,6 +1203,12 @@ def decide(root: Path, arg: str) -> dict:
             return False
         if not valid:
             return False
+        if (
+            path.is_file()
+            and record.last_review_passed(root, path, item, fmt["paper"])
+            and record.checksums_hold(root, item, fmt["paper"], path)
+        ):
+            return not (written and _open_asks(written))
         item_id, topic = _ids(path) if path.is_file() else (item, None)
         overs = _override_runs(root, item_id or item, topic, fmt["paper"])
         if overs and about_at and about_at > str(overs[-1].get("at") or "") and _passed(
@@ -1397,6 +1442,14 @@ def decide(root: Path, arg: str) -> dict:
                     stopped["open_findings"] = _open_must_fix_ids(written, root, item, fmt["paper"])
                     stopped["person_settles"] = role
                     return stopped
+            if (
+                written
+                and _repair_passed(written, root, item, fmt["paper"])
+                and path.is_file()
+                and record.checksums_hold(root, item, fmt["paper"], path)
+                and not _open_asks(written)
+            ):
+                continue
             if not written or not about_ok or not _passed(written, root, item, fmt["paper"]):
                 if earlier_overturn(fmt) and not _writer_after_overturn(root, item, fmt, earlier_overturn(fmt)):
                     return _offer_writer(
@@ -1411,7 +1464,23 @@ def decide(root: Path, arg: str) -> dict:
                 if last.get("at") and about_at > last.get("at") and _passed(written, root, item, fmt["paper"]):
                     if not (_open_notes(written) or _open_asks(written)):
                         continue
+            if (
+                written
+                and _repair_passed(written, root, item, fmt["paper"])
+                and path.is_file()
+                and record.checksums_hold(root, item, fmt["paper"], path)
+                and not _open_asks(written)
+            ):
+                continue
             if not _writer_after(root, item, fmt, about_at):
+                if (
+                    path.is_file()
+                    and record.last_review_passed(root, path, item, fmt["paper"])
+                    and record.checksums_hold(root, item, fmt["paper"], path)
+                    and not (written and _open_asks(written))
+                    and not (written and _open_findings(written, root, item, fmt["paper"]))
+                ):
+                    continue
                 offered = _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
                 )
@@ -1597,9 +1666,43 @@ def _print_notes_stood(rows: list[dict]) -> None:
         print(f"{row.get('id')} note let stand")
 
 
+def _print_listed(rows: list[dict]) -> None:
+    if not rows:
+        return
+    print("on the list")
+    for row in rows:
+        print(f"{row.get('id')} {row.get('weight') or ''}: {row.get('why') or ''}".rstrip())
+
+
+def _go_live_rows(root: Path, item: str, writers: list[dict]) -> list[dict]:
+    rows = []
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        try:
+            paper = read(path)
+            title = formats.section_title(fmt, "out-of-scope")
+        except Unreadable:
+            continue
+        section = paper.sections.get(title.lower())
+        for row in section.items if section else []:
+            live = (row.fields.get("Before go-live") or "").strip().lower()
+            if live == "yes":
+                rows.append({"id": row.id, "Before go-live": "yes"})
+    return rows
+
+
+def _print_go_live(rows: list[dict]) -> None:
+    for row in rows:
+        print(f"{row.get('id')} Before go-live: yes")
+
+
 def _print_record_notes(answer: dict) -> None:
     _print_stands(answer.get("stands") or [])
     _print_notes_stood(answer.get("notes_stood") or [])
+    _print_listed(answer.get("listed") or [])
+    _print_go_live(answer.get("go_live") or [])
     _print_missing_roles(answer.get("missing_roles") or [])
     _print_paper_changed(answer.get("paper_changed") or [])
     _print_options_changed(answer.get("options_changed") or [])
@@ -1643,6 +1746,11 @@ def run(arg: str, as_json: bool) -> int:
             answer["later"] = _later_items(root, arg, writers)
             answer["ask_first"] = _ask_first(root, arg, writers)
             answer["holds_approval"] = _holds_approval(root, arg, writers, about)
+            listed = []
+            for fmt in writers:
+                listed.extend(record.listed_from_runs(root, arg, fmt["paper"]))
+            answer["listed"] = listed
+            answer["go_live"] = _go_live_rows(root, arg, writers)
             rows = []
             for fmt in writers:
                 path = root / steps.paper_path(fmt, item=arg)

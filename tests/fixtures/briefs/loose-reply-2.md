@@ -30,4 +30,7 @@ Patients book visits through the desk. A late patient may say so within 10 minut
 
 ## Out of scope
 
-- The other site, because it needs a separate review.
+### OUT-01 The other site,
+- **Why:** it needs a separate review.
+- **Leaves:** nothing
+- **Before go-live:** not said

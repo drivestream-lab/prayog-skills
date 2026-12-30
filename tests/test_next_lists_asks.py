@@ -47,12 +47,12 @@ ASSUMED_DATA = """
 """
 
 ASK = """
-### FND-01 How large the problem is today
-- **Attribute:** BRF-J02
+### FND-01 The cancellation limit
+- **Attribute:** BRF-J04
 - **Weight:** ask
-- **Quote:** "240 study room bookings a month"
-- **Why:** The paper does not ask whether a smaller version would do.
-- **Rule:** Ask the sponsor: would a smaller version do? Owner sponsor. Kind choice.
+- **Quote:** "under 8 in 100 bookings"
+- **Why:** Only the owner can settle the limit.
+- **Rule:** Ask the sponsor. Owner sponsor. Kind limit.
 - **Status:** open
 """
 
@@ -125,7 +125,7 @@ class NextListsAsks(unittest.TestCase):
         held = text.split("holds approval", 1)[1]
         self.assertIn("FND-01", held)
         self.assertTrue(
-            "ask" in held.lower() or "smaller version" in held.lower(),
+            "ask" in held.lower() or "limit" in held.lower(),
             held,
         )
         self.assertIn("shape-item (product)", text)

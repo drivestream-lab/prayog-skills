@@ -55,4 +55,7 @@ Members can renew a loan only at the desk, and 18% of loans become overdue becau
 
 ## Out of scope
 
-- DVD loans and inter-branch loans, because those need a separate policy review.
+### OUT-01 DVD loans and inter-branch loans,
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said

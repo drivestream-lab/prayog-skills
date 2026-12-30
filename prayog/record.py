@@ -371,8 +371,9 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
             verdict = (looked.header.get("verdict") if looked else None) or ""
             if str(verdict).strip().lower() == "pass" or last.get("repairs"):
                 findings = looked.sections.get("findings") if looked else None
+                listed = _list_ids(root, item, kind) if last_review_passed(root, paper_path, item, kind) else set()
                 for row in findings.items if findings else []:
-                    if row.id:
+                    if row.id and row.id not in listed:
                         found.add(row.id)
                 found.update(_owner_answer_ids(root, item, kind, paper_path))
                 found.update(_said_tokens(paper_path.read_text(encoding="utf-8")))
@@ -714,11 +715,92 @@ def _paper_items(paper) -> list:
     return found
 
 
+def _ask_kind(row) -> str:
+    rule = (row.fields.get("Rule") or "") if row else ""
+    match = re.search(r"Kind\s+([a-z][a-z0-9-]*)", rule, re.I)
+    return (match.group(1) if match else "").strip().lower()
+
+
+def _ask_is_heavy(row, paper_path: Path) -> bool:
+    if _ask_kind(row) in ("target", "limit", "money", "personal-data"):
+        return True
+    quote = (row.fields.get("Quote") or "").strip().strip('"')
+    if not quote or not paper_path.is_file():
+        return False
+    try:
+        looked = read(paper_path)
+        ofmt = formats.load(looked.header.get("paper") or "")
+    except Unreadable:
+        return False
+    return checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote)
+
+
+def listed_rows(looked, paper_path: Path) -> list[dict]:
+    rows = []
+    findings = looked.sections.get("findings") if looked else None
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        status = (row.fields.get("Status") or "").strip().lower()
+        if status not in ("open", "accepted"):
+            continue
+        if weight == "note" or (weight == "ask" and not _ask_is_heavy(row, paper_path)):
+            rows.append({
+                "id": row.id,
+                "weight": weight,
+                "why": (row.fields.get("Why") or "").strip(),
+                "rule": (row.fields.get("Rule") or "").strip(),
+            })
+    return rows
+
+
+def listed_from_runs(root: Path, item: str | None, kind: str) -> list[dict]:
+    held = {}
+    for run in _about_runs(root, item, kind):
+        for row in run.get("listed") or []:
+            if row.get("id"):
+                held[row["id"]] = row
+    return [held[key] for key in held]
+
+
+def _list_ids(root: Path, item: str | None, kind: str) -> set[str]:
+    return {str(row.get("id")) for row in listed_from_runs(root, item, kind) if row.get("id")}
+
+
+def _note_rule_in_heavy(paper, ident: str, root: Path, item: str | None, kind: str) -> bool:
+    if ident not in _heavy_ids(paper):
+        return False
+    looked_path = None
+    paper_path = getattr(paper, "path", None)
+    if paper_path:
+        looked_path = _about_path_for(paper_path)
+    if not looked_path or not looked_path.is_file():
+        return False
+    try:
+        looked = read(looked_path)
+    except Unreadable:
+        return False
+    block = ""
+    for row in _paper_items(paper):
+        if row.id == ident:
+            block = " ".join([row.title or "", *row.fields.values()])
+            break
+    findings = looked.sections.get("findings")
+    for row in findings.items if findings else []:
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        rule = (row.fields.get("Rule") or "").strip()
+        if weight == "note" and rule and rule != "no change" and rule in block:
+            return True
+    return False
+
+
 def _undo_note_rule(text: str, paper, rule: str, last: dict) -> str:
     old = set((last.get("item_sha_all") or last.get("item_sha") or {}).keys())
+    heavy = _heavy_ids(paper)
     for item in _paper_items(paper):
         block = _item_block(text, item.id) or ""
         if not block or rule not in block:
+            continue
+        if item.id in heavy:
             continue
         if item.id not in old:
             fields = set(item.fields)
@@ -988,8 +1070,21 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
                 faults.append(f"tried {ident} names {named} without the words it was held against")
             elif not _held_words(paper_path, paper, named, words, root):
                 faults.append(f"tried {ident} names words that do not stand in {named}")
+        listed = _list_ids(root, item, kind) if after_pass else set()
+        named_listed = [name for name in nameds if name in listed]
+        real_cover = (set(nameds) & cover) | (set(nameds) & said)
+        if after_pass and named_listed and not real_cover:
+            faults.append(f"{named_listed[0]} now stands on the list")
+            continue
+        if after_pass and named_listed and not (set(nameds) & (cover - listed)):
+            faults.append(
+                f"{named_listed[0]} now stands on the list"
+            )
+            continue
         if ident in heavy:
-            if not _owner_cover(paper, paper_path, nameds, root, item, kind):
+            if _note_rule_in_heavy(paper, ident, root, item, kind):
+                faults.append(f"tried {ident} needs the owner's word")
+            elif not _owner_cover(paper, paper_path, nameds, root, item, kind):
                 faults.append(f"tried {ident} needs the owner's word")
         elif cover and not (set(nameds) & cover):
             faults.append(f"tried {ident} names no order or finding that covers it")
@@ -1307,24 +1402,17 @@ def _open_must_fix(paper) -> list:
 
 def _settled_rows(paper) -> list[dict]:
     rows = []
-    for item in _open_must_fix(paper):
+    findings = paper.sections.get("findings") if paper else None
+    for item in findings.items if findings else []:
+        settled = (item.fields.get("Settled") or "").strip()
+        if not settled:
+            continue
         rows.append({
             "id": item.id,
-            "Settled": item.fields.get("Settled", ""),
+            "Settled": settled,
             "Settled by": item.fields.get("Settled by", ""),
             "Weight": item.fields.get("Weight", ""),
         })
-    findings = paper.sections.get("findings")
-    for item in findings.items if findings else []:
-        weight = (item.fields.get("Weight") or "").strip().lower()
-        settled = (item.fields.get("Settled") or "").strip()
-        if weight in ("note", "ask") and settled.lower().startswith("stands:"):
-            rows.append({
-                "id": item.id,
-                "Settled": settled,
-                "Settled by": item.fields.get("Settled by", ""),
-                "Weight": item.fields.get("Weight", ""),
-            })
     return rows
 
 
@@ -1368,13 +1456,25 @@ def check_override(root: Path, paper_path: Path) -> list[dict]:
     who = _actor(root)
     bad = []
     agent_now = False
-    for item in _open_must_fix(looked):
+    findings = looked.sections.get("findings")
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
         settled = (item.fields.get("Settled") or "").strip()
         by = (item.fields.get("Settled by") or "").strip()
+        must_settle = weight == "must fix" and status == "open"
+        if not must_settle and not settled:
+            continue
         match = _settled_form(writer).match(settled)
         by_match = SETTLED_BY.match(by)
         if not match or not by_match:
-            bad.append(item.id)
+            if must_settle:
+                bad.append(item.id)
+            elif settled:
+                raise Unreadable(
+                    "bad-header",
+                    f"{item.id}: Settled or Settled by is not in the required form",
+                )
             continue
         if by_match.group(1) != role:
             raise Unreadable("bad-header", f"{item.id}: Settled by names {by_match.group(1)}, not {role}")
@@ -1519,6 +1619,19 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     held = _prev_table_run(root, item, about_kind or kind)
     if held:
         table_prev = held[1]
+    looked_path = about if paper.header.get("of") else paper_path
+    looked_header = about_paper.header if paper.header.get("of") else paper.header
+    looked_kind = about_kind or kind
+    held = held_pass_sha(root, item, looked_kind)
+    if (
+        looked_header.get("status") == "approved"
+        and held
+        and pass_sha(looked_path) != held
+    ):
+        raise Unreadable(
+            "bad-header",
+            "the paper changed; the status goes back to in-review first",
+        )
     if paper.header.get("of"):
         looked = about_paper
         looked_fmt = formats.load(looked.header.get("paper") or about_kind or kind)
@@ -1633,6 +1746,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
             run["settled"] = _settled_rows(looked)
     if paper.header.get("of"):
         run["must_fix"], run["notes"], run["asks"] = _finding_counts(paper)
+        run["listed"] = listed_rows(paper, about)
         run["questions"] = None
     else:
         run["must_fix"] = None

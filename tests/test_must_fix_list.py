@@ -183,15 +183,17 @@ class NextAfterPass(unittest.TestCase):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "110000.review-paper.prd.json").write_text(
             '{"at": "2026-12-27T11:00:00Z", "skill": "review-paper",'
-            ' "item": "INIT-LIB-001", "paper": "prd"}\n',
+            ' "item": "INIT-LIB-001", "paper": "prd",'
+            ' "listed": [{"id": "FND-01", "weight": "note",'
+            ' "why": "The paper does not say whether a released booking still counts."}]}\n',
             encoding="utf-8",
         )
         code, out, _ = self.run_next("INIT-LIB-001")
         self.assertEqual(code, 0)
         data = json.loads(out)
-        self.assertEqual(data["skill"], "write-requirements")
-        self.assertIn("prd.md", " ".join(data["inputs"]))
-        self.assertIn("prd-review.md", " ".join(data["inputs"]))
+        self.assertIsNone(data["skill"])
+        listed = [row.get("id") for row in data.get("listed") or []]
+        self.assertIn("FND-01", listed)
 
     def test_an_approved_prd_is_done(self):
         text = (self.item / "prd.md").read_text(encoding="utf-8").replace(

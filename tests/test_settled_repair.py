@@ -91,7 +91,7 @@ OLD = "Member cancellations stay under 8 in 100 bookings."
 NEW = "Member cancellations stay under 8 in 100 bookings, counted from the booking records."
 OLD2 = "A booking is 1 or 2 hours long, at most 7 days ahead."
 NEW2 = "A booking is 1 or 2 hours long, at most 7 days ahead, at the Central branch."
-DROP = "The event hall, other branches, and fines for no-shows, because those need a separate policy review."
+DROP = "The event hall, other branches, and fines for no-shows"
 
 
 def skill(name: str) -> str:
@@ -252,7 +252,7 @@ class SettledRepair(unittest.TestCase):
         self.assertIn("write-requirements (product)", out)
 
     def test_words_only_taken_out_count_as_passed(self):
-        old = "The event hall, other branches, and fines for no-shows, because those need a separate policy review."
+        old = "The event hall, other branches, and fines for no-shows"
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         time.sleep(1.1)
         self.write_review(self.pair("FND-01", old, "-"))
@@ -358,7 +358,9 @@ class SettledRepair(unittest.TestCase):
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
         self.assertEqual(code, 0, err)
-        self.assertIn("shape-item (product)", out)
+        self.assertIn("write-requirements (product)", out)
+        self.assertIn("on the list", out)
+        self.assertIn("FND-02", out)
 
     def test_next_lists_the_repair_for_the_approver(self):
         old = "because those need a separate policy review."

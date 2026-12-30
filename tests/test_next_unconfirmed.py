@@ -235,10 +235,6 @@ class NextUnconfirmed(unittest.TestCase):
         self.write_run("review-paper", "brief", 0, "110000")
         code, out, _ = self.run_next()
         data = json.loads(out)
-        self.assertEqual(data["skill"], "shape-item")
-        self.write_run("shape-item", "brief", 0, "120000")
-        code, out, _ = self.run_next()
-        data = json.loads(out)
         self.assertEqual(data["skill"], "write-requirements")
         self.assertNotEqual(data["skill"], "shape-item")
 
@@ -321,10 +317,6 @@ class NextUnconfirmed(unittest.TestCase):
             PASS_REVIEW.replace("round = 1", "round = 1"), encoding="utf-8"
         )
         self.write_run("review-paper", "brief", 0, "155000")
-        code, out, _ = self.run_next()
-        data = json.loads(out)
-        self.assertEqual(data["skill"], "shape-item")
-        self.write_run("shape-item", "brief", 1, "160000")
         code, out, _ = self.run_next()
         data = json.loads(out)
         self.assertEqual(data["skill"], "write-requirements")

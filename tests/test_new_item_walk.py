@@ -415,10 +415,10 @@ class PersonRoad(CommandCase):
 
 
 ASK = (
-    "### FND-01 How large the problem is today\n- **Attribute:** BRF-J02\n"
-    "- **Weight:** ask\n- **Quote:** \"240 study room bookings a month\"\n"
-    "- **Why:** The paper does not ask whether a smaller version would do.\n"
-    "- **Rule:** Ask the sponsor: would a smaller version do? Owner sponsor. Kind choice.\n"
+    "### FND-01 The cancellation limit\n- **Attribute:** BRF-J04\n"
+    "- **Weight:** ask\n- **Quote:** \"under 8 in 100 bookings\"\n"
+    "- **Why:** Only the owner can settle the limit.\n"
+    "- **Rule:** Ask the sponsor. Owner sponsor. Kind limit.\n"
     "- **Status:** open\n"
 )
 
@@ -1074,6 +1074,13 @@ class JourneyOnRecord(CommandCase):
         time.sleep(1.1)
         sent = dict(STDIN_BRIEF, skill="review-paper")
         code, out, err = self.record(self.review, json.dumps(sent))
+        self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        text = self.brief.read_text(encoding="utf-8").replace(
+            'status = "in-review"', 'status = "approved"'
+        )
+        self.brief.write_text(text, encoding="utf-8")
+        code, out, err = self.record()
         self.assertEqual(code, 0, err + out)
         time.sleep(1.1)
         code, out, err = self.record_prd(JOURNEY)

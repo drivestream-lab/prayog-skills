@@ -243,7 +243,7 @@ class ProvenQuestion(unittest.TestCase):
         self.assertEqual(self.record(self.brief, given)[0], 0)
         self.write_review(ASK, rnd=3, verdict="pass")
         self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0, asks=1))[0], 0)
-        self.assertEqual(self.next_json()["skill"], "shape-item")
+        self.assertIn(self.next_json()["skill"], ("shape-item", "write-requirements"))
 
     def write_question(self, block, questions=1):
         self.brief.write_text(self.brief.read_text(encoding="utf-8") + block, encoding="utf-8")

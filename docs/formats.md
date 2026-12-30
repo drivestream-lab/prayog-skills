@@ -14,6 +14,7 @@ Generated from `formats/`. Do not edit by hand.
 | FND | Findings | review |
 | LIM | Limits | brief |
 | OPQ | Open questions | brief, prd |
+| OUT | Out of scope | brief, prd |
 | REQ | Requirements | prd |
 | RSK | Risks | brief, prd |
 | RUL | Rules | prd |
@@ -110,6 +111,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M54 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
 - BRF-M55 (mechanical): A behaviour comes from the intake, from what was brought, or from an owner other than the role that writes the paper. A question that role owns has status later.
 - BRF-M56 (mechanical): A later question is a choice or a fact, with title, owner, kind and status.
+- BRF-M57 (mechanical): Each out of scope entry is an item with Why, Leaves and Before go-live.
 - BRF-J21 (judgement): The brief asks the sponsor only what could change an expectation, a limit, or whether to do the work.
 
 ## context
@@ -220,6 +222,9 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M49 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
 - PRD-M50 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
 - PRD-M51 (mechanical): Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own.
+- PRD-M52 (mechanical): Each out of scope entry is whole, and the requirements paper names the brief's entries by id without repeating them.
+- PRD-J22 (judgement): An ordinary journey that runs out of scope unnamed is must fix.
+- PRD-J23 (judgement): A named edge is finished: the review asks for nothing on what is out.
 
 ## review
 
