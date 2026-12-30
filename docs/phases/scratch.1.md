@@ -2478,3 +2478,55 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
+
+## Check of step 1.24: R1 to R11
+
+The review of `8c619f7b` asked for R1 to R11, tests first, one commit for each point, cases stay 261, no agent runs, one push. The planted-case count was 261 before the change and 261 after.
+
+### Built
+
+R1. After the one return, `next` names the reviewer's second look. A pass lets the lane go on. A finding still open leads to settling. `ClosingReturn` holds the three courses.
+
+R2. After the check, `next` asks for the approval. The paper counts as approved only when it was approved after that check. An approved paper that was not changed stays approved. `ApprovedAgain` and course 12 hold it.
+
+R3. A removed expectation, limit, appetite item or heavy question needs the owner's word. `RemovedHeavy` holds it.
+
+R4. On a heavy item a `said:` line counts only from a programme role that may own such a question. `OwnerSaid` holds it.
+
+R5. A new question is proven only by the ask's Rule, word for word, with its owner and kind, and only `open` or `not-known`. `ProvenQuestion` holds it.
+
+R6. A note's rule is proven in a new item that holds the rule's words and a Source, or inside one item. `NoteRule` holds it.
+
+R7. A review holds the checksum of the writer's last recorded run. If the paper differs when the review is recorded, the pass belongs to the recorded text. `ReviewReadsRecorded` and course 11 hold it. A later commit keeps an exact repair matching when only the status changed.
+
+R8. Only a writer's run is named as holding the journey table. A closing check keeps the table on record and is not asked for a new one. `WriterJourneyTable` holds it.
+
+R9. `BRF-M39` demands `Sum` and `Met while the goal fails when`. `PersonServed.test_an_expectation_without_the_line_is_brf_m39` holds it. Commit `ed684436` was cherry-picked. The held files were not opened.
+
+R10. The three times of the course sit in three rules, not next to each other. The sentence about late cases is gone. `CourseTimes` holds it.
+
+R11. The agreed-open sentences stand together again. The new sentences say what the reviewer looks for. A semicolon in a quotation under `against` stays one entry unless an id or `said:` follows. The printed shape says a semicolon parts two entries. `StopgapAndOpenAnswer` and `TriedQuotes` hold it.
+
+The fourteen courses now ask `next` after every step, take one right answer, and go on until the next paper or the approval.
+
+### Sentences taken out of a skill
+
+- review-paper: "When several questions hang on one fact, ask that fact first." It became: "When several questions hang on one fact, look for whether that fact was asked first."
+- review-paper: "Before the first answer is written, ask who replies, a person or an agent, once." It became: "Look for who replies, a person or an agent, once, before the first answer is written."
+- review-paper: "A question that has not been put yet is asked." It became: "A question that has not been put yet is a finding until it is asked."
+
+### Suite
+
+The first full run, `python3 -m unittest discover -s tests -t .` on Python 3.15.3, printed `Ran 890 tests in 1085.904s` and `FAILED (failures=11)`.
+
+After the older courses kept their proven changes and the new line, the same command printed `Ran 890 tests in 1087.098s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `619 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1582 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The planted-case count is 261.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. Nothing else was asked for.
