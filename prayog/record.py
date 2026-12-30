@@ -241,6 +241,59 @@ def _paper_ids(paper) -> set[str]:
     return found
 
 
+def question_checksums(paper) -> dict[str, str]:
+    held = {}
+    for item in _question_items(paper):
+        blob = "\n".join([
+            item.fields.get("Answer") or "",
+            item.fields.get("Status") or "",
+            item.fields.get("Decided by") or "",
+            item.fields.get("Owner") or "",
+        ])
+        held[item.id] = hashlib.sha256(blob.encode()).hexdigest()
+    return held
+
+
+def _last_writer_run(root: Path, item: str | None, paper: str) -> dict:
+    runs = root / "runs"
+    if not runs.is_dir() or not item:
+        return {}
+    skill = _about_skill()
+    found = []
+    for path in runs.rglob("*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (
+            data.get("item") == item
+            and data.get("paper") == paper
+            and data.get("skill") != skill
+            and data.get("item_sha")
+        ):
+            found.append((str(data.get("at") or ""), path.name, data))
+    if not found:
+        return {}
+    found.sort(key=lambda row: (row[0], row[1]))
+    return found[-1][2]
+
+
+def _owner_answer_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set[str]:
+    paper = read(paper_path)
+    now = question_checksums(paper)
+    prev = dict(_last_writer_run(root, item, kind).get("question_sha") or {})
+    found = set()
+    for row in _question_items(paper):
+        if now.get(row.id) == prev.get(row.id):
+            continue
+        owner = (row.fields.get("Owner") or "").strip().lower()
+        decided = (row.fields.get("Decided by") or "").strip().lower()
+        role = decided.split(",", 1)[0].strip()
+        if owner and role == owner and (row.fields.get("Answer") or "").strip():
+            found.add(row.id)
+    return found
+
+
 def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set[str]:
     found: set[str] = set()
     runs = root / "runs"
@@ -262,6 +315,7 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
             if settled.startswith("fix:") or settled.startswith("not-known:"):
                 if row.get("id"):
                     found.add(str(row["id"]))
+        found.update(_owner_answer_ids(root, item, kind, paper_path))
         return found
     if abouts:
         last = abouts[-1]
@@ -277,6 +331,7 @@ def _cover_ids(root: Path, item: str | None, kind: str, paper_path: Path) -> set
                 for row in findings.items if findings else []:
                     if row.id:
                         found.add(row.id)
+    found.update(_owner_answer_ids(root, item, kind, paper_path))
     return found
 
 
@@ -1002,6 +1057,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "behaviour": watched_behaviour(kept_behaviour, about_paper),
         "paper_sha": _paper_sha(paper_path),
         "item_sha": item_checksums(about_paper if paper.header.get("of") else paper),
+        "question_sha": question_checksums(about_paper if paper.header.get("of") else paper),
         "not_known_options": _not_known_options(about_paper, prev),
         "confirmed_choice": _confirmed_choice(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
