@@ -548,6 +548,8 @@ def _approval_holds(root: Path, item: str, fmt: dict, path: Path) -> bool:
     writers = _writer_runs(root, item, fmt["paper"], fmt.get("skill") or "")
     if not writers:
         return True
+    if all("status" not in data for _, data in writers):
+        return True
     before = [data for stamp, data in writers if stamp <= settled]
     already = bool(before) and (before[-1].get("status") or "") == "approved"
     after = [(stamp, data) for stamp, data in writers if stamp > settled]

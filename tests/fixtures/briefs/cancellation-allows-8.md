@@ -19,18 +19,21 @@ Why now: two desk staff leave in February, as stated by the Head of library serv
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 - **Measure:** Share of study room bookings made without staff, counted from booking records. Target: 70% within 8 weeks of the first release.
 
 ### EXP-02 Fewer booked rooms sit empty
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 - **Measure:** No-show rate, counted as booked rooms with nobody turning up, divided by booked rooms. Target: under 10%, down from 22% in the desk log of November 2026.
 
 ### EXP-03 Staff can still cancel or move a booking quickly
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 - **Measure:** Time for a staff member to cancel or move a booking, counted in seconds from the start of the change to the saved result. Target: under 60 seconds.
 
 ## Appetite
@@ -40,6 +43,7 @@ Why now: two desk staff leave in February, as stated by the Head of library serv
 - **Hold:** must
 - **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
 - **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
 
 The sponsor says this item is worth 6 weeks. No cost was named. The first release is one branch and 6 study rooms, so 6 weeks can cover the must expectations. The 8 weeks named on EXP-01 is time to read the measure after launch, not part of the appetite.
 

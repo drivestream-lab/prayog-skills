@@ -112,7 +112,7 @@ NOTE = """
 QUESTION = """
 ## Open questions
 
-### OPQ-01 Would a smaller version do
+### OPQ-01 Ask the sponsor whether a smaller version would do.
 - **Owner:** sponsor
 - **Kind:** choice
 - **Options:** (a) Yes, a smaller version would do. (b) No, the full work is needed.
@@ -121,10 +121,7 @@ QUESTION = """
   (b) Gives: the full work. Costs: more weeks. Example: all rooms from day one.
 - **Recommendation:** (b) The intake asks for the full work.
 - **Reason:** no basis found
-- **Answer:** The full work is needed.
-- **Source:** recommendation
-- **Decided by:** product, by an agent, 2026-12-27
-- **Status:** assumed
+- **Status:** open
 """
 
 
@@ -263,7 +260,16 @@ class RepairThenAsk(unittest.TestCase):
             time.sleep(1.1)
             text = self.brief.read_text(encoding="utf-8")
             if "Say how often." not in text:
-                self.brief.write_text(text + "\nSay how often.\n", encoding="utf-8")
+                text = text.replace(
+                    "- **About:** EXP-03\n",
+                    "- **About:** EXP-03\n\n"
+                    "### BHV-02 How often the desk is asked\n"
+                    "- **Says:** Say how often.\n"
+                    "- **Source:** intake\n"
+                    "- **About:** EXP-01\n",
+                    1,
+                )
+                self.brief.write_text(text, encoding="utf-8")
             self.review.write_text(
                 self.review.read_text(encoding="utf-8").replace(
                     "- **Status:** open\n- **Rule:** Say how often.\n",
