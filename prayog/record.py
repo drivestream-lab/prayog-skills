@@ -1486,9 +1486,21 @@ def run(paper: str, override: str | None, as_json: bool = False) -> int:
                 raise Unreadable("bad-header", "standard input is not a JSON object")
             for key in NEEDED:
                 if key not in given:
+                    if key in ("questions", "notes"):
+                        raise Unreadable(
+                            "bad-header",
+                            f"{key} is missing; example: \"{key}\": 0",
+                        )
                     raise Unreadable("bad-header", f"standard input has no {key!r}")
             if given.get("outcome") not in OUTCOMES:
                 raise Unreadable("bad-header", "outcome must be pass, findings, needs-input or failed")
+            for key in ("questions", "notes"):
+                value = given.get(key)
+                if value is None or value == "":
+                    raise Unreadable(
+                        "bad-header",
+                        f"{key} is empty; example: \"{key}\": 0",
+                    )
             _check_types(given)
             written = write(root, path, given, None)
         rel = str(written.relative_to(root))

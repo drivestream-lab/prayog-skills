@@ -423,7 +423,16 @@ def _later_items(root: Path, item: str, writers: list[dict]) -> list[dict]:
                 "owner": question.fields.get("Owner", ""),
                 "title": question.title,
             })
-    return rows
+    carried = set()
+    for fmt in writers:
+        path = root / steps.paper_path(fmt, item=item)
+        if not path.is_file():
+            continue
+        paper = read(path)
+        for section in paper.sections.values():
+            for held in section.items:
+                carried.update(re.findall(r"OPQ-\d{2,}", held.fields.get("Carries") or ""))
+    return [row for row in rows if row["id"] not in carried]
 
 
 def _agreed_open_items(path: Path) -> list:
@@ -1499,6 +1508,22 @@ def run(arg: str, as_json: bool) -> int:
         prog = programme.load(root)
         answer["approving_role"] = _approving_role(prog)
         answer["approving_holders"] = list((prog.get("roles") or {}).get("approver") or [])
+        about_fmt = steps.about_format(steps.load_all())
+        if about_fmt and answer.get("skill") == about_fmt.get("settle_skill"):
+            answer["settle_once"] = "An agent may settle this paper once."
+        if answer.get("skill") and "/" not in arg:
+            writers = steps.writer_formats(steps.load_all())
+            skills = [fmt.get("skill") for fmt in writers]
+            if answer["skill"] in skills:
+                here = skills.index(answer["skill"])
+                if here > 0:
+                    prev = writers[here - 1]
+                    prev_path = root / steps.paper_path(prev, item=arg)
+                    header = steps.header_of(prev_path) or {}
+                    if header and header.get("status") != "approved":
+                        answer["next_unapproved"] = (
+                            "The next paper may start although the last is not approved."
+                        )
         if "/" not in arg:
             all_fmts = steps.load_all()
             writers = steps.writer_formats(all_fmts)
@@ -1610,6 +1635,10 @@ def run(arg: str, as_json: bool) -> int:
     if answer.get("table_run"):
         print(answer["table_run"])
         print("This run holds the writer's journey table.")
+    if answer.get("settle_once"):
+        print(answer["settle_once"])
+    if answer.get("next_unapproved"):
+        print(answer["next_unapproved"])
     if answer.get("needs_review"):
         print("The paper needs another look.")
     for row in answer.get("repairs") or []:
