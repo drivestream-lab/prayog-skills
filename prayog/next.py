@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -44,6 +45,68 @@ def _closed_by_record(item, recorded: dict[str, str]) -> bool:
     return recorded.get(item.id) == settled
 
 
+def _named_question_id(row) -> str:
+    closed = (row.fields.get("Closed by") or "").strip()
+    if closed:
+        return closed.split()[0]
+    settled = (row.fields.get("Settled") or "").strip()
+    match = re.search(r"OPQ-\d{2,}", settled)
+    return match.group(0) if match else ""
+
+
+def _question_closes_for(path: Path, qid: str, role: str) -> bool:
+    of = read(path).header.get("of")
+    if not of or not isinstance(of, str) or not qid:
+        return False
+    paper_path = path.parent / (of if of.endswith(".md") else of + ".md")
+    if not paper_path.is_file():
+        return False
+    for question in _question_items(read(paper_path)):
+        if question.id != qid:
+            continue
+        status = (question.fields.get("Status") or "").strip().lower()
+        finds = (question.fields.get("Finds out") or "").strip().lower()
+        decided = (question.fields.get("Decided by") or "").split(",")[0].strip().lower()
+        if status == "not-known" and finds == role:
+            return True
+        if status in ("agreed-open", "confirmed") and decided == role:
+            return True
+        return False
+    return False
+
+
+def _ask_still_holds(path: Path, row) -> bool:
+    weight = (row.fields.get("Weight") or "").strip().lower()
+    if weight != "ask":
+        return False
+    status = (row.fields.get("Status") or "").strip().lower()
+    settled = (row.fields.get("Settled") or "").strip()
+    if status == "open" and not settled.lower().startswith("stands:"):
+        return True
+    if status not in ("open", "fixed", "accepted"):
+        return False
+    qid = _named_question_id(row)
+    if not qid:
+        return status == "open"
+    role = ""
+    match = re.search(r"not-known:\s*([a-z][a-z0-9-]*)", settled, re.I)
+    if match:
+        role = match.group(1).strip().lower()
+    if not role:
+        of = read(path).header.get("of")
+        paper_path = path.parent / (
+            of if isinstance(of, str) and of.endswith(".md") else (str(of) + ".md" if of else "")
+        )
+        if paper_path.is_file():
+            for question in _question_items(read(paper_path)):
+                if question.id == qid:
+                    role = (question.fields.get("Owner") or "").strip().lower()
+                    break
+    if not role:
+        return status == "open"
+    return not _question_closes_for(path, qid, role)
+
+
 def _open_finding_rows(
     path: Path, root: Path | None = None, item: str | None = None, paper: str | None = None,
 ) -> list[dict]:
@@ -55,7 +118,8 @@ def _open_finding_rows(
     rows = []
     for row in findings.items if findings else []:
         status = (row.fields.get("Status") or "").strip().lower()
-        if status != "open":
+        weight = (row.fields.get("Weight") or "").strip().lower()
+        if status != "open" and not (weight == "ask" and _ask_still_holds(path, row)):
             continue
         if root is not None and _closed_by_record(row, recorded):
             continue
@@ -195,7 +259,7 @@ def _open_asks(path: Path) -> bool:
         weight = (row.fields.get("Weight") or "").strip().lower()
         status = (row.fields.get("Status") or "").strip().lower()
         settled = (row.fields.get("Settled") or "").strip().lower()
-        if weight == "ask" and status == "open" and not settled.startswith("stands:"):
+        if _ask_still_holds(path, row):
             return True
         if weight == "ask" and status == "open" and settled.startswith("stands:"):
             quote = (row.fields.get("Quote") or "").strip().strip('"')

@@ -100,7 +100,7 @@ id = "REV-M08"
 kind = "mechanical"
 rule = "settled-question"
 section = "findings"
-statement = "A finding settled not-known and marked fixed names a question that exists and is either not-known for that role or confirmed by that role."
+statement = "A finding settled not-known and marked fixed names a question that exists and is either not-known for that role, agreed-open by that role, or confirmed by that role."
 
 [[attribute]]
 id = "REV-M09"

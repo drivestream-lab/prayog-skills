@@ -462,7 +462,12 @@ def settled_question(paper, fmt, a):
             continue
         if qstatus == "confirmed" and decided.split(",")[0].strip() == role:
             continue
-        out.append((it.id, f"{qid} is not not-known for {role} and not confirmed by {role}"))
+        if qstatus == "agreed-open" and decided.split(",")[0].strip() == role:
+            continue
+        out.append((
+            it.id,
+            f"{qid} is not not-known for {role}, not agreed-open by {role} and not confirmed by {role}",
+        ))
     return out
 
 
