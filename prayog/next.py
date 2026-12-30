@@ -1087,7 +1087,7 @@ def decide(root: Path, arg: str) -> dict:
         if not path.is_file():
             continue
         questions = _open_questions(path)
-        if questions:
+        if questions and not _pass_stale(root, item, fmt, path):
             return _offer_writer(
                 fmt, root, item, all_fmts, waiting=True, questions=questions,
                 unconfirmed=unconfirmed, not_known=not_known,

@@ -716,27 +716,31 @@ def _undo_proven(paper_path: Path, paper, root: Path, item: str | None, kind: st
                 kind_asked = asked.group(1).strip().lower()
             words = re.sub(r"Owner\s+[a-z][a-z0-9-]*\.?", "", rule, flags=re.I)
             words = re.sub(r"Kind\s+[a-z][a-z0-9-]*\.?", "", words, flags=re.I).strip()
-            for question in _question_items(paper):
-                if question.id in old_questions:
-                    continue
-                status = (question.fields.get("Status") or "").strip().lower()
-                qowner = (question.fields.get("Owner") or "").strip().lower()
-                qkind = (question.fields.get("Kind") or "").strip().lower()
-                block = _question_block(text, question.id) or ""
-                if status not in ("open", "not-known", "assumed"):
-                    continue
-                if owner and qowner != owner:
-                    continue
-                if kind_asked and qkind != kind_asked:
-                    continue
-                blob = (block + " " + (question.title or "")).lower()
-                if words and words.lower() not in blob:
-                    if not all(part.lower() in blob for part in words.replace("?", "").split() if len(part) > 3):
-                        if not (owner and qowner == owner and (not kind_asked or qkind == kind_asked)):
-                            continue
-                if block:
-                    text = text.replace(block, "", 1)
-                    text = re.sub(r"\n{3,}", "\n\n", text)
+            allowed = {
+                "Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason", "Status",
+            }
+            fresh = [question for question in _question_items(paper) if question.id not in old_questions]
+            if len(fresh) != 1:
+                continue
+            question = fresh[0]
+            status = (question.fields.get("Status") or "").strip().lower()
+            qowner = (question.fields.get("Owner") or "").strip().lower()
+            qkind = (question.fields.get("Kind") or "").strip().lower()
+            block = _question_block(text, question.id) or ""
+            if status not in ("open", "not-known"):
+                continue
+            if owner and qowner != owner:
+                continue
+            if kind_asked and qkind != kind_asked:
+                continue
+            if any(key not in allowed for key in question.fields):
+                continue
+            blob = block + " " + (question.title or "")
+            if words and words not in blob and rule not in blob:
+                continue
+            if block:
+                text = text.replace(block, "", 1)
+                text = re.sub(r"\n{3,}", "\n\n", text)
     try:
         qtitle = formats.section_title(formats.load(kind), "questions")
         text = re.sub(rf"\n## {re.escape(qtitle)}\n+(?=## |\Z)", "\n", text)
