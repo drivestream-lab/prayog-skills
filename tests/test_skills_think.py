@@ -44,7 +44,6 @@ NEW_ATTRS = {
 }
 
 MECHANICAL = {
-    "evals/brief/cases/brief-no-sum.toml": "BRF-M39",
     "evals/brief/cases/brief-no-reason.toml": "BRF-M40",
 }
 
@@ -63,6 +62,7 @@ JUDGEMENT = (
     "evals/prd/cases/prd-requirement-restates-limit.toml",
     "evals/prd/cases/prd-note-against-expectation.toml",
     "evals/prd/cases/prd-builder-alone.toml",
+    "evals/brief/cases/brief-person-not-served.toml",
 )
 
 

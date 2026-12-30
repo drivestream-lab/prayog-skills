@@ -19,7 +19,7 @@ title = "Problem"
 key = "expectations"
 title = "Expectations"
 item_id = "EXP-\\d{2,}"
-fields = ["Measure", "Hold", "Sum", "Rests on"]
+fields = ["Measure", "Hold", "Sum", "Rests on", "Met while the goal fails when"]
 
 [[section]]
 key = "appetite"
