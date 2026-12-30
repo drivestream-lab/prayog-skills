@@ -221,13 +221,13 @@ class OwnerAnswerCovers(unittest.TestCase):
     def test_the_owners_new_answer_covers_the_change(self):
         self.pass_with_note()
         self.owner_confirms()
-        code, out, err = self.tried("OPQ-01")
+        code, out, err = self.tried("OPQ-01: Tighten to 6 in 100.")
         self.assertEqual(code, 0, err + out)
 
     def test_a_question_that_did_not_change_does_not_cover_the_change(self):
         self.pass_with_note()
         self.change_limit_only()
-        code, out, err = self.tried("OPQ-01")
+        code, out, err = self.tried("OPQ-01: Tighten to 6 in 100.")
         blob = err + out
         self.assertEqual(code, 2, blob)
         self.assertIn("LIM-01", blob)
@@ -235,7 +235,7 @@ class OwnerAnswerCovers(unittest.TestCase):
     def test_the_answer_of_a_role_that_does_not_own_the_question_does_not_cover(self):
         self.pass_with_note()
         self.product_changes()
-        code, out, err = self.tried("OPQ-01")
+        code, out, err = self.tried("OPQ-01: Tighten to 6 in 100.")
         blob = err + out
         self.assertEqual(code, 2, blob)
         self.assertIn("LIM-01", blob)
@@ -276,5 +276,5 @@ class OwnerAnswerCovers(unittest.TestCase):
         self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, notes=0))[0], 0)
         time.sleep(1.1)
         self.owner_confirms()
-        code, out, err = self.tried("OPQ-01")
+        code, out, err = self.tried("OPQ-01: Tighten to 6 in 100.")
         self.assertEqual(code, 0, err + out)

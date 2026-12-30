@@ -81,13 +81,15 @@ def _ask_still_holds(path: Path, row) -> bool:
         return False
     status = (row.fields.get("Status") or "").strip().lower()
     settled = (row.fields.get("Settled") or "").strip()
-    if status == "open" and not settled.lower().startswith("stands:"):
+    if status == "open" and settled.lower().startswith("stands:"):
+        return False
+    if status == "open":
         return True
-    if status not in ("open", "fixed", "accepted"):
+    if status not in ("fixed", "accepted"):
         return False
     qid = _named_question_id(row)
     if not qid:
-        return status == "open"
+        return False
     role = ""
     match = re.search(r"not-known:\s*([a-z][a-z0-9-]*)", settled, re.I)
     if match:

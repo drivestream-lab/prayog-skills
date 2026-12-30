@@ -132,7 +132,7 @@ STDIN_REVIEW = {
 }
 
 
-SHAPE = "each row is id, case, result, against"
+SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against"
 
 
 def skill(name: str) -> str:
@@ -208,7 +208,7 @@ class TriedBeforeReview(unittest.TestCase):
             "id": ident,
             "case": "A member cancels after the room is already empty.",
             "result": "The cancellation still counts toward LIM-01.",
-            "against": "EXP-01, LIM-01",
+            "against": "EXP-01: 70% of study room bookings are made by members without staff",
         }
 
     def test_record_keeps_a_checksum_for_each_limit_and_behaviour(self):
@@ -259,7 +259,7 @@ class TriedBeforeReview(unittest.TestCase):
         self.brief.write_text(text, encoding="utf-8")
         given = dict(STDIN_BRIEF)
         given["tried"] = [
-            {"id": "LIM-01", "case": "", "result": "It holds.", "against": "OPQ-99"},
+            {"id": "LIM-01", "case": "", "result": "It holds.", "against": "OPQ-99: nowhere"},
         ]
         code, out, err = self.record(self.brief, given)
         blob = err + out

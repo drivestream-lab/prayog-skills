@@ -364,7 +364,7 @@ class NextAndRecordSay(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "sponsor",
+            "against": "sponsor: The limit is 6 in 100.",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 0, err + out)

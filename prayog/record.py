@@ -237,8 +237,8 @@ def earlier_pass_shas(paper_path: Path, kind: str) -> dict[str, str]:
     return held
 
 
-TRIED_SECTIONS = ("limits", "behaviour", "requirements", "rules")
-TRIED_SHAPE = "each row is id, case, result, against"
+TRIED_SECTIONS = ("expectations", "limits", "behaviour", "requirements", "rules")
+TRIED_SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against"
 
 
 def item_checksums(paper, every: bool = False) -> dict[str, str]:
@@ -532,14 +532,64 @@ def _said_tokens(text: str) -> set[str]:
     return found
 
 
+def _against_entries(against: str) -> list[tuple[str, str]]:
+    entries = []
+    for part in (against or "").split(";"):
+        part = part.strip()
+        if not part:
+            continue
+        said = SAID.match(part)
+        if said:
+            token = f"said: {said.group(1).strip()}, {said.group(2)}"
+            rest = part[said.end():].lstrip()
+            words = rest[1:].strip() if rest.startswith(":") else rest
+            entries.append((token, words))
+            continue
+        if ":" in part:
+            ident, words = part.split(":", 1)
+            entries.append((ident.strip(), words.strip()))
+        else:
+            entries.append((part, ""))
+    return entries
+
+
 def _against_named(against: str) -> list[str]:
-    named = []
-    rest = against or ""
-    for match in SAID.finditer(rest):
-        named.append(f"said: {match.group(1).strip()}, {match.group(2)}")
-    rest = SAID.sub(" ", rest)
-    named.extend(part for part in re.split(r"[,\s]+", rest) if part)
-    return named
+    return [ident for ident, _ in _against_entries(against) if ident]
+
+
+def _item_blob(paper, ident: str) -> str:
+    for section in paper.sections.values():
+        for item in section.items:
+            if item.id == ident:
+                return " ".join(
+                    [item.id, item.title, *[str(v) for v in item.fields.values()]]
+                )
+    return ""
+
+
+def _held_words(paper_path: Path, paper, ident: str, words: str, root: Path) -> bool:
+    if not words:
+        return False
+    blob = _item_blob(paper, ident)
+    if blob and words in blob:
+        return True
+    folder = paper_path.parent
+    if folder.is_dir():
+        for path in folder.glob("*.md"):
+            try:
+                other = read(path)
+            except Unreadable:
+                continue
+            blob = _item_blob(other, ident)
+            if blob and words in blob:
+                return True
+            text = path.read_text(encoding="utf-8")
+            if ident.startswith("said:") and words in text:
+                return True
+    text = paper_path.read_text(encoding="utf-8")
+    if ident in _said_tokens(text) and words in text:
+        return True
+    return False
 
 
 def last_review_passed(root: Path, paper_path: Path, item: str | None, kind: str) -> bool:
@@ -827,9 +877,14 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
                 faults.append(f"tried {ident} has an empty {cell}")
         against = str(row.get("against") or "")
         nameds = _against_named(against)
-        for named in nameds:
+        for named, words in _against_entries(against):
             if named not in ids:
                 faults.append(f"tried {ident} names {named}, which this paper does not hold")
+                continue
+            if not words:
+                faults.append(f"tried {ident} names {named} without the words it was held against")
+            elif not _held_words(paper_path, paper, named, words, root):
+                faults.append(f"tried {ident} names words that do not stand in {named}")
         if ident in heavy:
             if not _owner_cover(paper, paper_path, nameds, root, item, kind):
                 faults.append(f"tried {ident} needs the owner's word")

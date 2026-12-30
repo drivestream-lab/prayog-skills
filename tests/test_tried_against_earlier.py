@@ -186,14 +186,14 @@ class TriedAgainstEarlier(unittest.TestCase):
     def test_a_changed_rule_may_be_tried_against_an_id_of_the_brief(self):
         self.after_review_change_rule()
         given = dict(STDIN_PRD)
-        given["tried"] = [self.row("EXP-01")]
+        given["tried"] = [self.row("EXP-01: 70% of study room bookings are made by members without staff")]
         code, out, err = self.record(self.prd, given)
         self.assertEqual(code, 0, err + out)
 
     def test_a_changed_rule_tried_against_an_id_that_stands_nowhere_is_refused(self):
         self.after_review_change_rule()
         given = dict(STDIN_PRD)
-        given["tried"] = [self.row("EXP-99")]
+        given["tried"] = [self.row("EXP-99: nowhere")]
         code, out, err = self.record(self.prd, given)
         blob = err + out
         self.assertEqual(code, 2, blob)

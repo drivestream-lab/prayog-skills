@@ -356,7 +356,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         pair = (
@@ -386,7 +386,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "EXP-01",
             "case": "A member books.",
             "result": "The count holds.",
-            "against": "FND-02",
+            "against": "FND-02: A suggestion.",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertIn(code, (0, 2), err + out)
@@ -409,12 +409,12 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "OPQ-01",
+            "against": "OPQ-01: Tighten to 6 in 100.",
         }, {
             "id": "OPQ-01",
             "case": "The owner tightens the limit.",
             "result": "The new words hold.",
-            "against": "OPQ-01",
+            "against": "OPQ-01: Tighten to 6 in 100.",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 0, err + out)
@@ -435,7 +435,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "EXP-01",
+            "against": "EXP-01: 70% of study room bookings are made by members without staff",
         }]
         code, out, err = self.record(self.brief, given)
         blob = err + out
@@ -452,7 +452,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 0, err + out)
@@ -490,7 +490,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         self.write_review(self.review, "brief", pair, rnd=3, verdict="send-back")
@@ -535,7 +535,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         self.write_review(self.review, "brief", pair, rnd=4, verdict="send-back")
@@ -554,7 +554,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         self.write_review(self.review, "brief", ASK, rnd=3, verdict="pass")
@@ -586,7 +586,7 @@ class PassBelongsToText(unittest.TestCase):
                     "id": "LIM-01",
                     "case": "A member cancels twice.",
                     "result": "The new count holds.",
-                    "against": "said: sponsor, 2026-12-29",
+                    "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
                 }]
                 self.assertEqual(self.record(self.brief, given)[0], 0)
                 data = self.next_json()
@@ -625,7 +625,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         data = self.next_json()
@@ -643,7 +643,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "said: sponsor, 2026-12-29",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         self.write_review(self.prd_review, "prd", "", rnd=1, verdict="pass")
@@ -691,7 +691,7 @@ class PassBelongsToText(unittest.TestCase):
             "id": "RSK-01",
             "case": "The bet is gone.",
             "result": "The paper no longer holds it.",
-            "against": "FND-01",
+            "against": "FND-01: The out of scope line is short.",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 0, err + out)

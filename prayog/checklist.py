@@ -51,7 +51,7 @@ def tried(kind: str) -> dict | None:
     keys = {sec.get("key") for sec in fmt.get("section") or []}
     if not keys & {"limits", "behaviour", "requirements", "rules"}:
         return None
-    return {"shape": "each row is id, case, result, against"}
+    return {"shape": "each row is id, case, result, against; against holds each id and the words it was held against"}
 
 
 def run(kind: str, include_all: bool, as_json: bool) -> int:

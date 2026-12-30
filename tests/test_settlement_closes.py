@@ -392,7 +392,7 @@ class SettlementCloses(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "EXP-01",
+            "against": "EXP-01: 70% of study room bookings are made by members without staff",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 2, err + out)
@@ -417,7 +417,7 @@ class SettlementCloses(unittest.TestCase):
             "id": "LIM-01",
             "case": "A member cancels twice.",
             "result": "The new count holds.",
-            "against": "EXP-01",
+            "against": "EXP-01: 70% of study room bookings are made by members without staff",
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 2, err + out)
