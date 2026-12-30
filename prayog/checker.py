@@ -830,6 +830,9 @@ def repair_pair(paper, fmt, a):
         if not replace or not with_:
             out.append((it.id, "Replace and With must both be present"))
             continue
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "open":
+            continue
         if paper_text.count(replace) != 1:
             out.append((it.id, "Replace is not found exactly once in the paper"))
         if _shares_protected(paper_text, replace, protected):
