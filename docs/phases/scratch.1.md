@@ -2402,3 +2402,79 @@ Python 3.11 and 3.12 were not run on this machine.
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this check. Nothing else was asked for before the next walk.
 
 T1. After an ordinary send-back, an owner's new answer does not switch on the cover rule: `SendBackOwnerAnswer.test_after_a_send_back_a_changed_limit_may_name_an_expectation` takes send-back, a new owner answer, a changed limit whose row names an expectation, and `record` accepts it.
+
+## Step 1.24: Q1 to Q10
+
+The review of `faefd5f9` asked for Q1 to Q9, then Q10, tests first, one commit for each point, no planted case beyond 261, no agent runs, one push. `feature/v4-scratch` was merged first. The merge holds `6c520fc4`. The planted-case count was 261 before the change and 261 after.
+
+### Built
+
+Q1. A pass belongs to the text that was read. The fourteen courses, each from the first version on:
+
+1. `PassBelongsToText.test_01_pass_then_nothing_changed_the_lane_goes_on`
+2. `test_02_pass_then_each_proven_change_needs_no_check`
+3. `test_03_pass_then_a_proven_change_and_one_other_word_needs_a_check`
+4. `test_04_pass_then_a_limit_changed_on_its_owners_answer`
+5. `test_05_pass_then_a_change_nothing_covers_is_refused`
+6. `test_06_the_check_returns_an_order_then_settling_if_it_stays_open`
+7. `test_07_the_check_finds_an_ask_the_writer_writes_the_question_no_second_check`
+8. `test_08_the_second_writer_changes_the_first_paper`
+9. `test_09_both_papers_changed_at_once`
+10. `test_10_a_review_of_the_second_paper_read_the_changed_first_paper`
+11. `test_11_a_paper_changed_while_its_own_review_runs`
+12. `test_12_an_approved_paper_changed_is_not_approved_until_approved_again`
+13. `test_13_an_item_removed_and_text_changed_outside_any_item`
+14. `test_14_the_last_paper_lists_its_notes_for_the_approver`
+
+Q2. A carried-out repair does not break the review. `RepairCarriedOut.test_a_carried_out_pair_lets_the_same_review_pass_and_the_next_round_record` takes the course. Place, protected words and numbers are tested only while the finding is open. Both fields still come together.
+
+Q3. `agreed-open` closes the ask that named the question. `AgreedOpenClosesAsk` holds not-known, agreed-open and confirmed by the owner, and another role agreeing leaves the ask open. After Q3, a `stands` ask was treated as still open. That was put back while Q7 was being tested: `SettlementCloses.test_an_ask_let_stand_is_listed_and_does_not_hold_the_paper` holds it.
+
+Q4. `NextAndRecordSay` holds the five lines, in text and in JSON.
+
+Q5. The reviewer reads as the builder does. `record` demands the alone cell. `BuilderAlone.test_an_open_question_without_reason_is_still_prd_m41` holds the old script fault. `prd-builder-alone` is the judgement case and passes `check` clean.
+
+Q6. The person the work is for is served, or it is must fix. `PersonServed.test_an_expectation_without_sum_is_still_brf_m39` holds the old script fault. `brief-person-not-served` is the judgement case and passes `check` clean.
+
+Q7. A tried case quotes what it was held against. `TriedQuotes` refuses an id without the words, refuses words that do not stand in that item, takes the id and the words, requires a row when a Measure changes, and needs no row for a repair put in under a pair.
+
+Q8. Both writing skills and the review skill hold the six lines of a stopgap and an open answer. `StopgapAndOpenAnswer` holds each line.
+
+Q9. The review skill says a measure that the two papers count differently is must fix, and asks for each target what is recorded and whether that may be recorded. `TwoPapersOneCount` holds both lines.
+
+Q10. The times of the course are put in order. `CourseTimes` holds the review, writer and brief lines. `test_a_finding_with_no_quote_is_still_rev_g03` holds the old script fault. `review-notice-when-rescue-ends` is the judgement case and passes `check` clean.
+
+After the ten points, the full suite failed on two tests: both writers held the word `nobody`. The skills now say a question that has not been put yet is asked. `WriterAsking.test_writers_do_not_ask_whether_a_person_is_there` holds the old rule.
+
+### Case table
+
+| Old fault | New fault | Where each is tested |
+| --- | --- | --- |
+| `prd-no-reason`: an open question has no Reason (`PRD-M41`) | `prd-builder-alone`: every cell names a rule, and one ordinary decision is still missing | `PRD-M41`: `BuilderAlone.test_an_open_question_without_reason_is_still_prd_m41`. New fault: `evals/prd/cases/prd-builder-alone.toml` |
+| `brief-no-sum`: an expectation has no Sum (`BRF-M39`) | `brief-person-not-served`: all targets met, the person in the Problem not served | `BRF-M39`: `PersonServed.test_an_expectation_without_sum_is_still_brf_m39`. New fault: `evals/brief/cases/brief-person-not-served.toml` |
+| `review-no-quote`: a finding has no quote (`REV-G03`) | `review-notice-when-rescue-ends`: every rule sound alone, the notice comes at the moment the rescue ends, and a must target loses those cases | `REV-G03`: `CourseTimes.test_a_finding_with_no_quote_is_still_rev_g03`. New fault: `evals/review/cases/review-notice-when-rescue-ends.toml` |
+
+### Sentences taken out of a skill
+
+- Both writers: "and the ids it was read against." It became: "against: each id and the words it was held against."
+- Both writers: "Mark the finding fixed only when that question exists and is either not-known with that role in Finds out, or confirmed by that role." It became the same sentence with agreed-open by that role added.
+- Both writers: "A question nobody has put yet is asked." It became: "A question that has not been put yet is asked." The word `nobody` is kept out of the writers, because an existing test fails if a writer holds it.
+- review-paper, "Would it work?": the old paragraph that stopped at the other targets. The new reading of the times, the two-paper count, and `Met while the goal fails when` stand in that paragraph.
+- review-paper, the journey table: "An empty cell is a note with a suggested rule, unless the weighing makes it must fix." The alone cell, the ordinary-course finding, and handing the table to `record` now stand with it.
+- review-paper, record: the stdin list without journey. It now names journey when the format of the paper asks for a journey table.
+
+### Suite
+
+The first full run after Q10, `python3 -m unittest discover -s tests -t .` on Python 3.15.3, printed `Ran 860 tests in 747.361s` and `FAILED (failures=2)`. Both failures were `WriterAsking.test_writers_do_not_ask_whether_a_person_is_there`.
+
+After the wording fix, the same command printed `Ran 860 tests in 745.512s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `619 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1582 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The planted-case count is 261.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of this step. A second push only if the review finds a fault.
