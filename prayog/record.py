@@ -678,6 +678,47 @@ def checksums_hold(root: Path, item: str | None, kind: str, paper_path: Path) ->
     return True
 
 
+def _item_block(text: str, ident: str) -> str | None:
+    match = re.search(rf"(?ms)^### {re.escape(ident)}\b.*?(?=^### |^## |\Z)", text)
+    return match.group(0) if match else None
+
+
+def _paper_items(paper) -> list:
+    found = []
+    for section in paper.sections.values():
+        found.extend(section.items or [])
+    return found
+
+
+def _undo_note_rule(text: str, paper, rule: str, last: dict) -> str:
+    old = set((last.get("item_sha_all") or last.get("item_sha") or {}).keys())
+    for item in _paper_items(paper):
+        block = _item_block(text, item.id) or ""
+        if not block or rule not in block:
+            continue
+        if item.id not in old:
+            fields = set(item.fields)
+            holds = rule in (item.title or "") or rule in (item.fields.get("Says") or "")
+            allowed = {"Says", "Source", "About"} if item.fields.get("Says") else {"Source"}
+            if fields <= allowed and (item.fields.get("Source") or "").strip() and holds:
+                text = text.replace(block, "", 1)
+                text = re.sub(r"\n{3,}", "\n\n", text)
+                if text.endswith("\n\n"):
+                    text = text[:-1]
+                return text
+            continue
+        heading = block.splitlines()[0] if block else ""
+        in_field = any(rule in (value or "") for value in item.fields.values())
+        if rule not in heading and not in_field:
+            continue
+        stripped = block.replace(" " + rule, "", 1)
+        if stripped == block:
+            stripped = block.replace(rule, "", 1)
+        if stripped != block:
+            return text.replace(block, stripped, 1)
+    return text
+
+
 def _question_block(text: str, ident: str) -> str | None:
     match = re.search(rf"(?ms)^### {re.escape(ident)}\b.*?(?=^### |^## |\Z)", text)
     return match.group(0) if match else None
@@ -700,11 +741,7 @@ def _undo_proven(paper_path: Path, paper, root: Path, item: str | None, kind: st
         weight = (row.fields.get("Weight") or "").strip().lower()
         rule = (row.fields.get("Rule") or "").strip()
         if weight == "note" and rule and rule != "no change":
-            if rule in text:
-                text = text.replace(rule, "", 1)
-                text = re.sub(r"\n{3,}", "\n\n", text)
-                if text.endswith("\n\n"):
-                    text = text[:-1]
+            text = _undo_note_rule(text, paper, rule, last)
         if weight == "ask" and rule:
             owner = ""
             kind_asked = ""

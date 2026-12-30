@@ -284,7 +284,15 @@ class ApprovedAgain(unittest.TestCase):
         self.assertEqual(self.next_json()["skill"], "write-requirements")
         text = self.brief.read_text(encoding="utf-8")
         if "Say how often the desk is asked." not in text:
-            text += "\nSay how often the desk is asked.\n"
+            text = text.replace(
+                "- **About:** EXP-03\n",
+                "- **About:** EXP-03\n\n"
+                "### BHV-02 The desk count is known\n"
+                "- **Says:** Say how often the desk is asked.\n"
+                "- **Source:** intake\n"
+                "- **About:** EXP-01\n",
+                1,
+            )
         self.brief.write_text(text, encoding="utf-8")
         self.review.write_text(
             self.review.read_text(encoding="utf-8").replace(

@@ -286,7 +286,15 @@ class PassBelongsToText(unittest.TestCase):
         self.walk_brief_to_pass(NOTE, notes=1)
         text = self.brief.read_text(encoding="utf-8")
         if "Say how often the desk is asked." not in text:
-            text += "\nSay how often the desk is asked.\n"
+            text = text.replace(
+                "- **About:** EXP-03\n",
+                "- **About:** EXP-03\n\n"
+                "### BHV-02 The desk count is known\n"
+                "- **Says:** Say how often the desk is asked.\n"
+                "- **Source:** intake\n"
+                "- **About:** EXP-01\n",
+                1,
+            )
         self.brief.write_text(text, encoding="utf-8")
         self.review.write_text(
             self.review.read_text(encoding="utf-8").replace(
@@ -334,7 +342,15 @@ class PassBelongsToText(unittest.TestCase):
         self.walk_brief_to_pass(NOTE + "\n" + ASK, notes=1, asks=1)
         text = self.brief.read_text(encoding="utf-8") + ASK_QUESTION
         if "Say how often the desk is asked." not in text:
-            text += "\nSay how often the desk is asked.\n"
+            text = text.replace(
+                "- **About:** EXP-03\n",
+                "- **About:** EXP-03\n\n"
+                "### BHV-02 The desk count is known\n"
+                "- **Says:** Say how often the desk is asked.\n"
+                "- **Source:** intake\n"
+                "- **About:** EXP-01\n",
+                1,
+            )
         self.brief.write_text(text, encoding="utf-8")
         review = self.review.read_text(encoding="utf-8")
         review = review.replace("- **Status:** open\n- **Rule:** Say how often", "- **Status:** accepted\n- **Rule:** Say how often")
