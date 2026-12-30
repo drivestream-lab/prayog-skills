@@ -10,12 +10,14 @@ old = '''### EXP-01 Members book a study room themselves
 - **Hold:** must
 - **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
 - **Rests on:** intake
+- **Met while the goal fails when:** Staff enter the booking in the member's name, so the count of bookings made without staff rises while members still cannot book a room themselves. Guard: a booking counts only when the member made it.
 '''
 new = '''### EXP-01 Members book a study room themselves, on a new booking service for the Central branch
 - **Measure:** 70% of study room bookings at Central are made by members without staff, read 8 weeks after launch.
 - **Hold:** must
 - **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
 - **Rests on:** intake
+- **Met while the goal fails when:** Staff enter the booking in the member's name, so the count of bookings made without staff rises while members still cannot book a room themselves. Guard: a booking counts only when the member made it.
 '''
 
 [[edit]]

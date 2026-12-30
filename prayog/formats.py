@@ -20,7 +20,8 @@ RULES = {
     "header-field", "header-vocab", "section-required", "item-id", "item-field",
     "field-pattern", "ref-resolves", "ref-covers", "min-items",
     "field-count",     "field-when", "risk-names", "settled-question", "choice-fields",
-    "cited-found",
+    "cited-found", "repair-pair", "confirmed-plain", "agreed-open-fields",
+    "writer-owned", "later-shape", "later-carried",
 }
 
 
@@ -90,6 +91,8 @@ def load(paper: str) -> dict:
             raise Unreadable("bad-format", f"{path.name}: journey moments must be a list of names")
         if not isinstance(ids, list) or not ids or not all(isinstance(x, str) and x for x in ids):
             raise Unreadable("bad-format", f"{path.name}: journey ids must be a list of section names")
+        if "alone" in table and not isinstance(table.get("alone"), bool):
+            raise Unreadable("bad-format", f"{path.name}: journey alone must be true or false")
     if not isinstance(fmt["section"], list) or not fmt["section"]:
         raise Unreadable("bad-format", f"{path.name}: section must be a non-empty list")
     for sec in fmt["section"]:
@@ -154,6 +157,12 @@ def _rule_settings(attr: dict, ident: str, path: Path) -> None:
         "settled-question": ("section",),
         "choice-fields": ("section", "fields"),
         "cited-found": (),
+        "repair-pair": ("section",),
+        "confirmed-plain": ("section",),
+        "agreed-open-fields": ("section",),
+        "writer-owned": (),
+        "later-shape": ("section",),
+        "later-carried": (),
     }[rule]
     for key in needed:
         if key not in attr:

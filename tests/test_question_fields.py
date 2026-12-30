@@ -20,7 +20,6 @@ BRIEF_CODES = {
     "brief-answer-no-source": "BRF-M27",
     "brief-answer-no-decided-by": "BRF-M28",
     "brief-answer-no-status": "BRF-M29",
-    "brief-answer-bad-status": "BRF-M30",
     "brief-money-answered-from-context": "BRF-M31",
     "brief-approved-assumed": "BRF-M32",
     "brief-record-bad-value": "BRF-M33",
@@ -119,8 +118,10 @@ class PlantedQuestions(unittest.TestCase):
         )
 
     def test_provisional_is_a_bad_status(self):
-        text = (ROOT / "evals/brief/cases/brief-answer-bad-status.toml").read_text(encoding="utf-8")
-        self.assertIn("provisional", text)
+        fmt = formats.load("brief")
+        status = next(a for a in fmt["attribute"] if a["id"] == "BRF-M30")
+        self.assertEqual(status["pattern"], "^(assumed|confirmed|not-known|agreed-open|later)$")
+        self.assertNotIn("provisional", status["pattern"])
 
     def test_not_on_record_is_a_bad_record(self):
         text = (ROOT / "evals/brief/cases/brief-record-bad-value.toml").read_text(encoding="utf-8")

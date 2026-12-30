@@ -163,7 +163,10 @@ class WalkEightCases(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertIn("Owner:** product", text)
                 self.assertIn("Kind:** choice", text)
-                self.assertIn("product, by a person", text)
+                if name.endswith("brief-passed-on-clean.toml"):
+                    self.assertIn("Status:** later", text)
+                else:
+                    self.assertIn("product, by a person", text)
             with tempfile.TemporaryDirectory() as tmp:
                 target = plant.plant(ROOT / name, Path(tmp) / "w")
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)

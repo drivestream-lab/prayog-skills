@@ -38,8 +38,20 @@ def journey(kind: str) -> dict | None:
     return {
         "moments": list(table.get("moments") or []),
         "ids": list(table.get("ids") or []),
-        "shape": "each row is a person; each cell is design, or one or more of those ids",
+        "shape": (
+            "each row is a person; each cell is design, or one or more of those ids"
+            + ("; each moment also holds what the builder would decide alone, or nothing"
+               if table.get("alone") else "")
+        ),
     }
+
+
+def tried(kind: str) -> dict | None:
+    fmt = formats.load(kind)
+    keys = {sec.get("key") for sec in fmt.get("section") or []}
+    if not keys & {"limits", "behaviour", "requirements", "rules"}:
+        return None
+    return {"shape": "each row is id, case, result, against; against holds each id and the words it was held against"}
 
 
 def run(kind: str, include_all: bool, as_json: bool) -> int:
@@ -47,6 +59,7 @@ def run(kind: str, include_all: bool, as_json: bool) -> int:
         rows = attributes(kind, include_all)
         title = heading(kind)
         table = journey(kind)
+        trial = tried(kind)
     except Unreadable as err:
         if as_json:
             print(json.dumps({"refused": {"code": err.code, "message": err.message}}))
@@ -63,6 +76,8 @@ def run(kind: str, include_all: bool, as_json: bool) -> int:
         payload = {"attributes": rows}
         if table:
             payload["journey"] = table
+        if trial:
+            payload["tried"] = trial
         print(json.dumps(payload))
         return 0
     print(title)
@@ -73,4 +88,6 @@ def run(kind: str, include_all: bool, as_json: bool) -> int:
         print("journey moments: " + "; ".join(table["moments"]))
         print("journey ids: " + ", ".join(table["ids"]))
         print("journey shape: " + table["shape"])
+    if trial:
+        print("tried shape: " + trial["shape"])
     return 0

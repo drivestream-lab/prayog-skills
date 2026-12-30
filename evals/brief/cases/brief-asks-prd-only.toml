@@ -1,0 +1,32 @@
+id = "brief-asks-prd-only"
+attribute = "BRF-J21"
+target = "brief.md"
+fault = "The brief asks its sponsor something only the requirements paper needs."
+expected = "Must fix. The question cannot change an expectation, a limit, or whether to do the work."
+quote_has = "How staff find a booking"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+'''
+new = '''- The event hall, other branches, and fines for no-shows, because those need a separate policy review.
+
+## Open questions
+
+### OPQ-01 How staff find a booking
+- **Owner:** sponsor
+- **Kind:** choice
+- **Options:** (a) By member name. (b) By room and time.
+- **Weighing:**
+  (a) Gives: staff type a name. Costs: two members can share a name. Example: staff search Asha.
+  (b) Gives: the slot names the booking. Costs: staff need the room. Example: staff open Room 2 at 10:00.
+- **Recommendation:** (b) The room and time are already on the desk list.
+- **Reason:** no basis found
+- **Answer:** By room and time.
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-28
+- **Status:** assumed
+'''

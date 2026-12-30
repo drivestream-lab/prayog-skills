@@ -45,19 +45,31 @@ STDIN = {
     "journey": {
         "member": {
             "first": "REQ-01",
+            "first alone": "nothing",
             "when something changes": "REQ-02",
+            "when something changes alone": "nothing",
             "when it is late": "REQ-03",
+            "when it is late alone": "nothing",
             "when it is not known": "RUL-04",
+            "when it is not known alone": "nothing",
             "when it ends": "REQ-02",
+            "when it ends alone": "nothing",
             "when a limit is broken after launch": "REQ-05",
+            "when a limit is broken after launch alone": "nothing",
         },
         "staff": {
             "first": "REQ-04",
+            "first alone": "nothing",
             "when something changes": "REQ-04",
+            "when something changes alone": "nothing",
             "when it is late": "RUL-10",
+            "when it is late alone": "nothing",
             "when it is not known": "design",
+            "when it is not known alone": "nothing",
             "when it ends": "REQ-04",
+            "when it ends alone": "nothing",
             "when a limit is broken after launch": "REQ-06",
+            "when a limit is broken after launch alone": "nothing",
         },
     },
 }
@@ -107,7 +119,7 @@ class ConfirmedAnswerFormats(unittest.TestCase):
             self.assertNotIn("max_words", fmt, name)
             self.assertFalse(any(a.get("rule") == "max-words" for a in fmt["attribute"]), name)
         self.assertNotIn("max-words", formats.RULES)
-        self.assertEqual(len(formats.RULES), 15)
+        self.assertEqual(len(formats.RULES), 21)
 
     def test_mechanical_cases_give_their_own_code(self):
         for name, code in MECHANICAL.items():
@@ -181,12 +193,12 @@ class ConfirmedAnswerRecord(unittest.TestCase):
         self.assertTrue(data.get("confirmed"))
         row = data["confirmed"][0]
         self.assertEqual(row["question"], "OPQ-02")
-        self.assertIn("(a)", row["words"])
+        self.assertIn("A member sees only their own bookings", row["words"])
         self.assertIn("by a person", row["decider"])
 
     def test_a_vanished_confirmed_answer_is_reported(self):
         self.record()
-        text = self.original.replace("- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n", "")
+        text = self.original.replace("- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n", "")
         self.prd.write_text(text, encoding="utf-8")
         code, out, err = self.record()
         self.assertEqual(code, 1, err + out)
@@ -196,13 +208,13 @@ class ConfirmedAnswerRecord(unittest.TestCase):
     def test_assumed_with_other_words_is_reported(self):
         self.record()
         text = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n",
+            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n",
             "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed\n",
             1,
         )
         # The first (a)/owner block is OPQ-01 assumed; replace the confirmed OPQ-02 block uniquely.
         text = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
+            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
             "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed",
         )
         self.prd.write_text(text, encoding="utf-8")
@@ -214,7 +226,7 @@ class ConfirmedAnswerRecord(unittest.TestCase):
         # E2 of step 1.20 replaces the old rule that any new confirmed words kept the answer.
         self.record()
         text = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
+            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
             "- **Answer:** (b).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-28\n- **Status:** confirmed",
         )
         self.prd.write_text(text, encoding="utf-8")
@@ -236,7 +248,7 @@ class ConfirmedAnswerRecord(unittest.TestCase):
     def test_next_stops_on_a_lost_answer_and_carries_on_when_restored(self):
         self.record()
         lost = self.original.replace(
-            "- **Answer:** (a).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
+            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
             "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed",
         )
         self.prd.write_text(lost, encoding="utf-8")

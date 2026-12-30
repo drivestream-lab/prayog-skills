@@ -9,18 +9,21 @@ old = '''### EXP-01 Members book a study room themselves
 - **Hold:** must
 - **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
 - **Rests on:** intake
+- **Met while the goal fails when:** Staff enter the booking in the member's name, so the count of bookings made without staff rises while members still cannot book a room themselves. Guard: a booking counts only when the member made it.
 
 ### EXP-02 Fewer rooms sit empty after a no-show
 - **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
 - **Hold:** must
 - **Sum:** Today 22 in 100 booked rooms sit empty, about 53 of 240 bookings a month. The target is under 10 in 100, at most 23 a month, read 8 weeks after launch, so about 30 a month have to be used or released. A room released after a no-show is not a cancellation, so LIM-01 does not move.
 - **Rests on:** intake
+- **Met while the goal fails when:** Rooms are marked released while the member who booked still holds them, so the no-show rate falls and members still find rooms empty. Guard: a room counts as released only when another member can book it.
 
 ### EXP-03 Staff can still step in
 - **Measure:** a staff member can cancel or move any booking in under 1 minute.
 - **Hold:** may flex
 - **Sum:** Today's time for staff to cancel or move a booking is not known; it will be read from the booking records. The target is under 1 minute. Staff need one place to find and change a booking. LIM-01 is not moved by this.
 - **Rests on:** intake
+- **Met while the goal fails when:** Staff cancel or move a booking in under 1 minute and the member is not told, so the target is met while the member still comes to a room that is no longer theirs. Guard: the member is told when staff cancel or move the booking.
 '''
 new = '''None yet.
 '''

@@ -326,12 +326,27 @@ class PersonSettlesAfterAgent(CommandCase):
         self.stop_brief(SETTLED_FIX, rnd=2)
         code, out, err = self.override()
         self.assertEqual(code, 0, err + out)
+        time.sleep(1.1)
+        self.record()
+        time.sleep(1.1)
+        sent = dict(STDIN_BRIEF, skill="review-paper", outcome="findings", must_fix=1)
         self.review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 3\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            + FINDING,
+            + SETTLED_FIX,
             encoding="utf-8",
         )
+        self.record(self.review, json.dumps(sent))
+        time.sleep(1.1)
+        self.record()
+        time.sleep(1.1)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 4\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            + SETTLED_FIX,
+            encoding="utf-8",
+        )
+        self.record(self.review, json.dumps(sent))
 
     def override(self, reason="settled"):
         return self.run_cmd(["record", str(self.review), "--override", reason])
@@ -555,7 +570,7 @@ class DontKnowWayForward(unittest.TestCase):
                 self.assertIn("do we go on with this open", text)
                 self.assertIn("until when", text)
                 self.assertIn("what holds or is counted meanwhile", text)
-                self.assertIn("the owner's yes is a confirmed answer", text)
+                self.assertIn("the owner's yes is status agreed-open", text)
                 self.assertIn("on a target, a limit, money or personal data", text)
                 self.assertIn("an agent too", text)
 
@@ -597,7 +612,7 @@ class BehaviourChangeAndWithdraw(CommandCase):
             "- **Says:** When staff move a booking, the member is told.\n"
             "- **Source:** intake\n",
             "- **Says:** When staff move a booking, the member is told within 1 minute.\n"
-            "- **Source:** said: product, 2026-12-29\n"
+            "- **Source:** said: sponsor, 2026-12-29\n"
             "- **Replaced:** When staff move a booking, the member is told. intake, 2026-12-28\n",
         )
         self.brief.write_text(text, encoding="utf-8")
@@ -832,19 +847,31 @@ STDIN_PRD = dict(STDIN_BRIEF, skill="write-requirements")
 JOURNEY = {
     "member": {
         "first": "REQ-01",
+        "first alone": "nothing",
         "when something changes": "REQ-02",
+        "when something changes alone": "nothing",
         "when it is late": "REQ-03",
+        "when it is late alone": "nothing",
         "when it is not known": "RUL-04",
+        "when it is not known alone": "nothing",
         "when it ends": "REQ-02",
+        "when it ends alone": "nothing",
         "when a limit is broken after launch": "REQ-05",
+        "when a limit is broken after launch alone": "nothing",
     },
     "staff": {
         "first": "REQ-04",
+        "first alone": "nothing",
         "when something changes": "REQ-04",
+        "when something changes alone": "nothing",
         "when it is late": "RUL-10",
+        "when it is late alone": "nothing",
         "when it is not known": "design",
+        "when it is not known alone": "nothing",
         "when it ends": "REQ-04",
+        "when it ends alone": "nothing",
         "when a limit is broken after launch": "REQ-06",
+        "when a limit is broken after launch alone": "nothing",
     },
 }
 
@@ -920,6 +947,8 @@ class JourneyOnRecord(CommandCase):
         self.assertIn("rules", lower)
         self.assertIn("questions", lower)
         self.assertIn("design", lower)
+        self.assertIn("alone", lower)
+        self.assertIn("nothing", lower)
         code, brief_out, err = self.run_cmd(["checklist", "brief"])
         self.assertEqual(code, 0, err + brief_out)
         self.assertNotIn("when a limit is broken after launch", brief_out.lower())
@@ -940,6 +969,9 @@ class JourneyOnRecord(CommandCase):
         table["member"][moments[-1]] = "REQ-03"
         table["staff"][moments[-1]] = "REQ-05"
         table["member"][moments[1]] = "REQ-06"
+        for row in table.values():
+            for moment in moments:
+                row[f"{moment} alone"] = "nothing"
         code, rec_out, rec_err = self.record_prd(table)
         self.assertEqual(code, 0, rec_err + rec_out)
 
@@ -950,6 +982,9 @@ class JourneyOnRecord(CommandCase):
             "member": {moment: "design" for moment in moments},
             "staff": {moment: "design" for moment in moments},
         }
+        for row in table.values():
+            for moment in moments:
+                row[f"{moment} alone"] = "nothing"
         code, out, err = self.record_prd(table)
         self.assertEqual(code, 2, err + out)
         text = err + out
@@ -993,7 +1028,7 @@ class JourneyOnRecord(CommandCase):
         self.assertEqual(code, 0, err + out)
         review = self._prd_review()
         time.sleep(1.1)
-        sent = dict(STDIN_PRD, skill="review-paper")
+        sent = dict(STDIN_PRD, skill="review-paper", journey=JOURNEY)
         code, out, err = self.run_cmd(["record", str(review)], json.dumps(sent))
         self.assertEqual(code, 0, err + out)
         time.sleep(1.1)
@@ -1016,7 +1051,7 @@ class JourneyOnRecord(CommandCase):
             encoding="utf-8",
         )
         time.sleep(1.1)
-        sent = dict(STDIN_PRD, skill="review-paper")
+        sent = dict(STDIN_PRD, skill="review-paper", journey=JOURNEY)
         code, out, err = self.run_cmd(["record", str(review)], json.dumps(sent))
         self.assertEqual(code, 0, err + out)
         time.sleep(1.1)

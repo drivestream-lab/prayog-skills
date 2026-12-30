@@ -38,7 +38,7 @@ def load(root: Path) -> dict:
     return data
 
 
-def report(root: Path) -> str:
+def report(root: Path, next_role: str | None = None) -> str:
     data = load(root)
     from prayog import steps
 
@@ -54,9 +54,13 @@ def report(root: Path) -> str:
         if not role or role in seen or role not in roles:
             continue
         seen.append(role)
+        if next_role and role != next_role:
+            continue
         holders = _people(roles, role)
         if holders and all(name == "agent" for name in holders):
-            lines.append(f"{role} is held only by an agent")
+            lines.append(
+                f"{role} is held only by an agent; a person must hold that role before it can settle"
+            )
     return "\n".join(lines)
 
 

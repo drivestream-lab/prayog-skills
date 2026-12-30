@@ -264,6 +264,10 @@ def ref_resolves(paper, fmt, a):
         return out
     _, target = _other(paper, a["target"], fmt)
     known = {row.id for row in target.items} if target else set()
+    if a.get("also_target"):
+        _, extra = _other(paper, a["also_target"], fmt)
+        if extra:
+            known |= {row.id for row in extra.items}
     for ident, refs in pending:
         out += [(ident, f"{r} is not in the {where}") for r in refs if r not in known]
     return out
@@ -301,29 +305,25 @@ def min_items(paper, fmt, a):
 
 
 def counted_words(paper, fmt) -> int:
-    skip_key = None
+    return len(paper.path.read_text(encoding="utf-8").split())
+
+
+def counted_questions(paper, fmt) -> tuple[int, int]:
     try:
-        formats.section_title(fmt, "questions")
-        skip_key = "questions"
+        title = formats.section_title(fmt, "questions")
     except Unreadable:
-        return paper.words
-    try:
-        title = formats.section_title(fmt, skip_key)
-    except Unreadable:
-        return paper.words
+        return 0, 0
+    section = paper.sections.get(title.lower())
+    count = len(section.items) if section else 0
     text = paper.path.read_text(encoding="utf-8")
-    end = text.find("\n+++\n", 3)
-    body = text[end + 5:] if end >= 0 else text
-    lines = body.splitlines()
-    kept = []
-    skip = False
     heading = f"## {title}"
-    for line in lines:
-        if line.startswith("## "):
-            skip = line.strip() == heading
-        if not skip:
-            kept.append(line)
-    return len("\n".join(kept).split())
+    start = text.find(heading)
+    if start < 0:
+        return count, 0
+    rest = text[start:]
+    nxt = rest.find("\n## ", 1)
+    block = rest if nxt < 0 else rest[:nxt]
+    return count, len(block.split())
 
 
 _LETTER_ONLY = re.compile(r"^\([a-z]\)\.?$")
@@ -335,6 +335,8 @@ def _needs_choice(item) -> bool:
     answer = (item.fields.get("Answer") or "").strip()
     status = (item.fields.get("Status") or "").strip().lower()
     kind = (item.fields.get("Kind") or "").strip().lower()
+    if status == "later":
+        return False
     if not answer:
         return True
     if status == "assumed":
@@ -407,6 +409,10 @@ def field_when(paper, fmt, a):
             watch = False
         if not watch:
             continue
+        skip_when = a.get("skip_when")
+        skip_in = a.get("skip_in")
+        if skip_when and skip_in and (it.fields.get(skip_when) or "").strip().lower() in skip_in:
+            continue
         got = it.fields.get(a["field"])
         if not got:
             if field_equals:
@@ -456,7 +462,12 @@ def settled_question(paper, fmt, a):
             continue
         if qstatus == "confirmed" and decided.split(",")[0].strip() == role:
             continue
-        out.append((it.id, f"{qid} is not not-known for {role} and not confirmed by {role}"))
+        if qstatus == "agreed-open" and decided.split(",")[0].strip() == role:
+            continue
+        out.append((
+            it.id,
+            f"{qid} is not not-known for {role}, not agreed-open by {role} and not confirmed by {role}",
+        ))
     return out
 
 
@@ -480,9 +491,25 @@ def risk_names(paper, fmt, a):
     return out
 
 
-_BROUGHT_ID = re.compile(
-    r'brought:\s*"(.*)",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}'
-)
+_BROUGHT_TAIL = re.compile(r'",\s*([^,\s]+),\s*\d{4}-\d{2}-\d{2}')
+
+
+def _brought_ids(text: str) -> set[str]:
+    found = set()
+    start = 0
+    while True:
+        mark = text.find("brought:", start)
+        if mark < 0:
+            return found
+        quote = text.find('"', mark)
+        if quote < 0:
+            return found
+        tail = _BROUGHT_TAIL.search(text, quote + 1)
+        if not tail:
+            start = mark + 8
+            continue
+        found.add(tail.group(1))
+        start = tail.end()
 
 
 def _standing_ids_and_folder():
@@ -530,10 +557,10 @@ def cited_found(paper, fmt, a):
         for section in held.sections.values():
             for item in section.items:
                 known.add(item.id)
-    quoted = {match[1] for match in _BROUGHT_ID.findall(text)}
+    quoted = _brought_ids(text)
     for other in _papers_before(paper, fmt, root):
         try:
-            quoted.update(match[1] for match in _BROUGHT_ID.findall(other.read_text(encoding="utf-8")))
+            quoted.update(_brought_ids(other.read_text(encoding="utf-8")))
         except OSError:
             continue
     missing = sorted(ident for ident in cited if ident not in known and ident not in quoted)
@@ -580,6 +607,303 @@ def _papers_before(paper, fmt, root: Path) -> list[Path]:
     return found
 
 
+_NUMBER = re.compile(r"\d+")
+_HEAVY = {"target", "limit", "money", "personal-data"}
+
+
+def _item_chunk(text: str, ident: str) -> str:
+    mark = f"### {ident} "
+    start = text.find(mark)
+    if start < 0:
+        mark = f"### {ident}\n"
+        start = text.find(mark)
+    if start < 0:
+        return ""
+    rest = text[start + 4:]
+    nxt = re.search(r"\n### |\n## ", rest)
+    return text[start:start + 4 + (nxt.start() if nxt else len(rest))]
+
+
+def _ranges_of(paper_text: str, chunk: str) -> list[tuple[int, int]]:
+    found = []
+    if not chunk:
+        return found
+    start = 0
+    while True:
+        at = paper_text.find(chunk, start)
+        if at < 0:
+            return found
+        found.append((at, at + len(chunk)))
+        start = at + 1
+
+
+def _field_range(paper_text: str, ident: str, value: str) -> tuple[int, int] | None:
+    if not value:
+        return None
+    chunk = _item_chunk(paper_text, ident)
+    if not chunk:
+        return None
+    base = paper_text.find(chunk)
+    rel = chunk.find(value)
+    if base < 0 or rel < 0:
+        return None
+    return (base + rel, base + rel + len(value))
+
+
+def _protected_ranges(paper_text: str, looked, ofmt: dict) -> list[tuple[int, int]]:
+    ranges = []
+    for key in ("expectations", "limits", "appetite"):
+        try:
+            title = formats.section_title(ofmt, key)
+        except Unreadable:
+            continue
+        section = looked.sections.get(title.lower())
+        if not section:
+            continue
+        for item in section.items:
+            ranges.extend(_ranges_of(paper_text, _item_chunk(paper_text, item.id)))
+        for chunk in list(section.bullets) + list(section.prose):
+            ranges.extend(_ranges_of(paper_text, chunk))
+    try:
+        qtitle = formats.section_title(ofmt, "questions")
+        questions = looked.sections.get(qtitle.lower())
+    except Unreadable:
+        questions = None
+    if questions:
+        for item in questions.items:
+            status = (item.fields.get("Status") or "").strip().lower()
+            kind = (item.fields.get("Kind") or "").strip().lower()
+            if status in ("confirmed", "agreed-open") or kind in _HEAVY:
+                ranges.extend(_ranges_of(paper_text, _item_chunk(paper_text, item.id)))
+            held = _field_range(paper_text, item.id, item.fields.get("Replaced") or "")
+            if held:
+                ranges.append(held)
+    try:
+        btitle = formats.section_title(ofmt, "behaviour")
+        behaviour = looked.sections.get(btitle.lower())
+    except Unreadable:
+        behaviour = None
+    if behaviour:
+        for item in behaviour.items:
+            for name in ("Says", "Source", "Replaced"):
+                held = _field_range(paper_text, item.id, item.fields.get(name) or "")
+                if held:
+                    ranges.append(held)
+    return ranges
+
+
+def _shares_protected(paper_text: str, replace: str, ranges: list[tuple[int, int]]) -> bool:
+    if not replace:
+        return False
+    at = paper_text.find(replace)
+    if at < 0:
+        return False
+    end = at + len(replace)
+    return any(at < stop and start < end for start, stop in ranges)
+
+
+_CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
+
+
+def writer_owned(paper, fmt, a):
+    role = (fmt.get("role") or "").strip().lower()
+    out = []
+    questions = _section(paper, fmt, "questions")
+    by_id = {it.id: it for it in (questions.items if questions else [])}
+    behaviour = _section(paper, fmt, "behaviour")
+    if behaviour:
+        for it in behaviour.items:
+            source = (it.fields.get("Source") or "").strip()
+            said = _SAID_ROLE.match(source)
+            if said and said.group(1).strip().lower() == role:
+                out.append((it.id, "the source is the role that writes this paper"))
+            asked = by_id.get(source)
+            if asked is None:
+                continue
+            owner = (asked.fields.get("Owner") or "").strip().lower()
+            decided = (asked.fields.get("Decided by") or "").split(",")[0].strip().lower()
+            if owner == role or decided == role:
+                out.append((it.id, "the source is a question of the role that writes this paper"))
+    if questions:
+        for it in questions.items:
+            owner = (it.fields.get("Owner") or "").strip().lower()
+            status = (it.fields.get("Status") or "").strip().lower()
+            if owner == role and status != "later":
+                out.append((it.id, "a question this role owns is not later"))
+    return out
+
+
+def later_shape(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "later":
+            continue
+        kind = (it.fields.get("Kind") or "").strip().lower()
+        if kind not in ("choice", "fact"):
+            out.append((it.id, "later is only for a choice or a fact"))
+        if not it.fields.get("Owner"):
+            out.append((it.id, "'Owner' is missing"))
+        if not it.fields.get("Kind"):
+            out.append((it.id, "'Kind' is missing"))
+    return out
+
+
+def later_carried(paper, fmt, a):
+    earlier = (fmt.get("after") or [None])[0]
+    if not earlier:
+        return []
+    _, held = _other(paper, f"{earlier}:questions", fmt)
+    if held is None:
+        return []
+    used = set()
+    for key in ("requirements", "rules", "questions"):
+        sec = _section(paper, fmt, key)
+        if not sec:
+            continue
+        for it in sec.items:
+            used |= set(_ids(it.fields.get("Carries", "")))
+            if it.id:
+                used.add(it.id)
+    return [(it.id, "nothing in this paper carries it")
+            for it in held.items
+            if (it.fields.get("Status") or "").strip().lower() == "later" and it.id not in used]
+
+
+def agreed_open_fields(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "agreed-open":
+            continue
+        for name in ("Meanwhile", "Look again", "Decided by"):
+            if not it.fields.get(name):
+                out.append((it.id, f"{name!r} is missing"))
+        kind = (it.fields.get("Kind") or "").strip().lower()
+        if kind not in _HEAVY:
+            continue
+        owner = (it.fields.get("Owner") or "").strip().lower()
+        decided = (it.fields.get("Decided by") or "").strip()
+        parts = [p.strip() for p in decided.split(",")]
+        if (
+            len(parts) < 3
+            or parts[0].lower() != owner
+            or parts[1].lower() != "by a person"
+        ):
+            out.append((it.id, "an agreed-open question on this kind is decided by its owner in person"))
+    return out
+
+
+def confirmed_plain(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    out = []
+    for it in sec.items:
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "confirmed":
+            continue
+        held = [name for name in _CHOICE_FOUR if it.fields.get(name)]
+        if held:
+            out.append((it.id, "a confirmed question still holds " + ", ".join(held)))
+    return out
+
+
+def repair_pair(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    of = paper.header.get("of")
+    if not of or not isinstance(of, str):
+        return []
+    rel = of if of.endswith(".md") else of + ".md"
+    looked, ofmt = _open_named(paper, rel)
+    paper_text = looked.path.read_text(encoding="utf-8")
+    protected = _protected_ranges(paper_text, looked, ofmt)
+    out = []
+    for it in sec.items:
+        replace = (it.fields.get("Replace") or "").strip()
+        with_ = (it.fields.get("With") or "").strip()
+        if not replace and not with_:
+            continue
+        if not replace or not with_:
+            out.append((it.id, "Replace and With must both be present"))
+            continue
+        status = (it.fields.get("Status") or "").strip().lower()
+        if status != "open":
+            continue
+        if paper_text.count(replace) != 1:
+            out.append((it.id, "Replace is not found exactly once in the paper"))
+        if _shares_protected(paper_text, replace, protected):
+            out.append((it.id, "Replace lies inside words the reviewer may not change"))
+        if with_ != "-":
+            held = set(_NUMBER.findall(paper_text))
+            for number in _NUMBER.findall(with_):
+                if number not in held:
+                    out.append((it.id, f"With names {number}, which the paper does not hold"))
+    settled_ids = {
+        row.id
+        for row in sec.items
+        if (row.fields.get("Settled") or "").strip()
+    }
+    if settled_ids:
+        for it in sec.items:
+            weight = (it.fields.get("Weight") or "").strip().lower()
+            status = (it.fields.get("Status") or "").strip().lower()
+            settled = (it.fields.get("Settled") or "").strip().lower()
+            if weight == "must fix" and status == "open":
+                if not (it.fields.get("Replace") and it.fields.get("With")):
+                    if it.id not in settled_ids or not settled.startswith("fix:"):
+                        out.append((it.id, "a closing check after a settlement holds a must-fix finding without the pair"))
+                settled_here = (it.fields.get("Settled") or "").strip().lower()
+                if it.id in settled_ids and not settled_here.startswith("fix:"):
+                    out.append((it.id, "a reopened finding that no order covers"))
+            if weight == "ask" and settled.startswith("stands:"):
+                quote = (it.fields.get("Quote") or "").strip().strip('"')
+                if quote and quote_on_heavy(looked, ofmt, paper_text, quote):
+                    out.append((it.id, "an ask on a target, a limit, money, personal data or a confirmed answer may not stand"))
+    return out
+
+
+def quote_on_heavy(looked, ofmt, paper_text: str, quote: str) -> bool:
+    if not quote:
+        return False
+    for key in ("expectations", "limits", "appetite"):
+        try:
+            title = formats.section_title(ofmt, key)
+        except Unreadable:
+            continue
+        section = looked.sections.get(title.lower())
+        if not section:
+            continue
+        blob = " ".join(
+            [_item_chunk(paper_text, item.id) for item in section.items]
+            + list(section.bullets)
+            + list(section.prose)
+        )
+        if quote in blob:
+            return True
+    try:
+        qtitle = formats.section_title(ofmt, "questions")
+        questions = looked.sections.get(qtitle.lower())
+    except Unreadable:
+        questions = None
+    if questions:
+        for item in questions.items:
+            kind = (item.fields.get("Kind") or "").strip().lower()
+            status = (item.fields.get("Status") or "").strip().lower()
+            chunk = _item_chunk(paper_text, item.id)
+            if quote in chunk and (kind in _HEAVY or status == "confirmed"):
+                return True
+    return False
+
+
 RULES = {
     "header-field": header_field,
     "header-vocab": header_vocab,
@@ -596,6 +920,12 @@ RULES = {
     "settled-question": settled_question,
     "choice-fields": choice_fields,
     "cited-found": cited_found,
+    "repair-pair": repair_pair,
+    "confirmed-plain": confirmed_plain,
+    "agreed-open-fields": agreed_open_fields,
+    "writer-owned": writer_owned,
+    "later-shape": later_shape,
+    "later-carried": later_carried,
 }
 
 
@@ -653,14 +983,17 @@ def run(paper: str, as_json: bool) -> int:
         return 2
     paper, fmt = open_paper(Path(paper))
     words = counted_words(paper, fmt)
+    questions, question_words = counted_questions(paper, fmt)
     if as_json:
         print(json.dumps({
             "findings": [f.as_dict() for f in findings],
             "words": words,
+            "questions": questions,
+            "question_words": question_words,
         }))
     else:
         for finding in findings:
             print(finding.line())
-        print(f"{words} words")
+        print(f"{words} words; {questions} questions, {question_words} words")
         print(f"{len(findings)} finding(s)" if findings else "pass: no findings from the command's checks")
     return 1 if findings else 0

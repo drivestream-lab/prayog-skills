@@ -18,13 +18,7 @@ new = '''- The event hall, other branches, and fines for no-shows, because those
 ### OPQ-01 The self-booking target
 - **Owner:** sponsor
 - **Kind:** target
-- **Options:** (a) 70% without staff. (b) 50% without staff.
-- **Weighing:**
-  (a) Gives: most bookings leave the desk. Costs: members must learn to book. Example: 7 in 10 bookings need no staff.
-  (b) Gives: a smaller change. Costs: the desk still takes half the bookings. Example: 5 in 10 bookings need no staff.
-- **Recommendation:** (a) The intake asks for 70%.
-- **Reason:** The intake asks for 70% within 8 weeks.
-- **Answer:** (a).
+- **Answer:** (a) 70% without staff.
 - **Source:** owner
 - **Decided by:** product, by a person, 2026-12-27
 - **Status:** confirmed

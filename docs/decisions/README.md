@@ -70,3 +70,6 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 064 | [A senior role settles a paper that stopped](064-a-senior-role-settles-a-stopped-paper.md) |
 | 065 | [What the walk of a new item taught](065-what-the-walk-of-a-new-item-taught.md) |
 | 066 | [What the trial of the requirements skill taught](066-what-the-trial-of-the-requirements-skill-taught.md) |
+| 067 | [What the first whole walk after the two trials taught](067-what-the-first-whole-walk-taught.md) |
+| 068 | [A settlement ends the matter](068-a-settlement-ends-the-matter.md) |
+| 069 | [A pass belongs to the text that was read, and the faults nobody reported](069-a-pass-belongs-to-the-text-that-was-read.md) |

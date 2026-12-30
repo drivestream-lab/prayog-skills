@@ -21,6 +21,7 @@ moments = [
   "when a limit is broken after launch",
 ]
 ids = ["requirements", "rules", "questions"]
+alone = true
 
 [[section]]
 key = "outcome"
@@ -397,8 +398,8 @@ kind = "mechanical"
 rule = "field-pattern"
 section = "questions"
 field = "Status"
-pattern = "^(assumed|confirmed|not-known)$"
-statement = "Status is assumed, confirmed or not-known."
+pattern = "^(assumed|confirmed|not-known|agreed-open)$"
+statement = "Status is assumed, confirmed, not-known or agreed-open."
 
 [[attribute]]
 id = "PRD-M33"
@@ -540,6 +541,7 @@ rule = "ref-resolves"
 section = "requirements"
 field = "Carries"
 target = "brief:behaviour"
+also_target = "brief:questions"
 optional = true
 statement = "Carries, if present on a requirement, names a behaviour item of the brief."
 
@@ -550,6 +552,7 @@ rule = "ref-resolves"
 section = "rules"
 field = "Carries"
 target = "brief:behaviour"
+also_target = "brief:questions"
 optional = true
 statement = "Carries, if present on a rule, names a behaviour item of the brief."
 
@@ -595,3 +598,23 @@ id = "PRD-M48"
 kind = "mechanical"
 rule = "cited-found"
 statement = "An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item."
+
+[[attribute]]
+id = "PRD-M49"
+kind = "mechanical"
+rule = "confirmed-plain"
+section = "questions"
+statement = "A confirmed question holds none of Options, Weighing, Recommendation and Reason."
+
+[[attribute]]
+id = "PRD-M50"
+kind = "mechanical"
+rule = "agreed-open-fields"
+section = "questions"
+statement = "An agreed-open question has Meanwhile, Look again and Decided by."
+
+[[attribute]]
+id = "PRD-M51"
+kind = "mechanical"
+rule = "later-carried"
+statement = "Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own."

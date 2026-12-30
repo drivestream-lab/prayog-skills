@@ -69,7 +69,7 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M27 (mechanical): An answer comes with a Source.
 - BRF-M28 (mechanical): An answer comes with Decided by.
 - BRF-M29 (mechanical): An answer comes with a Status.
-- BRF-M30 (mechanical): Status is assumed, confirmed or not-known.
+- BRF-M30 (mechanical): Status is assumed, confirmed, not-known, agreed-open or later.
 - BRF-M31 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - BRF-M32 (mechanical): An approved brief has no assumed answer.
 - BRF-M33 (mechanical): Record, if present, starts with conflict:.
@@ -106,6 +106,11 @@ Generated from `formats/`. Do not edit by hand.
 - BRF-M51 (mechanical): Each expectation has Rests on: intake, a said: line, or a question's id.
 - BRF-M52 (mechanical): Rests on is intake, a question's id, or said: role, date.
 - BRF-M50 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
+- BRF-M53 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
+- BRF-M54 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
+- BRF-M55 (mechanical): A behaviour comes from the intake, from what was brought, or from an owner other than the role that writes the paper. A question that role owns has status later.
+- BRF-M56 (mechanical): A later question is a choice or a fact, with title, owner, kind and status.
+- BRF-J21 (judgement): The brief asks the sponsor only what could change an expectation, a limit, or whether to do the work.
 
 ## context
 
@@ -189,7 +194,7 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M29 (mechanical): An answer comes with a Source.
 - PRD-M30 (mechanical): An answer comes with Decided by.
 - PRD-M31 (mechanical): An answer comes with a Status.
-- PRD-M32 (mechanical): Status is assumed, confirmed or not-known.
+- PRD-M32 (mechanical): Status is assumed, confirmed, not-known or agreed-open.
 - PRD-M33 (mechanical): A confirmed answer on a target, limit, money or personal-data question has Source owner.
 - PRD-M34 (mechanical): An approved PRD has no assumed answer.
 - PRD-M35 (mechanical): Record, if present, starts with conflict:.
@@ -212,6 +217,9 @@ Generated from `formats/`. Do not edit by hand.
 - PRD-M47 (mechanical): An approved PRD with a not-known fact has a risk that names that question.
 - PRD-J21 (judgement): Each behaviour of the brief is carried in full: not lost, weakened or narrowed.
 - PRD-M48 (mechanical): An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item.
+- PRD-M49 (mechanical): A confirmed question holds none of Options, Weighing, Recommendation and Reason.
+- PRD-M50 (mechanical): An agreed-open question has Meanwhile, Look again and Decided by.
+- PRD-M51 (mechanical): Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own.
 
 ## review
 
@@ -230,4 +238,5 @@ Generated from `formats/`. Do not edit by hand.
 - REV-M04 (mechanical): Each finding has a weight and a status.
 - REV-M06 (mechanical): A finding of the consistency attribute carries Situation.
 - REV-M07 (mechanical): Closed by, when it names a question, names one that is in the paper under review.
-- REV-M08 (mechanical): A finding settled not-known and marked fixed names a question that exists and is either not-known for that role or confirmed by that role.
+- REV-M08 (mechanical): A finding settled not-known and marked fixed names a question that exists and is either not-known for that role, agreed-open by that role, or confirmed by that role.
+- REV-M09 (mechanical): Replace and With come together; Replace stands exactly once in the paper; the words are not inside an expectation, a limit, the appetite, a Replaced field, a confirmed answer, the Says of a behaviour, or a question on a target, a limit, money or personal data; and every number in With stands in the paper.
