@@ -288,7 +288,7 @@ class SettlementCloses(unittest.TestCase):
         )
         self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0, asks=1))[0], 0)
         data = self.next_json()
-        self.assertEqual(data["skill"], "write-requirements")
+        self.assertEqual(data["skill"], "shape-item")
         held = data.get("holds_approval") or []
         self.assertTrue(any(row.get("id") == "FND-02" for row in held), held)
 

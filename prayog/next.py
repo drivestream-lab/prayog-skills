@@ -978,6 +978,8 @@ def decide(root: Path, arg: str) -> dict:
         if overs and about_at and about_at > str(overs[-1].get("at") or "") and _passed(
             written, root, item, fmt["paper"]
         ):
+            if written and (_open_notes(written) or _open_asks(written)):
+                return _writer_after(root, item, fmt, about_at)
             return True
         return _writer_after(root, item, fmt, about_at)
 
@@ -1144,7 +1146,8 @@ def decide(root: Path, arg: str) -> dict:
             if extra and skill and written and about_at:
                 last = (_override_runs(root, item_id or item, topic, fmt["paper"]) or [{}])[-1]
                 if last.get("at") and about_at > last.get("at") and _passed(written, root, item, fmt["paper"]):
-                    continue
+                    if not (_open_notes(written) or _open_asks(written)):
+                        continue
             if not _writer_after(root, item, fmt, about_at):
                 offered = _offer_writer(
                     fmt, root, item, all_fmts, unconfirmed=unconfirmed, not_known=not_known,
