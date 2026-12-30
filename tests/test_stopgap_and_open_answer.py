@@ -11,7 +11,7 @@ LINES = (
     "meanwhile says who does what, from when",
     "if it goes against another owner's recorded words, that owner says yes too",
     "not-known holds the owner's reply",
-    "a question nobody has put yet is asked",
+    "a question that has not been put yet is asked",
     "when several questions hang on one fact, ask that fact first",
     "before the first answer is written, ask who replies, a person or an agent, once",
     "an answer holds only the owner's words",
