@@ -1070,7 +1070,12 @@ def _prev_table_run(root: Path, item: str | None, paper: str) -> tuple[Path, dic
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if data.get("item") == item and data.get("paper") == paper and data.get("journey"):
+        if (
+            data.get("item") == item
+            and data.get("paper") == paper
+            and data.get("journey")
+            and data.get("skill") != _about_skill()
+        ):
             found.append((str(data.get("at") or ""), path.name, path, data))
     if not found:
         return None
@@ -1496,7 +1501,13 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         if given is None:
             journey = (table_prev or {}).get("journey")
         else:
-            journey = _check_journey(looked, looked_fmt, given, None)
+            closing = (
+                last_review_passed(root, about, item, about_kind or kind)
+                and not checksums_hold(root, item, about_kind or kind, about)
+            )
+            journey = _check_journey(
+                looked, looked_fmt, given, table_prev if closing else None,
+            )
     else:
         journey = _check_journey(paper, fmt, given, table_prev)
     tried = None if paper.header.get("of") else _check_tried(paper, paper_path, given, root, item, kind)
