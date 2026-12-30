@@ -803,15 +803,38 @@ def _heavy_ids(paper) -> set[str]:
     return found
 
 
-def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: str | None, kind: str) -> bool:
-    text = paper_path.read_text(encoding="utf-8")
-    said = _said_tokens(text)
-    owners = _owner_answer_ids(root, item, kind, paper_path)
+def _may_own(root: Path, kind: str, role: str) -> bool:
+    role = (role or "").strip().lower()
+    if not role:
+        return False
+    try:
+        held = programme.load(root).get("roles") or {}
+    except Unreadable:
+        return False
+    names = {str(name).strip().lower() for name in held}
+    if role not in names:
+        return False
     writer = ""
+    reviewer = ""
     try:
         writer = str(formats.load(kind).get("role") or "").strip().lower()
     except Unreadable:
         writer = ""
+    about = steps.about_format(steps.load_all()) or {}
+    reviewer = str(about.get("role") or "").strip().lower()
+    senior = ""
+    prefix = str(about.get("settle_prefix") or "")
+    if prefix and writer:
+        senior = (prefix + writer).lower()
+    blocked = {writer, reviewer, "approver", senior}
+    blocked.discard("")
+    return role not in blocked
+
+
+def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: str | None, kind: str) -> bool:
+    text = paper_path.read_text(encoding="utf-8")
+    said = _said_tokens(text)
+    owners = _owner_answer_ids(root, item, kind, paper_path)
     for named in nameds:
         if named in owners:
             return True
@@ -819,7 +842,7 @@ def _owner_cover(paper, paper_path: Path, nameds: list[str], root: Path, item: s
             role = named
             if named.lower().startswith("said:"):
                 role = named.split(":", 1)[1].split(",", 1)[0].strip()
-            if role.lower() != writer:
+            if _may_own(root, kind, role):
                 return True
     return False
 
