@@ -238,7 +238,7 @@ def earlier_pass_shas(paper_path: Path, kind: str) -> dict[str, str]:
 
 
 TRIED_SECTIONS = ("expectations", "limits", "behaviour", "requirements", "rules")
-TRIED_SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against"
+TRIED_SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against; a semicolon parts two entries"
 
 
 def item_checksums(paper, every: bool = False) -> dict[str, str]:
@@ -532,9 +532,33 @@ def _said_tokens(text: str) -> set[str]:
     return found
 
 
+def _against_starts(part: str) -> bool:
+    text = (part or "").strip()
+    if not text:
+        return False
+    if SAID.match(text):
+        return True
+    if ":" not in text:
+        return False
+    ident = text.split(":", 1)[0].strip()
+    return bool(re.match(r"^[A-Z]{3}-\d+$", ident))
+
+
 def _against_entries(against: str) -> list[tuple[str, str]]:
     entries = []
+    parts = []
+    held = ""
     for part in (against or "").split(";"):
+        piece = part.strip()
+        if held and not _against_starts(piece):
+            held = held + "; " + piece
+            continue
+        if held:
+            parts.append(held)
+        held = piece
+    if held:
+        parts.append(held)
+    for part in parts:
         part = part.strip()
         if not part:
             continue

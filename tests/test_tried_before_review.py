@@ -132,7 +132,7 @@ STDIN_REVIEW = {
 }
 
 
-SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against"
+SHAPE = "each row is id, case, result, against; against holds each id and the words it was held against; a semicolon parts two entries"
 
 
 def skill(name: str) -> str:

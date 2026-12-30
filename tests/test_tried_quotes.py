@@ -218,6 +218,23 @@ class TriedQuotes(unittest.TestCase):
         code, out, err = self.record(self.brief, STDIN_BRIEF)
         self.assertEqual(code, 0, err + out)
 
+    def test_a_semicolon_inside_the_quoted_words_is_not_a_second_entry(self):
+        self.first_version_then_send_back()
+        quoted = LIMIT_NEW.rstrip(".") + "; the desk counts them."
+        text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, quoted, 1)
+        self.brief.write_text(text, encoding="utf-8")
+        given = dict(
+            STDIN_BRIEF,
+            tried=[self.row("LIM-01", f"LIM-01: {quoted}")],
+        )
+        code, out, err = self.record(self.brief, given)
+        self.assertEqual(code, 0, err + out)
+
+    def test_the_printed_shape_says_a_semicolon_parts_two_entries(self):
+        from prayog.record import TRIED_SHAPE
+        self.assertIn("semicolon", TRIED_SHAPE.lower())
+        self.assertIn("two entries", TRIED_SHAPE.lower())
+
     def test_the_writers_say_against_holds_the_words(self):
         for name in ("shape-item", "write-requirements"):
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8").lower()
