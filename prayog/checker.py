@@ -858,12 +858,12 @@ def repair_pair(paper, fmt, a):
                     out.append((it.id, "a reopened finding that no order covers"))
             if weight == "ask" and settled.startswith("stands:"):
                 quote = (it.fields.get("Quote") or "").strip().strip('"')
-                if quote and _quote_on_heavy(looked, ofmt, paper_text, quote):
+                if quote and quote_on_heavy(looked, ofmt, paper_text, quote):
                     out.append((it.id, "an ask on a target, a limit, money, personal data or a confirmed answer may not stand"))
     return out
 
 
-def _quote_on_heavy(looked, ofmt, paper_text: str, quote: str) -> bool:
+def quote_on_heavy(looked, ofmt, paper_text: str, quote: str) -> bool:
     if not quote:
         return False
     for key in ("expectations", "limits", "appetite"):

@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from prayog import formats, programme, record, steps
+from prayog import checker, formats, programme, record, steps
 from prayog.paper import Unreadable, read
 
 QUESTION = "What is the one next step for this item or standing paper?"
@@ -199,10 +199,14 @@ def _open_asks(path: Path) -> bool:
             return True
         if weight == "ask" and status == "open" and settled.startswith("stands:"):
             quote = (row.fields.get("Quote") or "").strip().strip('"')
-            paper_path = path.parent / ((read(path).header.get("of") or "") + ".md")
-            if paper_path.is_file() and quote and quote in paper_path.read_text(encoding="utf-8"):
-                text = paper_path.read_text(encoding="utf-8")
-                if "No payments" in quote or "LIM-" in text and quote in text.split("## Limits", 1)[-1][:800]:
+            of = read(path).header.get("of")
+            if not of or not isinstance(of, str):
+                continue
+            paper_path = path.parent / (of if of.endswith(".md") else of + ".md")
+            if paper_path.is_file() and quote:
+                looked = read(paper_path)
+                ofmt = formats.load(looked.header.get("paper") or of)
+                if checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote):
                     return True
     return False
 

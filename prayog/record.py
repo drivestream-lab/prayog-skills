@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from prayog import formats, programme, steps
+from prayog import checker, formats, programme, steps
 from prayog.paper import Unreadable, read
 
 QUESTION = "What just happened?"
@@ -842,6 +842,28 @@ def check_override(root: Path, paper_path: Path) -> list[dict]:
             raise Unreadable("bad-header", f"{item.id}: not-known names {match.group(2)}, which the programme file does not have")
     if bad:
         raise Unreadable("bad-header", "open must-fix findings with no Settled or Settled by in the required form: " + ", ".join(bad))
+    of = looked.header.get("of")
+    if of and isinstance(of, str):
+        reviewed_path = looked_path.parent / (of if of.endswith(".md") else of + ".md")
+        if reviewed_path.is_file():
+            reviewed = read(reviewed_path)
+            ofmt = formats.load(reviewed.header.get("paper") or of)
+            paper_text = reviewed_path.read_text(encoding="utf-8")
+            heavy = []
+            findings = looked.sections.get("findings")
+            for item in findings.items if findings else []:
+                weight = (item.fields.get("Weight") or "").strip().lower()
+                settled = (item.fields.get("Settled") or "").strip().lower()
+                quote = (item.fields.get("Quote") or "").strip().strip('"')
+                if weight == "ask" and settled.startswith("stands:") and quote:
+                    if checker.quote_on_heavy(reviewed, ofmt, paper_text, quote):
+                        heavy.append(item.id)
+            if heavy:
+                raise Unreadable(
+                    "bad-header",
+                    "an ask on a target, a limit, money, personal data or a confirmed answer may not stand: "
+                    + ", ".join(heavy),
+                )
     item, topic, _ = _item_and_topic(paper, root)
     if agent_now and _prior_agent_settlement(root, item, topic, about_kind):
         raise Unreadable("bad-header", "an agent settled this paper before; only a person can settle it now")
