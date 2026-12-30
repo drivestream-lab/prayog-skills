@@ -844,8 +844,16 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
     if after_pass:
         changed.extend(ident for ident in prev if ident not in now)
         qids = {row.id for row in _question_items(paper)}
-        qids.update((_last_writer_run(root, item, kind).get("question_rows") or {}).keys())
-        changed = [ident for ident in changed if ident not in qids]
+        old_q = (_last_writer_run(root, item, kind).get("question_rows") or {})
+        qids.update(old_q.keys())
+        gone_heavy = set()
+        now_ids = {row.id for row in _question_items(paper)}
+        for ident, row in old_q.items():
+            qkind = str((row or {}).get("Kind") or "").strip().lower()
+            if ident not in now_ids and qkind in ("target", "limit", "money", "personal-data"):
+                gone_heavy.add(ident)
+        changed = [ident for ident in changed if ident not in qids or ident in gone_heavy]
+        changed.extend(ident for ident in gone_heavy if ident not in changed)
     offered = (given or {}).get("tried")
     rows = offered if isinstance(offered, list) else []
     by_id = {}
@@ -867,6 +875,13 @@ def _check_tried(paper, paper_path: Path, given: dict | None, root: Path, item: 
     ids.update(cover)
     ids.update(said)
     heavy = _heavy_ids(paper) if after_pass else set()
+    if after_pass:
+        held = _last_writer_run(root, item, kind)
+        heavy.update(held.get("heavy") or [])
+        for ident, row in (held.get("question_rows") or {}).items():
+            qkind = str((row or {}).get("Kind") or "").strip().lower()
+            if qkind in ("target", "limit", "money", "personal-data"):
+                heavy.add(ident)
     for ident in changed:
         row = by_id.get(ident)
         if row is None:
@@ -1466,6 +1481,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "item_sha_all": all_item_checksums(about_paper if paper.header.get("of") else paper),
         "question_sha": question_checksums(about_paper if paper.header.get("of") else paper),
         "question_rows": question_rows(about_paper if paper.header.get("of") else paper),
+        "heavy": sorted(_heavy_ids(about_paper if paper.header.get("of") else paper)),
         "not_known_options": _not_known_options(about_paper, prev),
         "confirmed_choice": _confirmed_choice(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),
