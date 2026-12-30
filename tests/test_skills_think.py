@@ -46,7 +46,6 @@ NEW_ATTRS = {
 MECHANICAL = {
     "evals/brief/cases/brief-no-sum.toml": "BRF-M39",
     "evals/brief/cases/brief-no-reason.toml": "BRF-M40",
-    "evals/prd/cases/prd-no-reason.toml": "PRD-M41",
 }
 
 JUDGEMENT = (
@@ -63,6 +62,7 @@ JUDGEMENT = (
     "evals/prd/cases/prd-cited-source-wrong.toml",
     "evals/prd/cases/prd-requirement-restates-limit.toml",
     "evals/prd/cases/prd-note-against-expectation.toml",
+    "evals/prd/cases/prd-builder-alone.toml",
 )
 
 
@@ -240,19 +240,31 @@ class RecordCountsCitations(unittest.TestCase):
             "journey": {
                 "member": {
                     "first": "REQ-01",
+                    "first alone": "nothing",
                     "when something changes": "REQ-02",
+                    "when something changes alone": "nothing",
                     "when it is late": "REQ-03",
+                    "when it is late alone": "nothing",
                     "when it is not known": "RUL-04",
+                    "when it is not known alone": "nothing",
                     "when it ends": "REQ-02",
+                    "when it ends alone": "nothing",
                     "when a limit is broken after launch": "REQ-05",
+                    "when a limit is broken after launch alone": "nothing",
                 },
                 "staff": {
                     "first": "REQ-04",
+                    "first alone": "nothing",
                     "when something changes": "REQ-04",
+                    "when something changes alone": "nothing",
                     "when it is late": "RUL-10",
+                    "when it is late alone": "nothing",
                     "when it is not known": "design",
+                    "when it is not known alone": "nothing",
                     "when it ends": "REQ-04",
+                    "when it ends alone": "nothing",
                     "when a limit is broken after launch": "REQ-06",
+                    "when a limit is broken after launch alone": "nothing",
                 },
             },
         }

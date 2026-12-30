@@ -91,6 +91,8 @@ def load(paper: str) -> dict:
             raise Unreadable("bad-format", f"{path.name}: journey moments must be a list of names")
         if not isinstance(ids, list) or not ids or not all(isinstance(x, str) and x for x in ids):
             raise Unreadable("bad-format", f"{path.name}: journey ids must be a list of section names")
+        if "alone" in table and not isinstance(table.get("alone"), bool):
+            raise Unreadable("bad-format", f"{path.name}: journey alone must be true or false")
     if not isinstance(fmt["section"], list) or not fmt["section"]:
         raise Unreadable("bad-format", f"{path.name}: section must be a non-empty list")
     for sec in fmt["section"]:

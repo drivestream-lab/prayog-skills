@@ -1,0 +1,11 @@
+id = "prd-builder-alone"
+attribute = "PRD-J13"
+target = "prd.md"
+fault = "Every journey cell names a rule, and one ordinary decision is still missing: the paper does not say that a member is told the booking is held."
+quote_has = "A second member who tries the same slot is told it is taken."
+expected = "Must fix. Every cell names a rule, and the ordinary decision of telling the member the booking is held is still missing."
+
+[[edit]]
+old = '''- **Example:** On Monday a member books Room 3 for Thursday 14:00 to 16:00 and sees it listed
+  under their bookings. A second member who tries the same slot is told it is taken.'''
+new = '''- **Example:** On Monday a member books Room 3 for Thursday 14:00 to 16:00. A second member who tries the same slot is told it is taken.'''

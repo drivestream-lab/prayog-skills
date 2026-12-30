@@ -21,6 +21,7 @@ moments = [
   "when a limit is broken after launch",
 ]
 ids = ["requirements", "rules", "questions"]
+alone = true
 
 [[section]]
 key = "outcome"

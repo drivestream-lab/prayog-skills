@@ -1294,13 +1294,17 @@ def _check_journey(paper, fmt: dict, given: dict | None, prev: dict | None) -> d
         raise Unreadable("bad-header", "journey must be a table of rows")
     known = _ids_of(paper, fmt, list(table.get("ids") or []))
     moments = list(table.get("moments") or [])
+    wants_alone = bool(table.get("alone"))
     faults = []
     for person, row in offered.items():
         if not isinstance(row, dict):
             faults.append(f"journey row {person!r} is not a table")
             continue
+        allowed = set(moments)
+        if wants_alone:
+            allowed.update(f"{moment} alone" for moment in moments)
         for moment in row:
-            if moment not in moments:
+            if moment not in allowed:
                 faults.append(f"journey names moment {moment!r}, which this format does not hold")
         for moment in moments:
             cell = str(row.get(moment) or "").strip()
@@ -1308,15 +1312,22 @@ def _check_journey(paper, fmt: dict, given: dict | None, prev: dict | None) -> d
                 faults.append(f"journey cell {person!r} / {moment!r} is empty")
                 continue
             if cell.lower() == "design":
-                continue
-            for ident in re.split(r"[,\s]+", cell):
-                if ident and ident not in known:
-                    faults.append(f"journey names {ident}, which this paper does not hold")
+                pass
+            else:
+                for ident in re.split(r"[,\s]+", cell):
+                    if ident and ident not in known:
+                        faults.append(f"journey names {ident}, which this paper does not hold")
+            if wants_alone:
+                alone = str(row.get(f"{moment} alone") or "").strip()
+                if not alone:
+                    faults.append(f"journey cell {person!r} / {moment!r} alone is empty")
     named = set()
     for row in offered.values():
         if not isinstance(row, dict):
             continue
-        for cell in row.values():
+        for key, cell in row.items():
+            if wants_alone and str(key).endswith(" alone"):
+                continue
             text = str(cell or "").strip()
             if text.lower() == "design":
                 continue
@@ -1345,7 +1356,15 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     held = _prev_table_run(root, item, about_kind or kind)
     if held:
         table_prev = held[1]
-    journey = None if paper.header.get("of") else _check_journey(paper, fmt, given, table_prev)
+    if paper.header.get("of"):
+        looked = about_paper
+        looked_fmt = formats.load(looked.header.get("paper") or about_kind or kind)
+        if given is None:
+            journey = (table_prev or {}).get("journey")
+        else:
+            journey = _check_journey(looked, looked_fmt, given, None)
+    else:
+        journey = _check_journey(paper, fmt, given, table_prev)
     tried = None if paper.header.get("of") else _check_tried(paper, paper_path, given, root, item, kind)
     kept = list((prev or {}).get("confirmed") or [])
     kept_behaviour = list((prev or {}).get("behaviour") or [])
@@ -1403,7 +1422,9 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     }
     if journey is not None:
         run["journey"] = journey
-        run["requirement_ids"] = _requirement_ids(paper, fmt)
+        held_paper = about_paper if paper.header.get("of") else paper
+        held_fmt = formats.load(held_paper.header.get("paper") or kind)
+        run["requirement_ids"] = _requirement_ids(held_paper, held_fmt)
     if tried is not None:
         run["tried"] = tried
     if paper.header.get("of"):

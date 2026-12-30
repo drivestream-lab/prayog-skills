@@ -211,6 +211,7 @@ class NextSaysFirst(unittest.TestCase):
                 "item": "INIT-LIB-001",
                 "paper": "prd",
                 "journey": {"member": {"first": "REQ-01"}},
+                "first alone": "nothing",
             }) + "\n",
             encoding="utf-8",
         )

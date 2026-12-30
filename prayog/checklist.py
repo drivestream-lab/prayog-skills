@@ -38,7 +38,11 @@ def journey(kind: str) -> dict | None:
     return {
         "moments": list(table.get("moments") or []),
         "ids": list(table.get("ids") or []),
-        "shape": "each row is a person; each cell is design, or one or more of those ids",
+        "shape": (
+            "each row is a person; each cell is design, or one or more of those ids"
+            + ("; each moment also holds what the builder would decide alone, or nothing"
+               if table.get("alone") else "")
+        ),
     }
 
 

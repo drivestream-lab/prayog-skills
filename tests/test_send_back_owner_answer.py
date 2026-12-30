@@ -41,6 +41,37 @@ STDIN_BRIEF = {
     "caused_by": None,
 }
 
+JOURNEY = {
+    "member": {
+        "first": "REQ-01",
+        "first alone": "nothing",
+        "when something changes": "REQ-02",
+        "when something changes alone": "nothing",
+        "when it is late": "REQ-03",
+        "when it is late alone": "nothing",
+        "when it is not known": "RUL-04",
+        "when it is not known alone": "nothing",
+        "when it ends": "REQ-02",
+        "when it ends alone": "nothing",
+        "when a limit is broken after launch": "REQ-05",
+        "when a limit is broken after launch alone": "nothing",
+    },
+    "staff": {
+        "first": "REQ-04",
+        "first alone": "nothing",
+        "when something changes": "REQ-04",
+        "when something changes alone": "nothing",
+        "when it is late": "RUL-10",
+        "when it is late alone": "nothing",
+        "when it is not known": "design",
+        "when it is not known alone": "nothing",
+        "when it ends": "REQ-04",
+        "when it ends alone": "nothing",
+        "when a limit is broken after launch": "REQ-06",
+        "when a limit is broken after launch alone": "nothing",
+    },
+}
+
 STDIN_REVIEW = {
     "skill": "review-paper",
     "model": "test-model",
@@ -51,7 +82,9 @@ STDIN_REVIEW = {
     "seconds": None,
     "cost": None,
     "caused_by": None,
+    "journey": JOURNEY,
 }
+
 
 LIMIT_OLD = "Member cancellations stay under 8 in 100 bookings."
 LIMIT_NEW = "Member cancellations stay under 6 in 100 bookings."

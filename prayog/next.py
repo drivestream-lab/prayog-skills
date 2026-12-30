@@ -50,7 +50,7 @@ def _named_question_id(row) -> str:
     if closed:
         return closed.split()[0]
     settled = (row.fields.get("Settled") or "").strip()
-    match = re.search(r"OPQ-\d{2,}", settled)
+    match = re.search(r"OPQ-[0-9]{2,}", settled)
     return match.group(0) if match else ""
 
 
@@ -431,7 +431,7 @@ def _later_items(root: Path, item: str, writers: list[dict]) -> list[dict]:
         paper = read(path)
         for section in paper.sections.values():
             for held in section.items:
-                carried.update(re.findall(r"OPQ-\d{2,}", held.fields.get("Carries") or ""))
+                carried.update(re.findall(r"OPQ-[0-9]{2,}", held.fields.get("Carries") or ""))
     return [row for row in rows if row["id"] not in carried]
 
 
