@@ -221,14 +221,17 @@ class PassBelongsToText(unittest.TestCase):
             self.brief.write_text(self.brief.read_text(encoding="utf-8") + extra, encoding="utf-8")
         code, out, err = self.record(self.brief, STDIN_BRIEF)
         self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.next_json()["skill"], "shape-item")
         self.set_status(self.brief, "in-review")
         code, out, err = self.record(self.brief, STDIN_BRIEF)
         self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.next_json()["skill"], "review-paper")
 
     def send_back_and_fix(self):
         self.write_review(self.review, "brief", FINDING, rnd=1, verdict="send-back")
         code, out, err = self.record(self.review, STDIN_REVIEW)
         self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.next_json()["skill"], "shape-item")
         text = self.brief.read_text(encoding="utf-8").replace(OLD, NEW, 1)
         self.brief.write_text(text, encoding="utf-8")
         self.review.write_text(
@@ -237,6 +240,7 @@ class PassBelongsToText(unittest.TestCase):
         )
         code, out, err = self.record(self.brief, STDIN_BRIEF)
         self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.next_json()["skill"], "review-paper")
 
     def pass_brief(self, extra="", notes=0, asks=0):
         self.write_review(self.review, "brief", FINDING.replace("- **Status:** open\n", "- **Status:** fixed\n") + extra, rnd=2, verdict="pass")
@@ -306,7 +310,7 @@ class PassBelongsToText(unittest.TestCase):
         code, out, err = self.record(self.brief, STDIN_BRIEF)
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "review-paper")
+        self.assertEqual(data["skill"], "write-requirements")
 
         self.tearDown()
         self.setUp()
@@ -320,7 +324,7 @@ class PassBelongsToText(unittest.TestCase):
         code, out, err = self.record(self.brief, dict(STDIN_BRIEF, questions=1))
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "review-paper")
+        self.assertEqual(data["skill"], "write-requirements")
 
         self.tearDown()
         self.setUp()
@@ -335,7 +339,7 @@ class PassBelongsToText(unittest.TestCase):
         code, out, err = self.record(self.brief, dict(STDIN_BRIEF, questions=1))
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "review-paper")
+        self.assertEqual(data["skill"], "shape-item")
 
         self.tearDown()
         self.setUp()
@@ -359,7 +363,7 @@ class PassBelongsToText(unittest.TestCase):
         code, out, err = self.record(self.brief, dict(STDIN_BRIEF, questions=1))
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "review-paper")
+        self.assertEqual(data["skill"], "shape-item")
 
         self.tearDown()
         self.setUp()
@@ -406,9 +410,16 @@ class PassBelongsToText(unittest.TestCase):
             "against": "FND-02: A suggestion.",
         }]
         code, out, err = self.record(self.brief, given)
-        self.assertIn(code, (0, 2), err + out)
+        self.assertEqual(code, 0, err + out)
         data = self.next_json()
         self.assertEqual(data["skill"], "review-paper")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
 
     def test_04_pass_then_a_limit_changed_on_its_owners_answer(self):
         self.walk_brief_to_pass(assumed=True)
@@ -441,7 +452,10 @@ class PassBelongsToText(unittest.TestCase):
         code, out, err = self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
-        self.assertIn(data.get("skill"), ("shape-item", "write-requirements"))
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
 
     def test_05_pass_then_a_change_nothing_covers_is_refused(self):
         self.walk_brief_to_pass()
@@ -557,11 +571,11 @@ class PassBelongsToText(unittest.TestCase):
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         self.pass_brief()
         data = self.next_json()
-        if data.get("skill") == "shape-item":
-            self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        self.assertEqual(data["skill"], "write-requirements")
         text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
         text += "\nsaid: sponsor, 2026-12-29. The limit is 6 in 100.\n"
         self.brief.write_text(text, encoding="utf-8")
+        self.assertEqual(self.next_json()["skill"], "shape-item")
         given = dict(STDIN_BRIEF)
         given["tried"] = [{
             "id": "LIM-01",
@@ -570,6 +584,7 @@ class PassBelongsToText(unittest.TestCase):
             "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
+        self.assertEqual(self.next_json()["skill"], "review-paper")
         self.write_review(self.review, "brief", pair, rnd=4, verdict="send-back")
         self.assertEqual(self.record(self.review, STDIN_REVIEW)[0], 0)
         self.assertEqual(self.next_json()["skill"], "shape-item")
@@ -606,7 +621,7 @@ class PassBelongsToText(unittest.TestCase):
         )
         self.assertEqual(self.record(self.brief, dict(STDIN_BRIEF, questions=1))[0], 0)
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "review-paper")
+        self.assertEqual(data["skill"], "shape-item")
 
     def test_08_the_second_writer_changes_the_first_paper(self):
         for stage in ("writing", "in-review", "passed"):
@@ -629,23 +644,37 @@ class PassBelongsToText(unittest.TestCase):
                 }]
                 self.assertEqual(self.record(self.brief, given)[0], 0)
                 data = self.next_json()
-                self.assertIn(data["skill"], ("shape-item", "review-paper"))
-                self.assertNotEqual(data.get("paper"), "prd")
-                if data["skill"] == "shape-item":
-                    self.assertEqual(self.record(self.brief, given)[0], 0)
-                    data = self.next_json()
                 self.assertEqual(data["skill"], "review-paper")
+                self.assertEqual(data.get("paper"), "review")
                 self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
                 self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
                 data = self.next_json()
-                if data.get("skill") == "shape-item":
-                    self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
-                    data = self.next_json()
+                self.assertEqual(data["skill"], "shape-item")
+                self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+                data = self.next_json()
                 if stage == "writing":
                     self.assertEqual(data["skill"], "write-requirements")
+                    self.assertEqual(data.get("paper"), "prd")
+                elif stage == "in-review":
+                    self.assertEqual(data["skill"], "review-paper")
+                    self.assertEqual(data.get("paper"), "review")
+                    self.write_review(self.prd_review, "prd", "", rnd=2, verdict="pass")
+                    self.assertEqual(self.record(self.prd_review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+                    data = self.next_json()
+                    self.assertEqual(data["skill"], "write-requirements")
+                    self.assertEqual(self.record(self.prd, dict(STDIN_PRD, journey=JOURNEY))[0], 0)
+                    data = self.next_json()
+                    self.assertIsNone(data.get("skill"))
                 else:
                     self.assertEqual(data["skill"], "review-paper")
-                    self.assertIn(data.get("paper"), ("prd", "review"))
+                    self.assertEqual(data.get("paper"), "review")
+                    self.write_review(self.prd_review, "prd", "", rnd=2, verdict="pass")
+                    self.assertEqual(self.record(self.prd_review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+                    data = self.next_json()
+                    self.assertEqual(data["skill"], "write-requirements")
+                    self.assertEqual(self.record(self.prd, dict(STDIN_PRD, journey=JOURNEY))[0], 0)
+                    data = self.next_json()
+                    self.assertIsNone(data.get("skill"))
 
     def test_09_both_papers_changed_at_once(self):
         self.walk_brief_to_pass()
@@ -668,8 +697,38 @@ class PassBelongsToText(unittest.TestCase):
         }]
         self.assertEqual(self.record(self.brief, given)[0], 0)
         data = self.next_json()
-        self.assertIn(data["skill"], ("shape-item", "review-paper"))
-        self.assertNotEqual(data.get("paper"), "prd")
+        self.assertEqual(data["skill"], "review-paper")
+        self.assertEqual(data.get("paper"), "review")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
+        self.assertEqual(data.get("paper"), "prd")
+        prd_given = dict(STDIN_PRD, journey=JOURNEY)
+        prd_given["tried"] = [{
+            "id": "RUL-03",
+            "case": "A member holds three bookings.",
+            "result": "The new count holds.",
+            "against": "said: product, 2026-12-29: A member holds at most 3 upcoming bookings.",
+        }]
+        self.prd.write_text(
+            self.prd.read_text(encoding="utf-8") + "\nsaid: product, 2026-12-29. A member holds at most 3 upcoming bookings.\n",
+            encoding="utf-8",
+        )
+        code, out, err = self.record(self.prd, prd_given)
+        self.assertEqual(code, 0, err + out)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "review-paper")
+        self.write_review(self.prd_review, "prd", "", rnd=2, verdict="pass")
+        self.assertEqual(self.record(self.prd_review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
+        self.assertEqual(self.record(self.prd, prd_given)[0], 0)
+        data = self.next_json()
+        self.assertIsNone(data.get("skill"))
 
     def test_10_a_review_of_the_second_paper_read_the_changed_first_paper(self):
         self.walk_brief_to_pass()
@@ -688,20 +747,47 @@ class PassBelongsToText(unittest.TestCase):
         self.write_review(self.prd_review, "prd", "", rnd=1, verdict="pass")
         self.assertEqual(self.record(self.prd_review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
         data = self.next_json()
-        self.assertIn(data["skill"], ("shape-item", "review-paper"))
-        self.assertNotEqual(data.get("paper"), "prd")
+        self.assertEqual(data["skill"], "review-paper")
+        self.assertEqual(data.get("paper"), "review")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
+        self.assertEqual(data.get("paper"), "prd")
 
     def test_11_a_paper_changed_while_its_own_review_runs(self):
         self.first_brief()
         self.send_back_and_fix()
+        self.assertEqual(self.next_json()["skill"], "review-paper")
         self.write_review(self.review, "brief", "", rnd=2, verdict="pass")
-        code, out, err = self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))
-        self.assertEqual(code, 0, err + out)
         text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
         self.brief.write_text(text, encoding="utf-8")
+        code, out, err = self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))
+        self.assertEqual(code, 0, err + out)
         data = self.next_json()
-        self.assertNotEqual(data.get("skill"), "write-requirements")
-        self.assertIn(data["skill"], ("shape-item", "review-paper"))
+        self.assertEqual(data["skill"], "shape-item")
+        given = dict(STDIN_BRIEF)
+        given["tried"] = [{
+            "id": "LIM-01",
+            "case": "A member cancels twice.",
+            "result": "The new count holds.",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
+        }]
+        text = self.brief.read_text(encoding="utf-8") + "\nsaid: sponsor, 2026-12-29. The limit is 6 in 100.\n"
+        self.brief.write_text(text, encoding="utf-8")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "review-paper")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
 
     def test_12_an_approved_paper_changed_is_not_approved_until_approved_again(self):
         self.walk_brief_to_pass()
@@ -749,6 +835,13 @@ class PassBelongsToText(unittest.TestCase):
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
         self.assertEqual(data["skill"], "review-paper")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
 
         self.tearDown()
         self.setUp()
@@ -762,6 +855,13 @@ class PassBelongsToText(unittest.TestCase):
         self.assertEqual(code, 0, err + out)
         data = self.next_json()
         self.assertEqual(data["skill"], "review-paper")
+        self.write_review(self.review, "brief", "", rnd=3, verdict="pass")
+        self.assertEqual(self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "shape-item")
+        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        data = self.next_json()
+        self.assertEqual(data["skill"], "write-requirements")
 
     def test_14_the_last_paper_lists_its_notes_for_the_approver(self):
         self.walk_brief_to_pass()

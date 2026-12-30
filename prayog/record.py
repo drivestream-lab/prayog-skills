@@ -1563,7 +1563,19 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if tried is not None:
         run["tried"] = tried
     if paper.header.get("of"):
-        run["read_sha"] = _paper_sha(about)
+        held_writer = _last_writer_run(root, item, about_kind or kind)
+        run["read_sha"] = held_writer.get("paper_sha") or _paper_sha(about)
+        run["pass_sha"] = held_writer.get("pass_sha") or run["pass_sha"]
+        if held_writer.get("item_sha"):
+            run["item_sha"] = held_writer.get("item_sha")
+        if held_writer.get("item_sha_all"):
+            run["item_sha_all"] = held_writer.get("item_sha_all")
+        if held_writer.get("question_sha"):
+            run["question_sha"] = held_writer.get("question_sha")
+        if held_writer.get("question_rows"):
+            run["question_rows"] = held_writer.get("question_rows")
+        if held_writer.get("heavy"):
+            run["heavy"] = held_writer.get("heavy")
         run["earlier_sha"] = earlier_pass_shas(about, about_kind or kind)
         run["repairs"] = repair_rows(paper, about.read_text(encoding="utf-8"))
         prior = _about_runs(root, item, about_kind or kind)
