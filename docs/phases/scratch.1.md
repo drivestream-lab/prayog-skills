@@ -2569,3 +2569,29 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. Parked points were not added. `record.py` and `next.py` were not tidied. There is one push of V1 to V5. Nothing else was asked for.
+
+## Check of step 1.25: W1 to W4
+
+The check of `cc3c9f50` asked for W1 to W4 while the confirming walk runs. `feature/v4-scratch` still holds `598b7fd8`, already merged at `e94dd229`. Tests first, one commit for each point.
+
+W1. `next` is asked after every step of the V1 and V2 courses. After a settled second look, the writer carries out the order and `next` names review-paper. `python3 -m unittest tests.test_passed_paper_rests tests.test_settlement_orders` first printed `FAILED (failures=1)`: course 7 named `write-requirements`. After the closing check was offered, the same command printed `Ran 18 tests in 192.250s` and `OK`. A later full run found that the same offer also blocked a proven repair after that closing check. The offer now lasts until that check is recorded. `python3 -m unittest tests.test_settlement_closes.SettlementCloses.test_a_new_fault_with_exact_words_can_pass_by_repair` printed `OK`.
+
+W2. A point stays on the list while the last review that names it leaves it open, or accepted with Rule `no change`. A mended ask or note leaves. `next` prints a listed point once. The course of one ask, one note, then one new note shows `FND-06` alone, and a fresh clone shows the same. `python3 -m unittest tests.test_passed_paper_rests.PassedPaperRests.test_w2_mended_points_leave_the_list_and_a_clone_agrees` first failed with `FND-02` and `FND-04` still listed, then printed `OK`.
+
+W3. `check` reports an ask whose Rule does not name an owner and one of the kinds the formats know, in the form `Owner <role>` and `Kind <kind>`. `Kind: limit` and `Kind personal data` are reported. A well-formed ask on target, limit, money and personal-data holds approval. REV-M10 is held by `tests/test_ask_rule.py`, because the planted-case count stays 261. That is the same conflict with constitution 13 and 14 as the earlier command faults of this step. `python3 -m unittest tests.test_ask_rule` first printed `FAILED (failures=2)`, then `Ran 4 tests` and `OK`. `docs/formats.md` was regenerated.
+
+W4. Both writing skills set approved when nothing `next` lists under holds approval is left. `python3 -m unittest tests.test_holds_approval_skills` first printed `FAILED (failures=2)`, then `OK`. No planted case was added, for the same count.
+
+### Suite
+
+The first full run after W1 to W4, `python3 -m unittest discover -s tests -t .` on Python 3.15.3, printed `Ran 937 tests in 1315.090s` and `FAILED (failures=1)`. After the closing check was offered only until it is recorded, the same command printed `Ran 937 tests in 1313.781s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `630 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1603 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The planted-case count is 261.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of W1 to W4. Nothing else was asked for.
