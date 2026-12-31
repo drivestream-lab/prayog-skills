@@ -607,7 +607,6 @@ def _papers_before(paper, fmt, root: Path) -> list[Path]:
     return found
 
 
-_NUMBER = re.compile(r"\d+")
 _HEAVY = {"target", "limit", "money", "personal-data"}
 
 
@@ -622,84 +621,6 @@ def _item_chunk(text: str, ident: str) -> str:
     rest = text[start + 4:]
     nxt = re.search(r"\n### |\n## ", rest)
     return text[start:start + 4 + (nxt.start() if nxt else len(rest))]
-
-
-def _ranges_of(paper_text: str, chunk: str) -> list[tuple[int, int]]:
-    found = []
-    if not chunk:
-        return found
-    start = 0
-    while True:
-        at = paper_text.find(chunk, start)
-        if at < 0:
-            return found
-        found.append((at, at + len(chunk)))
-        start = at + 1
-
-
-def _field_range(paper_text: str, ident: str, value: str) -> tuple[int, int] | None:
-    if not value:
-        return None
-    chunk = _item_chunk(paper_text, ident)
-    if not chunk:
-        return None
-    base = paper_text.find(chunk)
-    rel = chunk.find(value)
-    if base < 0 or rel < 0:
-        return None
-    return (base + rel, base + rel + len(value))
-
-
-def _protected_ranges(paper_text: str, looked, ofmt: dict) -> list[tuple[int, int]]:
-    ranges = []
-    for key in ("expectations", "limits", "appetite"):
-        try:
-            title = formats.section_title(ofmt, key)
-        except Unreadable:
-            continue
-        section = looked.sections.get(title.lower())
-        if not section:
-            continue
-        for item in section.items:
-            ranges.extend(_ranges_of(paper_text, _item_chunk(paper_text, item.id)))
-        for chunk in list(section.bullets) + list(section.prose):
-            ranges.extend(_ranges_of(paper_text, chunk))
-    try:
-        qtitle = formats.section_title(ofmt, "questions")
-        questions = looked.sections.get(qtitle.lower())
-    except Unreadable:
-        questions = None
-    if questions:
-        for item in questions.items:
-            status = (item.fields.get("Status") or "").strip().lower()
-            kind = (item.fields.get("Kind") or "").strip().lower()
-            if status in ("confirmed", "agreed-open") or kind in _HEAVY:
-                ranges.extend(_ranges_of(paper_text, _item_chunk(paper_text, item.id)))
-            held = _field_range(paper_text, item.id, item.fields.get("Replaced") or "")
-            if held:
-                ranges.append(held)
-    try:
-        btitle = formats.section_title(ofmt, "behaviour")
-        behaviour = looked.sections.get(btitle.lower())
-    except Unreadable:
-        behaviour = None
-    if behaviour:
-        for item in behaviour.items:
-            for name in ("Says", "Source", "Replaced"):
-                held = _field_range(paper_text, item.id, item.fields.get(name) or "")
-                if held:
-                    ranges.append(held)
-    return ranges
-
-
-def _shares_protected(paper_text: str, replace: str, ranges: list[tuple[int, int]]) -> bool:
-    if not replace:
-        return False
-    at = paper_text.find(replace)
-    if at < 0:
-        return False
-    end = at + len(replace)
-    return any(at < stop and start < end for start, stop in ranges)
 
 
 _CHOICE_FOUR = ("Options", "Weighing", "Recommendation", "Reason")
@@ -812,62 +733,6 @@ def confirmed_plain(paper, fmt, a):
         held = [name for name in _CHOICE_FOUR if it.fields.get(name)]
         if held:
             out.append((it.id, "a confirmed question still holds " + ", ".join(held)))
-    return out
-
-
-def repair_pair(paper, fmt, a):
-    sec = _section(paper, fmt, a["section"])
-    if sec is None:
-        return []
-    of = paper.header.get("of")
-    if not of or not isinstance(of, str):
-        return []
-    rel = of if of.endswith(".md") else of + ".md"
-    looked, ofmt = _open_named(paper, rel)
-    paper_text = looked.path.read_text(encoding="utf-8")
-    protected = _protected_ranges(paper_text, looked, ofmt)
-    out = []
-    for it in sec.items:
-        replace = (it.fields.get("Replace") or "").strip()
-        with_ = (it.fields.get("With") or "").strip()
-        if not replace and not with_:
-            continue
-        if not replace or not with_:
-            out.append((it.id, "Replace and With must both be present"))
-            continue
-        status = (it.fields.get("Status") or "").strip().lower()
-        if status != "open":
-            continue
-        if paper_text.count(replace) != 1:
-            out.append((it.id, "Replace is not found exactly once in the paper"))
-        if _shares_protected(paper_text, replace, protected):
-            out.append((it.id, "Replace lies inside words the reviewer may not change"))
-        if with_ != "-":
-            held = set(_NUMBER.findall(paper_text))
-            for number in _NUMBER.findall(with_):
-                if number not in held:
-                    out.append((it.id, f"With names {number}, which the paper does not hold"))
-    settled_ids = {
-        row.id
-        for row in sec.items
-        if (row.fields.get("Settled") or "").strip()
-    }
-    if settled_ids:
-        for it in sec.items:
-            weight = (it.fields.get("Weight") or "").strip().lower()
-            status = (it.fields.get("Status") or "").strip().lower()
-            settled = (it.fields.get("Settled") or "").strip().lower()
-            if weight == "must fix" and status == "open":
-                if not (it.fields.get("Replace") and it.fields.get("With")):
-                    if it.id not in settled_ids or not settled.startswith("fix:"):
-                        out.append((it.id, "a closing check after a settlement holds a must-fix finding without the pair"))
-                settled_here = (it.fields.get("Settled") or "").strip().lower()
-                if it.id in settled_ids and not settled_here.startswith("fix:"):
-                    out.append((it.id, "a reopened finding that no order covers"))
-            if weight == "ask" and settled.startswith("stands:"):
-                quote = (it.fields.get("Quote") or "").strip().strip('"')
-                if quote and quote_on_heavy(looked, ofmt, paper_text, quote):
-                    out.append((it.id, "an ask on a target, a limit, money, personal data or a confirmed answer may not stand"))
     return out
 
 
@@ -986,7 +851,6 @@ RULES = {
     "settled-question": settled_question,
     "choice-fields": choice_fields,
     "cited-found": cited_found,
-    "repair-pair": repair_pair,
     "confirmed-plain": confirmed_plain,
     "agreed-open-fields": agreed_open_fields,
     "writer-owned": writer_owned,

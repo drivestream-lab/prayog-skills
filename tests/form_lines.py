@@ -605,9 +605,6 @@ def break_line(paper_path: Path, fmt: dict, attr: dict) -> None:
     elif rule == "settled-question":
         text = _ensure_finding(text)
         text = text.replace("- **Status:** open\n", "- **Status:** fixed\n- **Settled:** not-known: sponsor, OPQ-99\n", 1)
-    elif rule == "repair-pair":
-        text = _ensure_finding(text)
-        text = text.replace("- **Status:** open\n", "- **Replace:** only this half\n- **Status:** open\n", 1)
     elif rule == "ask-rule":
         text = _ensure_finding(text)
         text = text.replace("- **Weight:** note\n", "- **Weight:** ask\n", 1)

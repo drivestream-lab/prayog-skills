@@ -48,7 +48,7 @@ class EveryCodeHasATest(unittest.TestCase):
         unit_tested = {
             "BRF-M30", "BRF-M41", "BRF-M50", "BRF-M51", "BRF-M52",
             "PRD-M48", "PRD-M49", "PRD-M50", "PRD-M51", "BRF-M43", "BRF-M53", "BRF-M54",
-            "BRF-M55", "BRF-M56", "REV-M07", "REV-M08", "REV-M09",
+            "BRF-M55", "BRF-M56", "REV-M07", "REV-M08",
             "BRF-M39", "PRD-M41", "REV-G03", "BRF-M57", "PRD-M52", "BRF-J06", "PRD-M08",
             "REV-M10",
         }
