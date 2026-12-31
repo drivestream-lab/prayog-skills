@@ -23,7 +23,7 @@ By the reviewer's account: must-fix findings fell quickly in both papers (1, 0 i
 ## Evidence
 
 - Point 1: the senior role ordered eight findings mended. The command kept only the orders on must-fix findings and refused the writer's work on the others. The lane stood still until the reviewer found a way round, in which the product role wrote six points as its own questions.
-- Points 2 and 3: after the pass, successive checks found 28, 13, 9 and 7 new points. Six of the last seven were about words that the mend before had just put in, and three of the last four questions were the product role's own choices. By the rule of point 2 the paper would have been at rest after the first of these checks, by the reviewer's reading.
+- Points 2 and 3: the two ordinary reviews found 28 and 13 points, and the two checks after the pass found 9 and 7 new ones. Six of the last seven were about words that the mend before had just put in, and three of the last four questions were the product role's own choices. By the rule of point 2 the paper would have been at rest after the first of these checks, by the reviewer's reading.
 - Point 4: a later check that had been settled still asked for a person.
 - Point 5: an approved paper that was changed was recorded as approved.
 
