@@ -52,13 +52,19 @@ def required_cases(data: dict) -> set[str]:
     return needed
 
 
-def found_cases() -> dict[str, Path]:
+def found_cases(evals: Path | None = None, lanes: list[str] | None = None) -> dict[str, Path]:
     found = {}
-    folder = ROOT / "evals" / "product"
-    if not folder.is_dir():
-        return found
-    for path in folder.glob("*.toml"):
-        found[path.stem] = path
+    base = evals or (ROOT / "evals")
+    names = lanes
+    if names is None:
+        data = load_situations()
+        names = [row["name"] for row in data["lane"]]
+    for lane in names:
+        folder = base / lane
+        if not folder.is_dir():
+            continue
+        for path in folder.glob("*.toml"):
+            found[path.stem] = path
     return found
 
 
