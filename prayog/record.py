@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from prayog import checker, formats, programme, steps
+from prayog import checker, formats, place, programme, steps
 from prayog.paper import Unreadable, read
 
 QUESTION = "What just happened?"
@@ -1665,6 +1665,8 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     kind = paper.header.get("paper")
     if not kind:
         raise Unreadable("unknown-paper", f"{paper_path}: the header does not say what kind of paper this is")
+    item_now, topic_now, _ = _item_and_topic(paper, root)
+    place.work(root, item_now or str(paper_path.relative_to(root)))
     fmt = formats.load(kind)
     item, topic, about = _item_and_topic(paper, root)
     about_kind = read(about).header.get("paper") if about.resolve() != paper.path.resolve() else kind
@@ -1743,6 +1745,8 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "confirmed": watched_answers(kept, about_paper),
         "behaviour": watched_behaviour(kept_behaviour, about_paper),
         "paper_sha": _paper_sha(paper_path),
+        "text_sha": place.text_sha(about if paper.header.get("of") else paper_path),
+        "answer_lines": place.answer_lines(about if paper.header.get("of") else paper_path),
         "pass_sha": pass_sha(about if paper.header.get("of") else paper_path),
         "item_sha": item_checksums(about_paper if paper.header.get("of") else paper),
         "item_sha_all": all_item_checksums(about_paper if paper.header.get("of") else paper),

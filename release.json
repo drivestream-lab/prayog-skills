@@ -21,6 +21,7 @@
     "prayog/cli.py",
     "prayog/programme.py",
     "prayog/steps.py",
+    "prayog/place.py",
     "prayog/next.py",
     "prayog/record.py",
     "prayog/mount.py",
