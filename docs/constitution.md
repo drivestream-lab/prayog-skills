@@ -33,10 +33,14 @@ write the conflict in the phase's evidence file. Do not work around it.
     header is YAML because the Agent Skills standard requires it.
 
 ## Tests come first
-13. Every attribute has a planted-fault case before its rule or its guidance is
-    written. Every finding code has a test that triggers it.
-14. A change to a skill or a format adds or changes a planted case in the same PR.
-15. Never weaken, skip or delete a test to make a run pass.
+13. Every situation of a built lane has a planted-fault case, as
+    evals/situations.toml and the formats say. Every form line of a format is
+    tested through its kind of rule. Every finding code has a test that triggers it.
+14. A change that adds a way a guarantee can break adds a situation or a case in
+    the same PR. After a change to a skill, the reviewer runs the lane's cases again.
+15. Never weaken, skip or delete a test to make a run pass. A test goes only
+    when its replacement is there and has been seen to fail on the same kind of
+    fault.
 16. A judgement case must pass the command clean, or it is not a judgement case.
 17. Cases under evals/held/ are never read while tuning a skill.
 

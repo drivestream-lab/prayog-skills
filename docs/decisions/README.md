@@ -75,3 +75,4 @@ One file per decision: the choice, the options tested and the evidence. A file i
 | 069 | [A pass belongs to the text that was read, and the faults nobody reported](069-a-pass-belongs-to-the-text-that-was-read.md) |
 | 070 | [A PRD is one increment](070-a-prd-is-one-increment.md) |
 | 071 | [A passed paper comes to rest](071-a-passed-paper-comes-to-rest.md) |
+| 072 | [Seven guarantees, five places, sixteen situations](072-seven-guarantees-five-places-sixteen-situations.md) |
