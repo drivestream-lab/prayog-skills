@@ -630,17 +630,17 @@ class SettleSkills(unittest.TestCase):
 
 class PlantedSettleCases(unittest.TestCase):
     CASES = (
-        "evals/settle/cases/settle-target-against-answer.toml",
-        "evals/settle/cases/settle-finding-wrong.toml",
-        "evals/settle/cases/settle-target-not-given.toml",
+        "evals/product/settle-brief-against-owner.toml",
+        "evals/product/settle-brief-wrong-finding.toml",
+        "evals/product/settle-brief-owner-silent.toml",
     )
 
     def test_three_cases_and_no_others(self):
-        found = sorted((ROOT / "evals/settle/cases").glob("*.toml"))
+        found = sorted((ROOT / "evals/product").glob("settle-brief-*.toml"))
         self.assertEqual([p.name for p in found], [
-            "settle-finding-wrong.toml",
-            "settle-target-against-answer.toml",
-            "settle-target-not-given.toml",
+            "settle-brief-against-owner.toml",
+            "settle-brief-owner-silent.toml",
+            "settle-brief-wrong-finding.toml",
         ])
 
     def test_each_case_says_which_word_is_right_and_passes_the_command(self):

@@ -91,18 +91,18 @@ class PlantedQuestions(unittest.TestCase):
 
     def test_judgement_question_cases_pass_the_command_clean(self):
         for name in (
-            "evals/brief/cases/brief-weighing-gains-only.toml",
-            "evals/brief/cases/brief-money-as-choice.toml",
-            "evals/prd/cases/prd-weighing-gains-only.toml",
-            "evals/prd/cases/prd-money-as-choice.toml",
-            "evals/review/cases/brief-assumed-clean.toml",
+            "tests/carried/brief/cases/brief-weighing-gains-only.toml",
+            "tests/carried/brief/cases/brief-money-as-choice.toml",
+            "tests/carried/prd/cases/prd-weighing-gains-only.toml",
+            "tests/carried/prd/cases/prd-money-as-choice.toml",
+            "tests/carried/review/cases/brief-assumed-clean.toml",
         ):
             with self.subTest(case=name):
                 self.assertEqual(self._codes(ROOT / name), set())
 
     def test_a_brief_over_its_limit_only_because_of_questions_passes(self):
         self.assertEqual(
-            self._codes(ROOT / "evals/brief/cases/brief-questions-over-limit.toml"),
+            self._codes(ROOT / "tests/carried/brief/cases/brief-questions-over-limit.toml"),
             set(),
         )
 

@@ -38,7 +38,7 @@ class FormatChecks(unittest.TestCase):
 
     def test_a_rule_source_may_name_the_brief_and_a_question(self):
         self.assertEqual(
-            self._codes(ROOT / "evals/prd/cases/prd-source-brief-question.toml"),
+            self._codes(ROOT / "tests/carried/prd/cases/prd-source-brief-question.toml"),
             set(),
         )
 

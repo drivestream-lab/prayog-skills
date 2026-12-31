@@ -48,7 +48,11 @@ class PlantedCases(unittest.TestCase):
 
     def test_each_new_judgement_case_passes_the_command_clean(self):
         for name in NEW_CASES:
-            case = ROOT / "evals/prd/cases" / f"{name}.toml"
+            mapped = {
+                "prd-not-enough": "evals/product/check-prd-does-not-add-up.toml",
+                "prd-limit-dropped": "evals/product/check-prd-dropped.toml",
+            }
+            case = ROOT / mapped.get(name, f"tests/carried/prd/cases/{name}.toml")
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 target = plant.plant(case, Path(tmp) / "w")
                 self.assertEqual([f.line() for f in checker.check(target)], [])

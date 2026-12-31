@@ -16,7 +16,7 @@ class RunFolder(unittest.TestCase):
     def test_run_json_is_written_outside_the_agent_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "work"
-            case = ROOT / "evals/prd/cases/prd-missing-party.toml"
+            case = ROOT / "tests/carried/prd/cases/prd-missing-party.toml"
             runner.prepare(case, out, "review-paper")
             self.assertFalse((out / "run.json").exists())
             outside = Path(tmp) / "work.run.json"

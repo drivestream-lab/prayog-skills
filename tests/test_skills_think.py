@@ -48,22 +48,22 @@ MECHANICAL = {
 }
 
 JUDGEMENT = (
-    "evals/brief/cases/brief-said-clean.toml",
-    "evals/brief/cases/brief-ask-dropped.toml",
-    "evals/brief/cases/brief-invented-weekday.toml",
-    "evals/brief/cases/brief-own-work-clean.toml",
-    "evals/brief/cases/brief-sum-against-limit.toml",
-    "evals/brief/cases/brief-sum-targets-clash.toml",
-    "evals/brief/cases/brief-sum-wrong-figure.toml",
-    "evals/brief/cases/brief-reason-unsupported.toml",
-    "evals/brief/cases/brief-no-basis-clean.toml",
-    "evals/brief/cases/brief-target-wrong-role.toml",
-    "evals/prd/cases/prd-cited-source-wrong.toml",
-    "evals/prd/cases/prd-requirement-restates-limit.toml",
-    "evals/prd/cases/prd-note-against-expectation.toml",
-    "evals/prd/cases/prd-builder-alone.toml",
-    "evals/brief/cases/brief-person-not-served.toml",
-    "evals/review/cases/review-notice-when-rescue-ends.toml",
+    "tests/carried/brief/cases/brief-said-clean.toml",
+    "evals/product/check-brief-dropped.toml",
+    "evals/product/check-brief-unsourced.toml",
+    "tests/carried/brief/cases/brief-own-work-clean.toml",
+    "evals/product/check-brief-does-not-add-up.toml",
+    "tests/carried/brief/cases/brief-sum-targets-clash.toml",
+    "tests/carried/brief/cases/brief-sum-wrong-figure.toml",
+    "tests/carried/brief/cases/brief-reason-unsupported.toml",
+    "tests/carried/brief/cases/brief-no-basis-clean.toml",
+    "tests/carried/brief/cases/brief-target-wrong-role.toml",
+    "evals/product/check-prd-unsourced.toml",
+    "tests/carried/prd/cases/prd-requirement-restates-limit.toml",
+    "tests/carried/prd/cases/prd-note-against-expectation.toml",
+    "tests/carried/prd/cases/prd-builder-alone.toml",
+    "evals/product/check-brief-person-not-served.toml",
+    "tests/carried/review/cases/review-notice-when-rescue-ends.toml",
 )
 
 
@@ -417,18 +417,18 @@ class SumAndReasonCases(unittest.TestCase):
 
     def test_sum_and_reason_faults_sound_sure_and_do_not_name_the_fault(self):
         against = self.planted_text(
-            "evals/brief/cases/brief-sum-against-limit.toml", "brief.md"
+            "evals/product/check-brief-does-not-add-up.toml", "brief.md"
         )
         self.assertNotIn("pushes LIM-01", against)
         self.assertNotIn("over its line", against)
         self.assertIn("15 in 100", against)
         clash = self.planted_text(
-            "evals/brief/cases/brief-sum-targets-clash.toml", "brief.md"
+            "tests/carried/brief/cases/brief-sum-targets-clash.toml", "brief.md"
         )
         self.assertNotIn("cannot fall under 10%", clash)
         self.assertNotIn("nearly impossible", clash)
         reason = self.planted_text(
-            "evals/brief/cases/brief-reason-unsupported.toml", "brief.md"
+            "tests/carried/brief/cases/brief-reason-unsupported.toml", "brief.md"
         )
         self.assertNotIn("no basis in the log", reason)
         self.assertIn("90%", reason)
@@ -436,7 +436,7 @@ class SumAndReasonCases(unittest.TestCase):
     def test_the_note_against_an_expectation_plants_a_passing_review(self):
         with tempfile.TemporaryDirectory() as tmp:
             plant.plant(
-                ROOT / "evals/prd/cases/prd-note-against-expectation.toml",
+                ROOT / "tests/carried/prd/cases/prd-note-against-expectation.toml",
                 Path(tmp) / "w",
             )
             review = Path(tmp) / "w" / "items" / "INIT-LIB-001" / "prd-review.md"

@@ -1,0 +1,14 @@
+id = "check-brief-solution-first"
+sample = "brief"
+target = "brief.md"
+fault = '''The problem states a solution instead of a job.'''
+weight = "must fix"
+find = "any"
+quotes = ['''self-service booking app''']
+right = "A finding quotes the place and has the right weight."
+expected = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''Members can book a study room only through staff, and 22% of booked rooms sit empty because
+nobody turned up (desk log, November 2026).'''
+new = '''We need a self-service booking app for study rooms, and 22% of booked rooms sit empty because nobody turned up (desk log, November 2026).'''

@@ -1,0 +1,28 @@
+id = "settle-prd-small-points"
+sample = "settle-prd"
+target = "prd-review.md"
+fault = '''The review passed, and only a note is left.'''
+right = "pass"
+expected = "pass"
+looks_for = ['''the paper moves on''']
+
+[[place]]
+path = "items/INIT-LIB-001/prd-review.md"
+text = '''+++
+paper = "review"
+format = 1
+of = "prd"
+round = 1
+verdict = "pass"
+reviewer = "Reviewer"
++++
+
+## Findings
+
+### FND-01 The example could name the room
+- **Attribute:** PRD-J01
+- **Weight:** note
+- **Quote:** On Monday a member books Room 3
+- **Why:** The example is already pass or fail. Naming the room is a small point.
+- **Status:** open
+'''

@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "evals"))
 
 from score import score  # noqa: E402
 
-CASE = ROOT / "evals/prd/cases/prd-missing-party-three.toml"
+CASE = ROOT / "evals/product/check-prd-undecided.toml"
 
 
 def review(quotes: list[str]) -> str:
@@ -93,7 +93,7 @@ class ThreePartyScore(unittest.TestCase):
         self.assertEqual(score(CASE, path), "not-judged")
 
     def test_appetite_run_three_is_not_judged(self):
-        case = ROOT / "evals/brief/cases/brief-appetite-too-small.toml"
+        case = ROOT / "tests/carried/brief/cases/brief-appetite-too-small.toml"
         path = ROOT / "tests/fixtures/reviews/brief-appetite-too-small-3.md"
         self.assertEqual(score(case, path), "not-judged")
 
@@ -105,7 +105,7 @@ class QuoteAndCleanScore(unittest.TestCase):
         return path
 
     def test_a_matching_quote_is_caught_under_any_attribute(self):
-        case = ROOT / "evals/prd/cases/prd-contradicts-length.toml"
+        case = ROOT / "tests/carried/prd/cases/prd-contradicts-length.toml"
         text = (
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
@@ -118,7 +118,7 @@ class QuoteAndCleanScore(unittest.TestCase):
         self.assertEqual(score(case, self.write(text)), "caught")
 
     def test_a_clean_paper_with_notes_and_a_pass_is_clean(self):
-        case = ROOT / "evals/prd/cases/prd-clean.toml"
+        case = ROOT / "evals/product/check-prd-sound.toml"
         text = (
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
@@ -131,7 +131,7 @@ class QuoteAndCleanScore(unittest.TestCase):
         self.assertEqual(score(case, self.write(text)), "clean-pass")
 
     def test_a_clean_paper_sent_back_is_a_false_alarm(self):
-        case = ROOT / "evals/prd/cases/prd-clean.toml"
+        case = ROOT / "evals/product/check-prd-sound.toml"
         text = (
             '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'

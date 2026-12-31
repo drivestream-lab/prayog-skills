@@ -13,21 +13,27 @@ import plant  # noqa: E402
 FROM_ANOTHER_PAPER = {
     "prd-brief-risk-dropped": "brief.md",
     "prd-limit-dropped": "brief.md",
+    "check-prd-dropped": "brief.md",
 }
 # Shape cases quote the brief the skill writes, not the planted intake.
 FROM_THE_SKILL_OUTPUT = {
     path.stem
-    for path in (ROOT / "evals" / "shape" / "cases").glob("*.toml")
+    for path in (ROOT / "evals" / "product").glob("make-brief-*.toml")
+} | {
+    path.stem
+    for path in (ROOT / "tests" / "carried" / "shape" / "cases").glob("*.toml")
 }
 
 
 def judgement_cases() -> list[Path]:
     found = []
-    for path in sorted((ROOT / "evals").glob("**/cases/*.toml")):
+    paths = list((ROOT / "evals").glob("**/cases/*.toml"))
+    paths.extend((ROOT / "evals" / "product").glob("*.toml"))
+    for path in sorted(paths):
         if "held" in path.parts:
             continue
         case = plant.load(path)
-        if case.get("quote_has") or case.get("quote_has_all"):
+        if case.get("quote_has") or case.get("quote_has_all") or case.get("quotes"):
             found.append(path)
     return found
 
@@ -49,6 +55,7 @@ class QuoteHas(unittest.TestCase):
                         source = planted
                     text = source.read_text(encoding="utf-8")
                     keys = list(case.get("quote_has_all") or [])
+                    keys.extend(case.get("quotes") or [])
                     if case.get("quote_has"):
                         keys.append(case["quote_has"])
                     for key in keys:
@@ -58,8 +65,9 @@ class QuoteHas(unittest.TestCase):
         self.assertEqual(FROM_ANOTHER_PAPER, {
             "prd-brief-risk-dropped": "brief.md",
             "prd-limit-dropped": "brief.md",
+            "check-prd-dropped": "brief.md",
         })
-        self.assertIn("shape-no-why-now", FROM_THE_SKILL_OUTPUT)
+        self.assertIn("make-brief-sound", FROM_THE_SKILL_OUTPUT)
 
 
 if __name__ == "__main__":

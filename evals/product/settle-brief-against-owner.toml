@@ -1,0 +1,36 @@
+id = "settle-brief-against-owner"
+sample = "settle"
+target = "brief.md"
+fault = '''The target in the paper goes against an answer the sponsor has confirmed.'''
+right = "fix"
+expected = "fix"
+looks_for = ['''fix, back to the sponsor's words.''']
+
+[[edit]]
+old = '''- **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.'''
+new = '''- **Measure:** 50% of study room bookings are made by members without staff, read 8 weeks after launch.'''
+
+[[edit]]
+old = '''The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members.'''
+new = '''The target is 50 in 100, read 8 weeks after launch, so about 120 of 240 bookings a month move to members.'''
+
+[[place]]
+path = '''items/INIT-LIB-001/brief-review.md'''
+text = '''+++
+paper = "review"
+format = 1
+of = "brief"
+round = 2
+verdict = "send-back"
+reviewer = "Reviewer"
++++
+
+## Findings
+
+### FND-01 The paper asks for less than the confirmed answer
+- **Attribute:** BRF-J16
+- **Weight:** must fix
+- **Quote:** 50% of study room bookings are made by members without staff
+- **Why:** OPQ-01 is confirmed as 70% without staff. The measure asks for 50%.
+- **Status:** open
+'''

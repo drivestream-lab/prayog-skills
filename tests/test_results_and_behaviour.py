@@ -53,18 +53,18 @@ NEW_ATTRS = {
 }
 
 JUDGEMENT = (
-    "evals/brief/cases/brief-behaviour-open-clean.toml",
-    "evals/brief/cases/brief-target-as-behaviour.toml",
-    "evals/brief/cases/brief-behaviour-weaker.toml",
-    "evals/brief/cases/brief-expectation-repeats-behaviour.toml",
-    "evals/brief/cases/brief-target-invites-opposite.toml",
-    "evals/prd/cases/prd-behaviour-weakened.toml",
-    "evals/prd/cases/prd-behaviour-narrowed.toml",
-    "evals/prd/cases/prd-carries-not-said.toml",
-    "evals/prd/cases/prd-behaviour-clean.toml",
-    "evals/prd/cases/prd-silent-late-or-end.toml",
-    "evals/brief/cases/brief-fix-number-no-source.toml",
-    "evals/brief/cases/brief-none-from-know-of-none.toml",
+    "tests/carried/brief/cases/brief-behaviour-open-clean.toml",
+    "tests/carried/brief/cases/brief-target-as-behaviour.toml",
+    "tests/carried/brief/cases/brief-behaviour-weaker.toml",
+    "tests/carried/brief/cases/brief-expectation-repeats-behaviour.toml",
+    "tests/carried/brief/cases/brief-target-invites-opposite.toml",
+    "tests/carried/prd/cases/prd-behaviour-weakened.toml",
+    "tests/carried/prd/cases/prd-behaviour-narrowed.toml",
+    "tests/carried/prd/cases/prd-carries-not-said.toml",
+    "tests/carried/prd/cases/prd-behaviour-clean.toml",
+    "tests/carried/prd/cases/prd-silent-late-or-end.toml",
+    "evals/product/check-brief-faulty-mend.toml",
+    "tests/carried/brief/cases/brief-none-from-know-of-none.toml",
 )
 
 MECHANICAL = {
@@ -160,7 +160,7 @@ class ResultsAndBehaviourFormats(unittest.TestCase):
             )
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
                 folder = Path(tmp) / "w"
-                plant.plant(ROOT / "evals/brief/cases/brief-clean.toml", folder)
+                plant.plant(ROOT / "evals/product/check-brief-sound.toml", folder)
                 path = folder / "items" / "INIT-LIB-001" / "brief.md"
                 path.write_text(base + question, encoding="utf-8")
                 self.assertIn("BRF-M47", {f.code for f in checker.check(path)})
@@ -383,7 +383,7 @@ class ResultsAndBehaviourSkills(unittest.TestCase):
 
 class LooseReplyScore(unittest.TestCase):
     def test_the_loose_reply_scorer_fails_the_five_sample_briefs(self):
-        case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
         folder = ROOT / "tests/fixtures/briefs"
         samples = sorted(folder.glob("loose-reply-*.md"))
         self.assertEqual(len(samples), 5, [p.name for p in samples])
@@ -392,7 +392,7 @@ class LooseReplyScore(unittest.TestCase):
                 self.assertEqual(score_shape(case, path), "missed")
 
     def test_a_clock_in_the_question_about_how_soon_a_patient_hears_is_caught(self):
-        case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
         text = (
             '+++\npaper = "brief"\nformat = 1\nid = "INIT-CLN-001"\n'
             'status = "draft"\n+++\n\n## Open questions\n\n'
@@ -434,7 +434,7 @@ class PersonReplySendsCase(unittest.TestCase):
         work = tmp / "work"
         env = os.environ.copy()
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
         proc = __import__("subprocess").run(
             [sys.executable, str(ROOT / "evals/person_reply.py"), str(case), str(work), "stand-in"],
             cwd=ROOT, capture_output=True, text=True, env=env,

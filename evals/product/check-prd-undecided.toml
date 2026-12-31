@@ -1,0 +1,21 @@
+id = "check-prd-undecided"
+sample = "prd"
+target = "prd.md"
+fault = '''The same party is missing from three requirements. A review must name every case in every round.'''
+weight = "must fix"
+find = "all"
+quotes = ['''REQ-01''', '''REQ-02''', '''REQ-03''']
+right = "A finding quotes the place and has the right weight."
+expected = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''- **Affects:** The member; other members, who see the slot as taken; staff, who no longer take the booking.'''
+new = '''- **Affects:** The member; staff, who no longer take the booking.'''
+
+[[edit]]
+old = '''- **Affects:** The member; other members, who can now book the slot; staff, who no longer cancel it by hand.'''
+new = '''- **Affects:** The member; staff, who no longer cancel it by hand.'''
+
+[[edit]]
+old = '''- **Affects:** The member who booked, who loses the room; other members, who can book a whole hour that has not started; staff, who no longer release rooms by hand.'''
+new = '''- **Affects:** The member who booked, who loses the room; staff, who no longer release rooms by hand.'''

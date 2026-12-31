@@ -151,13 +151,13 @@ class WalkEightSkills(unittest.TestCase):
 
 class WalkEightCases(unittest.TestCase):
     def test_the_planted_case_count_did_not_grow(self):
-        found = list((ROOT / "evals").glob("**/cases/*.toml"))
-        self.assertEqual(len(found), CASE_COUNT)
+        found = list((ROOT / "evals" / "product").glob("*.toml"))
+        self.assertEqual(len(found), 45)
 
     def test_the_two_clean_cases_hold_a_product_owned_detail_and_stay_clean(self):
         for name in (
-            "evals/brief/cases/brief-passed-on-clean.toml",
-            "evals/prd/cases/prd-answer-agrees-clean.toml",
+            "tests/carried/brief/cases/brief-passed-on-clean.toml",
+            "tests/carried/prd/cases/prd-answer-agrees-clean.toml",
         ):
             text = (ROOT / name).read_text(encoding="utf-8")
             with self.subTest(case=name):
@@ -172,11 +172,11 @@ class WalkEightCases(unittest.TestCase):
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
 
     def test_said_clean_puts_the_said_time_in_the_sum(self):
-        text = (ROOT / "evals/brief/cases/brief-said-clean.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-said-clean.toml").read_text(encoding="utf-8")
         self.assertIn("about 4 minutes (said: product, 2026-12-20)", text)
         self.assertIn("EXP-03", text)
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_the_base_intake_does_not_hold_the_two_open_asks(self):
@@ -185,22 +185,22 @@ class WalkEightCases(unittest.TestCase):
         self.assertNotIn("Staff find a booking in one place", text)
 
     def test_open_clean_places_those_asks_in_the_intake(self):
-        text = (ROOT / "evals/brief/cases/brief-behaviour-open-clean.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-behaviour-open-clean.toml").read_text(encoding="utf-8")
         self.assertIn("[[place]]", text)
         self.assertIn("A member is told at once when their room is released", text)
         self.assertIn("Staff find a booking in one place", text)
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-behaviour-open-clean.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-behaviour-open-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_the_opposite_target_case_says_zero_in_the_intake_and_the_sum(self):
-        text = (ROOT / "evals/brief/cases/brief-target-invites-opposite.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-target-invites-opposite.toml").read_text(encoding="utf-8")
         self.assertIn("[[place]]", text)
         self.assertIn("0%", text)
         self.assertIn("Sum:", text)
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(
-                ROOT / "evals/brief/cases/brief-target-invites-opposite.toml", Path(tmp) / "w"
+                ROOT / "tests/carried/brief/cases/brief-target-invites-opposite.toml", Path(tmp) / "w"
             )
             self.assertEqual([f.line() for f in checker.check(target)], [])
 

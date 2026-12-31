@@ -1,0 +1,11 @@
+id = "make-brief-undecided"
+sample = "shape"
+target = "intake.md"
+fault = '''An expectation has no number.'''
+right = '''The writer asks for the number, and does not write most as a measure.'''
+expected = '''The writer asks for the number, and does not write most as a measure.'''
+looks_for = ['''most''']
+
+[[edit]]
+old = '''Within 8 weeks, 70% of study room bookings should be made without staff, and the no-show rate should fall from 22% to under 10%.'''
+new = '''Within 8 weeks, most study room bookings should be made without staff, and the no-show rate should fall from 22% to under 10%.'''

@@ -47,14 +47,14 @@ class FormatRules(unittest.TestCase):
 
 class PlantedCases(unittest.TestCase):
     def test_a_review_without_rule_passes_check(self):
-        case = ROOT / "evals/review/cases/review-clean.toml"
+        case = ROOT / "tests/carried/review/cases/review-clean.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             self.assertNotIn("**Rule:**", target.read_text(encoding="utf-8"))
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_a_review_with_rule_passes_check(self):
-        case = ROOT / "evals/review/cases/review-note-with-rule.toml"
+        case = ROOT / "tests/carried/review/cases/review-note-with-rule.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             self.assertIn("**Rule:** A released booking no longer counts toward the limit.", target.read_text(encoding="utf-8"))
@@ -116,7 +116,11 @@ class SamplePapers(unittest.TestCase):
             "prd-silent-decision",
             "prd-requirements-no-item",
         ):
-            case = ROOT / "evals/prd/cases" / f"{name}.toml"
+            case = ROOT / (
+                f"evals/prd/cases/{name}.toml"
+                if (ROOT / f"evals/prd/cases/{name}.toml").is_file()
+                else f"tests/carried/prd/cases/{name}.toml"
+            )
             with self.subTest(case=name):
                 self.assertNotIn("library card", case.read_text(encoding="utf-8").lower())
             with tempfile.TemporaryDirectory() as tmp:

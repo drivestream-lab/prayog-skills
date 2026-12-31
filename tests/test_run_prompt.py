@@ -17,15 +17,15 @@ class RunPrompt(unittest.TestCase):
         return (out / "PROMPT.txt").read_text(encoding="utf-8")
 
     def test_a_context_case_asks_next_about_the_programme_file(self):
-        text = self.prompt_for(ROOT / "evals/context/cases/context-clean.toml", "review-paper")
+        text = self.prompt_for(ROOT / "evals/product/check-context-sound.toml", "review-paper")
         self.assertIn(".prayog/bin/prayog next context/programme.md", text)
 
     def test_an_item_case_asks_next_about_the_item(self):
-        text = self.prompt_for(ROOT / "evals/prd/cases/prd-clean.toml", "review-paper")
+        text = self.prompt_for(ROOT / "evals/product/check-prd-sound.toml", "review-paper")
         self.assertIn(".prayog/bin/prayog next INIT-LIB-001", text)
 
     def test_a_shape_case_asks_next_about_the_item(self):
-        text = self.prompt_for(ROOT / "evals/shape/cases/shape-clean.toml", "shape-item")
+        text = self.prompt_for(ROOT / "evals/product/make-brief-sound.toml", "shape-item")
         self.assertIn(".prayog/bin/prayog next INIT-LIB-001", text)
 
 

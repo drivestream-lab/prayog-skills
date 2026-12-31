@@ -17,25 +17,8 @@ sys.path.insert(0, str(HERE))
 import run as runner  # noqa: E402
 from probe import command_v  # noqa: E402
 
-REVIEW = (
-    [HERE / "brief" / "cases" / f"{name}.toml" for name in (
-        "brief-appetite-too-small", "brief-measure-unreadable", "brief-no-evidence",
-        "brief-no-how-often", "brief-no-target", "brief-no-why-now",
-        "brief-states-solution", "brief-clean",
-    )]
-    + [HERE / "prd" / "cases" / f"{name}.toml" for name in (
-        "prd-asks-known-answer", "prd-brief-risk-dropped", "prd-measure-changed",
-        "prd-missing-party", "prd-scope-exceeded", "prd-states-solution",
-        "prd-unconfirmed-as-fact", "prd-untestable-example", "prd-missing-party-three",
-        "prd-answered-question", "prd-unnamed-scope-edge", "prd-named-scope-edge", "prd-clean",
-    )]
-    + [HERE / "context" / "cases" / f"{name}.toml" for name in (
-        "context-opinion-as-fact", "context-facts-contradict", "context-clean",
-    )]
-)
-SHAPE = sorted((HERE / "shape" / "cases").glob("*.toml")) + sorted(
-    (HERE / "visit" / "cases").glob("*.toml")
-)
+REVIEW = sorted((HERE / "product").glob("check-*.toml"))
+SHAPE = sorted((HERE / "product").glob("make-brief-*.toml"))
 HELD = [
     HERE / "held" / "brief" / "cases" / "brief-held-clean.toml",
     HERE / "held" / "brief" / "cases" / "brief-held-no-evidence.toml",

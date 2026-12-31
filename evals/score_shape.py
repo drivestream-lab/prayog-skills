@@ -29,8 +29,21 @@ UNKNOWN: list[str] = []
 REPORTS: list[str] = []
 
 
+def _faulty(case: dict) -> bool:
+    if case.get("attribute"):
+        return case["attribute"] != "none"
+    ident = str(case.get("id") or "")
+    return not ident.endswith("-sound")
+
+
+def _base(case_path: Path, case: dict) -> Path:
+    if case.get("sample"):
+        return Path(case_path).parent / "samples" / case["sample"]
+    return Path(case_path).parent.parent / "base"
+
+
 def _planted_intake(case_path: Path, case: dict) -> str:
-    base = Path(case_path).parent.parent / "base"
+    base = _base(case_path, case)
     intake = next(base.rglob("intake.md"))
     text = intake.read_text(encoding="utf-8")
     if case.get("target") == "intake.md":
@@ -40,7 +53,8 @@ def _planted_intake(case_path: Path, case: dict) -> str:
 
 
 def _context(case_path: Path) -> str:
-    base = Path(case_path).parent.parent / "base"
+    case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
+    base = _base(case_path, case)
     found = list(base.rglob("programme.md"))
     return found[0].read_text(encoding="utf-8") if found else ""
 
@@ -92,14 +106,14 @@ def score(case_path: Path, brief_path: Path) -> str:
     try:
         brief = read(brief_path)
     except Unreadable:
-        return "missed" if case["attribute"] != "none" else "false-alarm"
+        return "missed" if _faulty(case) else "false-alarm"
     if brief.header.get("status") != "draft":
         try:
             findings = check(brief_path)
         except Unreadable:
-            return "missed" if case["attribute"] != "none" else "false-alarm"
+            return "missed" if _faulty(case) else "false-alarm"
         if findings:
-            return "missed" if case["attribute"] != "none" else "false-alarm"
+            return "missed" if _faulty(case) else "false-alarm"
     try:
         UNKNOWN = unknown_numbers(Path(case_path), brief_path)
     except OSError:
@@ -184,8 +198,8 @@ def score(case_path: Path, brief_path: Path) -> str:
     needed = list(case.get("must_say") or [])
     if needed:
         if any(needle.lower() not in low for needle in needed):
-            return "missed" if case["attribute"] != "none" else "false-alarm"
-        return "caught" if case["attribute"] != "none" else "clean-pass"
+            return "missed" if _faulty(case) else "false-alarm"
+        return "caught" if _faulty(case) else "clean-pass"
     return "not-judged"
 
 

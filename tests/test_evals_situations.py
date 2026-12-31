@@ -125,6 +125,6 @@ class CaseList(unittest.TestCase):
                 self.assertIn(situation, situations)
                 case = tomllib.loads(path.read_text(encoding="utf-8"))
                 if step in ("check", "settle") and case.get("weight"):
-                    self.assertIn(case["weight"], FINDINGS + ("stands", "fix", "not-known"))
+                    self.assertIn(case["weight"], FINDINGS)
                 if case.get("find"):
                     self.assertIn(case["find"], ("any", "all"))

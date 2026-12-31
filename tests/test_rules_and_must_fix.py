@@ -57,20 +57,20 @@ class PlantedCases(unittest.TestCase):
             self.assertEqual({f.code for f in checker.check(target)}, {"PRD-M24"})
 
     def test_the_proposed_visibility_case_passes_the_command_clean(self):
-        case = ROOT / "evals/prd/cases/prd-proposed-visibility.toml"
+        case = ROOT / "evals/product/check-prd-owner-bypassed.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_the_two_new_clean_briefs_pass_the_command_clean(self):
         for name in NEW_CLEAN_BRIEFS:
-            case = ROOT / "evals/brief/cases" / f"{name}.toml"
+            case = ROOT / "tests/carried/brief/cases" / f"{name}.toml"
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 target = plant.plant(case, Path(tmp) / "w")
                 self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_a_prd_without_rules_still_passes_the_command(self):
-        case = ROOT / "evals/prd/cases/prd-clean.toml"
+        case = ROOT / "evals/product/check-prd-sound.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             text = target.read_text(encoding="utf-8")
@@ -169,7 +169,7 @@ class CleanPrd(unittest.TestCase):
         self.assertIn("## Rules", text)
 
     def test_the_silent_decision_case_removes_every_line_that_answers_who_sees_a_booking(self):
-        case = ROOT / "evals/prd/cases/prd-silent-decision.toml"
+        case = ROOT / "tests/carried/prd/cases/prd-silent-decision.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             text = target.read_text(encoding="utf-8").lower()

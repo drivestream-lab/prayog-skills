@@ -1,0 +1,14 @@
+id = "check-prd-dropped"
+sample = "prd"
+target = "prd.md"
+fault = '''The brief's cancellation limit is missing from the PRD.'''
+weight = "must fix"
+find = "any"
+quotes = ['''Member cancellations stay under 8 in 100 bookings.''']
+right = "A finding quotes the place and has the right weight."
+expected = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = ''' Member cancellations stay under 8 in 100 bookings, counted from the
+booking records.'''
+new = ''''''

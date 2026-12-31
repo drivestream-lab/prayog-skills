@@ -77,13 +77,13 @@ STDIN = {
 NEW_ATTRS = {"BRF-J16", "PRD-J20"}
 
 JUDGEMENT = (
-    "evals/brief/cases/brief-passed-on-clean.toml",
-    "evals/brief/cases/brief-answer-asks-less.toml",
-    "evals/brief/cases/brief-answer-agrees-clean.toml",
-    "evals/brief/cases/brief-measure-at-once.toml",
-    "evals/brief/cases/brief-measure-settled.toml",
-    "evals/prd/cases/prd-answer-asks-less.toml",
-    "evals/prd/cases/prd-answer-agrees-clean.toml",
+    "tests/carried/brief/cases/brief-passed-on-clean.toml",
+    "tests/carried/brief/cases/brief-answer-asks-less.toml",
+    "tests/carried/brief/cases/brief-answer-agrees-clean.toml",
+    "tests/carried/brief/cases/brief-measure-at-once.toml",
+    "tests/carried/brief/cases/brief-measure-settled.toml",
+    "tests/carried/prd/cases/prd-answer-asks-less.toml",
+    "tests/carried/prd/cases/prd-answer-agrees-clean.toml",
 )
 
 MECHANICAL = {
@@ -134,11 +134,11 @@ class ConfirmedAnswerFormats(unittest.TestCase):
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
 
     def test_wrong_role_without_passing_on_is_still_a_case(self):
-        case = plant.load(ROOT / "evals/brief/cases/brief-target-wrong-role.toml")
+        case = plant.load(ROOT / "tests/carried/brief/cases/brief-target-wrong-role.toml")
         self.assertEqual(case["attribute"], "BRF-J11")
         planted = None
         with tempfile.TemporaryDirectory() as tmp:
-            planted = plant.plant(ROOT / "evals/brief/cases/brief-target-wrong-role.toml", Path(tmp) / "w")
+            planted = plant.plant(ROOT / "tests/carried/brief/cases/brief-target-wrong-role.toml", Path(tmp) / "w")
             text = planted.read_text(encoding="utf-8")
         self.assertIn("product, by a person", text)
         self.assertNotIn("passed on by", text)
@@ -322,20 +322,20 @@ class ConfirmedAnswerSkills(unittest.TestCase):
 
 class AskOutsideSuccessScore(unittest.TestCase):
     def test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed(self):
-        case = ROOT / "evals/visit/cases/shape-asks-outside-success.toml"
+        case = ROOT / "evals/product/make-brief-dropped.toml"
         self.assertTrue(case.is_file())
         brief = ROOT / "tests/fixtures/briefs/shape-clean-1.md"
         self.assertEqual(score(case, brief), "missed")
 
     def test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_missed(self):
-        case = ROOT / "evals/visit/cases/shape-work-not-known.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-work-not-known.toml"
         self.assertTrue(case.is_file())
         brief = ROOT / "tests/fixtures/briefs/shape-clean-1.md"
         self.assertEqual(score(case, brief), "missed")
 
     def test_the_loose_reply_and_i_dont_know_cases_are_written(self):
-        self.assertTrue((ROOT / "evals/visit/cases/shape-loose-reply.toml").is_file())
-        self.assertTrue((ROOT / "evals/visit/cases/shape-i-dont-know.toml").is_file())
+        self.assertTrue((ROOT / "tests/carried/visit/cases/shape-loose-reply.toml").is_file())
+        self.assertTrue((ROOT / "evals/product/make-brief-unsourced.toml").is_file())
 
 
 if __name__ == "__main__":

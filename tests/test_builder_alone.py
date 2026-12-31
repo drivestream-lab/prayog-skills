@@ -200,7 +200,7 @@ class BuilderAlone(unittest.TestCase):
         self.assertIn("PRD-M41", {f.code for f in checker.check(self.prd)})
 
     def test_the_judgement_case_passes_the_command_clean(self):
-        path = ROOT / "evals/prd/cases/prd-builder-alone.toml"
+        path = ROOT / "tests/carried/prd/cases/prd-builder-alone.toml"
         self.assertTrue(path.is_file())
         case = plant.load(path)
         self.assertEqual(case["id"], "prd-builder-alone")

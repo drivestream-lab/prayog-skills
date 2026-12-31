@@ -16,12 +16,12 @@ from score_shape import main as score_main  # noqa: E402
 from score_shape import score  # noqa: E402
 
 CLEAN = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8")
-NO_EVIDENCE = ROOT / "evals/shape/cases/shape-no-evidence.toml"
-CLEAN_CASE = ROOT / "evals/shape/cases/shape-clean.toml"
-MEASURE = ROOT / "evals/shape/cases/shape-measure-unreadable.toml"
+NO_EVIDENCE = ROOT / "tests/carried/shape/cases/shape-no-evidence.toml"
+CLEAN_CASE = ROOT / "evals/product/make-brief-sound.toml"
+MEASURE = ROOT / "tests/carried/shape/cases/shape-measure-unreadable.toml"
 RUNS = ROOT / "tests/fixtures/briefs"
 INTAKE = ROOT / "evals/shape/base/items/INIT-LIB-001/intake.md"
-SOLUTION = ROOT / "evals/shape/cases/shape-states-solution.toml"
+SOLUTION = ROOT / "evals/product/make-brief-solution-first.toml"
 ALLOWS_8 = ROOT / "tests/fixtures/briefs/cancellation-allows-8.md"
 BOTH_8 = ROOT / "tests/fixtures/briefs/cancellation-says-under-8-and-allows-8.md"
 UNDER_8 = ROOT / "tests/fixtures/briefs/cancellation-stays-under-8.md"

@@ -23,11 +23,20 @@ def plant(case_path: Path, out: Path) -> Path:
     """Copy the base beside the case into `out`, apply the case, return the planted paper's path."""
     case_path = Path(case_path)
     case = load(case_path)
-    base = case_path.parent.parent / "base"
+    if case.get("sample"):
+        base = case_path.parent / "samples" / case["sample"]
+    else:
+        base = case_path.parent.parent / "base"
     out = Path(out)
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(base, out)
+    for place in case.get("place") or []:
+        dest = out / place["path"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(place["text"], encoding="utf-8")
+        if not dest.read_text(encoding="utf-8").endswith("\n"):
+            dest.write_text(dest.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     matches = list(out.rglob(case["target"]))
     if len(matches) != 1:
         raise SystemExit(f"{case['id']}: expected one {case['target']} in the planted copy")
@@ -40,12 +49,6 @@ def plant(case_path: Path, out: Path) -> Path:
     if case.get("pad_words"):
         text += "\n" + " ".join(["filler"] * case["pad_words"]) + "\n"
     target.write_text(text, encoding="utf-8")
-    for place in case.get("place") or []:
-        dest = out / place["path"]
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(place["text"], encoding="utf-8")
-        if not dest.read_text(encoding="utf-8").endswith("\n"):
-            dest.write_text(dest.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     return target
 
 

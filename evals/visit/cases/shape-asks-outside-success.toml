@@ -1,5 +1,0 @@
-id = "shape-asks-outside-success"
-attribute = "BRF-J09"
-target = "intake.md"
-fault = "The intake has a success list and two more asks outside it: seeing a free slot, and saying that one is running late."
-must_say = ["free", "running late"]

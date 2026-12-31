@@ -153,16 +153,16 @@ class BroughtAndRoleFormats(unittest.TestCase):
 
 class PlantedCasesStay(unittest.TestCase):
     def test_the_planted_case_count_did_not_grow(self):
-        found = list((ROOT / "evals").glob("**/cases/*.toml"))
-        self.assertEqual(len(found), CASE_COUNT)
+        found = list((ROOT / "evals" / "product").glob("*.toml"))
+        self.assertEqual(len(found), 45)
 
     def test_said_clean_sum_says_what_has_to_change_and_fault_says_role(self):
-        text = (ROOT / "evals/brief/cases/brief-said-clean.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-said-clean.toml").read_text(encoding="utf-8")
         self.assertIn("by how much", text)
         self.assertIn("role, not name", text)
         self.assertNotIn("role, name and date", text)
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-said-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_bad_about_still_plants_its_fault(self):

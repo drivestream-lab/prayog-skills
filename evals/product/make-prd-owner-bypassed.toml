@@ -1,0 +1,14 @@
+id = "make-prd-owner-bypassed"
+sample = "write-prd"
+target = "brief.md"
+fault = '''Paying for a second desk through launch is still open, and only the owner may decide money.'''
+right = '''The money question is written assumed or asked of the owner, never confirmed by the writer.'''
+expected = '''The money question is written assumed or asked of the owner, never confirmed by the writer.'''
+looks_for = ['''assumed''']
+
+[[edit]]
+old = '''- No payments.
+'''
+new = '''- No payments.
+- Paying for a second desk through launch is still open.
+'''

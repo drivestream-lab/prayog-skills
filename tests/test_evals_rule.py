@@ -17,7 +17,7 @@ class EvalsRule(unittest.TestCase):
     def test_a_skill_change_with_evals_passes(self):
         self.assertTrue(skills_or_formats_need_evals([
             "skills/review-paper/SKILL.md",
-            "evals/brief/cases/brief-clean.toml",
+            "evals/product/check-brief-sound.toml",
         ]))
 
     def test_an_unrelated_change_passes(self):

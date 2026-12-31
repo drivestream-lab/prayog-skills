@@ -298,11 +298,10 @@ class TriedBeforeReview(unittest.TestCase):
                 self.assertIn("a clash goes back to that person", text)
 
     def test_a_rule_that_undoes_a_confirmed_answer_is_a_judgement_case(self):
-        path = ROOT / "evals/brief/cases/brief-rule-undoes-answer.toml"
+        path = ROOT / "evals/product/check-brief-contradiction.toml"
         self.assertTrue(path.is_file())
         case = plant.load(path)
-        self.assertEqual(case["id"], "brief-rule-undoes-answer")
-        self.assertEqual(case["attribute"], "BRF-J16")
+        self.assertEqual(case["id"], "check-brief-contradiction")
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(path, Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])

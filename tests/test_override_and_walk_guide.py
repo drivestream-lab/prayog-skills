@@ -173,7 +173,15 @@ class SamplePrd(unittest.TestCase):
             "prd-contradicts",
         )
         for name in cases:
-            case = ROOT / "evals/prd/cases" / f"{name}.toml"
+            mapped = {
+                "prd-not-enough": "evals/product/check-prd-does-not-add-up.toml",
+            }
+            if name in mapped:
+                case = ROOT / mapped[name]
+            elif (ROOT / "evals/prd/cases" / f"{name}.toml").is_file():
+                case = ROOT / "evals/prd/cases" / f"{name}.toml"
+            else:
+                case = ROOT / "tests/carried/prd/cases" / f"{name}.toml"
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 target = plant.plant(case, Path(tmp) / "w")
                 text = target.read_text(encoding="utf-8")

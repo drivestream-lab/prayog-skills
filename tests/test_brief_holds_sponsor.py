@@ -189,7 +189,7 @@ class BriefHoldsSponsor(unittest.TestCase):
         self.assertEqual(codes, {"BRF-M43"})
 
     def test_the_new_judgement_case_asks_the_sponsor_what_only_the_prd_needs(self):
-        path = ROOT / "evals/brief/cases/brief-asks-prd-only.toml"
+        path = ROOT / "tests/carried/brief/cases/brief-asks-prd-only.toml"
         self.assertTrue(path.is_file())
         case = plant.load(path)
         self.assertEqual(case["attribute"], "BRF-J21")

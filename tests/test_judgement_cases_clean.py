@@ -12,16 +12,16 @@ import plant  # noqa: E402
 from prayog import checker  # noqa: E402
 
 CASES = (
-    "evals/answer/cases/answer-money-nobody.toml",
-    "evals/answer/cases/answer-conflict-question.toml",
-    "evals/prd/cases/prd-member-and-staff.toml",
-    "evals/prd/cases/prd-arrival-inside-time.toml",
-    "evals/prd/cases/prd-next-seven-days.toml",
-    "evals/prd/cases/prd-central-member-source-brief.toml",
-    "evals/brief/cases/brief-two-risks-same-measure.toml",
-    "evals/prd/cases/prd-assumed-clean.toml",
-    "evals/review/cases/brief-assumed-clean.toml",
-    "evals/prd/cases/prd-source-missing-question.toml",
+    "evals/product/make-brief-owner-bypassed.toml",
+    "tests/carried/answer/cases/answer-conflict-question.toml",
+    "evals/product/check-prd-contradiction.toml",
+    "tests/carried/prd/cases/prd-arrival-inside-time.toml",
+    "tests/carried/prd/cases/prd-next-seven-days.toml",
+    "tests/carried/prd/cases/prd-central-member-source-brief.toml",
+    "tests/carried/brief/cases/brief-two-risks-same-measure.toml",
+    "tests/carried/prd/cases/prd-assumed-clean.toml",
+    "tests/carried/review/cases/brief-assumed-clean.toml",
+    "tests/carried/prd/cases/prd-source-missing-question.toml",
 )
 
 

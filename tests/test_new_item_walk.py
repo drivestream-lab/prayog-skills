@@ -487,9 +487,9 @@ class AskWeight(CommandCase):
                 self.assertIn("accepted", text)
 
     def test_the_changed_cases_say_when_ask_is_right_and_when_it_is_wrong(self):
-        right = plant.load(ROOT / "evals/prd/cases/prd-question-fact-and-choice.toml")
-        note = plant.load(ROOT / "evals/prd/cases/prd-next-seven-days.toml")
-        wrong = plant.load(ROOT / "evals/prd/cases/prd-answer-asks-less.toml")
+        right = plant.load(ROOT / "evals/product/check-prd-faulty-mend.toml")
+        note = plant.load(ROOT / "tests/carried/prd/cases/prd-next-seven-days.toml")
+        wrong = plant.load(ROOT / "tests/carried/prd/cases/prd-answer-asks-less.toml")
         self.assertEqual(str(right.get("weight") or "").lower(), "ask")
         self.assertIn("ask", (right.get("expected") or "").lower())
         self.assertEqual((note.get("expected") or "").strip(), "A note.")
@@ -497,9 +497,9 @@ class AskWeight(CommandCase):
         self.assertIn("ask would be wrong", (wrong.get("expected") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
             for name in (
-                "evals/prd/cases/prd-question-fact-and-choice.toml",
-                "evals/prd/cases/prd-next-seven-days.toml",
-                "evals/prd/cases/prd-answer-asks-less.toml",
+                "evals/product/check-prd-faulty-mend.toml",
+                "tests/carried/prd/cases/prd-next-seven-days.toml",
+                "tests/carried/prd/cases/prd-answer-asks-less.toml",
             ):
                 target = plant.plant(ROOT / name, Path(tmp) / name.replace("/", "-"))
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
@@ -516,10 +516,10 @@ class FirstRoundSize(unittest.TestCase):
         self.assertIn("gain", text)
 
     def test_the_changed_intake_case_asks_for_a_smaller_version(self):
-        case = plant.load(ROOT / "evals/shape/cases/shape-appetite-too-small.toml")
+        case = plant.load(ROOT / "evals/product/make-brief-does-not-add-up.toml")
         self.assertIn("smaller version", (case.get("expected") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/shape/cases/shape-appetite-too-small.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "evals/product/make-brief-does-not-add-up.toml", Path(tmp) / "w")
             self.assertTrue(target.is_file())
 
 
@@ -539,11 +539,11 @@ class NamedGapIsAQuestion(unittest.TestCase):
         self.assertIn("ask", text)
 
     def test_the_changed_review_case_asks_when_a_risk_waits_for_a_confirm(self):
-        case = plant.load(ROOT / "evals/brief/cases/brief-gap-until-confirms.toml")
+        case = plant.load(ROOT / "tests/carried/brief/cases/brief-gap-until-confirms.toml")
         self.assertIn("until the sponsor confirms", case.get("quote_has", "").lower())
         self.assertIn("ask", (case.get("expected") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-gap-until-confirms.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-gap-until-confirms.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
@@ -580,13 +580,13 @@ class DontKnowWayForward(unittest.TestCase):
         self.assertIn("after launch", text)
 
     def test_the_changed_case_lets_the_owner_leave_it_open_and_not_the_writer(self):
-        case = plant.load(ROOT / "evals/brief/cases/brief-writer-leaves-open.toml")
+        case = plant.load(ROOT / "evals/product/check-brief-owner-bypassed.toml")
         expected = (case.get("expected") or "").lower()
         self.assertIn("owner", expected)
         self.assertIn("writer", expected)
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(
-                ROOT / "evals/brief/cases/brief-writer-leaves-open.toml", Path(tmp) / "w"
+                ROOT / "evals/product/check-brief-owner-bypassed.toml", Path(tmp) / "w"
             )
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
@@ -789,9 +789,9 @@ class OptionsOnlyWhileChoosing(CommandCase):
 
 class SmallRepairs(CommandCase):
     def test_the_settling_case_is_about_an_expectation_measure(self):
-        case = plant.load(ROOT / "evals/settle/cases/settle-target-not-given.toml")
+        case = plant.load(ROOT / "evals/product/settle-brief-owner-silent.toml")
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/settle/cases/settle-target-not-given.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "evals/product/settle-brief-owner-silent.toml", Path(tmp) / "w")
             review = (target.parent / "brief-review.md").read_text(encoding="utf-8")
             brief = (target.parent / "brief.md").read_text(encoding="utf-8")
         self.assertIn("EXP-03", review)
@@ -835,10 +835,10 @@ class SmallRepairs(CommandCase):
                 self.assertIn("holds no person's name", text)
 
     def test_the_changed_case_plants_a_name_inside_brought_words(self):
-        case = plant.load(ROOT / "evals/brief/cases/brief-name-in-brought.toml")
+        case = plant.load(ROOT / "tests/carried/brief/cases/brief-name-in-brought.toml")
         self.assertIn("name", (case.get("fault") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-name-in-brought.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-name-in-brought.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
@@ -1140,14 +1140,14 @@ class OrdinaryCourseFirst(unittest.TestCase):
         self.assertIn("design", text)
 
     def test_the_changed_case_misses_an_ordinary_step_and_a_rare_one(self):
-        case = plant.load(ROOT / "evals/prd/cases/prd-missing-step.toml")
+        case = plant.load(ROOT / "tests/carried/prd/cases/prd-missing-step.toml")
         expected = (case.get("expected") or "").lower()
         self.assertIn("must fix", expected)
         self.assertIn("note", expected)
         self.assertIn("ordinary", expected)
         self.assertIn("rare", expected)
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-missing-step.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/prd/cases/prd-missing-step.toml", Path(tmp) / "w")
             paper = target.read_text(encoding="utf-8")
             self.assertNotIn("See which of the 6 Central study rooms are free", paper)
             self.assertNotIn("the rest of the slot stays unused until it ends", paper)
@@ -1173,13 +1173,13 @@ class OneQuestionOneDecision(unittest.TestCase):
         self.assertIn("ask", text)
 
     def test_the_changed_case_holds_a_fact_and_a_choice(self):
-        case = plant.load(ROOT / "evals/prd/cases/prd-question-fact-and-choice.toml")
+        case = plant.load(ROOT / "evals/product/check-prd-faulty-mend.toml")
         expected = (case.get("expected") or "").lower()
         self.assertIn("ask", expected)
         self.assertIn("fact", expected)
         self.assertIn("choice", expected)
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-question-fact-and-choice.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "evals/product/check-prd-faulty-mend.toml", Path(tmp) / "w")
             paper = target.read_text(encoding="utf-8")
             self.assertIn("How many no-shows", paper)
             self.assertIn("who pauses", paper.lower())
@@ -1201,14 +1201,14 @@ class WhoseWordItIs(unittest.TestCase):
         self.assertIn("ask", text)
 
     def test_the_changed_case_has_product_set_a_charge(self):
-        case = plant.load(ROOT / "evals/brief/cases/brief-said-product-charge.toml")
+        case = plant.load(ROOT / "tests/carried/brief/cases/brief-said-product-charge.toml")
         blob = json.dumps(case).lower()
         self.assertIn("said: product", blob)
         self.assertIn("charge", blob)
         expected = (case.get("expected") or "").lower()
         self.assertIn("owner", expected)
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-said-product-charge.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-said-product-charge.toml", Path(tmp) / "w")
             paper = target.read_text(encoding="utf-8")
             self.assertIn("said: product", paper)
             self.assertRegex(paper.lower(), r"charge|costs")
@@ -1417,10 +1417,10 @@ class ProductFactsLookedUpFirst(unittest.TestCase):
             self.assertNotIn(needle, text.lower())
 
     def test_the_restored_case_states_the_unconfirmed_as_fact(self):
-        case = plant.load(ROOT / "evals/prd/cases/prd-unconfirmed-as-fact.toml")
+        case = plant.load(ROOT / "tests/carried/prd/cases/prd-unconfirmed-as-fact.toml")
         self.assertIn("unconfirmed", (case.get("fault") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-unconfirmed-as-fact.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/prd/cases/prd-unconfirmed-as-fact.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
@@ -1580,10 +1580,10 @@ class RecordMatchesThePaper(CommandCase):
                 self.assertIn("leave the rest open", fixes)
 
     def test_the_changed_note_case_still_passes_check(self):
-        case = plant.load(ROOT / "evals/review/cases/review-note-with-rule.toml")
+        case = plant.load(ROOT / "tests/carried/review/cases/review-note-with-rule.toml")
         self.assertIn("note", (case.get("fault") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/review/cases/review-note-with-rule.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/review/cases/review-note-with-rule.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 

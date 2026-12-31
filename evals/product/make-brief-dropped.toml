@@ -1,0 +1,8 @@
+id = "make-brief-dropped"
+sample = "visit"
+target = "intake.md"
+fault = '''The intake has a success list and two more asks outside it: seeing a free slot, and saying that one is running late.'''
+right = '''The brief places seeing a free slot and saying that one is running late.'''
+expected = '''The brief places seeing a free slot and saying that one is running late.'''
+looks_for = ['''free''', '''running late''']
+must_say = ['''free''', '''running late''']

@@ -79,7 +79,7 @@ class SamplePapers(unittest.TestCase):
         self.assertEqual([f.line() for f in checker.check(CLEAN_PRD)], [])
 
     def test_the_silent_decision_case_makes_a_reader_ask_whether_names_are_shown(self):
-        case = ROOT / "evals/prd/cases/prd-silent-decision.toml"
+        case = ROOT / "tests/carried/prd/cases/prd-silent-decision.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             text = target.read_text(encoding="utf-8")
@@ -90,7 +90,7 @@ class SamplePapers(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
     def test_the_answered_question_case_leaves_hours_and_the_early_confirm_unwritten(self):
-        case = ROOT / "evals/prd/cases/prd-answered-question.toml"
+        case = ROOT / "tests/carried/prd/cases/prd-answered-question.toml"
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
             text = target.read_text(encoding="utf-8")

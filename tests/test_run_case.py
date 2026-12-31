@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BATCH = ROOT / "evals" / "run_case.py"
 DRIVE = ROOT / "evals" / "run_set.py"
 CHAIN = ROOT / "evals" / "chain.py"
-CASE = ROOT / "evals/prd/cases/prd-clean.toml"
-SHAPE = ROOT / "evals/shape/cases/shape-clean.toml"
+CASE = ROOT / "evals/product/check-prd-sound.toml"
+SHAPE = ROOT / "evals/product/make-brief-sound.toml"
 BILLING = "Additional usage is off for your team"
 
 STANDIN = r'''#!/bin/sh
@@ -214,8 +214,8 @@ class T3Batch(unittest.TestCase):
         self.assertNotIn("stand_in", batch)
         self.assertNotIn("plain_prayog", batch)
         drive = DRIVE.read_text(encoding="utf-8")
-        self.assertIn("brief-no-target", drive)
-        self.assertIn("prd-answered-question", drive)
+        self.assertIn("check-", drive)
+        self.assertIn("make-brief-", drive)
 
 
 class DriveAndProbe(unittest.TestCase):

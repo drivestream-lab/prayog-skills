@@ -12,8 +12,8 @@ import plant  # noqa: E402
 from prayog.checker import check  # noqa: E402
 from prayog.paper import read  # noqa: E402
 
-PRD_CASE = ROOT / "evals/prd/cases/prd-answered-question.toml"
-SHAPE_CASE = ROOT / "evals/shape/cases/shape-answered.toml"
+PRD_CASE = ROOT / "tests/carried/prd/cases/prd-answered-question.toml"
+SHAPE_CASE = ROOT / "evals/product/make-brief-faulty-mend.toml"
 
 
 class AnsweredCases(unittest.TestCase):

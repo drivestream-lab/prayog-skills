@@ -162,35 +162,35 @@ class ReviewFixCases(unittest.TestCase):
         self.assertNotIn(OLD_BEHAVIOUR, text)
 
     def test_the_clean_prd_carry_uses_the_move_wish(self):
-        case = (ROOT / "evals/prd/cases/prd-behaviour-clean.toml").read_text(encoding="utf-8")
+        case = (ROOT / "tests/carried/prd/cases/prd-behaviour-clean.toml").read_text(encoding="utf-8")
         self.assertIn(NEW_BEHAVIOUR, case)
         self.assertNotIn(OLD_BEHAVIOUR, case)
         self.assertIn("REQ-04", case)
         self.assertIn("Carries", case)
 
     def test_the_opposite_target_is_a_plain_measure(self):
-        text = (ROOT / "evals/brief/cases/brief-target-invites-opposite.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-target-invites-opposite.toml").read_text(encoding="utf-8")
         self.assertNotIn("lose the room", text)
         self.assertNotIn("5 minutes", text)
         self.assertIn("no-show rate", text)
 
     def test_the_weaker_behaviour_case_matches_its_fault(self):
-        text = (ROOT / "evals/brief/cases/brief-behaviour-weaker.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-behaviour-weaker.toml").read_text(encoding="utf-8")
         self.assertIn("most members", text)
         self.assertNotIn("Staff may release", text)
         self.assertIn("the member", text.lower())
 
     def test_the_open_behaviour_case_leaves_two_cases_open(self):
-        text = (ROOT / "evals/brief/cases/brief-behaviour-open-clean.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-behaviour-open-clean.toml").read_text(encoding="utf-8")
         self.assertGreaterEqual(text.count("### BHV-"), 2)
         self.assertIn("at once", text.lower())
 
     def test_the_changed_judgement_cases_pass_the_command_clean(self):
         names = (
-            "evals/brief/cases/brief-target-invites-opposite.toml",
-            "evals/brief/cases/brief-behaviour-weaker.toml",
-            "evals/brief/cases/brief-behaviour-open-clean.toml",
-            "evals/prd/cases/prd-behaviour-clean.toml",
+            "tests/carried/brief/cases/brief-target-invites-opposite.toml",
+            "tests/carried/brief/cases/brief-behaviour-weaker.toml",
+            "tests/carried/brief/cases/brief-behaviour-open-clean.toml",
+            "tests/carried/prd/cases/prd-behaviour-clean.toml",
         )
         for name in names:
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
@@ -374,7 +374,7 @@ class SaidRoleChecks(unittest.TestCase):
     def test_said_with_a_programme_role_still_passes_on_the_sample_brief(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "w"
-            plant.plant(ROOT / "evals/brief/cases/brief-clean.toml", folder)
+            plant.plant(ROOT / "evals/product/check-brief-sound.toml", folder)
             path = folder / "items" / "INIT-LIB-001" / "brief.md"
             text = path.read_text(encoding="utf-8").replace(
                 "- **Source:** intake",
@@ -413,7 +413,7 @@ class PersonReplyJson(unittest.TestCase):
         work = tmp / "work"
         env = os.environ.copy()
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
         proc = __import__("subprocess").run(
             [sys.executable, str(ROOT / "evals/person_reply.py"), str(case), str(work), "stand-in"],
             cwd=ROOT, capture_output=True, text=True, env=env,

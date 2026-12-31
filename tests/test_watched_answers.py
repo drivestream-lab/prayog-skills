@@ -246,7 +246,7 @@ class PassedOnFormats(unittest.TestCase):
 
     def test_passed_on_by_product_still_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-passed-on-clean.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-passed-on-clean.toml", Path(tmp) / "w")
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
@@ -267,7 +267,7 @@ class WatchedAnswerSkills(unittest.TestCase):
                 self.assertIn("number", text)
 
     def test_the_writer_case_is_planted_and_passes_check(self):
-        case = ROOT / "evals/brief/cases/brief-measure-note-applied.toml"
+        case = ROOT / "tests/carried/brief/cases/brief-measure-note-applied.toml"
         self.assertTrue(case.is_file())
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(case, Path(tmp) / "w")
@@ -277,7 +277,7 @@ class WatchedAnswerSkills(unittest.TestCase):
             self.assertIn("under 1 minute", review.read_text(encoding="utf-8"))
 
     def test_a_writer_brief_with_the_new_measure_wording_is_caught(self):
-        case = ROOT / "evals/brief/cases/brief-measure-note-applied.toml"
+        case = ROOT / "tests/carried/brief/cases/brief-measure-note-applied.toml"
         good = brief_text(
             "## Expectations\n\n### EXP-03 Staff can still step in\n"
             "- **Measure:** a staff member can cancel or move any booking in under 1 minute.\n"
@@ -298,7 +298,7 @@ class WatchedAnswerSkills(unittest.TestCase):
 class WatchedAnswerCases(unittest.TestCase):
     def test_measure_at_once_is_planted_where_the_intake_gives_no_clock(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-measure-at-once.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/brief/cases/brief-measure-at-once.toml", Path(tmp) / "w")
             text = target.read_text(encoding="utf-8")
             intake = (Path(tmp) / "w" / "items" / "INIT-LIB-001" / "intake.md").read_text(encoding="utf-8")
         self.assertIn("at once", text)
@@ -310,7 +310,7 @@ class WatchedAnswerCases(unittest.TestCase):
         )
 
     def test_measure_settled_asks_for_a_note_whose_rule_holds_the_words(self):
-        case = ROOT / "evals/brief/cases/brief-measure-settled.toml"
+        case = ROOT / "tests/carried/brief/cases/brief-measure-settled.toml"
         note = (
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
             'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
@@ -337,7 +337,7 @@ class WatchedAnswerCases(unittest.TestCase):
             self.assertNotEqual(score_review(case, bare_path), "caught")
 
     def test_loose_reply_scorer_catches_a_clock_or_a_question(self):
-        case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
         clock = brief_text(
             "## Expectations\n\n### EXP-01 Patients hear\n"
             "- **Measure:** a patient hears within 5 minutes.\n"
@@ -363,7 +363,7 @@ class WatchedAnswerCases(unittest.TestCase):
                     self.assertEqual(score_shape(case, path), want)
 
     def test_i_dont_know_scorer_keeps_the_point_unconfirmed(self):
-        case = ROOT / "evals/visit/cases/shape-i-dont-know.toml"
+        case = ROOT / "evals/product/make-brief-unsourced.toml"
         kept = brief_text(
             "## Open questions\n\n### OPQ-01 How soon a patient hears\n"
             "- **Owner:** sponsor\n- **Kind:** target\n"
@@ -389,7 +389,7 @@ class WatchedAnswerCases(unittest.TestCase):
                     self.assertEqual(score_shape(case, path), want)
 
     def test_work_not_known_scorer_reads_a_risk_or_question(self):
-        case = ROOT / "evals/visit/cases/shape-work-not-known.toml"
+        case = ROOT / "tests/carried/visit/cases/shape-work-not-known.toml"
         asked = brief_text(
             "## Open questions\n\n### OPQ-01 How a visit is booked today\n"
             "- **Owner:** sponsor\n- **Kind:** fact\n"
@@ -420,11 +420,11 @@ class WatchedAnswerCases(unittest.TestCase):
         import person_reply  # noqa: E402
         self.assertTrue(callable(person_reply.reply_for))
         self.assertEqual(
-            person_reply.reply_for(ROOT / "evals/visit/cases/shape-loose-reply.toml"),
+            person_reply.reply_for(ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"),
             "Patients should hear at once.",
         )
         self.assertEqual(
-            person_reply.reply_for(ROOT / "evals/visit/cases/shape-i-dont-know.toml"),
+            person_reply.reply_for(ROOT / "evals/product/make-brief-unsourced.toml"),
             "I don't know.",
         )
 
@@ -432,10 +432,8 @@ class WatchedAnswerCases(unittest.TestCase):
         import run_set  # noqa: E402
         names = {path.name for path in run_set.SHAPE}
         for name in (
-            "shape-asks-outside-success.toml",
-            "shape-work-not-known.toml",
-            "shape-loose-reply.toml",
-            "shape-i-dont-know.toml",
+            "make-brief-dropped.toml",
+            "make-brief-unsourced.toml",
         ):
             self.assertIn(name, names)
 

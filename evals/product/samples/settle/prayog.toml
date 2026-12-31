@@ -1,0 +1,13 @@
+# Programme for the settling cases. The senior role may settle a stopped brief.
+programme = "LIB"
+release = "4.0.0-scratch.1"
+
+[roles]
+sponsor = ["asha"]
+product = ["asha", "agent"]
+reviewer = ["ravi", "agent"]
+approver = ["ravi"]
+senior-product = ["meera", "agent"]
+
+[limits]
+review_rounds = 2
