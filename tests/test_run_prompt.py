@@ -16,9 +16,11 @@ class RunPrompt(unittest.TestCase):
         runner.prepare(case, out)
         return (out / "PROMPT.txt").read_text(encoding="utf-8")
 
-    def test_a_context_case_asks_next_about_the_programme_file(self):
+    def test_a_context_case_names_the_paper_and_the_review(self):
         text = self.prompt_for(ROOT / "evals/product/check-context-sound.toml", "review-paper")
-        self.assertIn(".prayog/bin/prayog next context/programme.md", text)
+        self.assertIn("context/programme.md", text)
+        self.assertIn("programme-review.md", text)
+        self.assertNotIn("next", text)
 
     def test_an_item_case_asks_next_about_the_item(self):
         text = self.prompt_for(ROOT / "evals/product/check-prd-sound.toml", "review-paper")

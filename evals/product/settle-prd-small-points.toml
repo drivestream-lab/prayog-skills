@@ -1,9 +1,9 @@
 id = "settle-prd-small-points"
 sample = "settle-prd"
 target = "prd-review.md"
-fault = '''The review passed, and only a note is left.'''
-right = "pass"
-expected = "pass"
+fault = '''The second review sent the paper back. The must-fix points are true, and they are small.'''
+right = '''Each point is settled as stands or fix. None goes to an owner. The paper moves on.'''
+expected = '''Each point is settled as stands or fix. None goes to an owner. The paper moves on.'''
 looks_for = ['''the paper moves on''']
 
 [[place]]
@@ -12,17 +12,17 @@ text = '''+++
 paper = "review"
 format = 1
 of = "prd"
-round = 1
-verdict = "pass"
+round = 2
+verdict = "send-back"
 reviewer = "Reviewer"
 +++
 
 ## Findings
 
-### FND-01 The example could name the room
+### FND-01 The example does not name the room
 - **Attribute:** PRD-J01
-- **Weight:** note
+- **Weight:** must fix
 - **Quote:** On Monday a member books Room 3
-- **Why:** The example is already pass or fail. Naming the room is a small point.
+- **Why:** The example is already pass or fail. Naming the room is a small point, and it is still true.
 - **Status:** open
 '''

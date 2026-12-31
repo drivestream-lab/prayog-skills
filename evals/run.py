@@ -75,14 +75,46 @@ def cases_of(spec: str) -> list[Path]:
     return found
 
 
+def format_of(case_path: Path) -> dict:
+    paper = Path(case_path).stem.split("-", 2)[1]
+    return tomllib.loads((ROOT / "formats" / f"{paper}.toml").read_text(encoding="utf-8"))
+
+
 def skill_of(case_path: Path) -> str:
     step, paper, _situation = case_path.stem.split("-", 2)
-    fmt = tomllib.loads((ROOT / "formats" / f"{paper}.toml").read_text(encoding="utf-8"))
+    fmt = format_of(case_path)
     if step == "check":
         return "review-paper"
     if step == "settle":
         return str(fmt.get("settle_skill") or "settle-paper")
     return str(fmt.get("skill") or "")
+
+
+def skill_named(text: str, skill: str) -> bool:
+    return any(
+        line.startswith(skill + " ") or line.startswith(skill + "(")
+        for line in text.splitlines()
+    )
+
+
+def programme_paths(fmt: dict) -> tuple[str, str]:
+    paper = fmt["path"].replace("{name}", "programme")
+    about = tomllib.loads((ROOT / "formats" / "review.toml").read_text(encoding="utf-8"))
+    review = str(Path(paper).parent / about["path"].replace("{of}", Path(paper).stem))
+    return paper, review
+
+
+def require_skill(out: Path, case_path: Path, skill: str) -> None:
+    if format_of(case_path).get("per") == "programme":
+        return
+    proc = subprocess.run(
+        [str(out / ".prayog" / "bin" / "prayog"), "next", next_arg(out)],
+        cwd=out, capture_output=True, text=True,
+    )
+    if not skill_named(proc.stdout, skill):
+        raise SystemExit(
+            f"{Path(case_path).stem}: next does not name {skill}\n{proc.stdout}{proc.stderr}"
+        )
 
 
 def next_arg(out: Path) -> str:
@@ -148,11 +180,20 @@ def prepare(case_path: Path, out: Path, skill: str | None = None) -> dict:
     if code != 0:
         raise SystemExit(f"mount failed with {code}")
     skill = skill or skill_of(case_path)
-    prompt = (
-        f"Use the skill {skill}. Start by asking .prayog/bin/prayog next {next_arg(out)}. "
-        "Read only the inputs it names. Write the paper next names as the output. "
-        "End with one line: outcome: and pass, findings, needs-input or failed."
-    )
+    fmt = format_of(case_path)
+    if fmt.get("per") == "programme":
+        paper, review = programme_paths(fmt)
+        prompt = (
+            f"Use the skill {skill}. Review {paper}. Write the review to {review}. "
+            "Read only the files the skill needs. "
+            "End with one line: outcome: and pass, findings, needs-input or failed."
+        )
+    else:
+        prompt = (
+            f"Use the skill {skill}. Start by asking .prayog/bin/prayog next {next_arg(out)}. "
+            "Read only the inputs it names. Write the paper next names as the output. "
+            "End with one line: outcome: and pass, findings, needs-input or failed."
+        )
     (out / "PROMPT.txt").write_text(prompt + "\n", encoding="utf-8")
     return {"skill": skill, "prompt": prompt, "checksums": checksums(out)}
 
@@ -168,6 +209,7 @@ def mounted_check(folder: Path, paper: Path) -> dict:
 
 def run_one(case_path: Path, agent: str, out: Path) -> dict:
     meta = prepare(case_path, out)
+    require_skill(out, case_path, meta["skill"])
     case = load(case_path)
     step = case_path.stem.split("-", 1)[0]
     before = output_of(out, case, step)
