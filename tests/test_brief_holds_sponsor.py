@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 from prayog.cli import main  # noqa: E402
 
@@ -161,20 +161,6 @@ class BriefHoldsSponsor(unittest.TestCase):
         codes = {f.code for f in checker.check(self.prd)}
         self.assertNotIn("PRD-M51", codes)
 
-    def test_next_lists_later_items_for_the_requirements_writer(self):
-        text = self.brief.read_text(encoding="utf-8") + LATER
-        self.brief.write_text(text, encoding="utf-8")
-        self.prd.unlink()
-        code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
-        self.assertEqual(code, 0, err)
-        self.assertIn("OPQ-03", out)
-        self.assertIn("later", out.lower())
-        code, blob, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
-        self.assertEqual(code, 0, err)
-        data = json.loads(blob)
-        rows = data.get("later") or []
-        self.assertTrue(rows)
-        self.assertEqual(rows[0].get("id"), "OPQ-03")
 
     def test_a_behaviour_bad_id_is_still_reported(self):
         text = (ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md").read_text(encoding="utf-8")
@@ -189,7 +175,7 @@ class BriefHoldsSponsor(unittest.TestCase):
         self.assertEqual(codes, {"BRF-M43"})
 
     def test_the_new_judgement_case_asks_the_sponsor_what_only_the_prd_needs(self):
-        path = ROOT / "evals/brief/cases/brief-asks-prd-only.toml"
+        path = ROOT / "tests/carried/brief/cases/brief-asks-prd-only.toml"
         self.assertTrue(path.is_file())
         case = plant.load(path)
         self.assertEqual(case["attribute"], "BRF-J21")

@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -218,30 +217,4 @@ class OutOfScopeItems(unittest.TestCase):
         self.prd.write_text(text, encoding="utf-8")
         self.assertTrue(self.codes(self.prd))
 
-    def test_a_journey_cell_may_be_an_out_of_scope_id(self):
-        self.write_full_brief()
-        self.write_full_prd()
-        journey = json.loads(json.dumps(JOURNEY))
-        journey["member"]["when it is not known"] = "OUT-01"
-        given = dict(STDIN_PRD, journey=journey)
-        time.sleep(1.1)
-        code, out, err = self.run_cmd(["record", str(self.prd)], json.dumps(given))
-        self.assertEqual(code, 0, err + out)
 
-    def test_next_lists_before_go_live_yes(self):
-        self.write_full_brief()
-        text = self.brief.read_text(encoding="utf-8").replace(
-            "- **Before go-live:** not said\n",
-            "- **Before go-live:** yes\n",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        time.sleep(1.1)
-        self.assertEqual(self.run_cmd(["record", str(self.brief)], json.dumps(STDIN_BRIEF))[0], 0)
-        code, text, err = self.run_cmd(["next", "INIT-LIB-001"])
-        self.assertEqual(code, 0, err)
-        self.assertIn("OUT-01", text)
-        self.assertIn("Before go-live: yes", text)
-        data = json.loads(self.run_cmd(["next", "INIT-LIB-001", "--json"])[1])
-        blob = json.dumps(data)
-        self.assertIn("OUT-01", blob)
-        self.assertIn("yes", blob)

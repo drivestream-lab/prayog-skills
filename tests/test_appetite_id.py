@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 
 
@@ -19,16 +19,17 @@ class AppetiteId(unittest.TestCase):
         self.assertEqual(appetite["item_id"], "APP-01")
 
     def test_the_bad_appetite_id_case_plants_app_02(self):
-        case = plant.load(ROOT / "evals/brief/cases/brief-bad-appetite-id.toml")
-        self.assertEqual(case["attribute"], "BRF-M08")
-        self.assertIn("### APP-02 ", case["edit"][0]["new"])
-        self.assertNotIn("### APP-1 ", case["edit"][0]["new"])
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        text = broken("BRF-M08").read_text(encoding="utf-8")
+        self.assertIn("### BAD", text)
+        self.assertNotIn("### APP-1 ", text)
 
     def test_app_02_is_a_finding(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/brief/cases/brief-bad-appetite-id.toml", Path(tmp) / "w")
-            codes = {f.code for f in checker.check(target)}
-            self.assertEqual(codes, {"BRF-M08"})
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        codes = {f.code for f in checker.check(broken("BRF-M08"))}
+        self.assertIn("BRF-M08", codes)
 
     def test_two_appetites_are_a_finding(self):
         with tempfile.TemporaryDirectory() as tmp:

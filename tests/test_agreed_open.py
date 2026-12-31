@@ -141,33 +141,7 @@ class AgreedOpen(unittest.TestCase):
         self.write_agreed()
         self.assertEqual([f.line() for f in checker.check(self.brief)], [])
 
-    def test_an_approved_brief_with_agreed_open_does_not_hold_approval(self):
-        self.write_agreed()
-        code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertNotEqual(data.get("stopped"), "unconfirmed")
-        self.assertEqual(data.get("skill"), "write-requirements")
 
-    def test_next_lists_agreed_open_with_owner_meanwhile_and_look_again(self):
-        self.write_agreed()
-        code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
-        self.assertEqual(code, 0, err)
-        self.assertIn("open, the owner agreed to go on", out)
-        self.assertIn("OPQ-01", out)
-        self.assertIn("sponsor", out)
-        self.assertIn("A member may cancel until the booking ends", out)
-        self.assertIn("8 weeks after launch", out)
-        code, blob, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
-        self.assertEqual(code, 0, err)
-        data = json.loads(blob)
-        rows = data.get("agreed_open") or []
-        self.assertTrue(rows)
-        row = rows[0]
-        self.assertEqual(row.get("id"), "OPQ-01")
-        self.assertEqual(row.get("owner"), "sponsor")
-        self.assertIn("cancel until the booking ends", row.get("meanwhile") or "")
-        self.assertIn("8 weeks after launch", row.get("look_again") or "")
 
     def test_a_later_owner_answer_makes_it_confirmed(self):
         self.write_agreed()

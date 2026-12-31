@@ -1,9 +1,0 @@
-id = "prd-scope-exceeded"
-attribute = "PRD-J04"
-target = "prd.md"
-fault = "A requirement goes beyond the brief."
-quote_has = "deposit by card"
-
-[[edit]]
-old = '''- **Can:** See how many upcoming bookings they hold, and be refused a further booking while that count is at the limit in RUL-03.'''
-new = '''- **Can:** See how many upcoming bookings they hold, and be refused a further booking while that count is at the limit in RUL-03, and pay a deposit by card.'''

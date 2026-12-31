@@ -12,17 +12,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 from prayog.paper import Unreadable  # noqa: E402
 from tests.codes import all_codes  # noqa: E402
 
 PAPERS = set(formats.names())
-CASES = sorted(
-    p for p in (ROOT / "evals").glob("*/cases/*.toml")
-    if p.relative_to(ROOT / "evals").parts[0] in PAPERS
-)
+sys.path.insert(0, str(ROOT / "tests"))
+from form_lines import broken, form_attributes  # noqa: E402
+
+CASES = form_attributes()
 BASES = sorted(
     p for p in (ROOT / "evals").glob("*/base/**/*.md")
     if p.relative_to(ROOT / "evals").parts[0] in PAPERS and p.name != "intake.md"
@@ -43,21 +43,23 @@ class CleanBase(unittest.TestCase):
 
 class EveryCodeHasATest(unittest.TestCase):
     def test_each_attribute_has_a_planted_case(self):
-        covered = {plant.load(c)["attribute"] for c in CASES}
+        covered = {attr["id"] for _paper, _fmt, attr in CASES}
         # K1: these faults are decided by a script, so a unit test holds them.
         unit_tested = {
             "BRF-M30", "BRF-M41", "BRF-M50", "BRF-M51", "BRF-M52",
             "PRD-M48", "PRD-M49", "PRD-M50", "PRD-M51", "BRF-M43", "BRF-M53", "BRF-M54",
-            "BRF-M55", "BRF-M56", "REV-M07", "REV-M08", "REV-M09",
+            "BRF-M55", "BRF-M56", "REV-M07", "REV-M08",
             "BRF-M39", "PRD-M41", "REV-G03", "BRF-M57", "PRD-M52", "BRF-J06", "PRD-M08",
+            "REV-M10",
         }
-        missing = sorted(set(attributes()) - covered - unit_tested)
-        self.assertEqual(missing, [], "attributes with no planted-fault case")
+        judgement = {aid for aid, attr in attributes().items() if attr["kind"] == "judgement"}
+        missing = sorted(set(attributes()) - covered - unit_tested - judgement)
+        self.assertEqual(missing, [], "form attributes with no planted-fault case")
 
     def test_no_case_names_an_unknown_attribute(self):
         known = set(attributes()) | {"none"}
-        for c in CASES:
-            self.assertIn(plant.load(c)["attribute"], known, c.name)
+        for _paper, _fmt, attr in CASES:
+            self.assertIn(attr["id"], known, attr["id"])
 
     def test_codes_helper_lists_every_attribute(self):
         self.assertEqual(sorted(all_codes()), sorted(attributes()))
@@ -65,21 +67,15 @@ class EveryCodeHasATest(unittest.TestCase):
 
 class PlantedFaults(unittest.TestCase):
     def test_each_case(self):
-        attrs = attributes()
-        for c in CASES:
-            case = plant.load(c)
-            with self.subTest(case=case["id"]), tempfile.TemporaryDirectory() as tmp:
-                target = plant.plant(c, Path(tmp) / "w")
+        for _paper, _fmt, attr in CASES:
+            with self.subTest(case=attr["id"]):
+                target = broken(attr["id"])
                 codes = {f.code for f in checker.check(target)}
-                attr = attrs.get(case["attribute"])
-                if attr is None or attr["kind"] == "judgement":
-                    self.assertEqual(codes, set())
-                else:
-                    self.assertEqual(codes, {case["attribute"]})
+                self.assertEqual(codes, {attr["id"]})
 
     def test_all_findings_are_reported_not_only_the_first(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-no-author.toml", Path(tmp) / "w")
+            target = broken("PRD-G01")
             text = target.read_text().replace("- **Expectation:** EXP-03", "- **Expectation:** EXP-09")
             target.write_text(text)
             codes = {f.code for f in checker.check(target)}
@@ -87,7 +83,7 @@ class PlantedFaults(unittest.TestCase):
 
     def test_min_items_does_not_fire_on_an_absent_section(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-brief-risk-dropped.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "tests/carried/prd/cases/prd-brief-risk-dropped.toml", Path(tmp) / "w")
             codes = {f.code for f in checker.check(target)}
             self.assertEqual(codes, set())
 
@@ -164,7 +160,7 @@ class RefusesWhenBlind(unittest.TestCase):
             code = main(argv)
         return code, out.getvalue(), err.getvalue()
 
-    def planted(self, tmp, old, new, name="prd.md", case="evals/prd/cases/prd-clean.toml"):
+    def planted(self, tmp, old, new, name="prd.md", case="evals/product/check-prd-sound.toml"):
         target = plant.plant(ROOT / case, Path(tmp) / "w")
         paper = target.parent / name
         text = paper.read_text()
@@ -213,7 +209,7 @@ class RefusesWhenBlind(unittest.TestCase):
 
     def test_review_opens_the_paper_named_in_of(self):
         with tempfile.TemporaryDirectory() as tmp:
-            planted = plant.plant(ROOT / "evals/review/cases/review-clean.toml", Path(tmp) / "w")
+            planted = plant.plant(ROOT / "tests/carried/review/cases/review-clean.toml", Path(tmp) / "w")
             review = planted.parent / "prd-review.md"
             (planted.parent / "prd.md").unlink()
             self.refused(["check", str(review)], "no-file")
@@ -259,7 +255,7 @@ class RefusesWhenBlind(unittest.TestCase):
 
     def test_unreadable_context_file_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/context/cases/context-clean.toml", Path(tmp) / "w")
+            target = plant.plant(ROOT / "evals/product/check-context-sound.toml", Path(tmp) / "w")
             target.write_text(target.read_text().replace("+++\npaper", "paper", 1))
             self.refused(["check", str(target)], "no-header")
 
@@ -328,13 +324,13 @@ class ReviewFindings(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def planted_prd(self, tmp):
-        return plant.plant(ROOT / "evals/prd/cases/prd-clean.toml", Path(tmp) / "w")
+        return plant.plant(ROOT / "evals/product/check-prd-sound.toml", Path(tmp) / "w")
 
     def planted_brief(self, tmp):
-        return plant.plant(ROOT / "evals/brief/cases/brief-clean.toml", Path(tmp) / "w")
+        return plant.plant(ROOT / "evals/product/check-brief-sound.toml", Path(tmp) / "w")
 
     def planted_review(self, tmp):
-        return plant.plant(ROOT / "evals/review/cases/review-clean.toml", Path(tmp) / "w")
+        return plant.plant(ROOT / "tests/carried/review/cases/review-clean.toml", Path(tmp) / "w")
 
     def codes(self, path):
         return {f.code for f in checker.check(path)}
@@ -652,8 +648,16 @@ class ReviewFindings(unittest.TestCase):
 
     def test_unknown_header_keys_are_each_a_finding(self):
         with tempfile.TemporaryDirectory() as tmp:
-            planted = plant.plant(ROOT / "evals/review/cases/review-unknown-header-key.toml", Path(tmp) / "w")
+            planted = self.planted_review(tmp)
             review = planted.parent / "prd-review.md"
+            review.write_text(
+                review.read_text(encoding="utf-8").replace(
+                    "reviewer = \"Reviewer\"\n",
+                    "reviewer = \"Reviewer\"\nstatus = \"draft\"\nid = \"INIT-LIB-001\"\n",
+                    1,
+                ),
+                encoding="utf-8",
+            )
             findings = checker.check(review)
             details = " ".join(f.detail for f in findings)
             self.assertEqual({f.code for f in findings}, {"REV-G01"})
@@ -663,14 +667,22 @@ class ReviewFindings(unittest.TestCase):
 
     def test_a_prd_unknown_header_key_is_named(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = plant.plant(ROOT / "evals/prd/cases/prd-unknown-header-key.toml", Path(tmp) / "w")
+            path = self.planted_prd(tmp)
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    "author = \"Product manager\"\n",
+                    "author = \"Product manager\"\nzzz = \"extra\"\n",
+                    1,
+                ),
+                encoding="utf-8",
+            )
             findings = checker.check(path)
             self.assertEqual({f.code for f in findings}, {"PRD-G01"})
             self.assertTrue(any("zzz" in f.detail for f in findings))
 
     def test_the_appetite_case_keeps_the_central_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = plant.plant(ROOT / "evals/brief/cases/brief-appetite-too-small.toml", Path(tmp) / "w")
+            path = plant.plant(ROOT / "tests/carried/brief/cases/brief-appetite-too-small.toml", Path(tmp) / "w")
             text = path.read_text()
             self.assertIn("Central branch", text)
             self.assertNotIn("every branch", text)
@@ -698,20 +710,20 @@ class ReviewFindings(unittest.TestCase):
 
     def test_no_evidence_cases_remove_the_how_often_sentence(self):
         with tempfile.TemporaryDirectory() as tmp:
-            brief = plant.plant(ROOT / "evals/brief/cases/brief-no-evidence.toml", Path(tmp) / "b")
+            brief = plant.plant(ROOT / "tests/carried/brief/cases/brief-no-evidence.toml", Path(tmp) / "b")
             self.assertNotIn("240 study room bookings", brief.read_text())
-            intake = plant.plant(ROOT / "evals/shape/cases/shape-no-evidence.toml", Path(tmp) / "s")
+            intake = plant.plant(ROOT / "tests/carried/shape/cases/shape-no-evidence.toml", Path(tmp) / "s")
             self.assertNotIn("240 study room bookings", intake.read_text())
 
     def test_the_how_often_case_passes_the_command_clean(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = plant.plant(ROOT / "evals/brief/cases/brief-no-how-often.toml", Path(tmp) / "w")
+            path = plant.plant(ROOT / "tests/carried/brief/cases/brief-no-how-often.toml", Path(tmp) / "w")
             self.assertNotIn("240 study room bookings", path.read_text())
             self.assertEqual(self.codes(path), set())
 
     def test_brief_states_solution_keeps_the_desk_log(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = plant.plant(ROOT / "evals/brief/cases/brief-states-solution.toml", Path(tmp) / "w")
+            path = plant.plant(ROOT / "evals/product/check-brief-solution-first.toml", Path(tmp) / "w")
             text = path.read_text()
             self.assertIn("self-service booking app", text)
             self.assertIn("22% of booked rooms sit empty", text)

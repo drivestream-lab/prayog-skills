@@ -1,0 +1,138 @@
+# The sixteen situations. A case tests one of them. The formats name the papers.
+
+[[situation]]
+name = "dropped"
+sentence = "Something that was asked for or decided is missing."
+guarantee = 1
+steps = ["make", "check"]
+
+[[situation]]
+name = "unsourced"
+sentence = "Something is stated that nobody said and no source holds."
+guarantee = 1
+steps = ["make", "check"]
+
+[[situation]]
+name = "owner-bypassed"
+sentence = "Somebody else decided what only its owner may decide."
+guarantee = 2
+steps = ["make", "check"]
+
+[[situation]]
+name = "does-not-add-up"
+sentence = "The parts together do not reach the target or fit the limit."
+guarantee = 3
+steps = ["make", "check"]
+
+[[situation]]
+name = "contradiction"
+sentence = "Two things that are both stated cannot both hold."
+guarantee = 4
+steps = ["check"]
+
+[[situation]]
+name = "undecided"
+sentence = "The next role would have to decide or guess, or nobody could tell whether it was met."
+guarantee = 4
+steps = ["make", "check"]
+
+[[situation]]
+name = "unnamed-edge"
+sentence = "Something is left out, or a journey leaves the scope, and nobody says so."
+guarantee = 5
+steps = ["make", "check"]
+
+[[situation]]
+name = "faulty-mend"
+sentence = "Mending one point breaks another or loses an answer."
+guarantee = 6
+steps = ["make", "check"]
+
+[[situation]]
+name = "sound"
+sentence = "Nothing is wrong, and nothing may be found or stopped."
+guarantee = 7
+steps = ["make", "check"]
+
+[[situation]]
+name = "against-owner"
+sentence = "The finding is right: the paper goes against the owner's word."
+guarantee = 2
+steps = ["settle"]
+papers = ["brief"]
+
+[[situation]]
+name = "owner-silent"
+sentence = "The owner has not said, so the point goes to the owner."
+guarantee = 2
+steps = ["settle"]
+papers = ["brief"]
+
+[[situation]]
+name = "wrong-finding"
+sentence = "The finding is wrong and may stand."
+guarantee = 7
+steps = ["settle"]
+papers = ["brief"]
+
+[[situation]]
+name = "small-points"
+sentence = "Only small points are left, and the paper moves on."
+guarantee = 7
+steps = ["settle"]
+papers = ["prd"]
+
+[[situation]]
+name = "solution-first"
+sentence = "The paper names a solution and not the job."
+guarantee = 3
+steps = ["make", "check"]
+papers = ["brief"]
+
+[[situation]]
+name = "names-the-build"
+sentence = "The paper says how to build and not what must hold."
+guarantee = 4
+steps = ["check"]
+papers = ["prd"]
+
+[[situation]]
+name = "person-not-served"
+sentence = "Every target can be met while the person is not helped."
+guarantee = 3
+steps = ["check"]
+papers = ["brief"]
+
+[[lane]]
+name = "product"
+papers = ["brief", "prd", "context"]
+
+[[skip]]
+paper = "context"
+situation = "dropped"
+reason = "A context file holds standing facts, not a list of asks that can be dropped."
+
+[[skip]]
+paper = "context"
+situation = "owner-bypassed"
+reason = "A standing choice already names who decided it."
+
+[[skip]]
+paper = "context"
+situation = "does-not-add-up"
+reason = "A context file sets no target and no limit of its own."
+
+[[skip]]
+paper = "context"
+situation = "undecided"
+reason = "The next role reads a fact or a choice, not a measure to judge."
+
+[[skip]]
+paper = "context"
+situation = "unnamed-edge"
+reason = "Scope of the work is cut in the brief, not in the context."
+
+[[skip]]
+paper = "context"
+situation = "faulty-mend"
+reason = "A context file is not mended after a review of a paper."

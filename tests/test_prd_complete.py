@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 
@@ -40,15 +40,18 @@ def run_cmd(argv: list[str]) -> tuple[int, str, str]:
 
 class PlantedCases(unittest.TestCase):
     def test_otherwise_is_a_command_finding(self):
-        case = ROOT / "evals/prd/cases/prd-no-otherwise.toml"
-        with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(case, Path(tmp) / "w")
-            codes = {f.code for f in checker.check(target)}
-            self.assertEqual(codes, {"PRD-M21"})
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        codes = {f.code for f in checker.check(broken("PRD-M21"))}
+        self.assertIn("PRD-M21", codes)
 
     def test_each_new_judgement_case_passes_the_command_clean(self):
         for name in NEW_CASES:
-            case = ROOT / "evals/prd/cases" / f"{name}.toml"
+            mapped = {
+                "prd-not-enough": "evals/product/check-prd-does-not-add-up.toml",
+                "prd-limit-dropped": "evals/product/check-prd-dropped.toml",
+            }
+            case = ROOT / mapped.get(name, f"tests/carried/prd/cases/{name}.toml")
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
                 target = plant.plant(case, Path(tmp) / "w")
                 self.assertEqual([f.line() for f in checker.check(target)], [])

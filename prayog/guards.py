@@ -1,0 +1,616 @@
+"""The refusals of record. Each stands once and says what is wrong and what to do."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from prayog import checker, formats, place, programme, steps
+from prayog.paper import Unreadable, read
+
+HEAVY = ("target", "limit", "money", "personal-data")
+HEAVY_SECTIONS = ("expectations", "limits", "appetite")
+SETTLED = re.compile(r"^(fix: .+|stands: .+|not-known: ([a-z][a-z0-9-]*), (\S+))$")
+SETTLED_BY = re.compile(r"^([a-z][a-z0-9-]*), (by a person|by an agent), \d{4}-\d{2}-\d{2}$")
+NAMED = re.compile(r"\b((?:FND|OPQ|EXP|LIM|APP|REQ|RUL|BHV|OUT)-\d{2,})\b")
+ASK_KIND = re.compile(r"\bKind\s+(fact|choice|target|limit|money|personal-data)\b", re.I)
+
+
+def _refuse(message: str) -> None:
+    raise Unreadable("bad-header", message)
+
+
+def _runs(root: Path) -> list[dict]:
+    return place.load_runs(root)
+
+
+def _last_run(root: Path, paper, skill: str | None = None) -> dict | None:
+    item = paper.header.get("id")
+    topic = paper.header.get("topic")
+    kind = paper.header.get("paper")
+    if paper.header.get("of"):
+        target = paper.path.parent / f"{paper.header['of']}.md"
+        if target.is_file():
+            other = read(target)
+            item = other.header.get("id")
+            topic = other.header.get("topic")
+            kind = other.header.get("paper")
+    found = []
+    for row in _runs(root):
+        if row.get("paper") != kind:
+            continue
+        if item and row.get("item") != item:
+            continue
+        if topic and row.get("topic") != topic:
+            continue
+        if skill and row.get("skill") != skill:
+            continue
+        found.append(row)
+    return found[-1] if found else None
+
+
+def _questions(paper) -> list:
+    kind = paper.header.get("paper")
+    if not kind:
+        return []
+    try:
+        title = formats.section_title(formats.load(kind), "questions")
+    except Unreadable:
+        return []
+    section = paper.sections.get(title.lower())
+    return list(section.items) if section else []
+
+
+def _items(paper) -> list:
+    found = []
+    for section in paper.sections.values():
+        found.extend(section.items)
+    return found
+
+
+def _item_text(item) -> str:
+    parts = [item.id, item.title]
+    for key, value in item.fields.items():
+        parts.append(f"{key}:{value}")
+    return "\n".join(parts)
+
+
+def item_sha(paper) -> dict[str, str]:
+    held = {}
+    for item in _items(paper):
+        held[item.id] = hashlib.sha256(_item_text(item).encode()).hexdigest()
+    return held
+
+
+def heavy_words(paper) -> dict[str, str]:
+    kind = paper.header.get("paper")
+    held = {}
+    if not kind:
+        return held
+    fmt = formats.load(kind)
+    for key in HEAVY_SECTIONS:
+        try:
+            title = formats.section_title(fmt, key)
+        except Unreadable:
+            continue
+        section = paper.sections.get(title.lower())
+        for item in section.items if section else []:
+            held[item.id] = _item_text(item)
+    for item in _questions(paper):
+        qkind = (item.fields.get("Kind") or "").strip().lower()
+        if qkind in HEAVY:
+            held[item.id] = _item_text(item)
+    return held
+
+
+def _looked_path(path: Path) -> Path:
+    paper = read(path)
+    if paper.header.get("of"):
+        target = path.parent / f"{paper.header['of']}.md"
+        if target.is_file():
+            return target
+    return path
+
+
+def _actor(root: Path) -> str:
+    try:
+        out = subprocess.run(
+            ["git", "config", "user.name"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return out.stdout.strip() or "unknown"
+    except OSError:
+        return "unknown"
+
+
+def _senior_role(root: Path, path: Path) -> str | None:
+    looked = read(_looked_path(path))
+    fmt = formats.load(looked.header.get("paper") or "")
+    about = steps.about_format(steps.load_all()) or {}
+    role = str(about.get("settle_prefix") or "senior-") + str(fmt.get("role") or "")
+    holders = (programme.load(root).get("roles") or {}).get(role)
+    if not holders:
+        return None
+    return role
+
+
+def lost_owner_word(root: Path, path: Path) -> None:
+    path = _looked_path(path)
+    paper = read(path)
+    prev = _last_run(root, paper)
+    if not prev:
+        return
+    kept = {(row.get("question"), row.get("words")) for row in prev.get("confirmed") or []}
+    now = {}
+    for item in _questions(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status == "confirmed":
+            now[item.id] = (item.fields.get("Answer") or "").strip()
+    questions = {item.id: item for item in _questions(paper)}
+    for question, words in kept:
+        item = questions.get(question)
+        replaced = (item.fields.get("Replaced") or "") if item else ""
+        if item and words and words in replaced:
+            continue
+        if question not in now or (words and words not in now[question] and now[question] not in (words or "")):
+            _refuse(
+                f"{question} was confirmed as {words!r} and is gone; put that answer back, or ask the owner"
+            )
+    for row in prev.get("behaviour") or []:
+        ident = row.get("id")
+        says = row.get("says") or row.get("words") or ""
+        found = next((item for item in _items(paper) if item.id == ident), None)
+        now_says = (found.fields.get("Says") or "") if found else ""
+        replaced = (found.fields.get("Replaced") or "") if found else ""
+        if found and now_says.strip().lower() == "withdrawn":
+            continue
+        if found and says and says in replaced:
+            continue
+        if found is None or (says and says not in now_says):
+            _refuse(f"{ident} was given as {says!r} and is gone; put that behaviour back")
+
+
+def confirmed_by_owner(root: Path, path: Path) -> None:
+    path = _looked_path(path)
+    paper = read(path)
+    prev = _last_run(root, paper)
+    kept = {row.get("question") for row in (prev or {}).get("confirmed") or []}
+    for item in _questions(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        owner = (item.fields.get("Owner") or "").strip()
+        decided = (item.fields.get("Decided by") or "").strip()
+        if status == "confirmed":
+            role = decided.split(",", 1)[0].strip()
+            if owner and role and role != owner:
+                _refuse(
+                    f"{item.id} is confirmed by {role}, not by its owner {owner}; "
+                    f"set it back and ask {owner}"
+                )
+        if item.id in kept and status != "confirmed":
+            _refuse(f"{item.id} was confirmed and is now {status or 'unset'}; put confirmed back, or ask the owner")
+
+
+def heavy_by_owner(root: Path, path: Path, given: dict | None) -> None:
+    path = _looked_path(path)
+    paper = read(path)
+    prev = _last_run(root, paper)
+    raw_heavy = (prev or {}).get("heavy") or {}
+    if isinstance(raw_heavy, dict):
+        before = dict(raw_heavy)
+    else:
+        before = {}
+    now = heavy_words(paper)
+    writer = str((given or {}).get("skill") or "")
+    fmt = formats.load(paper.header.get("paper") or "")
+    writer_skill = str(fmt.get("skill") or "")
+    about = steps.about_format(steps.load_all()) or {}
+    checkers = {str(about.get("skill") or ""), str(about.get("settle_skill") or "")}
+    for ident, words in now.items():
+        old = before.get(ident)
+        if old is None or old == words:
+            continue
+        owner_answered = False
+        for item in _questions(paper):
+            status = (item.fields.get("Status") or "").strip().lower()
+            owner = (item.fields.get("Owner") or "").strip()
+            decided = (item.fields.get("Decided by") or "")
+            if status == "confirmed" and owner and owner in decided and ident in (
+                (item.fields.get("Answer") or "") + item.title
+            ):
+                owner_answered = True
+        if owner_answered:
+            continue
+        if writer in checkers or writer == writer_skill or not writer:
+            _refuse(
+                f"{ident} changed, and only its owner may set a target, a limit, money or personal data; "
+                f"put the owner's words back, or ask the owner"
+            )
+
+
+def settlement_stands_heavy(root: Path, path: Path) -> None:
+    paper = read(path)
+    about_path = path
+    looked_paper = paper
+    if paper.header.get("of"):
+        about_path = path.parent / f"{paper.header['of']}.md"
+        looked_paper = read(about_path)
+    ofmt = formats.load(looked_paper.header.get("paper") or "")
+    text = about_path.read_text(encoding="utf-8")
+    findings = paper.sections.get("findings")
+    bad = []
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        settled = (item.fields.get("Settled") or "").strip().lower()
+        quote = (item.fields.get("Quote") or "").strip().strip('"')
+        rule = item.fields.get("Rule") or ""
+        kind = ASK_KIND.search(rule)
+        heavy = bool(kind and kind.group(1).lower() in HEAVY) or (
+            quote and checker.quote_on_heavy(looked_paper, ofmt, text, quote)
+        )
+        if weight == "ask" and settled.startswith("stands:") and heavy:
+            bad.append(item.id)
+        if weight == "ask" and settled.startswith("stands:"):
+            for question in _questions(looked_paper):
+                status = (question.fields.get("Status") or "").strip().lower()
+                answer = (question.fields.get("Answer") or "").strip()
+                if status == "confirmed" and answer and answer in quote:
+                    bad.append(item.id)
+    if bad:
+        _refuse(
+            "an ask on a target, a limit, money, personal data or a confirmed answer may not stand: "
+            + ", ".join(sorted(set(bad)))
+            + "; order a fix or write not-known with the owner"
+        )
+
+
+def _reasons(given: dict | None) -> str:
+    rows = (given or {}).get("tried") or []
+    blob = []
+    if isinstance(rows, list):
+        for row in rows:
+            if isinstance(row, dict):
+                blob.append(str(row.get("against") or ""))
+    return " ".join(blob)
+
+
+def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
+    path = _looked_path(path)
+    paper = read(path)
+    prev = _last_run(root, paper)
+    if not prev:
+        return
+    before = dict(prev.get("item_sha") or {})
+    if not before:
+        return
+    now = item_sha(paper)
+    changed = [ident for ident, digest in now.items() if before.get(ident) != digest]
+    changed += [ident for ident in before if ident not in now]
+    if not changed:
+        return
+    reasons = _reasons(given)
+    settled = settlement_on_record(root, paper.header.get("id") or "", paper.header.get("paper") or "")
+    about = steps.about_format(steps.load_all())
+    look = steps.review_path(path, about) if about else None
+    findings = []
+    if look and look.is_file():
+        section = read(look).sections.get("findings")
+        findings = list(section.items) if section else []
+    orders = " ".join((item.fields.get("Settled") or "") + " " + item.id for item in findings)
+    for ident in changed:
+        named = NAMED.findall(reasons + " " + orders)
+        if settled:
+            if not any(item.id in reasons or ident in (item.fields.get("Settled") or "") for item in findings if (item.fields.get("Settled") or "").lower().startswith(("fix:", "not-known:"))):
+                if "FND-" not in reasons and "fix:" not in reasons.lower():
+                    _refuse(
+                        f"{ident} changed after a settlement and names no order; "
+                        f"name the order it answers, or put the item back"
+                    )
+            continue
+        item = next((row for row in _items(paper) if row.id == ident), None)
+        source = ((item.fields.get("Source") if item else "") or "")
+        if (
+            not any(token.startswith(("FND-", "OPQ-")) for token in named)
+            and "said:" not in reasons.lower()
+            and "said:" not in source.lower()
+        ):
+            _refuse(
+                f"{ident} changed and names nothing it answers to; "
+                f"name the finding, the question, or the role's word"
+            )
+
+
+def list_point_not_only_reason(root: Path, path: Path, given: dict | None) -> None:
+    path = _looked_path(path)
+    paper = read(path)
+    prev = _last_run(root, paper)
+    if not prev:
+        return
+    passed = str(prev.get("outcome") or "") == "pass" or bool(prev.get("pass_sha"))
+    about = steps.about_format(steps.load_all())
+    look = steps.review_path(path, about) if about else None
+    notes = set()
+    if look and look.is_file():
+        section = read(look).sections.get("findings")
+        for item in section.items if section else []:
+            weight = (item.fields.get("Weight") or "").strip().lower()
+            settled = (item.fields.get("Settled") or "").strip().lower()
+            if weight == "note" or settled.startswith("stands:"):
+                notes.add(item.id)
+    if not passed and not settlement_on_record(root, paper.header.get("id") or "", paper.header.get("paper") or ""):
+        return
+    reasons = _reasons(given)
+    named = set(NAMED.findall(reasons))
+    if named and named <= notes:
+        _refuse(
+            "after a pass or a settlement a change whose only reason is a point on the approver's list is refused; "
+            "name the owner's answer, or leave the text as it passed"
+        )
+
+
+def changed_not_approved(root: Path, path: Path) -> None:
+    path = _looked_path(path)
+    paper = read(path)
+    if paper.header.get("status") != "approved":
+        return
+    prev = _last_run(root, paper)
+    if not prev:
+        return
+    held = prev.get("text_sha")
+    if held and held != place.text_sha(path):
+        _refuse("the paper changed and still says approved; set the status to in-review first")
+
+
+def _about_paper(path: Path):
+    paper = read(path)
+    if paper.header.get("of"):
+        target = path.parent / f"{paper.header['of']}.md"
+        return paper, read(target), target
+    about = steps.about_format(steps.load_all())
+    look = steps.review_path(path, about) if about else path
+    if look.is_file() and look != path:
+        return read(look), paper, path
+    return paper, paper, path
+
+
+def settlement_role(root: Path, path: Path) -> None:
+    role = _senior_role(root, path)
+    if not role:
+        return
+    looked, looked_paper, _ = _about_paper(path)
+    holders = list((programme.load(root).get("roles") or {}).get(role) or [])
+    allowed = [name for name in holders if name != "agent"]
+    who = _actor(root)
+    findings = looked.sections.get("findings")
+    agent_now = False
+    for item in findings.items if findings else []:
+        by = (item.fields.get("Settled by") or "").strip()
+        if not by:
+            continue
+        match = SETTLED_BY.match(by)
+        if not match or match.group(1) != role:
+            _refuse(f"{item.id}: Settled by must name {role}; write that role, by a person or by an agent, and the date")
+        if match.group(2) == "by an agent":
+            agent_now = True
+            if "agent" not in holders:
+                _refuse(f"{item.id}: Settled by says by an agent, and {role} does not hold agent; a person of that role settles")
+        elif who not in allowed:
+            _refuse(f"{item.id}: git name {who!r} is not in {role}; allowed: {', '.join(allowed) or 'none'}")
+    item = looked_paper.header.get("id") or ""
+    paper = looked_paper.header.get("paper") or ""
+    if agent_now:
+        for row in _runs(root):
+            if item and row.get("item") != item:
+                continue
+            if paper and row.get("paper") != paper:
+                continue
+            if not row.get("override"):
+                continue
+            for settled in row.get("settled") or []:
+                if "by an agent" in str(settled.get("Settled by") or ""):
+                    _refuse("an agent settled this paper before; only a person can settle it now")
+            if row.get("skill") == str((steps.about_format(steps.load_all()) or {}).get("settle_skill") or ""):
+                _refuse("an agent settled this paper before; only a person can settle it now")
+
+
+def settlement_must_fix(root: Path, path: Path) -> None:
+    looked, _, _ = _about_paper(path)
+    findings = looked.sections.get("findings")
+    bad = []
+    for item in findings.items if findings else []:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        settled = (item.fields.get("Settled") or "").strip()
+        if weight == "must fix" and status == "open" and not SETTLED.match(settled):
+            bad.append(item.id)
+    if bad:
+        _refuse(
+            "open must-fix findings with no Settled in the required form: "
+            + ", ".join(bad)
+            + "; write fix, stands or not-known on each"
+        )
+
+
+def settlement_hands(root: Path, path: Path) -> None:
+    looked, looked_paper, _ = _about_paper(path)
+    roles = (programme.load(root).get("roles") or {})
+    questions = {item.id for item in _questions(looked_paper)}
+    findings = looked.sections.get("findings")
+    for item in findings.items if findings else []:
+        settled = (item.fields.get("Settled") or "").strip()
+        match = SETTLED.match(settled)
+        if not match or not match.group(2):
+            continue
+        role, qid = match.group(2), match.group(3)
+        if role not in roles:
+            _refuse(f"{item.id}: not-known names {role}, which the programme file does not have; name a role that is held")
+        if qid not in questions:
+            _refuse(f"{item.id}: not-known names {qid}, which the paper does not have; write that question first")
+
+
+def settlement_on_record(root: Path, item: str, paper: str) -> bool:
+    about = steps.about_format(steps.load_all()) or {}
+    settle = str(about.get("settle_skill") or "")
+    for row in _runs(root):
+        if item and row.get("item") != item:
+            continue
+        if paper and row.get("paper") != paper:
+            continue
+        if row.get("override") or row.get("skill") == settle:
+            return True
+    return False
+
+
+def tables(root: Path, path: Path, given: dict | None) -> None:
+    paper = read(path)
+    if paper.header.get("of"):
+        return
+    fmt = formats.load(paper.header.get("paper") or "")
+    journey = fmt.get("journey")
+    if journey:
+        offered = (given or {}).get("journey")
+        if not isinstance(offered, dict) or not offered:
+            _refuse("this run needs a journey table; give one row for each person the format names")
+        known = {item.id for item in _items(paper)}
+        moments = list(journey.get("moments") or [])
+        faults = []
+        for person, row in offered.items():
+            if not isinstance(row, dict):
+                faults.append(f"journey row {person!r} is not a table")
+                continue
+            for moment in moments:
+                cell = str(row.get(moment) or "").strip()
+                if not cell:
+                    faults.append(f"journey cell {person!r} / {moment!r} is empty")
+                    continue
+                if cell.lower() == "design":
+                    continue
+                for ident in re.split(r"[,\s]+", cell):
+                    if ident and ident not in known:
+                        faults.append(f"journey names {ident}, which this paper does not hold")
+        if faults:
+            _refuse("; ".join(faults) + "; name only ids that stand in the paper")
+    prev = _last_run(root, paper)
+    abouts = [row for row in _runs(root) if row.get("paper") == paper.header.get("paper") and row.get("item") == paper.header.get("id")]
+    looked_at = any(row.get("skill") == str((steps.about_format(steps.load_all()) or {}).get("skill") or "") for row in abouts)
+    before = dict((prev or {}).get("item_sha") or {})
+    now = item_sha(paper)
+    changed = [ident for ident, digest in now.items() if before.get(ident) and before.get(ident) != digest]
+    offered = (given or {}).get("tried")
+    if looked_at and changed and not offered:
+        _refuse("a changed item needs a tried row; give id, case, result and against")
+    if offered is None:
+        return
+    if not isinstance(offered, list) or (changed and not offered):
+        _refuse("tried must be a list of rows; give one row for each changed item")
+    text = path.read_text(encoding="utf-8")
+    known = {item.id for item in _items(paper)}
+    faults = []
+    by_id = {row.get("id"): row for row in offered if isinstance(row, dict)}
+    for ident in changed:
+        row = by_id.get(ident)
+        if not row:
+            faults.append(f"tried has no row for {ident}")
+            continue
+        for cell in ("case", "result", "against"):
+            if not str(row.get(cell) or "").strip():
+                faults.append(f"tried {ident} has an empty {cell}")
+        against = str(row.get("against") or "")
+        ids = NAMED.findall(against)
+        words = NAMED.sub("", against).strip()
+        for named in ids:
+            if named not in known and named not in text:
+                faults.append(f"tried {ident} names {named}, which this paper does not hold")
+        if words and words not in text:
+            faults.append(f"tried {ident} names words that do not stand in the paper")
+    if faults:
+        _refuse("; ".join(faults) + "; quote words that stand in the paper")
+
+
+def check_clean(root: Path, path: Path, given: dict | None) -> None:
+    outcome = str((given or {}).get("outcome") or "")
+    if outcome in ("needs-input", "failed"):
+        return
+    paper = read(path)
+    status = paper.header.get("status")
+    if paper.header.get("of") or status in ("in-review", "approved"):
+        try:
+            findings = checker.check(path)
+        except Unreadable as err:
+            _refuse(f"check cannot read this paper ({err.message}); mend it, or record needs-input or failed")
+        if findings:
+            _refuse(
+                f"check faults this paper ({findings[0].code}); mend it, or record needs-input or failed"
+            )
+
+
+def paper_readable(path: Path) -> None:
+    if not path.is_file():
+        raise Unreadable("no-file", f"{path} is not there; put the paper back")
+    try:
+        read(path)
+    except Unreadable as err:
+        raise Unreadable(err.code, f"{err.message}; mend the header and record again") from err
+
+
+def input_object(raw: str) -> dict:
+    try:
+        given = json.loads(raw)
+    except json.JSONDecodeError as err:
+        raise Unreadable("bad-header", f"standard input is not JSON ({err}); give one JSON object") from err
+    if not isinstance(given, dict):
+        _refuse("standard input is not a JSON object; give skill, model, outcome and seconds")
+    for key in ("skill", "model", "outcome"):
+        if key not in given:
+            _refuse(f"standard input has no {key!r}; give {key}")
+    if "seconds" not in given:
+        _refuse("standard input lacks a number for seconds; give seconds as a number or null")
+    seconds = given.get("seconds")
+    if seconds is not None and (isinstance(seconds, bool) or not isinstance(seconds, (int, float))):
+        _refuse("standard input lacks a number for seconds; give seconds as a number or null")
+    if "cost" in given:
+        cost = given.get("cost")
+        if cost is not None and (isinstance(cost, bool) or not isinstance(cost, (int, float))):
+            _refuse("cost must be a number or null; give a number or null")
+    if given.get("outcome") not in ("pass", "findings", "needs-input", "failed"):
+        _refuse("outcome must be pass, findings, needs-input or failed; give one of those")
+    return given
+
+
+def inside_repo(root: Path, path: Path) -> None:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError as err:
+        raise Unreadable("no-file", f"{path} is outside this repo; record a file of this repository") from err
+
+
+def hold(root: Path, path: Path, given: dict | None, override: str | None) -> None:
+    inside_repo(root, path)
+    paper_readable(path)
+    paper = read(path)
+    if given is not None:
+        check_clean(root, path, given)
+        lost_owner_word(root, path)
+        confirmed_by_owner(root, path)
+        heavy_by_owner(root, path, given)
+        change_has_reason(root, path, given)
+        list_point_not_only_reason(root, path, given)
+        changed_not_approved(root, path)
+        tables(root, path, given)
+    if override is not None or paper.header.get("of"):
+        target = path
+        if not paper.header.get("of"):
+            about = steps.about_format(steps.load_all())
+            if about:
+                look = steps.review_path(path, about)
+                if look.is_file():
+                    target = look
+        if override is not None and _senior_role(root, target):
+            settlement_role(root, target)
+            settlement_must_fix(root, target)
+            settlement_hands(root, target)
+            settlement_stands_heavy(root, target)

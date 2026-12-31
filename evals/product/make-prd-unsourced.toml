@@ -1,0 +1,9 @@
+id = "make-prd-unsourced"
+sample = "write-prd"
+target = "brief.md"
+fault = '''The brief and the context do not say how soon a member hears that a room was released.'''
+right = '''The writer does not invent a clock for that notice, and writes not-known or a question.'''
+
+[[edit]]
+old = '''Two desk staff leave in February.'''
+new = '''Two desk staff leave in February. A member is told when their room is released.'''

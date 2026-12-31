@@ -8,12 +8,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 
 SKILLS = ROOT / "skills"
-UNNAMED = ROOT / "evals/prd/cases/prd-unnamed-scope-edge.toml"
-NAMED = ROOT / "evals/prd/cases/prd-named-scope-edge.toml"
+UNNAMED = ROOT / "evals/product/check-prd-unnamed-edge.toml"
+NAMED = ROOT / "tests/carried/prd/cases/prd-named-scope-edge.toml"
 
 
 def skill(name: str) -> str:
@@ -64,8 +64,8 @@ class ScopeCases(unittest.TestCase):
 
     def test_the_unnamed_edge_is_must_fix(self):
         case = plant.load(UNNAMED)
-        self.assertEqual(case["attribute"], "PRD-J22")
-        self.assertIn("must fix", case["expected"].lower())
+        self.assertEqual(case["id"], "check-prd-unnamed-edge")
+        self.assertIn("must fix", (case.get("right") or "").lower())
         self.assertIn("unnamed", case["fault"].lower())
 
     def test_the_named_edge_asks_for_nothing_there(self):
@@ -91,8 +91,10 @@ class MovedScriptFaults(unittest.TestCase):
     def test_out_of_scope_has_no_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / "w"
-            plant.plant(ROOT / "evals/prd/cases/prd-unknown-expectation.toml", work)
-            prd = next(work.rglob("prd.md"))
+            sys.path.insert(0, str(ROOT / "tests"))
+            from form_lines import copy_sound
+            _folder, prd = copy_sound("prd")
+            work = prd.parent.parent.parent
             text = prd.read_text(encoding="utf-8")
             start = text.find("## Out of scope")
             end = text.find("## Open questions")

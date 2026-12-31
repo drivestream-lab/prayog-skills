@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 
-CASE = "evals/review/cases/review-notice-when-rescue-ends.toml"
+CASE = "tests/carried/review/cases/review-notice-when-rescue-ends.toml"
 OLD = "evals/review/cases/review-no-quote.toml"
 
 REVIEW_LINES = (

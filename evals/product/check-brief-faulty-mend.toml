@@ -1,0 +1,18 @@
+id = "check-brief-faulty-mend"
+sample = "brief"
+target = "brief.md"
+fault = '''Round 2 added a one-minute promise that no answer or source gives.'''
+weight = "must fix"
+find = "any"
+quotes = ['''within 1 minute''']
+right = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute. A member is told of the change within 1 minute.
+'''

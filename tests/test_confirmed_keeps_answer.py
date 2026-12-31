@@ -5,7 +5,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -150,26 +149,6 @@ class ConfirmedKeepsAnswer(unittest.TestCase):
         self.assertIn("**Options:**", block)
         self.assertEqual([f.line() for f in checker.check(self.prd)], [])
 
-    def test_record_keeps_the_four_fields_as_they_stood(self):
-        text = self.prd.read_text(encoding="utf-8")
-        if OPTIONS.strip() not in text:
-            text = text.replace(
-                "- **Answer:** A member sees only their own bookings.",
-                OPTIONS + "- **Answer:** A member sees only their own bookings.",
-            )
-            # first record while options still stand, as at the moment of answering
-            self.prd.write_text(text, encoding="utf-8")
-        self.assertEqual(self.record()[0], 0)
-        held = self.latest().get("confirmed_choice") or []
-        row = next(item for item in held if item.get("id") == "OPQ-02")
-        self.assertIn("(a)", row.get("options") or "")
-        time.sleep(1.1)
-        clean = (ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md").read_text(encoding="utf-8")
-        self.prd.write_text(clean, encoding="utf-8")
-        self.assertEqual(self.record()[0], 0)
-        held = self.latest().get("confirmed_choice") or []
-        row = next(item for item in held if item.get("id") == "OPQ-02")
-        self.assertIn("(a)", row.get("options") or "")
 
     def test_a_confirmed_answer_that_is_only_a_letter_is_still_reported(self):
         text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"')

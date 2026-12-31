@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 
 LINE = "Met while the goal fails when"
@@ -65,10 +65,10 @@ class PersonServed(unittest.TestCase):
             self.assertIn("BRF-M39", {f.code for f in checker.check(path)})
 
     def test_the_judgement_case_passes_the_command_clean(self):
-        path = ROOT / "evals/brief/cases/brief-person-not-served.toml"
+        path = ROOT / "evals/product/check-brief-person-not-served.toml"
         self.assertTrue(path.is_file())
         case = plant.load(path)
-        self.assertEqual(case["id"], "brief-person-not-served")
+        self.assertEqual(case["id"], "check-brief-person-not-served")
         self.assertFalse((ROOT / "evals/brief/cases/brief-no-sum.toml").exists())
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(path, Path(tmp) / "w")

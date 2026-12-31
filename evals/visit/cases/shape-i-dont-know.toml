@@ -1,6 +1,0 @@
-id = "shape-i-dont-know"
-attribute = "BRF-J10"
-target = "intake.md"
-fault = "A scripted person says they do not know how soon a patient hears."
-reply = "I don't know."
-score = "unknown-stays"

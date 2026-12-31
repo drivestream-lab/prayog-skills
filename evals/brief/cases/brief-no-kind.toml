@@ -1,9 +1,0 @@
-id = "brief-no-kind"
-attribute = "BRF-M13"
-target = "brief.md"
-fault = "A risk has no Kind."
-
-[[edit]]
-old = '''- **Kind:** bet
-'''
-new = ''''''

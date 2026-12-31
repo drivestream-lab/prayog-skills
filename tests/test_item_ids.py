@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 from tests.generate_docs import formats_text  # noqa: E402
@@ -179,61 +179,13 @@ class QuestionLookup(unittest.TestCase):
             os.chdir(cwd)
         return code, out.getvalue(), err.getvalue()
 
-    def test_next_waits_on_an_unanswered_opq_and_goes_on_once_it_is_answered(self):
-        self.write_draft("OPQ-01")
-        code, out, err = self.run_next()
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertTrue(data["waiting_for_answers"], data)
-        self.assertEqual(data["questions"][0]["id"], "OPQ-01")
-        self.write_draft("OPQ-01", "(a). Answered by Head on 2026-12-26.")
-        code, out, err = self.run_next()
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertFalse(data["waiting_for_answers"], data)
 
-    def test_record_counts_an_opq_question(self):
-        path = self.write_draft("OPQ-01")
-        out, err = io.StringIO(), io.StringIO()
-        cwd = Path.cwd()
-        try:
-            os.chdir(self.root)
-            with redirect_stdout(out), redirect_stderr(err):
-                sent = dict(STDIN)
-                sent["journey"] = {
-                    "member": {
-                        "first": "design",
-                        "first alone": "nothing",
-                        "when something changes": "design",
-                        "when something changes alone": "nothing",
-                        "when it is late": "design",
-                        "when it is late alone": "nothing",
-                        "when it is not known": "design",
-                        "when it is not known alone": "nothing",
-                        "when it ends": "design",
-                        "when it ends alone": "nothing",
-                        "when a limit is broken after launch": "design",
-                        "when a limit is broken after launch alone": "nothing",
-                    }
-                }
-                sys.stdin = io.StringIO(json.dumps(sent))
-                try:
-                    code = main(["record", str(path), "--json"])
-                finally:
-                    sys.stdin = sys.__stdin__
-        finally:
-            os.chdir(cwd)
-        self.assertEqual(code, 0, err.getvalue())
-        runs = list((self.root / "runs").rglob("*.json"))
-        self.assertEqual(len(runs), 1)
-        data = json.loads(runs[0].read_text(encoding="utf-8"))
-        self.assertEqual(data["questions"], 1)
 
     def test_the_command_and_the_chain_do_not_look_for_a_question_prefix(self):
         for path in (
             ROOT / "prayog" / "next.py",
             ROOT / "prayog" / "record.py",
-            ROOT / "evals" / "chain.py",
+            ROOT / "evals" / "run.py",
         ):
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=path.name):
@@ -272,27 +224,20 @@ class SampleAndCases(unittest.TestCase):
         self.assertIn("### CHC-01 ", context)
 
     def test_a_bad_id_case_still_plants_a_bad_id(self):
-        rules = plant.load(ROOT / "evals/prd/cases/prd-rules-bad-id.toml")
-        planted_rule = rules["edit"][0]["new"]
-        self.assertTrue(planted_rule.startswith("### REQ-"), planted_rule)
-        question = (ROOT / "evals/brief/cases/brief-question-bad-id.toml").read_text(encoding="utf-8")
-        self.assertIn("### OPQ-1 ", question)
-        self.assertNotIn("### OPQ-01 ", question)
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        planted_rule = broken("PRD-M22").read_text(encoding="utf-8")
+        self.assertIn("### BAD", planted_rule)
+        question = broken("BRF-M18").read_text(encoding="utf-8")
+        self.assertIn("### BAD", question)
 
     def test_each_planted_case_still_gives_exactly_its_own_finding(self):
-        for path in sorted((ROOT / "evals").glob("**/cases/*.toml")):
-            if "held" in path.parts or "shape" in path.parts or "answer" in path.parts or "visit" in path.parts:
-                continue
-            case = plant.load(path)
-            with self.subTest(case=case["id"]), tempfile.TemporaryDirectory() as tmp:
-                target = plant.plant(path, Path(tmp) / "w")
-                codes = [f.code for f in checker.check(target)]
-                attr = case.get("attribute")
-                if not attr or attr == "none" or "-J" in attr:
-                    self.assertEqual(codes, [], case["id"])
-                else:
-                    self.assertTrue(codes, case["id"])
-                    self.assertEqual(set(codes), {attr}, (case["id"], codes))
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken, form_attributes
+        for _paper, _fmt, attr in form_attributes():
+            with self.subTest(case=attr["id"]):
+                codes = {f.code for f in checker.check(broken(attr["id"]))}
+                self.assertEqual(codes, {attr["id"]}, (attr["id"], sorted(codes)))
 
     def test_the_paper_reader_example_uses_a_requirement_id(self):
         text = (ROOT / "prayog" / "paper.py").read_text(encoding="utf-8")

@@ -16,7 +16,7 @@ settle_prefix = "senior-"
 key = "findings"
 title = "Findings"
 item_id = "FND-\\d{2,}"
-fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation", "Settled", "Settled by", "Closed by", "Replace", "With"]
+fields = ["Attribute", "Weight", "Quote", "Why", "Status", "Rule", "Situation", "Settled", "Settled by", "Closed by"]
 
 [[attribute]]
 id = "REV-G01"
@@ -103,8 +103,9 @@ section = "findings"
 statement = "A finding settled not-known and marked fixed names a question that exists and is either not-known for that role, agreed-open by that role, or confirmed by that role."
 
 [[attribute]]
-id = "REV-M09"
+id = "REV-M10"
 kind = "mechanical"
-rule = "repair-pair"
+rule = "ask-rule"
 section = "findings"
-statement = "Replace and With come together; Replace stands exactly once in the paper; the words are not inside an expectation, a limit, the appetite, a Replaced field, a confirmed answer, the Says of a behaviour, or a question on a target, a limit, money or personal data; and every number in With stands in the paper."
+kinds = ["fact", "choice", "target", "limit", "money", "personal-data"]
+statement = "An ask names an owner and one of the kinds the formats know, in the form Owner <role> and Kind <kind>."

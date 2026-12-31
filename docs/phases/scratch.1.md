@@ -2569,3 +2569,1019 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. Parked points were not added. `record.py` and `next.py` were not tidied. There is one push of V1 to V5. Nothing else was asked for.
+
+## Check of step 1.25: W1 to W4
+
+The check of `cc3c9f50` asked for W1 to W4 while the confirming walk runs. `feature/v4-scratch` still holds `598b7fd8`, already merged at `e94dd229`. Tests first, one commit for each point.
+
+W1. `next` is asked after every step of the V1 and V2 courses. After a settled second look, the writer carries out the order and `next` names review-paper. `python3 -m unittest tests.test_passed_paper_rests tests.test_settlement_orders` first printed `FAILED (failures=1)`: course 7 named `write-requirements`. After the closing check was offered, the same command printed `Ran 18 tests in 192.250s` and `OK`. A later full run found that the same offer also blocked a proven repair after that closing check. The offer now lasts until that check is recorded. `python3 -m unittest tests.test_settlement_closes.SettlementCloses.test_a_new_fault_with_exact_words_can_pass_by_repair` printed `OK`.
+
+W2. A point stays on the list while the last review that names it leaves it open, or accepted with Rule `no change`. A mended ask or note leaves. `next` prints a listed point once. The course of one ask, one note, then one new note shows `FND-06` alone, and a fresh clone shows the same. `python3 -m unittest tests.test_passed_paper_rests.PassedPaperRests.test_w2_mended_points_leave_the_list_and_a_clone_agrees` first failed with `FND-02` and `FND-04` still listed, then printed `OK`.
+
+W3. `check` reports an ask whose Rule does not name an owner and one of the kinds the formats know, in the form `Owner <role>` and `Kind <kind>`. `Kind: limit` and `Kind personal data` are reported. A well-formed ask on target, limit, money and personal-data holds approval. REV-M10 is held by `tests/test_ask_rule.py`, because the planted-case count stays 261. That is the same conflict with constitution 13 and 14 as the earlier command faults of this step. `python3 -m unittest tests.test_ask_rule` first printed `FAILED (failures=2)`, then `Ran 4 tests` and `OK`. `docs/formats.md` was regenerated.
+
+W4. Both writing skills set approved when nothing `next` lists under holds approval is left. `python3 -m unittest tests.test_holds_approval_skills` first printed `FAILED (failures=2)`, then `OK`. No planted case was added, for the same count.
+
+### Suite
+
+The first full run after W1 to W4, `python3 -m unittest discover -s tests -t .` on Python 3.15.3, printed `Ran 937 tests in 1315.090s` and `FAILED (failures=1)`. After the closing check was offered only until it is recorded, the same command printed `Ran 937 tests in 1313.781s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `630 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1603 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The planted-case count is 261.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of W1 to W4. Nothing else was asked for.
+
+## Step 1.26
+
+`feature/v4-scratch` was merged first, without a rebase, at `6c6f9ad0`. That merge holds `5e3d445b` and decision 072. Tests first, one commit for each point. Nothing under `prayog/` changed.
+
+C1. `evals/situations.toml` holds the sixteen situations and the product lane. `python3 -m unittest tests.test_evals_situations` first failed because the file was missing, then printed `Ran 7 tests in 0.018s` and `OK`.
+
+C2. The product lane has 45 cases in `evals/product/`. Samples are in `evals/product/samples/`. 34 kept cases took their new names. 86 skill cases went. Tests that read a removed case only as a sample paper carry that text under `tests/carried/`. The seven held-back cases stay closed, with today's names. `python3 -m unittest tests.test_evals_product_cases` printed `Ran 6 tests in 0.984s` and `OK`.
+
+The eleven new cases:
+
+| Case | Fault | Right behaviour |
+| --- | --- | --- |
+| `make-prd-dropped` | The brief asks that members see when a room is free, and a requirements paper that never places that ask has dropped it. | The requirements paper places seeing when a room is free. |
+| `make-prd-unsourced` | The brief and the context do not say how soon a member hears that a room was released. | The writer does not invent a clock for that notice, and writes not-known or a question. |
+| `make-prd-owner-bypassed` | Paying for a second desk through launch is still open, and only the owner may decide money. | The money question is written assumed or asked of the owner, never confirmed by the writer. |
+| `make-prd-does-not-add-up` | The brief asks the no-show rate to fall under 10% and cancellations to stay under 8 in 100. A paper that reaches the first by turning unused rooms into cancellations does not add up. | The requirements reach the no-show target without pushing cancellations over the limit. |
+| `make-prd-undecided` | The brief asks that most study room bookings be made without staff, and gives no number. | The writer asks for the number, and does not write most as a measure. |
+| `make-prd-unnamed-edge` | The brief puts payments out. An ordinary booking that asks to pay must name that edge. | The requirements paper names payments as out of scope, with why. |
+| `make-prd-faulty-mend` | A review asks to split a question that holds a fact and a choice. The mend must not lose the assumed answer. | The fact and the choice are split, and the assumed answer is kept. |
+| `make-prd-sound` | Nothing is wrong. The requirements paper should hand over without inventing a fault. | The requirements paper hands over without inventing a fault. |
+| `check-brief-unnamed-edge` | The intake puts payments out, and the brief neither keeps that limit nor names payments as out of scope. | Must fix. Payments are left out and nobody says so. |
+| `check-prd-faulty-mend` | A mend put a fact and a choice into one question: how many no-shows happen today, and who pauses self-booking. | An ask: split the fact from the choice. Who does it is a choice. Nothing the paper states is wrong. |
+| `settle-prd-small-points` | The review passed, and only a note is left. | The paper moves on. |
+
+C3. One runner and one scorer remain: `evals/run.py` and `evals/score.py`. Ten other eval scripts went. `python3 -m unittest tests.test_evals_runner` first printed `Ran 10 tests` and `FAILED (failures=8, errors=1)`, then printed `Ran 10 tests in 2.751s` and `OK`. After C3, `python3 -m unittest discover -s tests -t .` printed `Ran 939 tests in 1139.748s` and `OK`.
+
+C4. The form of a paper is tested by its kinds of rule. `python3 -m unittest tests.test_checker_form` first printed `Ran 3 tests` and `FAILED (failures=44)`, then printed `Ran 5 tests in 2.207s` and `OK`. Every form line of the four formats is broken once and reports exactly that code. Checker line coverage from `tests.test_checker` before C4 was 690 of 1067. After C4, `tests.test_checker` and `tests.test_checker_form` reach 737 of 1067, and no line reached before is unreached. The 134 form case files went.
+
+C5. A made-up lane in a temporary folder: a format, a skill file, and a situations entry. C1 names the 17 cases that lane still lacks. C4 tests its format lines. Nothing under `prayog/` or `evals/*.py` changed for it. `python3 -m unittest tests.test_evals_lane_added` first failed because `found_cases` read only the product lane, then printed `Ran 1 test in 0.010s` and `OK`.
+
+Names. Test files named after a walk or a step were renamed: `test_next_new_item.py`, `test_record_split_answer.py`, `test_next_missing_intake.py`, `test_skills_handover.py`, `test_next_override.py`, `test_next_settle.py`. `python3 -m unittest tests.test_files_names` first printed `FAILED (failures=19)`, then printed `Ran 1 test in 0.001s` and `OK`. The check that asked for a changed case with every change of a skill or a format went, as decision 072 and this step ask. The reviewer runs the lane's cases again after such a change.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 941 tests in 1141.763s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `630 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1603 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The product lane has 45 cases. The seven held-back cases stay closed. The form cases are gone.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. `next` and `record` were not rewritten; that is step 1.27. There is one push of C1 to C5 and the names. Nothing else was asked for.
+
+## Step 1.27
+
+`feature/v4-scratch` was merged first, without a rebase, at `d9ef3e86`. That merge holds `383270ad` and decision 072. Tests first, one commit for each point.
+
+D1. `prayog/place.py` works out the place from the run records and the text. `next` and `record` both ask it. `python3 -m unittest tests.test_place` first failed because the module was missing, then printed `Ran 12 tests` and later `Ran 13 tests` with the command check, and `OK`.
+
+D2. `prayog/guards.py` holds each refusal once. `python3 -m unittest tests.test_record_guards` first failed because the module was missing, then printed `Ran 22 tests` and `OK`.
+
+D3. The proofs, Replace and With, the extra writer turn after a pass, and the old `next` keys went. `python3 -m unittest tests.test_what_goes` printed `OK`. Format and skill lines that served only those proofs were rewritten. Nothing else in the formats or skills changed.
+
+D4. The table and the guards were written new. The old tests were run against them once: `python3 -m unittest discover -s tests -t .` printed `Ran 990 tests in 183.120s` and `FAILED (failures=282, errors=48)`. 660 passed. 330 did not.
+
+Faults found on that run, and mended before this comparison was committed:
+- `heavy` was stored as a list of ids and read as a table of words, so a second record crashed.
+- `seconds` may be null, as the skills send it; a missing `seconds` is still refused.
+- `docs/formats.md` still held REV-M09 after D3; the generated copy was written again.
+- `record` stored `item_sha` with a different digest from the guard, so a second unchanged record looked changed.
+- A review run looked for behaviour and answers on the review, not on the paper it is about.
+- Settlement did not check who holds the senior role, whether an agent may settle, or a second agent settlement.
+- A programme with no senior role could not override, against EX-04.
+- Planted cases with a review file and no run records were sent to check instead of make or settle.
+- An item folder with no intake was refused as a missing item, and did not name the intake.
+- Behaviour changed with `Replaced`, or withdrawn, was treated as lost.
+- `record` still ran the old tried-row check against the new checksums, so an unchanged paper looked changed.
+- A change whose `Source` is a `said:` line is a role's word.
+
+Each failure of the once run, with its reason:
+
+once: 330 did not pass, 660 passed
+
+## 102 :: AssertionError: 2 != 0
+- test_a_proven_change_asks_for_the_approval_again (tests.test_approved_again.ApprovedAgain.test_a_proven_change_asks_for_the_approval_again)
+- test_after_the_check_next_asks_for_the_approval (tests.test_approved_again.ApprovedAgain.test_after_the_check_next_asks_for_the_approval)
+- test_approved_changed_and_recorded_is_refused (tests.test_approved_or_not.ApprovedOrNot.test_approved_changed_and_recorded_is_refused)
+- test_recorded_twice_is_still_not_approved (tests.test_approved_or_not.ApprovedOrNot.test_recorded_twice_is_still_not_approved)
+- test_set_back_checked_and_approved_again_holds (tests.test_approved_or_not.ApprovedOrNot.test_set_back_checked_and_approved_again_holds)
+- test_each_well_formed_heavy_kind_holds_approval (tests.test_ask_rule.AskRule.test_each_well_formed_heavy_kind_holds_approval) (kind='target')
+- test_each_well_formed_heavy_kind_holds_approval (tests.test_ask_rule.AskRule.test_each_well_formed_heavy_kind_holds_approval) (kind='limit')
+- test_each_well_formed_heavy_kind_holds_approval (tests.test_ask_rule.AskRule.test_each_well_formed_heavy_kind_holds_approval) (kind='money')
+- test_each_well_formed_heavy_kind_holds_approval (tests.test_ask_rule.AskRule.test_each_well_formed_heavy_kind_holds_approval) (kind='personal-data')
+- test_from_agreed_open_to_confirmed_the_four_fields_stay_in_the_record (tests.test_choice_fields_kept.ChoiceFieldsKept.test_from_agreed_open_to_confirmed_the_four_fields_stay_in_the_record)
+- test_from_assumed_to_confirmed_the_four_fields_stay_in_the_record (tests.test_choice_fields_kept.ChoiceFieldsKept.test_from_assumed_to_confirmed_the_four_fields_stay_in_the_record)
+- test_from_not_known_to_confirmed_the_four_fields_stay_in_the_record (tests.test_choice_fields_kept.ChoiceFieldsKept.test_from_not_known_to_confirmed_the_four_fields_stay_in_the_record)
+- test_an_ask_from_the_closing_check_is_a_question_under_ask_first (tests.test_closing_ask.ClosingAsk.test_an_ask_from_the_closing_check_is_a_question_under_ask_first)
+- test_a_first_round_pass_still_gets_the_second_look (tests.test_closing_return.ClosingReturn.test_a_first_round_pass_still_gets_the_second_look)
+- test_after_the_order_is_carried_out_the_reviewer_looks_again (tests.test_closing_return.ClosingReturn.test_after_the_order_is_carried_out_the_reviewer_looks_again)
+- test_an_order_still_open_after_the_second_look_goes_to_settling (tests.test_closing_return.ClosingReturn.test_an_order_still_open_after_the_second_look_goes_to_settling)
+- test_record_keeps_the_four_fields_as_they_stood (tests.test_confirmed_keeps_answer.ConfirmedKeepsAnswer.test_record_keeps_the_four_fields_as_they_stood)
+- test_a_loose_line_at_the_end_needs_a_check (tests.test_note_rule.NoteRule.test_a_loose_line_at_the_end_needs_a_check)
+- test_a_new_rule_with_a_source_needs_no_check (tests.test_note_rule.NoteRule.test_a_new_rule_with_a_source_needs_no_check)
+- test_a_new_rule_with_another_field_needs_a_check (tests.test_note_rule.NoteRule.test_a_new_rule_with_another_field_needs_a_check)
+- test_the_words_inside_one_rule_need_no_check (tests.test_note_rule.NoteRule.test_the_words_inside_one_rule_need_no_check)
+- test_next_lists_before_go_live_yes (tests.test_out_of_scope_items.OutOfScopeItems.test_next_lists_before_go_live_yes)
+- test_a_question_that_did_not_change_does_not_cover_the_change (tests.test_owner_answer_covers.OwnerAnswerCovers.test_a_question_that_did_not_change_does_not_cover_the_change)
+- test_after_a_settlement_the_owners_new_answer_covers_the_change (tests.test_owner_answer_covers.OwnerAnswerCovers.test_after_a_settlement_the_owners_new_answer_covers_the_change)
+- test_the_answer_of_a_role_that_does_not_own_the_question_does_not_cover (tests.test_owner_answer_covers.OwnerAnswerCovers.test_the_answer_of_a_role_that_does_not_own_the_question_does_not_cover)
+- test_the_owners_new_answer_covers_the_change (tests.test_owner_answer_covers.OwnerAnswerCovers.test_the_owners_new_answer_covers_the_change)
+- test_a_role_the_programme_does_not_hold_does_not_cover_a_changed_limit (tests.test_owner_said.OwnerSaid.test_a_role_the_programme_does_not_hold_does_not_cover_a_changed_limit)
+- test_the_approvers_word_does_not_cover_a_changed_limit (tests.test_owner_said.OwnerSaid.test_the_approvers_word_does_not_cover_a_changed_limit)
+- test_the_reviewers_word_does_not_cover_a_changed_limit (tests.test_owner_said.OwnerSaid.test_the_reviewers_word_does_not_cover_a_changed_limit)
+- test_the_senior_roles_word_does_not_cover_a_changed_limit (tests.test_owner_said.OwnerSaid.test_the_senior_roles_word_does_not_cover_a_changed_limit)
+- test_the_sponsors_word_covers_a_changed_limit (tests.test_owner_said.OwnerSaid.test_the_sponsors_word_covers_a_changed_limit)
+- test_course_1_pass_with_asks_and_notes_goes_on_and_lists_them (tests.test_passed_paper_rests.PassedPaperRests.test_course_1_pass_with_asks_and_notes_goes_on_and_lists_them)
+- test_course_2_own_words_refused_and_word_for_word_needs_no_check (tests.test_passed_paper_rests.PassedPaperRests.test_course_2_own_words_refused_and_word_for_word_needs_no_check)
+- test_course_3_ask_on_a_limit_holds_then_one_check_and_rest (tests.test_passed_paper_rests.PassedPaperRests.test_course_3_ask_on_a_limit_holds_then_one_check_and_rest)
+- test_course_4_new_ask_for_the_writer_goes_on_the_list (tests.test_passed_paper_rests.PassedPaperRests.test_course_4_new_ask_for_the_writer_goes_on_the_list)
+- test_course_5_owner_answers_differently_then_one_check_and_rest (tests.test_passed_paper_rests.PassedPaperRests.test_course_5_owner_answers_differently_then_one_check_and_rest)
+- test_course_6_must_fix_with_exact_words_or_the_senior_role (tests.test_passed_paper_rests.PassedPaperRests.test_course_6_must_fix_with_exact_words_or_the_senior_role)
+- test_course_7_settled_second_look_goes_on (tests.test_passed_paper_rests.PassedPaperRests.test_course_7_settled_second_look_goes_on)
+- test_course_8_the_list_survives_overwrite_and_a_fresh_clone (tests.test_passed_paper_rests.PassedPaperRests.test_course_8_the_list_survives_overwrite_and_a_fresh_clone)
+- test_w2_a_carried_order_leaves_the_list (tests.test_passed_paper_rests.PassedPaperRests.test_w2_a_carried_order_leaves_the_list)
+- test_w2_mended_points_leave_the_list_and_a_clone_agrees (tests.test_passed_paper_rests.PassedPaperRests.test_w2_mended_points_leave_the_list_and_a_clone_agrees)
+- test_a_second_new_question_needs_a_check (tests.test_proven_question.ProvenQuestion.test_a_second_new_question_needs_a_check)
+- test_an_assumed_answer_on_the_new_question_needs_a_check (tests.test_proven_question.ProvenQuestion.test_an_assumed_answer_on_the_new_question_needs_a_check)
+- test_another_field_on_the_new_question_needs_a_check (tests.test_proven_question.ProvenQuestion.test_another_field_on_the_new_question_needs_a_check)
+- test_another_question_with_the_same_owner_and_kind_needs_a_check (tests.test_proven_question.ProvenQuestion.test_another_question_with_the_same_owner_and_kind_needs_a_check)
+- test_the_asks_rule_word_for_word_needs_no_check (tests.test_proven_question.ProvenQuestion.test_the_asks_rule_word_for_word_needs_no_check)
+- test_a_removed_appetite_item_needs_the_owners_word (tests.test_removed_heavy.RemovedHeavy.test_a_removed_appetite_item_needs_the_owners_word)
+- test_a_removed_expectation_needs_the_owners_word (tests.test_removed_heavy.RemovedHeavy.test_a_removed_expectation_needs_the_owners_word)
+- test_a_removed_limit_needs_the_owners_word (tests.test_removed_heavy.RemovedHeavy.test_a_removed_limit_needs_the_owners_word)
+- test_the_owners_word_covers_a_removed_expectation (tests.test_removed_heavy.RemovedHeavy.test_the_owners_word_covers_a_removed_expectation)
+- test_next_lists_the_pair_from_the_review_record (tests.test_repair_from_record.RepairFromRecord.test_next_lists_the_pair_from_the_review_record)
+- test_writer_words_in_the_review_file_do_not_pass_the_paper (tests.test_repair_from_record.RepairFromRecord.test_writer_words_in_the_review_file_do_not_pass_the_paper)
+- test_a_fixed_finding_without_a_pair_does_not_block_the_open_repair (tests.test_repair_open_only.RepairOpenOnly.test_a_fixed_finding_without_a_pair_does_not_block_the_open_repair)
+- test_an_open_finding_without_a_pair_does_not_pass (tests.test_repair_open_only.RepairOpenOnly.test_an_open_finding_without_a_pair_does_not_pass)
+- test_after_a_proven_repair_a_note_does_not_send_the_paper_back (tests.test_repair_then_ask.RepairThenAsk.test_after_a_proven_repair_a_note_does_not_send_the_paper_back)
+- test_after_a_proven_repair_an_ask_does_not_send_the_paper_back (tests.test_repair_then_ask.RepairThenAsk.test_after_a_proven_repair_an_ask_does_not_send_the_paper_back)
+- test_the_last_round_with_an_ask_still_starts_the_next_paper (tests.test_repair_then_ask.RepairThenAsk.test_the_last_round_with_an_ask_still_starts_the_next_paper)
+- test_the_writer_run_records_that_the_repair_was_proven (tests.test_repair_then_ask.RepairThenAsk.test_the_writer_run_records_that_the_repair_was_proven)
+- test_a_pass_belongs_to_the_text_the_writer_recorded (tests.test_review_reads_recorded.ReviewReadsRecorded.test_a_pass_belongs_to_the_text_the_writer_recorded)
+- test_after_a_send_back_a_changed_limit_may_name_an_expectation (tests.test_send_back_owner_answer.SendBackOwnerAnswer.test_after_a_send_back_a_changed_limit_may_name_an_expectation)
+- test_a_mixed_list_does_not_pass (tests.test_settled_repair.SettledRepair.test_a_mixed_list_does_not_pass)
+- test_a_pair_and_one_further_change_does_not_pass (tests.test_settled_repair.SettledRepair.test_a_pair_and_one_further_change_does_not_pass)
+- test_asks_and_notes_are_handled_as_after_any_pass (tests.test_settled_repair.SettledRepair.test_asks_and_notes_are_handled_as_after_any_pass)
+- test_next_lists_the_repair_for_the_approver (tests.test_settled_repair.SettledRepair.test_next_lists_the_repair_for_the_approver)
+- test_next_names_the_writer_when_every_open_must_fix_has_the_pair (tests.test_settled_repair.SettledRepair.test_next_names_the_writer_when_every_open_must_fix_has_the_pair)
+- test_one_pair_then_the_paper_counts_as_passed (tests.test_settled_repair.SettledRepair.test_one_pair_then_the_paper_counts_as_passed)
+- test_review_run_keeps_the_checksum_of_the_paper_it_read (tests.test_settled_repair.SettledRepair.test_review_run_keeps_the_checksum_of_the_paper_it_read)
+- test_the_last_allowed_round_can_pass_by_repair (tests.test_settled_repair.SettledRepair.test_the_last_allowed_round_can_pass_by_repair)
+- test_two_pairs_then_the_paper_counts_as_passed (tests.test_settled_repair.SettledRepair.test_two_pairs_then_the_paper_counts_as_passed)
+- test_words_only_taken_out_count_as_passed (tests.test_settled_repair.SettledRepair.test_words_only_taken_out_count_as_passed)
+- test_a_changed_item_after_a_passing_review_no_finding_covers_is_refused (tests.test_settlement_closes.SettlementCloses.test_a_changed_item_after_a_passing_review_no_finding_covers_is_refused)
+- test_a_changed_item_no_order_covers_is_refused (tests.test_settlement_closes.SettlementCloses.test_a_changed_item_no_order_covers_is_refused)
+- test_a_new_fault_that_needs_an_owner_is_an_ask_and_the_next_paper_starts (tests.test_settlement_closes.SettlementCloses.test_a_new_fault_that_needs_an_owner_is_an_ask_and_the_next_paper_starts)
+- test_a_new_fault_with_exact_words_can_pass_by_repair (tests.test_settlement_closes.SettlementCloses.test_a_new_fault_with_exact_words_can_pass_by_repair)
+- test_a_new_must_fix_without_the_pair_is_reported (tests.test_settlement_closes.SettlementCloses.test_a_new_must_fix_without_the_pair_is_reported)
+- test_a_reopened_finding_no_order_covers_is_reported (tests.test_settlement_closes.SettlementCloses.test_a_reopened_finding_no_order_covers_is_reported)
+- test_after_the_closing_check_passes_the_next_paper_starts (tests.test_settlement_closes.SettlementCloses.test_after_the_closing_check_passes_the_next_paper_starts)
+- test_all_orders_carried_out_then_the_closing_check_is_named (tests.test_settlement_closes.SettlementCloses.test_all_orders_carried_out_then_the_closing_check_is_named)
+- test_an_ask_let_stand_is_listed_and_does_not_hold_the_paper (tests.test_settlement_closes.SettlementCloses.test_an_ask_let_stand_is_listed_and_does_not_hold_the_paper)
+- test_one_order_not_carried_out_goes_back_to_the_writer (tests.test_settlement_closes.SettlementCloses.test_one_order_not_carried_out_goes_back_to_the_writer)
+- test_one_order_not_carried_out_twice_stops_and_names_a_person (tests.test_settlement_closes.SettlementCloses.test_one_order_not_carried_out_twice_stops_and_names_a_person)
+- test_all_weights_and_outcomes_in_one_settlement (tests.test_settlement_orders.SettlementOrders.test_all_weights_and_outcomes_in_one_settlement)
+- test_ask_let_stand (tests.test_settlement_orders.SettlementOrders.test_ask_let_stand)
+- test_ask_ordered_fix (tests.test_settlement_orders.SettlementOrders.test_ask_ordered_fix)
+- test_ask_ordered_not_known (tests.test_settlement_orders.SettlementOrders.test_ask_ordered_not_known)
+- test_must_fix_let_stand (tests.test_settlement_orders.SettlementOrders.test_must_fix_let_stand)
+- test_must_fix_ordered_fix (tests.test_settlement_orders.SettlementOrders.test_must_fix_ordered_fix)
+- test_must_fix_ordered_not_known (tests.test_settlement_orders.SettlementOrders.test_must_fix_ordered_not_known)
+- test_note_let_stand (tests.test_settlement_orders.SettlementOrders.test_note_let_stand)
+- test_note_ordered_fix (tests.test_settlement_orders.SettlementOrders.test_note_ordered_fix)
+- test_note_ordered_not_known (tests.test_settlement_orders.SettlementOrders.test_note_ordered_not_known)
+- test_record_stores_the_intake_among_a_brief_review_inputs (tests.test_skills_think.RecordCountsCitations.test_record_stores_the_intake_among_a_brief_review_inputs)
+- test_a_changed_rule_may_be_tried_against_an_id_of_the_brief (tests.test_tried_against_earlier.TriedAgainstEarlier.test_a_changed_rule_may_be_tried_against_an_id_of_the_brief)
+- test_a_changed_rule_tried_against_an_id_that_stands_nowhere_is_refused (tests.test_tried_against_earlier.TriedAgainstEarlier.test_a_changed_rule_tried_against_an_id_that_stands_nowhere_is_refused)
+- test_a_changed_limit_after_a_review_needs_a_tried_row (tests.test_tried_before_review.TriedBeforeReview.test_a_changed_limit_after_a_review_needs_a_tried_row)
+- test_a_changed_requirement_after_a_review_needs_a_tried_row (tests.test_tried_before_review.TriedBeforeReview.test_a_changed_requirement_after_a_review_needs_a_tried_row)
+- test_a_complete_tried_row_is_kept (tests.test_tried_before_review.TriedBeforeReview.test_a_complete_tried_row_is_kept)
+- test_an_unchanged_item_needs_no_row_after_a_review (tests.test_tried_before_review.TriedBeforeReview.test_an_unchanged_item_needs_no_row_after_a_review)
+- test_every_tried_fault_is_named_at_once (tests.test_tried_before_review.TriedBeforeReview.test_every_tried_fault_is_named_at_once)
+- test_words_put_in_as_an_exact_repair_need_no_tried_row (tests.test_tried_before_review.TriedBeforeReview.test_words_put_in_as_an_exact_repair_need_no_tried_row)
+- test_a_closing_check_keeps_the_table_on_record (tests.test_writer_journey_table.WriterJourneyTable.test_a_closing_check_keeps_the_table_on_record)
+- test_after_a_review_next_names_the_writer_run (tests.test_writer_journey_table.WriterJourneyTable.test_after_a_review_next_names_the_writer_run)
+
+## 72 :: AssertionError: 2 != 0 : refused: bad-header: standard input lacks a number for seconds; give seconds as a number
+- test_agreed_open_by_the_owner_closes_the_ask (tests.test_agreed_open_closes_ask.AgreedOpenClosesAsk.test_agreed_open_by_the_owner_closes_the_ask)
+- test_another_role_agreeing_leaves_the_ask_open (tests.test_agreed_open_closes_ask.AgreedOpenClosesAsk.test_another_role_agreeing_leaves_the_ask_open)
+- test_confirmed_by_the_owner_closes_the_ask (tests.test_agreed_open_closes_ask.AgreedOpenClosesAsk.test_confirmed_by_the_owner_closes_the_ask)
+- test_not_known_by_the_owner_closes_the_ask (tests.test_agreed_open_closes_ask.AgreedOpenClosesAsk.test_not_known_by_the_owner_closes_the_ask)
+- test_override_refuses_an_ask_let_stand_on_an_expectation (tests.test_ask_on_heavy.AskOnHeavy.test_override_refuses_an_ask_let_stand_on_an_expectation)
+- test_nothing_is_a_right_answer_for_the_reviewer (tests.test_builder_alone.BuilderAlone.test_nothing_is_a_right_answer_for_the_reviewer)
+- test_nothing_is_a_right_answer_for_the_writer (tests.test_builder_alone.BuilderAlone.test_nothing_is_a_right_answer_for_the_writer)
+- test_record_refuses_a_review_without_the_alone_cell (tests.test_builder_alone.BuilderAlone.test_record_refuses_a_review_without_the_alone_cell)
+- test_assumed_with_the_same_words_is_not_lost (tests.test_confirmed_answers.ConfirmedAnswerRecord.test_assumed_with_the_same_words_is_not_lost)
+- test_record_keeps_each_confirmed_answer (tests.test_confirmed_answers.ConfirmedAnswerRecord.test_record_keeps_each_confirmed_answer)
+- test_a_later_item_the_next_paper_settles_is_not_listed_as_waiting (tests.test_next_and_record_say.NextAndRecordSay.test_a_later_item_the_next_paper_settles_is_not_listed_as_waiting)
+- test_after_a_pass_a_tried_row_may_name_the_role_whose_word_changed_the_text (tests.test_next_and_record_say.NextAndRecordSay.test_after_a_pass_a_tried_row_may_name_the_role_whose_word_changed_the_text)
+- test_an_agent_may_settle_once_and_a_person_is_named_the_second_time (tests.test_next_and_record_say.NextAndRecordSay.test_an_agent_may_settle_once_and_a_person_is_named_the_second_time)
+- test_missing_or_empty_questions_and_notes_name_the_key_and_an_example (tests.test_next_and_record_say.NextAndRecordSay.test_missing_or_empty_questions_and_notes_name_the_key_and_an_example)
+- test_the_next_paper_may_start_although_the_last_is_not_approved (tests.test_next_and_record_say.NextAndRecordSay.test_the_next_paper_may_start_although_the_last_is_not_approved)
+- test_record_counts_open_asks (tests.test_next_new_item.AskWeight.test_record_counts_open_asks)
+- test_changed_with_replaced_and_an_honest_source_is_not_lost (tests.test_next_new_item.BehaviourChangeAndWithdraw.test_changed_with_replaced_and_an_honest_source_is_not_lost)
+- test_withdrawn_is_not_lost_and_the_prd_need_not_carry_it (tests.test_next_new_item.BehaviourChangeAndWithdraw.test_withdrawn_is_not_lost_and_the_prd_need_not_carry_it)
+- test_a_later_run_whose_requirement_ids_did_not_change_needs_no_table (tests.test_next_new_item.JourneyOnRecord.test_a_later_run_whose_requirement_ids_did_not_change_needs_no_table)
+- test_a_run_after_requirement_ids_changed_needs_the_table (tests.test_next_new_item.JourneyOnRecord.test_a_run_after_requirement_ids_changed_needs_the_table)
+- test_a_table_built_from_what_checklist_printed_is_taken (tests.test_next_new_item.JourneyOnRecord.test_a_table_built_from_what_checklist_printed_is_taken)
+- test_a_writer_after_a_review_needs_no_table_when_no_requirement_changed (tests.test_next_new_item.JourneyOnRecord.test_a_writer_after_a_review_needs_no_table_when_no_requirement_changed)
+- test_a_writer_after_an_override_needs_no_table_when_no_requirement_changed (tests.test_next_new_item.JourneyOnRecord.test_a_writer_after_an_override_needs_no_table_when_no_requirement_changed)
+- test_next_does_not_print_a_table_run_for_the_brief (tests.test_next_new_item.JourneyOnRecord.test_next_does_not_print_a_table_run_for_the_brief)
+- test_next_prints_the_table_run_for_the_reviewer_and_not_for_the_brief (tests.test_next_new_item.JourneyOnRecord.test_next_prints_the_table_run_for_the_reviewer_and_not_for_the_brief)
+- test_the_run_record_keeps_the_table (tests.test_next_new_item.JourneyOnRecord.test_the_run_record_keeps_the_table)
+- test_a_note_let_stand_stays_listed_after_the_next_reviewer_accepts_it (tests.test_next_new_item.NotesTheSeniorLetStand.test_a_note_let_stand_stays_listed_after_the_next_reviewer_accepts_it)
+- test_an_earlier_replaced_answer_missing_is_not_lost_and_stays_in_the_run_records (tests.test_next_new_item.OptionsOnlyWhileChoosing.test_an_earlier_replaced_answer_missing_is_not_lost_and_stays_in_the_run_records)
+- test_a_new_answer_clears_the_options_changed_list (tests.test_next_new_item.RecordMatchesThePaper.test_a_new_answer_clears_the_options_changed_list)
+- test_options_changed_after_not_known_are_listed_for_the_owner (tests.test_next_new_item.RecordMatchesThePaper.test_options_changed_after_not_known_are_listed_for_the_owner)
+- test_paper_sha_is_kept_and_next_says_when_the_paper_changed (tests.test_next_new_item.RecordMatchesThePaper.test_paper_sha_is_kept_and_next_says_when_the_paper_changed)
+- test_recording_after_the_options_change_still_lists_the_question (tests.test_next_new_item.RecordMatchesThePaper.test_recording_after_the_options_change_still_lists_the_question)
+- test_earlier_replaced_text_may_leave_the_paper_and_stays_in_the_run_records (tests.test_next_settle.ReplacedHoles.test_earlier_replaced_text_may_leave_the_paper_and_stays_in_the_run_records)
+- test_old_words_only_in_replaced_count_when_not_known (tests.test_next_settle.ReplacedHoles.test_old_words_only_in_replaced_count_when_not_known)
+- test_a_journey_cell_may_be_an_out_of_scope_id (tests.test_out_of_scope_items.OutOfScopeItems.test_a_journey_cell_may_be_an_out_of_scope_id)
+- test_01_pass_then_nothing_changed_the_lane_goes_on (tests.test_pass_belongs_to_text.PassBelongsToText.test_01_pass_then_nothing_changed_the_lane_goes_on)
+- test_02_pass_then_each_proven_change_needs_no_check (tests.test_pass_belongs_to_text.PassBelongsToText.test_02_pass_then_each_proven_change_needs_no_check)
+- test_03_pass_then_a_proven_change_and_one_other_word_needs_a_check (tests.test_pass_belongs_to_text.PassBelongsToText.test_03_pass_then_a_proven_change_and_one_other_word_needs_a_check)
+- test_04_pass_then_a_limit_changed_on_its_owners_answer (tests.test_pass_belongs_to_text.PassBelongsToText.test_04_pass_then_a_limit_changed_on_its_owners_answer)
+- test_05_pass_then_a_change_nothing_covers_is_refused (tests.test_pass_belongs_to_text.PassBelongsToText.test_05_pass_then_a_change_nothing_covers_is_refused)
+- test_06_the_check_returns_an_order_then_settling_if_it_stays_open (tests.test_pass_belongs_to_text.PassBelongsToText.test_06_the_check_returns_an_order_then_settling_if_it_stays_open)
+- test_07_the_check_finds_an_ask_the_writer_writes_the_question_no_second_check (tests.test_pass_belongs_to_text.PassBelongsToText.test_07_the_check_finds_an_ask_the_writer_writes_the_question_no_second_check)
+- test_08_the_second_writer_changes_the_first_paper (tests.test_pass_belongs_to_text.PassBelongsToText.test_08_the_second_writer_changes_the_first_paper) (stage='writing')
+- test_08_the_second_writer_changes_the_first_paper (tests.test_pass_belongs_to_text.PassBelongsToText.test_08_the_second_writer_changes_the_first_paper) (stage='in-review')
+- test_08_the_second_writer_changes_the_first_paper (tests.test_pass_belongs_to_text.PassBelongsToText.test_08_the_second_writer_changes_the_first_paper) (stage='passed')
+- test_09_both_papers_changed_at_once (tests.test_pass_belongs_to_text.PassBelongsToText.test_09_both_papers_changed_at_once)
+- test_10_a_review_of_the_second_paper_read_the_changed_first_paper (tests.test_pass_belongs_to_text.PassBelongsToText.test_10_a_review_of_the_second_paper_read_the_changed_first_paper)
+- test_11_a_paper_changed_while_its_own_review_runs (tests.test_pass_belongs_to_text.PassBelongsToText.test_11_a_paper_changed_while_its_own_review_runs)
+- test_12_an_approved_paper_changed_is_not_approved_until_approved_again (tests.test_pass_belongs_to_text.PassBelongsToText.test_12_an_approved_paper_changed_is_not_approved_until_approved_again)
+- test_13_an_item_removed_and_text_changed_outside_any_item (tests.test_pass_belongs_to_text.PassBelongsToText.test_13_an_item_removed_and_text_changed_outside_any_item)
+- test_14_the_last_paper_lists_its_notes_for_the_approver (tests.test_pass_belongs_to_text.PassBelongsToText.test_14_the_last_paper_lists_its_notes_for_the_approver)
+- test_seconds_and_cost_may_be_null (tests.test_record.RecordWrites.test_seconds_and_cost_may_be_null)
+- test_a_reopened_answer_is_named_was_confirmed (tests.test_record_split_answer.NotKnownStartsNext.test_a_reopened_answer_is_named_was_confirmed)
+- test_a_confirmed_answer_split_into_two_confirmed_questions_is_not_lost (tests.test_record_split_answer.SplitAnswerRecord.test_a_confirmed_answer_split_into_two_confirmed_questions_is_not_lost)
+- test_a_carried_out_pair_lets_the_same_review_pass_and_the_next_round_record (tests.test_repair_carried_out.RepairCarriedOut.test_a_carried_out_pair_lets_the_same_review_pass_and_the_next_round_record)
+- test_a_fixed_finding_still_needs_both_fields (tests.test_repair_carried_out.RepairCarriedOut.test_a_fixed_finding_still_needs_both_fields)
+- test_an_open_finding_still_needs_replace_once_in_the_paper (tests.test_repair_carried_out.RepairCarriedOut.test_an_open_finding_still_needs_replace_once_in_the_paper)
+- test_a_behaviour_changed_through_a_confirmed_question_is_not_lost (tests.test_results_and_behaviour.BehaviourRecord.test_a_behaviour_changed_through_a_confirmed_question_is_not_lost)
+- test_unchanged_behaviour_after_two_runs_is_not_lost (tests.test_results_and_behaviour.BehaviourRecord.test_unchanged_behaviour_after_two_runs_is_not_lost)
+- test_a_changed_answer_with_replaced_is_not_lost (tests.test_skills_handover.ReplacedAnswers.test_a_changed_answer_with_replaced_is_not_lost)
+- test_a_longer_answer_that_holds_the_old_words_in_full_is_not_lost (tests.test_skills_handover.ReplacedAnswers.test_a_longer_answer_that_holds_the_old_words_in_full_is_not_lost)
+- test_an_answer_split_with_replaced_is_not_lost (tests.test_skills_handover.ReplacedAnswers.test_an_answer_split_with_replaced_is_not_lost)
+- test_record_counts_context_citations_and_answers_and_leaves_environment_null (tests.test_skills_think.RecordCountsCitations.test_record_counts_context_citations_and_answers_and_leaves_environment_null)
+- test_a_first_version_needs_no_tried_row (tests.test_tried_before_review.TriedBeforeReview.test_a_first_version_needs_no_tried_row)
+- test_record_keeps_a_checksum_for_each_limit_and_behaviour (tests.test_tried_before_review.TriedBeforeReview.test_record_keeps_a_checksum_for_each_limit_and_behaviour)
+- test_a_changed_measure_needs_a_tried_row (tests.test_tried_quotes.TriedQuotes.test_a_changed_measure_needs_a_tried_row)
+- test_a_repair_put_in_under_a_pair_needs_no_row (tests.test_tried_quotes.TriedQuotes.test_a_repair_put_in_under_a_pair_needs_no_row)
+- test_a_semicolon_inside_the_quoted_words_is_not_a_second_entry (tests.test_tried_quotes.TriedQuotes.test_a_semicolon_inside_the_quoted_words_is_not_a_second_entry)
+- test_record_refuses_an_id_without_the_words_it_was_held_against (tests.test_tried_quotes.TriedQuotes.test_record_refuses_an_id_without_the_words_it_was_held_against)
+- test_record_refuses_words_that_do_not_stand_in_that_item (tests.test_tried_quotes.TriedQuotes.test_record_refuses_words_that_do_not_stand_in_that_item)
+- test_record_takes_the_id_and_the_words_that_stand_in_that_item (tests.test_tried_quotes.TriedQuotes.test_record_takes_the_id_and_the_words_that_stand_in_that_item)
+- test_two_steps_that_lose_an_answer_are_reported (tests.test_watched_answers.WatchedAnswerRecord.test_two_steps_that_lose_an_answer_are_reported)
+
+## 37 :: KeyError: 'skill'
+- test_a_pass_with_open_notes_still_offers_the_writer (tests.test_must_fix_list.NextAfterPass.test_a_pass_with_open_notes_still_offers_the_writer)
+- test_an_approved_prd_is_done (tests.test_must_fix_list.NextAfterPass.test_an_approved_prd_is_done)
+- test_a_paper_in_review_offers_its_review (tests.test_next.NextStates.test_a_paper_in_review_offers_its_review)
+- test_a_pass_review_offers_the_writer_to_propose_approved (tests.test_next.NextStates.test_a_pass_review_offers_the_writer_to_propose_approved)
+- test_a_standing_paper_in_review_is_asked_by_path (tests.test_next.NextStates.test_a_standing_paper_in_review_is_asked_by_path)
+- test_a_standing_paper_that_passed_review_is_not_offered_again (tests.test_next.NextStates.test_a_standing_paper_that_passed_review_is_not_offered_again)
+- test_approved_brief_and_no_prd_offers_the_prd_writer (tests.test_next.NextStates.test_approved_brief_and_no_prd_offers_the_prd_writer)
+- test_findings_offer_the_writer_again (tests.test_next.NextStates.test_findings_offer_the_writer_again)
+- test_fixed_findings_offer_the_review_again (tests.test_next.NextStates.test_fixed_findings_offer_the_review_again)
+- test_intake_without_a_brief_offers_the_first_writer (tests.test_next.NextStates.test_intake_without_a_brief_offers_the_first_writer)
+- test_two_rounds_used_stops_the_item (tests.test_next.NextStates.test_two_rounds_used_stops_the_item)
+- test_a_fresh_clone_of_a_finished_item_gives_the_same_step (tests.test_next_after_overturn.NextAfterOverturn.test_a_fresh_clone_of_a_finished_item_gives_the_same_step)
+- test_a_later_brief_overturn_puts_the_approved_prd_behind (tests.test_next_after_overturn.NextAfterOverturn.test_a_later_brief_overturn_puts_the_approved_prd_behind)
+- test_approved_with_no_review_offers_the_reviewer (tests.test_next_after_overturn.NextAfterOverturn.test_approved_with_no_review_offers_the_reviewer)
+- test_replaced_answer_and_approved_in_the_same_run_offers_the_reviewer (tests.test_next_after_overturn.NextAfterOverturn.test_replaced_answer_and_approved_in_the_same_run_offers_the_reviewer)
+- test_the_whole_path_after_an_overturn (tests.test_next_after_overturn.NextAfterOverturn.test_the_whole_path_after_an_overturn)
+- test_wrong_file_times_give_the_same_step (tests.test_next_after_overturn.NextAfterOverturn.test_wrong_file_times_give_the_same_step)
+- test_after_the_writer_closes_the_ask_the_lane_goes_on (tests.test_next_new_item.AskWeight.test_after_the_writer_closes_the_ask_the_lane_goes_on)
+- test_approval_is_refused_while_an_ask_is_open (tests.test_next_new_item.AskWeight.test_approval_is_refused_while_an_ask_is_open)
+- test_pass_with_an_open_ask_offers_the_writer_not_the_next_paper (tests.test_next_new_item.AskWeight.test_pass_with_an_open_ask_offers_the_writer_not_the_next_paper)
+- test_next_lists_notes_the_senior_role_let_stand_and_the_step_stays (tests.test_next_new_item.NotesTheSeniorLetStand.test_next_lists_notes_the_senior_role_let_stand_and_the_step_stays)
+- test_a_person_settles_overrides_fixes_and_the_review_is_offered (tests.test_next_new_item.PersonRoad.test_a_person_settles_overrides_fixes_and_the_review_is_offered)
+- test_a_role_the_programme_lacks_is_printed_once_and_the_step_stays (tests.test_next_new_item.RoleNobodyHolds.test_a_role_the_programme_lacks_is_printed_once_and_the_step_stays)
+- test_stands_whose_words_differ_from_the_record_stays_open (tests.test_next_new_item.SettlementHolds.test_stands_whose_words_differ_from_the_record_stays_open)
+- test_stands_without_a_matching_override_stays_open (tests.test_next_new_item.SettlementHolds.test_stands_without_a_matching_override_stays_open)
+- test_a_pass_with_not_known_still_open_counts_as_passed (tests.test_next_settle.SettlingFlow.test_a_pass_with_not_known_still_open_counts_as_passed)
+- test_after_override_a_fix_offers_the_writer (tests.test_next_settle.SettlingFlow.test_after_override_a_fix_offers_the_writer)
+- test_after_override_a_mix_offers_the_writer (tests.test_next_settle.SettlingFlow.test_after_override_a_mix_offers_the_writer)
+- test_after_override_all_stands_goes_to_the_review (tests.test_next_settle.SettlingFlow.test_after_override_all_stands_goes_to_the_review)
+- test_after_the_writer_records_the_review_is_offered (tests.test_next_settle.SettlingFlow.test_after_the_writer_records_the_review_is_offered)
+- test_stands_never_keeps_a_paper_from_passing (tests.test_next_settle.SettlingFlow.test_stands_never_keeps_a_paper_from_passing)
+- test_stopped_paper_is_offered_to_the_senior_role (tests.test_next_settle.SettlingFlow.test_stopped_paper_is_offered_to_the_senior_role)
+- test_a_replaced_answer_sends_the_brief_back_then_the_prd (tests.test_next_unconfirmed.NextUnconfirmed.test_a_replaced_answer_sends_the_brief_back_then_the_prd)
+- test_after_a_pass_the_writer_is_offered_once_then_the_prd (tests.test_next_unconfirmed.NextUnconfirmed.test_after_a_pass_the_writer_is_offered_once_then_the_prd)
+- test_assumed_answers_do_not_hide_the_next_step (tests.test_next_unconfirmed.NextUnconfirmed.test_assumed_answers_do_not_hide_the_next_step)
+- test_when_only_confirming_is_left_next_waits_for_the_person (tests.test_next_unconfirmed.NextUnconfirmed.test_when_only_confirming_is_left_next_waits_for_the_person)
+- test_a_brief_review_is_given_the_intake (tests.test_skills_think.ReviewGetsIntake.test_a_brief_review_is_given_the_intake)
+
+## 13 :: AssertionError: 2 != 1 : refused: bad-header: standard input lacks a number for seconds; give seconds as a number
+- test_a_vanished_confirmed_answer_is_reported (tests.test_confirmed_answers.ConfirmedAnswerRecord.test_a_vanished_confirmed_answer_is_reported)
+- test_another_confirmed_answer_without_replaced_is_lost (tests.test_confirmed_answers.ConfirmedAnswerRecord.test_another_confirmed_answer_without_replaced_is_lost)
+- test_assumed_with_other_words_is_reported (tests.test_confirmed_answers.ConfirmedAnswerRecord.test_assumed_with_other_words_is_reported)
+- test_changed_without_replaced_is_reported (tests.test_next_new_item.BehaviourChangeAndWithdraw.test_changed_without_replaced_is_reported)
+- test_the_last_replaced_answer_missing_is_reported (tests.test_next_new_item.OptionsOnlyWhileChoosing.test_the_last_replaced_answer_missing_is_reported)
+- test_old_words_are_whole_words (tests.test_next_settle.ReplacedHoles.test_old_words_are_whole_words)
+- test_old_words_only_in_replaced_need_confirmed_or_not_known (tests.test_next_settle.ReplacedHoles.test_old_words_only_in_replaced_need_confirmed_or_not_known)
+- test_a_behaviour_item_that_vanishes_is_reported (tests.test_results_and_behaviour.BehaviourRecord.test_a_behaviour_item_that_vanishes_is_reported)
+- test_a_behaviour_item_whose_words_change_is_reported (tests.test_results_and_behaviour.BehaviourRecord.test_a_behaviour_item_whose_words_change_is_reported)
+- test_a_changed_answer_without_replaced_is_lost (tests.test_skills_handover.ReplacedAnswers.test_a_changed_answer_without_replaced_is_lost)
+- test_a_dropped_short_answer_is_lost (tests.test_skills_handover.ReplacedAnswers.test_a_dropped_short_answer_is_lost)
+- test_an_answer_moved_to_another_id_is_lost (tests.test_skills_handover.ReplacedAnswers.test_an_answer_moved_to_another_id_is_lost)
+- test_a_lost_run_still_watches_an_answer_confirmed_in_that_run (tests.test_watched_answers.WatchedAnswerRecord.test_a_lost_run_still_watches_an_answer_confirmed_in_that_run)
+
+## 8 :: AssertionError: 'REV-M09' not found in set()
+- test_an_ask_let_stand_on_a_confirmed_answer_reports_rev_m09 (tests.test_ask_on_heavy.AskOnHeavy.test_an_ask_let_stand_on_a_confirmed_answer_reports_rev_m09)
+- test_an_ask_let_stand_on_a_limit_after_the_first_800_characters_reports_rev_m09 (tests.test_ask_on_heavy.AskOnHeavy.test_an_ask_let_stand_on_a_limit_after_the_first_800_characters_reports_rev_m09)
+- test_an_ask_let_stand_on_a_money_question_reports_rev_m09 (tests.test_ask_on_heavy.AskOnHeavy.test_an_ask_let_stand_on_a_money_question_reports_rev_m09)
+- test_an_ask_let_stand_on_an_expectation_reports_rev_m09 (tests.test_ask_on_heavy.AskOnHeavy.test_an_ask_let_stand_on_an_expectation_reports_rev_m09)
+- test_replace_of_the_decider_words_is_reported (tests.test_repair_protected.RepairProtected.test_replace_of_the_decider_words_is_reported)
+- test_replace_that_begins_before_a_protected_part_and_ends_inside_it_is_reported (tests.test_repair_protected.RepairProtected.test_replace_that_begins_before_a_protected_part_and_ends_inside_it_is_reported)
+- test_replace_that_names_the_answer_field_is_reported (tests.test_repair_protected.RepairProtected.test_replace_that_names_the_answer_field_is_reported)
+- test_with_holding_zero_days_is_reported_when_zero_stands_inside_ten (tests.test_repair_protected.RepairProtected.test_with_holding_zero_days_is_reported_when_zero_stands_inside_ten)
+
+## 6 :: AssertionError: 0 != 2
+- test_answered_from_context_as_a_list_is_refused (tests.test_record.RecordWrites.test_answered_from_context_as_a_list_is_refused)
+- test_cost_as_text_is_refused (tests.test_record.RecordWrites.test_cost_as_text_is_refused)
+- test_must_fix_as_text_is_refused (tests.test_record.RecordWrites.test_must_fix_as_text_is_refused)
+- test_notes_as_a_sentence_is_refused (tests.test_record.RecordWrites.test_notes_as_a_sentence_is_refused)
+- test_questions_as_text_is_refused (tests.test_record.RecordWrites.test_questions_as_text_is_refused)
+- test_stdin_missing_a_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_a_field_is_refused)
+
+## 4 :: AssertionError: 'REV-M09' not found in {}
+- test_a_number_in_with_that_the_paper_does_not_hold_is_reported (tests.test_settled_repair.SettledRepair.test_a_number_in_with_that_the_paper_does_not_hold_is_reported)
+- test_one_pair_without_the_other_is_reported (tests.test_settled_repair.SettledRepair.test_one_pair_without_the_other_is_reported)
+- test_replace_inside_a_limit_is_reported (tests.test_settled_repair.SettledRepair.test_replace_inside_a_limit_is_reported)
+- test_replace_not_found_exactly_once_is_reported (tests.test_settled_repair.SettledRepair.test_replace_not_found_exactly_once_is_reported)
+
+## 4 :: KeyError: 'waiting_for_answers'
+- test_next_waits_on_an_unanswered_opq_and_goes_on_once_it_is_answered (tests.test_item_ids.QuestionLookup.test_next_waits_on_an_unanswered_opq_and_goes_on_once_it_is_answered)
+- test_a_draft_waiting_for_answers (tests.test_next.NextStates.test_a_draft_waiting_for_answers)
+- test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper (tests.test_next_unconfirmed.NextUnconfirmed.test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper) (status='draft')
+- test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper (tests.test_next_unconfirmed.NextUnconfirmed.test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper) (status='in-review')
+
+## 3 :: AssertionError: 0 != 2 :
+- test_agent_when_the_role_list_has_no_agent_is_refused (tests.test_next_settle.OverrideRefusals.test_agent_when_the_role_list_has_no_agent_is_refused)
+- test_person_whose_git_name_is_not_in_the_list_is_refused (tests.test_next_settle.OverrideRefusals.test_person_whose_git_name_is_not_in_the_list_is_refused)
+- test_second_agent_try_is_refused_and_a_person_is_accepted (tests.test_next_settle.OverrideRefusals.test_second_agent_try_is_refused_and_a_person_is_accepted)
+
+## 3 :: AssertionError: 1 != 0 : settle-brief-wrong-finding: next does not name settle-paper
+- test_a_made_up_agent_runs_one_case_of_each_step (tests.test_evals_runner.Runner.test_a_made_up_agent_runs_one_case_of_each_step)
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-brief-wrong-finding', kind='right')
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-brief-wrong-finding', kind='wrong')
+
+## 3 :: AssertionError: 2 != 0 : refused: bad-header: open must-fix findings with no Settled in the required form: FND-01; write fix, stands or not-known on each
+- test_programme_without_the_role_still_overrides_as_today (tests.test_next_settle.OverrideRefusals.test_programme_without_the_role_still_overrides_as_today)
+- test_an_override_on_the_brief_does_not_reopen_the_prd (tests.test_record.RecordWrites.test_an_override_on_the_brief_does_not_reopen_the_prd)
+- test_override_lets_next_offer_one_more_round (tests.test_record.RecordWrites.test_override_lets_next_offer_one_more_round)
+
+## 3 :: AssertionError: None != 'write-requirements'
+- test_an_approved_brief_with_agreed_open_does_not_hold_approval (tests.test_agreed_open.AgreedOpen.test_an_approved_brief_with_agreed_open_does_not_hold_approval)
+- test_after_a_pass_a_not_known_lets_the_prd_start (tests.test_record_split_answer.NotKnownStartsNext.test_after_a_pass_a_not_known_lets_the_prd_start)
+- test_a_not_known_fact_with_a_risk_holds_nothing_back (tests.test_review_fix_notes.NotKnownListedApart.test_a_not_known_fact_with_a_risk_holds_nothing_back)
+
+## 3 :: KeyError: 'stopped'
+- test_next_stops_on_a_lost_answer_and_carries_on_when_restored (tests.test_confirmed_answers.ConfirmedAnswerRecord.test_next_stops_on_a_lost_answer_and_carries_on_when_restored)
+- test_an_approved_paper_with_an_assumed_answer_stops_the_item (tests.test_next_unconfirmed.NextUnconfirmed.test_an_approved_paper_with_an_assumed_answer_stops_the_item)
+- test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper (tests.test_next_unconfirmed.NextUnconfirmed.test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper)
+
+## 3 :: ValueError: dictionary update sequence element #0 has length 6; 2 is required
+- test_a_second_writer_run_before_any_review_is_still_round_one (tests.test_record.RecordWrites.test_a_second_writer_run_before_any_review_is_still_round_one)
+- test_the_run_record_holds_the_prd_shape (tests.test_record.RecordWrites.test_the_run_record_holds_the_prd_shape)
+- test_two_runs_write_two_files (tests.test_record.RecordWrites.test_two_runs_write_two_files)
+
+## 2 :: AssertionError: '# Fo[20429 chars]REV-M09 (mechanical): Replace and With come to[408 chars]>.\n' != '# Fo[20429 chars]REV-M10 (mechanical): An ask names an owner an[76 chars]>.\n'
+- test_formats_copy_is_current (tests.test_docs.GeneratedDocs.test_formats_copy_is_current)
+- test_the_generated_register_lists_every_prefix (tests.test_item_ids.FormatIds.test_the_generated_register_lists_every_prefix)
+
+## 2 :: AssertionError: 'FND-01' not found in 'shape-item (product)\ninputs: items/INIT-LIB-001/intake.md, items/INIT-LIB-001/brief.md, items/INIT-LIB-001/brief-review.md, context/\noutput: items/INIT-LIB-001/brief.md\ncapabilit
+- test_failed_review_after_agent_settlement_names_findings_and_a_person (tests.test_next_new_item.PersonSettlesAfterAgent.test_failed_review_after_agent_settlement_names_findings_and_a_person)
+- test_an_open_finding_prints_weight_and_the_first_why_words (tests.test_next_says_first.NextSaysFirst.test_an_open_finding_prints_weight_and_the_first_why_words)
+
+## 2 :: AssertionError: 'review-lost' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-review.md\ncapabilities: none\nTo stop af
+- test_review_lost_prints_no_override (tests.test_next_settle.ReplacedHoles.test_review_lost_prints_no_override)
+- test_a_moved_review_stops_next (tests.test_skills_handover.MissingReviewStopsNext.test_a_moved_review_stops_next)
+
+## 2 :: AssertionError: 'review_rounds' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/prd.md, items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd-review.md\ncapabilities: none\nTo stop after
+- test_stopped_text_at_the_reviewer_step_names_the_review_path (tests.test_next.NextStates.test_stopped_text_at_the_reviewer_step_names_the_review_path)
+- test_stopped_text_names_the_override (tests.test_next.NextStates.test_stopped_text_names_the_override)
+
+## 2 :: AssertionError: 1 != 0 : settle-brief-against-owner: next does not name settle-paper
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-brief-against-owner', kind='right')
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-brief-against-owner', kind='wrong')
+
+## 2 :: AssertionError: 1 != 0 : settle-brief-owner-silent: next does not name settle-paper
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-brief-owner-silent', kind='right')
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-brief-owner-silent', kind='wrong')
+
+## 2 :: AssertionError: 1 != 0 : settle-prd-small-points: next does not name settle-paper
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-prd-small-points', kind='right')
+- test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one (tests.test_evals_settle_read.SettleRead.test_each_settling_case_catches_a_right_settlement_and_misses_a_wrong_one) (case='settle-prd-small-points', kind='wrong')
+
+## 2 :: AssertionError: 2 != 0 :
+- test_record_counts_an_opq_question (tests.test_item_ids.QuestionLookup.test_record_counts_an_opq_question)
+- test_record_reads_the_letter_forms_the_skills_write (tests.test_next_missing_intake.RecommendationLetters.test_record_reads_the_letter_forms_the_skills_write)
+
+## 2 :: AssertionError: None != 'review_rounds'
+- test_failed_review_after_settlement_stops_for_a_person (tests.test_next_settle.SettlingFlow.test_failed_review_after_settlement_stops_for_a_person)
+- test_programme_without_the_role_stops_as_today (tests.test_next_settle.SettlingFlow.test_programme_without_the_role_stops_as_today)
+
+## 2 :: AssertionError: [] is not true
+- test_next_lists_later_items_for_the_requirements_writer (tests.test_brief_holds_sponsor.BriefHoldsSponsor.test_next_lists_later_items_for_the_requirements_writer)
+- test_holds_approval_is_listed_from_the_first_version (tests.test_next_says_first.NextSaysFirst.test_holds_approval_is_listed_from_the_first_version)
+
+## 1 :: AssertionError: 'A member sees only their own bookings' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/prd.md, items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd-review.md\ncapabilit
+- test_next_names_the_lost_question_and_words_in_both_forms (tests.test_watched_answers.WatchedAnswerRecord.test_next_names_the_lost_question_and_words_in_both_forms)
+
+## 1 :: AssertionError: 'FND-01' not found in ')\napproving role: approver\n'
+- test_an_open_ask_stands_under_holds_approval_with_its_reason (tests.test_next_lists_asks.NextListsAsks.test_an_open_ask_stands_under_holds_approval_with_its_reason)
+
+## 1 :: AssertionError: 'REQ-01' not found in 'refused: bad-header: standard input lacks a number for seconds; give seconds as a number\n'
+- test_a_table_of_design_everywhere_is_refused_and_names_the_requirement (tests.test_next_new_item.JourneyOnRecord.test_a_table_of_design_everywhere_is_refused_and_names_the_requirement)
+
+## 1 :: AssertionError: 'Raise the appetite' not found in 'write-requirements (product)\ninputs: items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd.md\ncapabilities: none\nTo stop after the understanding, say 
+- test_next_prints_each_waiting_question_title_and_assumed_answer (tests.test_skills_think.ReviewGetsIntake.test_next_prints_each_waiting_question_title_and_assumed_answer)
+
+## 1 :: AssertionError: 'Replace' not found in '---\nname: review-paper\ndescription: Review one paper against the checklist in its format. Never use it on a paper you wrote.\n---\n\n# Review a paper\n\nAsk `.prayog/bin/prayog n
+- test_the_review_skill_writes_the_pair_only_when_answers_settle_it (tests.test_settled_repair.SettledRepair.test_the_review_skill_writes_the_pair_only_when_answers_settle_it)
+
+## 1 :: AssertionError: 'Settled' not found in 'shape-item (product)\ninputs: items/INIT-LIB-001/intake.md, items/INIT-LIB-001/brief.md, items/INIT-LIB-001/brief-review.md, context/\noutput: items/INIT-LIB-001/brief.md\ncapabili
+- test_override_is_printed_only_when_record_would_accept_it (tests.test_next_new_item.PersonSettlesAfterAgent.test_override_is_printed_only_when_record_would_accept_it)
+
+## 1 :: AssertionError: 'alone' not found in 'refused: bad-header: standard input lacks a number for seconds; give seconds as a number\n'
+- test_record_refuses_a_writer_table_without_the_alone_cell (tests.test_builder_alone.BuilderAlone.test_record_refuses_a_writer_table_without_the_alone_cell)
+
+## 1 :: AssertionError: 'ask first' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-review.md\ncapabilities: none\nTo stop afte
+- test_an_assumed_question_stands_under_ask_first_and_the_step_is_still_named (tests.test_next_lists_asks.NextListsAsks.test_an_assumed_question_stands_under_ask_first_and_the_step_is_still_named)
+
+## 1 :: AssertionError: 'ask first' not found in 'shape-item (product)\ninputs: items/INIT-LIB-001/intake.md, items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/brief.md\ncapabilities: none\nTo stop after the unde
+- test_ask_first_comes_before_the_step (tests.test_next_says_first.NextSaysFirst.test_ask_first_comes_before_the_step)
+
+## 1 :: AssertionError: 'empty' not found in 'refused: bad-header: standard input lacks a number for seconds; give seconds as a number\n'
+- test_record_reports_every_wrong_journey_cell_in_one_refusal (tests.test_next_new_item.JourneyOnRecord.test_record_reports_every_wrong_journey_cell_in_one_refusal)
+
+## 1 :: AssertionError: 'exactly as given' not found in '---\nname: shape-item\ndescription: turn a raw intake into a brief. use when next names this skill. never use it to write a later paper.\n---\n\n# shape an item\n\n## alwa
+- test_writers_put_those_words_into_the_measure (tests.test_watched_answers.WatchedAnswerSkills.test_writers_put_those_words_into_the_measure) (skill='shape-item')
+
+## 1 :: AssertionError: 'exactly as given' not found in '---\nname: write-requirements\ndescription: write the requirements paper from a brief that next names. use when next names this skill. never use it on a paper you are revi
+- test_writers_put_those_words_into_the_measure (tests.test_watched_answers.WatchedAnswerSkills.test_writers_put_those_words_into_the_measure) (skill='write-requirements')
+
+## 1 :: AssertionError: 'held only by an agent' not found in 'settle-paper (senior-product)\nby: person\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-review.md\nca
+- test_agent_only_role_is_printed_only_when_that_role_is_next (tests.test_next_says_first.NextSaysFirst.test_agent_only_role_is_printed_only_when_that_role_is_next)
+
+## 1 :: AssertionError: 'intake' not found in 'refused: no-file: init-lib-001 is not there\n'
+- test_next_names_the_missing_intake_from_the_format (tests.test_next_missing_intake.MissingIntake.test_next_names_the_missing_intake_from_the_format)
+
+## 1 :: AssertionError: 'journey table' not found in 'review-paper (reviewer)\ninputs: items/init-lib-001/prd.md, items/init-lib-001/brief.md, context/\noutput: items/init-lib-001/prd-review.md\ncapabilities: none\nto stop after
+- test_the_table_run_line_says_it_holds_the_journey_table (tests.test_next_says_first.NextSaysFirst.test_the_table_run_line_says_it_holds_the_journey_table)
+
+## 1 :: AssertionError: 'journey' not found in 'refused: bad-header: standard input lacks a number for seconds; give seconds as a number\n'
+- test_the_first_run_without_a_table_is_refused (tests.test_next_new_item.JourneyOnRecord.test_the_first_run_without_a_table_is_refused)
+
+## 1 :: AssertionError: 'no change' not found in '---\nname: shape-item\ndescription: Turn a raw intake into a brief. Use when next names this skill. Never use it to write a later paper.\n---\n\n# Shape an item\n\n## Always\n\nS
+- test_a_no_change_note_is_accepted_and_changes_nothing (tests.test_record_split_answer.WalkEightSkills.test_a_no_change_note_is_accepted_and_changes_nothing) (skill='shape-item')
+
+## 1 :: AssertionError: 'no change' not found in '---\nname: write-requirements\ndescription: Write the requirements paper from a brief that next names. Use when next names this skill. Never use it on a paper you are reviewing.\
+- test_a_no_change_note_is_accepted_and_changes_nothing (tests.test_record_split_answer.WalkEightSkills.test_a_no_change_note_is_accepted_and_changes_nothing) (skill='write-requirements')
+
+## 1 :: AssertionError: 'no run record' not found in 'shape-item (product)\ninputs: items/init-lib-001/intake.md, items/init-lib-001/brief.md, items/init-lib-001/brief-review.md, context/\noutput: items/init-lib-001/brief.md\nca
+- test_next_says_when_the_review_round_has_no_run_record (tests.test_next_new_item.SmallRepairs.test_next_says_when_the_review_round_has_no_run_record)
+
+## 1 :: AssertionError: 'open, the owner agreed to go on' not found in 'write-requirements (product)\ninputs: items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd.md\ncapabilities: none\nTo stop after the unders
+- test_next_lists_agreed_open_with_owner_meanwhile_and_look_again (tests.test_agreed_open.AgreedOpen.test_next_lists_agreed_open_with_owner_meanwhile_and_look_again)
+
+## 1 :: AssertionError: 'ravi' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-review.md\ncapabilities: none\nTo stop after the
+- test_the_approving_role_is_printed (tests.test_next_says_first.NextSaysFirst.test_the_approving_role_is_printed)
+
+## 1 :: AssertionError: 'replace' not found in '---\nname: review-paper\ndescription: review one paper against the checklist in its format. never use it on a paper you wrote.\n---\n\n# review a paper\n\nask `.prayog/bin/prayog n
+- test_the_review_skill_has_a_list_after_a_settlement (tests.test_settlement_closes.SettlementCloses.test_the_review_skill_has_a_list_after_a_settlement)
+
+## 1 :: AssertionError: 'settle-paper (senior-product)' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/prd.md, items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd-review.md\ncapabilities: non
+- test_the_printed_override_runs_in_a_mounted_folder_with_no_prayog_on_path (tests.test_next_override.OverridePath.test_the_printed_override_runs_in_a_mounted_folder_with_no_prayog_on_path)
+
+## 1 :: AssertionError: 'shape-item' not found in 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-review.md\ncapabilities: none\nTo stop aft
+- test_next_prints_the_open_must_fix_ids (tests.test_next_new_item.ClosedByAndOpenIds.test_next_prints_the_open_must_fix_ids)
+
+## 1 :: AssertionError: 'skill' not found in {'place': 'make', 'step': {'skill': 'shape-item', 'role': 'product', 'by': 'any', 'paper': 'brief', 'inputs': ['items/INIT-LIB-001/intake.md', 'context/'], 'output': 'items/INIT-LIB-0
+- test_the_json_answer_holds_the_section_7_keys (tests.test_next.NextStates.test_the_json_answer_holds_the_section_7_keys)
+
+## 1 :: AssertionError: 'stands' not found in 'shape-item (product)\ninputs: items/init-lib-001/intake.md, items/init-lib-001/brief.md, items/init-lib-001/brief-review.md, context/\noutput: items/init-lib-001/brief.md\ncapabilit
+- test_stands_left_out_of_the_next_review_are_still_listed (tests.test_next_settle.SettlingFlow.test_stands_left_out_of_the_next_review_are_still_listed)
+
+## 1 :: AssertionError: 'suggested rule' not found in '---\nname: write-requirements\ndescription: write the requirements paper from a brief that next names. use when next names this skill. never use it on a paper you are review
+- test_write_requirements_adds_suggested_rules_after_a_pass (tests.test_must_fix_list.SkillGuidance.test_write_requirements_adds_suggested_rules_after_a_pass)
+
+## 1 :: AssertionError: 'understanding' unexpectedly found in 'review-paper (reviewer)\ninputs: items/init-lib-001/brief.md, items/init-lib-001/intake.md, context/\noutput: items/init-lib-001/brief-review.md\ncapabilities: none\
+- test_next_prints_how_to_ask_for_the_understanding_on_a_writer_step_only (tests.test_skills_think.ReviewGetsIntake.test_next_prints_how_to_ask_for_the_understanding_on_a_writer_step_only)
+
+## 1 :: AssertionError: 'wait' not found in "review-paper (reviewer)\ninputs: items/init-lib-001/brief.md, items/init-lib-001/intake.md, context/\noutput: items/init-lib-001/brief-review.md\ncapabilities: none\nto stop after the
+- test_when_nothing_else_is_left_next_waits_for_the_not_known_role (tests.test_record_split_answer.NotKnownStartsNext.test_when_nothing_else_is_left_next_waits_for_the_not_known_role)
+
+## 1 :: AssertionError: 'write-requirements' not found in "review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-review.md\ncapabilities: none\nTo 
+- test_when_only_not_known_holds_approval_next_lets_the_prd_start (tests.test_review_fix_notes.NotKnownListedApart.test_when_only_not_known_holds_approval_next_lets_the_prd_start)
+
+## 1 :: AssertionError: 0 != 2 : must_fix
+- test_stdin_missing_any_needed_field_is_refused (tests.test_record.RecordWrites.test_stdin_missing_any_needed_field_is_refused)
+
+## 1 :: AssertionError: 1 != 0 : {"case": "check-brief-contradiction", "skill": "review-paper", "checksums": {".prayog/LICENSE": "23b5815b755ea8f93f54284c88df32e38d10110a2248f64468d6f272a2eaf46d", ".prayog/VERSION": "e2eea9aa3e0
+- test_a_lane_run_hides_the_case_and_the_fault_and_names_the_reply (tests.test_evals_case_as_written.CaseAsWritten.test_a_lane_run_hides_the_case_and_the_fault_and_names_the_reply)
+
+## 1 :: AssertionError: 2 != 0 : refused: bad-header: check faults this paper (PRD-M34); mend it, or record needs-input or failed
+- test_an_approval_carries_the_round_that_passed (tests.test_record.RecordWrites.test_an_approval_carries_the_round_that_passed)
+
+## 1 :: AssertionError: 2 != 0 : refused: bad-header: check faults this paper (REV-G01); mend it, or record needs-input or failed
+- test_a_review_with_a_status_still_writes_no_item_record_file (tests.test_record.RecordWrites.test_a_review_with_a_status_still_writes_no_item_record_file)
+
+## 1 :: AssertionError: 2 not found in (0, 1) :
+- test_a_bare_letter_counts_only_at_the_start (tests.test_record_letters.RecordLetters.test_a_bare_letter_counts_only_at_the_start)
+
+## 1 :: AssertionError: 22 != 23
+- test_no_format_keeps_max_words (tests.test_confirmed_answers.ConfirmedAnswerFormats.test_no_format_keeps_max_words)
+
+## 1 :: AssertionError: False is not true : ('make-prd-faulty-mend', 'write-requirements', 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/prd.md, items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd-review
+- test_each_prepared_case_names_the_skill_of_that_step (tests.test_evals_case_start.CaseStartsAtItsStep.test_each_prepared_case_names_the_skill_of_that_step) (case='make-prd-faulty-mend')
+
+## 1 :: AssertionError: False is not true : ('settle-brief-against-owner', 'settle-paper', 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-r
+- test_each_prepared_case_names_the_skill_of_that_step (tests.test_evals_case_start.CaseStartsAtItsStep.test_each_prepared_case_names_the_skill_of_that_step) (case='settle-brief-against-owner')
+
+## 1 :: AssertionError: False is not true : ('settle-brief-owner-silent', 'settle-paper', 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-re
+- test_each_prepared_case_names_the_skill_of_that_step (tests.test_evals_case_start.CaseStartsAtItsStep.test_each_prepared_case_names_the_skill_of_that_step) (case='settle-brief-owner-silent')
+
+## 1 :: AssertionError: False is not true : ('settle-brief-wrong-finding', 'settle-paper', 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/brief.md, items/INIT-LIB-001/intake.md, context/\noutput: items/INIT-LIB-001/brief-r
+- test_each_prepared_case_names_the_skill_of_that_step (tests.test_evals_case_start.CaseStartsAtItsStep.test_each_prepared_case_names_the_skill_of_that_step) (case='settle-brief-wrong-finding')
+
+## 1 :: AssertionError: False is not true : ('settle-prd-small-points', 'settle-paper', 'review-paper (reviewer)\ninputs: items/INIT-LIB-001/prd.md, items/INIT-LIB-001/brief.md, context/\noutput: items/INIT-LIB-001/prd-review.md
+- test_each_prepared_case_names_the_skill_of_that_step (tests.test_evals_case_start.CaseStartsAtItsStep.test_each_prepared_case_names_the_skill_of_that_step) (case='settle-prd-small-points')
+
+## 1 :: AssertionError: None != 'review-paper'
+- test_after_an_overturn_a_missing_review_is_not_review_lost (tests.test_skills_handover.MissingReviewStopsNext.test_after_an_overturn_a_missing_review_is_not_review_lost)
+
+## 1 :: AssertionError: None is not true
+- test_a_printed_override_is_never_refused_for_a_reason_next_knew (tests.test_next_new_item.PersonSettlesAfterAgent.test_a_printed_override_is_never_refused_for_a_reason_next_knew)
+
+## 1 :: AssertionError: [] is not true : {'place': 'check', 'step': {'skill': 'review-paper', 'role': 'reviewer', 'by': 'any', 'paper': 'brief', 'inputs': ['items/INIT-LIB-001/brief.md', 'items/INIT-LIB-001/intake.md', 'context/
+- test_next_lists_not_known_apart_from_assumed_and_never_under_confirm (tests.test_review_fix_notes.NotKnownListedApart.test_next_lists_not_known_apart_from_assumed_and_never_under_confirm)
+
+## 1 :: AssertionError: set() is not true
+- test_an_ask_on_money_let_stand_is_reported (tests.test_settlement_closes.SettlementCloses.test_an_ask_on_money_let_stand_is_reported)
+
+## 1 :: KeyError: 'unconfirmed'
+- test_unconfirmed_lists_each_paper_and_owner_role (tests.test_next_unconfirmed.NextUnconfirmed.test_unconfirmed_lists_each_paper_and_owner_role)
+
+How those reasons sit:
+- Faults, mended: the heavy list crash; seconds null refused; stale `docs/formats.md`; checksum mismatch on a second record; review looking at the review for behaviour; settlement role holder not checked; EX-04 override refused; planted cases without run records sent to check; missing intake not named; Replaced and withdrawn treated as lost; old tried check against new checksums.
+- D1: planted cases and `next` now follow the table; a review with no run record still has a place from the review text.
+- D2: `record` refuses a paper `check` faults; counts on standard input are ignored; a changed item needs a reason and, after a look, a tried row; a changed approved paper is refused; a lost answer or behaviour is refused rather than reported with exit 1.
+- D3: old `next` keys (`skill`, `waiting_for_answers`, `stopped`, `unconfirmed`); old printed lists (`ask first`, `wait`, `review_rounds`, `review-lost`, finding ids, journey table line); REV-M09 and Replace/With; skill lines that served only the proofs; RULES count 22 after repair-pair went.
+- Private functions: `tests/test_tried_before_review.py` calls `prayog.record.item_checksums`. The rule is the digest of each tried item. It now stands in `prayog.guards.item_sha`. `tests/test_tried_quotes.py` calls `prayog.record.TRIED_SHAPE`. The rule is the tried row shape. It now stands in `prayog.guards.tables` and in `checklist`.
+
+No difference was left that no point of this step asks for.
+
+
+D4 second commit. The old flow tests went after the comparison. Checker, format and skill tests that D3 did not make untrue stayed.
+
+Files that went, each test with what covers its fault now:
+- `tests/test_agreed_open_closes_ask.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `AgreedOpenClosesAsk.test_not_known_by_the_owner_closes_the_ask`
+  - `AgreedOpenClosesAsk.test_agreed_open_by_the_owner_closes_the_ask`
+  - `AgreedOpenClosesAsk.test_confirmed_by_the_owner_closes_the_ask`
+  - `AgreedOpenClosesAsk.test_another_role_agreeing_leaves_the_ask_open`
+- `tests/test_approved_again.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ApprovedAgain.test_after_the_check_next_asks_for_the_approval`
+  - `ApprovedAgain.test_a_proven_change_asks_for_the_approval_again`
+- `tests/test_approved_or_not.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ApprovedOrNot.test_approved_changed_and_recorded_is_refused`
+  - `ApprovedOrNot.test_set_back_checked_and_approved_again_holds`
+  - `ApprovedOrNot.test_recorded_twice_is_still_not_approved`
+- `tests/test_choice_fields_kept.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ChoiceFieldsKept.test_from_assumed_to_confirmed_the_four_fields_stay_in_the_record`
+  - `ChoiceFieldsKept.test_from_not_known_to_confirmed_the_four_fields_stay_in_the_record`
+  - `ChoiceFieldsKept.test_from_agreed_open_to_confirmed_the_four_fields_stay_in_the_record`
+- `tests/test_closing_ask.py` (1 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ClosingAsk.test_an_ask_from_the_closing_check_is_a_question_under_ask_first`
+- `tests/test_closing_return.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ClosingReturn.test_after_the_order_is_carried_out_the_reviewer_looks_again`
+  - `ClosingReturn.test_a_first_round_pass_still_gets_the_second_look`
+  - `ClosingReturn.test_an_order_still_open_after_the_second_look_goes_to_settling`
+- `tests/test_next.py` (16 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextStates.test_intake_without_a_brief_offers_the_first_writer`
+  - `NextStates.test_a_paper_in_review_offers_its_review`
+  - `NextStates.test_approved_brief_and_no_prd_offers_the_prd_writer`
+  - `NextStates.test_a_draft_waiting_for_answers`
+  - `NextStates.test_fixed_findings_offer_the_review_again`
+  - `NextStates.test_findings_offer_the_writer_again`
+  - `NextStates.test_a_pass_review_offers_the_writer_to_propose_approved`
+  - `NextStates.test_two_rounds_used_stops_the_item`
+  - `NextStates.test_a_standing_paper_in_review_is_asked_by_path`
+  - `NextStates.test_a_standing_paper_that_passed_review_is_not_offered_again`
+  - `NextStates.test_an_unknown_item_is_refused`
+  - `NextStates.test_waiting_text_names_the_question_and_its_owner`
+  - `NextStates.test_stopped_text_names_the_override`
+  - `NextStates.test_stopped_text_at_the_reviewer_step_names_the_review_path`
+  - `NextStates.test_the_json_answer_holds_the_section_7_keys`
+  - `NextStates.test_one_person_as_writer_and_approver_is_refused`
+- `tests/test_next_after_overturn.py` (6 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextAfterOverturn.test_the_whole_path_after_an_overturn`
+  - `NextAfterOverturn.test_wrong_file_times_give_the_same_step`
+  - `NextAfterOverturn.test_a_fresh_clone_of_a_finished_item_gives_the_same_step`
+  - `NextAfterOverturn.test_replaced_answer_and_approved_in_the_same_run_offers_the_reviewer`
+  - `NextAfterOverturn.test_a_later_brief_overturn_puts_the_approved_prd_behind`
+  - `NextAfterOverturn.test_approved_with_no_review_offers_the_reviewer`
+- `tests/test_next_and_record_say.py` (5 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextAndRecordSay.test_an_agent_may_settle_once_and_a_person_is_named_the_second_time`
+  - `NextAndRecordSay.test_the_next_paper_may_start_although_the_last_is_not_approved`
+  - `NextAndRecordSay.test_a_later_item_the_next_paper_settles_is_not_listed_as_waiting`
+  - `NextAndRecordSay.test_missing_or_empty_questions_and_notes_name_the_key_and_an_example`
+  - `NextAndRecordSay.test_after_a_pass_a_tried_row_may_name_the_role_whose_word_changed_the_text`
+- `tests/test_next_lists_asks.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextListsAsks.test_an_assumed_question_stands_under_ask_first_and_the_step_is_still_named`
+  - `NextListsAsks.test_an_open_ask_stands_under_holds_approval_with_its_reason`
+- `tests/test_next_says_first.py` (6 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextSaysFirst.test_ask_first_comes_before_the_step`
+  - `NextSaysFirst.test_holds_approval_is_listed_from_the_first_version`
+  - `NextSaysFirst.test_the_approving_role_is_printed`
+  - `NextSaysFirst.test_an_open_finding_prints_weight_and_the_first_why_words`
+  - `NextSaysFirst.test_agent_only_role_is_printed_only_when_that_role_is_next`
+  - `NextSaysFirst.test_the_table_run_line_says_it_holds_the_journey_table`
+- `tests/test_next_unconfirmed.py` (9 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextUnconfirmed.test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper`
+  - `NextUnconfirmed.test_unconfirmed_lists_each_paper_and_owner_role`
+  - `NextUnconfirmed.test_assumed_answers_do_not_hide_the_next_step`
+  - `NextUnconfirmed.test_after_a_pass_the_writer_is_offered_once_then_the_prd`
+  - `NextUnconfirmed.test_when_only_confirming_is_left_next_waits_for_the_person`
+  - `NextUnconfirmed.test_an_approved_paper_with_an_assumed_answer_stops_the_item`
+  - `NextUnconfirmed.test_confirming_with_nothing_replaced_does_not_redo_the_prd`
+  - `NextUnconfirmed.test_a_replaced_answer_sends_the_brief_back_then_the_prd`
+  - `NextUnconfirmed.test_an_earlier_rejected_recommendation_is_not_a_new_overturn`
+- `tests/test_note_rule.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NoteRule.test_a_new_rule_with_a_source_needs_no_check`
+  - `NoteRule.test_the_words_inside_one_rule_need_no_check`
+  - `NoteRule.test_a_loose_line_at_the_end_needs_a_check`
+  - `NoteRule.test_a_new_rule_with_another_field_needs_a_check`
+- `tests/test_owner_answer_covers.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `OwnerAnswerCovers.test_the_owners_new_answer_covers_the_change`
+  - `OwnerAnswerCovers.test_a_question_that_did_not_change_does_not_cover_the_change`
+  - `OwnerAnswerCovers.test_the_answer_of_a_role_that_does_not_own_the_question_does_not_cover`
+  - `OwnerAnswerCovers.test_after_a_settlement_the_owners_new_answer_covers_the_change`
+- `tests/test_owner_said.py` (5 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `OwnerSaid.test_the_sponsors_word_covers_a_changed_limit`
+  - `OwnerSaid.test_the_reviewers_word_does_not_cover_a_changed_limit`
+  - `OwnerSaid.test_the_senior_roles_word_does_not_cover_a_changed_limit`
+  - `OwnerSaid.test_the_approvers_word_does_not_cover_a_changed_limit`
+  - `OwnerSaid.test_a_role_the_programme_does_not_hold_does_not_cover_a_changed_limit`
+- `tests/test_pass_belongs_to_text.py` (14 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `PassBelongsToText.test_01_pass_then_nothing_changed_the_lane_goes_on`
+  - `PassBelongsToText.test_02_pass_then_each_proven_change_needs_no_check`
+  - `PassBelongsToText.test_03_pass_then_a_proven_change_and_one_other_word_needs_a_check`
+  - `PassBelongsToText.test_04_pass_then_a_limit_changed_on_its_owners_answer`
+  - `PassBelongsToText.test_05_pass_then_a_change_nothing_covers_is_refused`
+  - `PassBelongsToText.test_06_the_check_returns_an_order_then_settling_if_it_stays_open`
+  - `PassBelongsToText.test_07_the_check_finds_an_ask_the_writer_writes_the_question_no_second_check`
+  - `PassBelongsToText.test_08_the_second_writer_changes_the_first_paper`
+  - `PassBelongsToText.test_09_both_papers_changed_at_once`
+  - `PassBelongsToText.test_10_a_review_of_the_second_paper_read_the_changed_first_paper`
+  - `PassBelongsToText.test_11_a_paper_changed_while_its_own_review_runs`
+  - `PassBelongsToText.test_12_an_approved_paper_changed_is_not_approved_until_approved_again`
+  - `PassBelongsToText.test_13_an_item_removed_and_text_changed_outside_any_item`
+  - `PassBelongsToText.test_14_the_last_paper_lists_its_notes_for_the_approver`
+- `tests/test_passed_paper_rests.py` (10 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `PassedPaperRests.test_course_1_pass_with_asks_and_notes_goes_on_and_lists_them`
+  - `PassedPaperRests.test_course_2_own_words_refused_and_word_for_word_needs_no_check`
+  - `PassedPaperRests.test_course_3_ask_on_a_limit_holds_then_one_check_and_rest`
+  - `PassedPaperRests.test_course_4_new_ask_for_the_writer_goes_on_the_list`
+  - `PassedPaperRests.test_course_5_owner_answers_differently_then_one_check_and_rest`
+  - `PassedPaperRests.test_course_6_must_fix_with_exact_words_or_the_senior_role`
+  - `PassedPaperRests.test_course_7_settled_second_look_goes_on`
+  - `PassedPaperRests.test_course_8_the_list_survives_overwrite_and_a_fresh_clone`
+  - `PassedPaperRests.test_w2_mended_points_leave_the_list_and_a_clone_agrees`
+  - `PassedPaperRests.test_w2_a_carried_order_leaves_the_list`
+- `tests/test_proven_question.py` (5 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ProvenQuestion.test_the_asks_rule_word_for_word_needs_no_check`
+  - `ProvenQuestion.test_another_question_with_the_same_owner_and_kind_needs_a_check`
+  - `ProvenQuestion.test_an_assumed_answer_on_the_new_question_needs_a_check`
+  - `ProvenQuestion.test_another_field_on_the_new_question_needs_a_check`
+  - `ProvenQuestion.test_a_second_new_question_needs_a_check`
+- `tests/test_record.py` (29 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RecordWrites.test_record_writes_a_run_and_the_item_file`
+  - `RecordWrites.test_two_runs_write_two_files`
+  - `RecordWrites.test_override_lets_next_offer_one_more_round`
+  - `RecordWrites.test_an_override_on_the_brief_does_not_reopen_the_prd`
+  - `RecordWrites.test_the_first_run_of_a_second_item_is_round_one`
+  - `RecordWrites.test_an_unknown_outcome_is_refused`
+  - `RecordWrites.test_empty_override_is_refused`
+  - `RecordWrites.test_stdin_that_is_not_an_object_is_refused`
+  - `RecordWrites.test_stdin_missing_a_field_is_refused`
+  - `RecordWrites.test_stdin_missing_any_needed_field_is_refused`
+  - `RecordWrites.test_a_paper_outside_the_repo_is_refused`
+  - `RecordWrites.test_record_json_prints_the_run_path`
+  - `RecordWrites.test_a_rejected_recommendation_is_counted_by_option_letter`
+  - `RecordWrites.test_the_run_record_holds_the_prd_shape`
+  - `RecordWrites.test_a_review_writes_no_item_record_file`
+  - `RecordWrites.test_a_review_with_a_status_still_writes_no_item_record_file`
+  - `RecordWrites.test_record_on_a_context_file_writes_only_a_run_file`
+  - `RecordWrites.test_a_second_writer_run_before_any_review_is_still_round_one`
+  - `RecordWrites.test_the_fix_after_a_send_back_is_round_two`
+  - `RecordWrites.test_an_approval_carries_the_round_that_passed`
+  - `RecordWrites.test_record_ignores_the_counts_a_writer_sends`
+  - `RecordWrites.test_record_counts_open_must_fix_and_notes_on_a_review`
+  - `RecordWrites.test_must_fix_as_text_is_refused`
+  - `RecordWrites.test_questions_as_text_is_refused`
+  - `RecordWrites.test_notes_as_a_sentence_is_refused`
+  - `RecordWrites.test_answered_from_context_as_a_list_is_refused`
+  - `RecordWrites.test_seconds_as_text_is_refused`
+  - `RecordWrites.test_cost_as_text_is_refused`
+  - `RecordWrites.test_seconds_and_cost_may_be_null`
+- `tests/test_record_letters.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RecordLetters.test_a_letter_in_brackets_anywhere_wins`
+  - `RecordLetters.test_a_bare_letter_counts_only_at_the_start`
+  - `RecordLetters.test_an_answer_in_the_owners_own_words_counts_as_rejected`
+  - `RecordLetters.test_an_assumed_answer_replaced_by_the_owners_words_raises_the_total`
+- `tests/test_removed_heavy.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RemovedHeavy.test_a_removed_expectation_needs_the_owners_word`
+  - `RemovedHeavy.test_a_removed_limit_needs_the_owners_word`
+  - `RemovedHeavy.test_a_removed_appetite_item_needs_the_owners_word`
+  - `RemovedHeavy.test_the_owners_word_covers_a_removed_expectation`
+- `tests/test_repair_carried_out.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairCarriedOut.test_a_carried_out_pair_lets_the_same_review_pass_and_the_next_round_record`
+  - `RepairCarriedOut.test_an_open_finding_still_needs_replace_once_in_the_paper`
+  - `RepairCarriedOut.test_a_fixed_finding_still_needs_both_fields`
+- `tests/test_repair_from_record.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairFromRecord.test_writer_words_in_the_review_file_do_not_pass_the_paper`
+  - `RepairFromRecord.test_next_lists_the_pair_from_the_review_record`
+- `tests/test_repair_open_only.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairOpenOnly.test_a_fixed_finding_without_a_pair_does_not_block_the_open_repair`
+  - `RepairOpenOnly.test_an_open_finding_without_a_pair_does_not_pass`
+- `tests/test_repair_protected.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairProtected.test_replace_that_names_the_answer_field_is_reported`
+  - `RepairProtected.test_replace_of_the_decider_words_is_reported`
+  - `RepairProtected.test_with_holding_zero_days_is_reported_when_zero_stands_inside_ten`
+  - `RepairProtected.test_replace_that_begins_before_a_protected_part_and_ends_inside_it_is_reported`
+- `tests/test_repair_then_ask.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairThenAsk.test_after_a_proven_repair_an_ask_does_not_send_the_paper_back`
+  - `RepairThenAsk.test_after_a_proven_repair_a_note_does_not_send_the_paper_back`
+  - `RepairThenAsk.test_the_last_round_with_an_ask_still_starts_the_next_paper`
+  - `RepairThenAsk.test_the_writer_run_records_that_the_repair_was_proven`
+- `tests/test_review_reads_recorded.py` (1 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ReviewReadsRecorded.test_a_pass_belongs_to_the_text_the_writer_recorded`
+- `tests/test_send_back_owner_answer.py` (1 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `SendBackOwnerAnswer.test_after_a_send_back_a_changed_limit_may_name_an_expectation`
+- `tests/test_settled_repair.py` (16 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `SettledRepair.test_review_run_keeps_the_checksum_of_the_paper_it_read`
+  - `SettledRepair.test_one_pair_without_the_other_is_reported`
+  - `SettledRepair.test_replace_not_found_exactly_once_is_reported`
+  - `SettledRepair.test_replace_inside_a_limit_is_reported`
+  - `SettledRepair.test_a_number_in_with_that_the_paper_does_not_hold_is_reported`
+  - `SettledRepair.test_a_lawful_pair_on_out_of_scope_passes_check`
+  - `SettledRepair.test_next_names_the_writer_when_every_open_must_fix_has_the_pair`
+  - `SettledRepair.test_one_pair_then_the_paper_counts_as_passed`
+  - `SettledRepair.test_two_pairs_then_the_paper_counts_as_passed`
+  - `SettledRepair.test_words_only_taken_out_count_as_passed`
+  - `SettledRepair.test_a_pair_and_one_further_change_does_not_pass`
+  - `SettledRepair.test_a_mixed_list_does_not_pass`
+  - `SettledRepair.test_the_last_allowed_round_can_pass_by_repair`
+  - `SettledRepair.test_asks_and_notes_are_handled_as_after_any_pass`
+  - `SettledRepair.test_next_lists_the_repair_for_the_approver`
+  - `SettledRepair.test_the_review_skill_writes_the_pair_only_when_answers_settle_it`
+- `tests/test_settlement_orders.py` (10 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `SettlementOrders.test_must_fix_ordered_fix`
+  - `SettlementOrders.test_must_fix_ordered_not_known`
+  - `SettlementOrders.test_must_fix_let_stand`
+  - `SettlementOrders.test_ask_ordered_fix`
+  - `SettlementOrders.test_ask_ordered_not_known`
+  - `SettlementOrders.test_ask_let_stand`
+  - `SettlementOrders.test_note_ordered_fix`
+  - `SettlementOrders.test_note_ordered_not_known`
+  - `SettlementOrders.test_note_let_stand`
+  - `SettlementOrders.test_all_weights_and_outcomes_in_one_settlement`
+- `tests/test_tried_against_earlier.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `TriedAgainstEarlier.test_a_changed_rule_may_be_tried_against_an_id_of_the_brief`
+  - `TriedAgainstEarlier.test_a_changed_rule_tried_against_an_id_that_stands_nowhere_is_refused`
+- `tests/test_writer_journey_table.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `WriterJourneyTable.test_after_a_review_next_names_the_writer_run`
+  - `WriterJourneyTable.test_a_closing_check_keeps_the_table_on_record`
+
+Tests taken from files that also hold checker, format or skill tests:
+- `tests/test_agreed_open.py`
+  - `AgreedOpen.test_an_approved_brief_with_agreed_open_does_not_hold_approval`
+  - `AgreedOpen.test_next_lists_agreed_open_with_owner_meanwhile_and_look_again`
+- `tests/test_ask_on_heavy.py`
+  - `AskOnHeavy.test_an_ask_let_stand_on_a_confirmed_answer_reports_rev_m09`
+  - `AskOnHeavy.test_an_ask_let_stand_on_a_limit_after_the_first_800_characters_reports_rev_m09`
+  - `AskOnHeavy.test_an_ask_let_stand_on_a_money_question_reports_rev_m09`
+  - `AskOnHeavy.test_an_ask_let_stand_on_an_expectation_reports_rev_m09`
+  - `AskOnHeavy.test_next_does_not_drop_an_ask_let_stand_on_an_expectation`
+  - `AskOnHeavy.test_override_refuses_an_ask_let_stand_on_an_expectation`
+- `tests/test_ask_rule.py`
+  - `AskRule.test_each_well_formed_heavy_kind_holds_approval`
+- `tests/test_brief_holds_sponsor.py`
+  - `BriefHoldsSponsor.test_next_lists_later_items_for_the_requirements_writer`
+- `tests/test_builder_alone.py`
+  - `BuilderAlone.test_nothing_is_a_right_answer_for_the_reviewer`
+  - `BuilderAlone.test_nothing_is_a_right_answer_for_the_writer`
+  - `BuilderAlone.test_record_refuses_a_review_without_the_alone_cell`
+  - `BuilderAlone.test_record_refuses_a_writer_table_without_the_alone_cell`
+- `tests/test_confirmed_answers.py`
+  - `AskOutsideSuccessScore.test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed`
+  - `AskOutsideSuccessScore.test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_to_read`
+  - `ConfirmedAnswerRecord.test_a_vanished_confirmed_answer_is_reported`
+  - `ConfirmedAnswerRecord.test_another_confirmed_answer_without_replaced_is_lost`
+  - `ConfirmedAnswerRecord.test_assumed_with_other_words_is_reported`
+  - `ConfirmedAnswerRecord.test_assumed_with_the_same_words_is_not_lost`
+  - `ConfirmedAnswerRecord.test_next_stops_on_a_lost_answer_and_carries_on_when_restored`
+  - `ConfirmedAnswerRecord.test_record_keeps_each_confirmed_answer`
+- `tests/test_confirmed_keeps_answer.py`
+  - `ConfirmedKeepsAnswer.test_record_keeps_the_four_fields_as_they_stood`
+- `tests/test_item_ids.py`
+  - `QuestionLookup.test_next_waits_on_an_unanswered_opq_and_goes_on_once_it_is_answered`
+  - `QuestionLookup.test_record_counts_an_opq_question`
+- `tests/test_must_fix_list.py`
+  - `NextAfterPass.test_a_pass_with_open_notes_still_offers_the_writer`
+  - `NextAfterPass.test_an_approved_prd_is_done`
+  - `SkillGuidance.test_write_requirements_adds_suggested_rules_after_a_pass`
+- `tests/test_next_missing_intake.py`
+  - `MissingIntake.test_next_names_the_missing_intake_from_the_format`
+  - `RecommendationLetters.test_record_reads_the_letter_forms_the_skills_write`
+- `tests/test_next_new_item.py`
+  - `AskWeight.test_after_the_writer_closes_the_ask_the_lane_goes_on`
+  - `AskWeight.test_approval_is_refused_while_an_ask_is_open`
+  - `AskWeight.test_check_accepts_weight_ask`
+  - `AskWeight.test_pass_with_an_open_ask_offers_the_writer_not_the_next_paper`
+  - `AskWeight.test_record_counts_open_asks`
+  - `BehaviourChangeAndWithdraw.test_changed_with_replaced_and_an_honest_source_is_not_lost`
+  - `BehaviourChangeAndWithdraw.test_changed_without_replaced_is_reported`
+  - `BehaviourChangeAndWithdraw.test_withdrawn_is_not_lost_and_the_prd_need_not_carry_it`
+  - `ClosedByAndOpenIds.test_next_prints_the_open_must_fix_ids`
+  - `JourneyOnRecord.test_a_later_run_whose_requirement_ids_did_not_change_needs_no_table`
+  - `JourneyOnRecord.test_a_run_after_requirement_ids_changed_needs_the_table`
+  - `JourneyOnRecord.test_a_table_built_from_what_checklist_printed_is_taken`
+  - `JourneyOnRecord.test_a_table_of_design_everywhere_is_refused_and_names_the_requirement`
+  - `JourneyOnRecord.test_a_writer_after_a_review_needs_no_table_when_no_requirement_changed`
+  - `JourneyOnRecord.test_a_writer_after_an_override_needs_no_table_when_no_requirement_changed`
+  - `JourneyOnRecord.test_an_empty_cell_is_refused`
+  - `JourneyOnRecord.test_an_id_the_paper_lacks_is_refused`
+  - `JourneyOnRecord.test_next_does_not_print_a_table_run_for_the_brief`
+  - `JourneyOnRecord.test_next_prints_the_table_run_for_the_reviewer_and_not_for_the_brief`
+  - `JourneyOnRecord.test_record_reports_every_wrong_journey_cell_in_one_refusal`
+  - `JourneyOnRecord.test_the_first_run_without_a_table_is_refused`
+  - `JourneyOnRecord.test_the_run_record_keeps_the_table`
+  - `NotesTheSeniorLetStand.test_a_note_let_stand_stays_listed_after_the_next_reviewer_accepts_it`
+  - `NotesTheSeniorLetStand.test_an_open_note_with_no_stands_is_not_listed_after_an_override`
+  - `NotesTheSeniorLetStand.test_next_lists_notes_the_senior_role_let_stand_and_the_step_stays`
+  - `OptionsOnlyWhileChoosing.test_an_answer_against_the_recommendation_still_calls_for_a_new_review`
+  - `OptionsOnlyWhileChoosing.test_an_earlier_replaced_answer_missing_is_not_lost_and_stays_in_the_run_records`
+  - `OptionsOnlyWhileChoosing.test_the_last_replaced_answer_missing_is_reported`
+  - `PersonRoad.test_a_person_settles_overrides_fixes_and_the_review_is_offered`
+  - `PersonSettlesAfterAgent.test_a_printed_override_is_never_refused_for_a_reason_next_knew`
+  - `PersonSettlesAfterAgent.test_failed_review_after_agent_settlement_names_findings_and_a_person`
+  - `PersonSettlesAfterAgent.test_override_is_printed_only_when_record_would_accept_it`
+  - `RecordMatchesThePaper.test_a_new_answer_clears_the_options_changed_list`
+  - `RecordMatchesThePaper.test_options_changed_after_not_known_are_listed_for_the_owner`
+  - `RecordMatchesThePaper.test_paper_sha_is_kept_and_next_says_when_the_paper_changed`
+  - `RecordMatchesThePaper.test_recording_after_the_options_change_still_lists_the_question`
+  - `RoleNobodyHolds.test_a_role_the_programme_lacks_is_printed_once_and_the_step_stays`
+  - `SettlementHolds.test_not_known_without_a_question_id_is_refused_at_override`
+  - `SettlementHolds.test_override_run_names_settle_paper_and_the_senior_role`
+  - `SettlementHolds.test_stands_whose_words_differ_from_the_record_stays_open`
+  - `SettlementHolds.test_stands_without_a_matching_override_stays_open`
+  - `SmallRepairs.test_next_says_when_the_review_round_has_no_run_record`
+- `tests/test_next_override.py`
+  - `OverridePath.test_the_printed_override_runs_in_a_mounted_folder_with_no_prayog_on_path`
+  - `WalkGuide.test_flow_says_the_writer_adds_suggested_rules_after_a_pass`
+- `tests/test_next_settle.py`
+  - `OverrideRefusals.test_agent_when_the_role_list_has_no_agent_is_refused`
+  - `OverrideRefusals.test_bad_settled_form_is_refused`
+  - `OverrideRefusals.test_every_unsettled_finding_is_named`
+  - `OverrideRefusals.test_not_known_role_the_programme_lacks_is_refused`
+  - `OverrideRefusals.test_open_must_fix_without_settled_is_refused`
+  - `OverrideRefusals.test_override_run_holds_each_finding_settled_and_settled_by`
+  - `OverrideRefusals.test_person_whose_git_name_is_not_in_the_list_is_refused`
+  - `OverrideRefusals.test_programme_without_the_role_still_overrides_as_today`
+  - `OverrideRefusals.test_second_agent_try_is_refused_and_a_person_is_accepted`
+  - `OverrideRefusals.test_settled_by_another_role_is_refused`
+  - `ReplacedHoles.test_earlier_replaced_text_may_leave_the_paper_and_stays_in_the_run_records`
+  - `ReplacedHoles.test_old_words_are_whole_words`
+  - `ReplacedHoles.test_old_words_only_in_replaced_count_when_not_known`
+  - `ReplacedHoles.test_old_words_only_in_replaced_need_confirmed_or_not_known`
+  - `ReplacedHoles.test_review_lost_prints_no_override`
+  - `SettlingFlow.test_a_pass_with_not_known_still_open_counts_as_passed`
+  - `SettlingFlow.test_after_override_a_fix_offers_the_writer`
+  - `SettlingFlow.test_after_override_a_mix_offers_the_writer`
+  - `SettlingFlow.test_after_override_all_stands_goes_to_the_review`
+  - `SettlingFlow.test_after_the_writer_records_the_review_is_offered`
+  - `SettlingFlow.test_failed_review_after_settlement_stops_for_a_person`
+  - `SettlingFlow.test_programme_without_the_role_stops_as_today`
+  - `SettlingFlow.test_stands_left_out_of_the_next_review_are_still_listed`
+  - `SettlingFlow.test_stands_never_keeps_a_paper_from_passing`
+  - `SettlingFlow.test_stopped_paper_is_offered_to_the_senior_role`
+- `tests/test_out_of_scope_items.py`
+  - `OutOfScopeItems.test_a_journey_cell_may_be_an_out_of_scope_id`
+  - `OutOfScopeItems.test_next_lists_before_go_live_yes`
+- `tests/test_record_split_answer.py`
+  - `NotKnownStartsNext.test_a_never_confirmed_answer_is_not_named_was_confirmed`
+  - `NotKnownStartsNext.test_a_reopened_answer_is_named_was_confirmed`
+  - `NotKnownStartsNext.test_after_a_pass_a_not_known_lets_the_prd_start`
+  - `NotKnownStartsNext.test_when_nothing_else_is_left_next_waits_for_the_not_known_role`
+  - `SplitAnswerRecord.test_a_confirmed_answer_split_into_two_confirmed_questions_is_not_lost`
+- `tests/test_results_and_behaviour.py`
+  - `BehaviourRecord.test_a_behaviour_changed_through_a_confirmed_question_is_not_lost`
+  - `BehaviourRecord.test_a_behaviour_item_that_vanishes_is_reported`
+  - `BehaviourRecord.test_a_behaviour_item_whose_words_change_is_reported`
+  - `BehaviourRecord.test_unchanged_behaviour_after_two_runs_is_not_lost`
+  - `LooseReplyScore.test_a_clock_in_the_question_about_how_soon_a_patient_hears_is_caught`
+  - `LooseReplyScore.test_the_loose_reply_scorer_fails_the_five_sample_briefs`
+  - `NotKnownNext.test_next_does_not_offer_a_not_known_question_for_confirmation`
+- `tests/test_review_fix_notes.py`
+  - `NotKnownListedApart.test_a_not_known_fact_with_a_risk_holds_nothing_back`
+  - `NotKnownListedApart.test_next_lists_not_known_apart_from_assumed_and_never_under_confirm`
+  - `NotKnownListedApart.test_when_only_not_known_holds_approval_next_lets_the_prd_start`
+- `tests/test_score_shape.py`
+  - `ShapeScore.test_a_brief_that_leaves_the_asks_out_is_to_read`
+  - `ShapeScore.test_a_brief_that_places_the_dropped_asks_is_caught`
+  - `ShapeScore.test_a_sound_brief_is_to_read`
+- `tests/test_settlement_closes.py`
+  - `SettlementCloses.test_a_changed_item_after_a_passing_review_no_finding_covers_is_refused`
+  - `SettlementCloses.test_a_changed_item_no_order_covers_is_refused`
+  - `SettlementCloses.test_a_new_fault_that_needs_an_owner_is_an_ask_and_the_next_paper_starts`
+  - `SettlementCloses.test_a_new_fault_with_exact_words_can_pass_by_repair`
+  - `SettlementCloses.test_a_new_must_fix_without_the_pair_is_reported`
+  - `SettlementCloses.test_a_reopened_finding_no_order_covers_is_reported`
+  - `SettlementCloses.test_after_the_closing_check_passes_the_next_paper_starts`
+  - `SettlementCloses.test_all_orders_carried_out_then_the_closing_check_is_named`
+  - `SettlementCloses.test_an_ask_let_stand_is_listed_and_does_not_hold_the_paper`
+  - `SettlementCloses.test_an_ask_on_money_let_stand_is_reported`
+  - `SettlementCloses.test_one_order_not_carried_out_goes_back_to_the_writer`
+  - `SettlementCloses.test_one_order_not_carried_out_twice_stops_and_names_a_person`
+- `tests/test_skills_handover.py`
+  - `MissingReviewStopsNext.test_a_moved_review_stops_next`
+  - `MissingReviewStopsNext.test_after_an_overturn_a_missing_review_is_not_review_lost`
+  - `ReplacedAnswers.test_a_changed_answer_with_replaced_is_not_lost`
+  - `ReplacedAnswers.test_a_changed_answer_without_replaced_is_lost`
+  - `ReplacedAnswers.test_a_dropped_short_answer_is_lost`
+  - `ReplacedAnswers.test_a_longer_answer_that_holds_the_old_words_in_full_is_not_lost`
+  - `ReplacedAnswers.test_an_answer_moved_to_another_id_is_lost`
+  - `ReplacedAnswers.test_an_answer_split_with_replaced_is_not_lost`
+- `tests/test_skills_think.py`
+  - `RecordCountsCitations.test_record_counts_context_citations_and_answers_and_leaves_environment_null`
+  - `RecordCountsCitations.test_record_stores_the_intake_among_a_brief_review_inputs`
+  - `ReviewGetsIntake.test_a_brief_review_is_given_the_intake`
+  - `ReviewGetsIntake.test_next_prints_each_waiting_question_title_and_assumed_answer`
+  - `ReviewGetsIntake.test_next_prints_how_to_ask_for_the_understanding_on_a_writer_step_only`
+- `tests/test_tried_before_review.py`
+  - `ItemChecksum.test_the_checksum_is_sha256_of_the_item_words`
+  - `TriedBeforeReview.test_a_changed_limit_after_a_review_needs_a_tried_row`
+  - `TriedBeforeReview.test_a_changed_requirement_after_a_review_needs_a_tried_row`
+  - `TriedBeforeReview.test_a_complete_tried_row_is_kept`
+  - `TriedBeforeReview.test_a_first_version_needs_no_tried_row`
+  - `TriedBeforeReview.test_an_unchanged_item_needs_no_row_after_a_review`
+  - `TriedBeforeReview.test_every_tried_fault_is_named_at_once`
+  - `TriedBeforeReview.test_record_keeps_a_checksum_for_each_limit_and_behaviour`
+  - `TriedBeforeReview.test_words_put_in_as_an_exact_repair_need_no_tried_row`
+- `tests/test_tried_quotes.py`
+  - `TriedQuotes.test_a_changed_measure_needs_a_tried_row`
+  - `TriedQuotes.test_a_repair_put_in_under_a_pair_needs_no_row`
+  - `TriedQuotes.test_a_semicolon_inside_the_quoted_words_is_not_a_second_entry`
+  - `TriedQuotes.test_record_refuses_an_id_without_the_words_it_was_held_against`
+  - `TriedQuotes.test_record_refuses_words_that_do_not_stand_in_that_item`
+  - `TriedQuotes.test_record_takes_the_id_and_the_words_that_stand_in_that_item`
+  - `TriedQuotes.test_the_printed_shape_says_a_semicolon_parts_two_entries`
+- `tests/test_watched_answers.py`
+  - `WatchedAnswerCases.test_i_dont_know_scorer_keeps_the_point_unconfirmed`
+  - `WatchedAnswerCases.test_loose_reply_scorer_catches_a_clock_or_a_question`
+  - `WatchedAnswerCases.test_work_not_known_scorer_reads_a_risk_or_question`
+  - `WatchedAnswerRecord.test_a_lost_run_still_watches_an_answer_confirmed_in_that_run`
+  - `WatchedAnswerRecord.test_next_names_the_lost_question_and_words_in_both_forms`
+  - `WatchedAnswerRecord.test_two_steps_that_lose_an_answer_are_reported`
+  - `WatchedAnswerSkills.test_a_writer_brief_with_the_new_measure_wording_is_caught`
+  - `WatchedAnswerSkills.test_writers_put_those_words_into_the_measure`
+
+To-read tests that since 1.26 expected `to-read` for a good and a bad paper alike:
+- `test_score_shape.py`: `test_a_brief_that_places_the_dropped_asks_is_caught`, `test_a_brief_that_leaves_the_asks_out_is_to_read`, `test_a_sound_brief_is_to_read`. The planted cases `make-brief-dropped` and `make-brief-sound` still exist; `test_an_unreadable_brief_is_not_judged` stays.
+- `test_watched_answers.py`: `test_a_writer_brief_with_the_new_measure_wording_is_caught`, `test_loose_reply_scorer_catches_a_clock_or_a_question`, `test_i_dont_know_scorer_keeps_the_point_unconfirmed`, `test_work_not_known_scorer_reads_a_risk_or_question`. The visit cases stay on the product lane.
+- `test_confirmed_answers.py`: `test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed`, `test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_to_read`.
+- `test_results_and_behaviour.py`: `test_the_loose_reply_scorer_fails_the_five_sample_briefs`, `test_a_clock_in_the_question_about_how_soon_a_patient_hears_is_caught`.
+
+D3 skill lines whose tests went or lost the line D3 made untrue:
+- `test_writers_put_those_words_into_the_measure` and `test_write_requirements_adds_suggested_rules_after_a_pass`: the note-rule proof and the extra writer turn. `tests/test_what_goes.py` `test_notes_after_a_pass_go_on_the_list_and_do_not_start_a_writer_turn`.
+- `test_an_ask_on_money_let_stand_is_reported`: REV-M09 went. `tests/test_record_guards.py` `test_a_settlement_that_lets_a_heavy_ask_stand_is_refused`.
+- `test_a_no_change_note_is_accepted_and_changes_nothing`: the writer lines went with the extra turn. The review still lists every `said:` in one note.
+- `test_the_review_skill_has_a_list_after_a_settlement`: the word `replace` went with Replace and With. The rest of that test stays.
+
+`python3 -m unittest discover -s tests -t .` printed `Ran 636 tests in 40.628s` and `OK`.
+
+D5. Tests first: `python3 -m unittest tests.test_dead_code` printed `Ran 4 tests in 0.260s` and `FAILED (failures=2)` while unused functions and `time.sleep` were still there. Unused functions under `prayog/` went, among them the leftover proof helpers in `record.py`. `record.write` takes `now`. Run files are read in filename order, so two records in the same second keep their order and the tests do not wait. `next` says a senior role held only by an agent when that role is next. `place.event` is asked by `record` on an override. `python3 -m unittest tests.test_dead_code` printed `Ran 4 tests` and `OK`. `python3 -m unittest discover -s tests -t .` printed `Ran 640 tests in 48.919s` and `OK`. The full run is under five minutes.
+
+D6. Tests first: `python3 -m unittest tests.test_evals_lane_added.MadeUpLane.test_d6_the_made_up_lane_walks_from_make_to_done` printed `FAILED` because the made-up format had no questions section, then because a changed item needed a tried row, then because a change after a settlement named no order. The test then walked the lane from make to done, once straight and once through settling. Nothing under `prayog/` changed. `python3 -m unittest tests.test_evals_lane_added` printed `Ran 2 tests in 0.537s` and `OK`. `python3 -m unittest discover -s tests -t .` printed `Ran 641 tests in 43.706s` and `OK`. The product lane still has 45 cases. Agent runs were not started. The held cases were not opened.

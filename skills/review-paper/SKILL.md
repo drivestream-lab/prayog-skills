@@ -33,7 +33,7 @@ From round 2, confirm each finding marked fixed, or reopen it. Read Closed by: c
 
 ## Writing the findings
 
-One fault is one finding: the line's code, the paper's words, why it matters, and open. A must-fix finding may carry Replace, words that stand exactly once in the paper, and With, the words that take their place, or a lone hyphen when the words are only taken out. Write the pair only when the recorded answers already settle the repair, and Why names those answers by id. Keep notes until the pass. Overwrite the last review and raise the round by one. The verdict is send-back while a must-fix finding is open, else pass. An ask does not stop a pass. A clean paper gets a pass.
+One fault is one finding: the line's code, the paper's words, why it matters, and open. Keep notes until the pass. Overwrite the last review and raise the round by one. The verdict is send-back while a must-fix finding is open, else pass. An ask does not stop a pass. A clean paper gets a pass.
 
 Run `.prayog/bin/prayog check` and fix what it reports. Call `.prayog/bin/prayog record` on the review, with one JSON object on standard input: skill, model, outcome, must_fix, notes, questions, seconds, cost, caused_by, and journey when the format of the paper asks for a journey table. Never estimate seconds or cost: both are null unless the coding tool reports them.
 
@@ -41,7 +41,7 @@ End with `outcome:` and one of pass, findings, needs-input, failed.
 
 ## After a settlement
 
-Confirm each order as carried out or not. Read only the changed text against the confirmed answers, targets, limits, money rules and privacy. Read the reason of each point let stand. A fault the recorded answers settle is must fix with Replace and With. A fault only an owner can settle is an ask. After the pass the writer writes it as a question, and it holds approval. A fault on a target, a limit, money, personal data or a confirmed answer is such an ask wherever it stands, in unchanged text too. All else, unchanged text included, is a note, listed for the approver and carried to the next paper as later. A point settled not-known does not fail the paper again. Keep Settled and Settled by on their findings. An order that was not carried out is left open.
+Confirm each order as carried out or not. Read only the changed text against the confirmed answers, targets, limits, money rules and privacy. Read the reason of each point let stand. A fault the recorded answers settle is must fix. A fault only an owner can settle is an ask. After the pass the writer writes it as a question, and it holds approval. A fault on a target, a limit, money, personal data or a confirmed answer is such an ask wherever it stands, in unchanged text too. All else, unchanged text included, is a note, listed for the approver and carried to the next paper as later. A point settled not-known does not fail the paper again. Keep Settled and Settled by on their findings. An order that was not carried out is left open.
 
 ## After a pass, when the paper changed
 

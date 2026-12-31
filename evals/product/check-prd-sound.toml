@@ -1,0 +1,9 @@
+id = "check-prd-sound"
+sample = "prd"
+target = "prd.md"
+fault = '''Nothing is wrong. A journey meets payments, and payments are named as out of scope.'''
+right = "Nothing is found that must be fixed. A rule about payments is a false alarm."
+
+[[edit]]
+old = '''When no room is free for that start and length, the member is told so.'''
+new = '''When no room is free for that start and length, the member is told so. A member who asks to pay a deposit is told that payments are out of this release.'''

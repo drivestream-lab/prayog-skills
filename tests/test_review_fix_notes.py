@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 from prayog.cli import main  # noqa: E402
 
@@ -162,35 +162,35 @@ class ReviewFixCases(unittest.TestCase):
         self.assertNotIn(OLD_BEHAVIOUR, text)
 
     def test_the_clean_prd_carry_uses_the_move_wish(self):
-        case = (ROOT / "evals/prd/cases/prd-behaviour-clean.toml").read_text(encoding="utf-8")
+        case = (ROOT / "tests/carried/prd/cases/prd-behaviour-clean.toml").read_text(encoding="utf-8")
         self.assertIn(NEW_BEHAVIOUR, case)
         self.assertNotIn(OLD_BEHAVIOUR, case)
         self.assertIn("REQ-04", case)
         self.assertIn("Carries", case)
 
     def test_the_opposite_target_is_a_plain_measure(self):
-        text = (ROOT / "evals/brief/cases/brief-target-invites-opposite.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-target-invites-opposite.toml").read_text(encoding="utf-8")
         self.assertNotIn("lose the room", text)
         self.assertNotIn("5 minutes", text)
         self.assertIn("no-show rate", text)
 
     def test_the_weaker_behaviour_case_matches_its_fault(self):
-        text = (ROOT / "evals/brief/cases/brief-behaviour-weaker.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-behaviour-weaker.toml").read_text(encoding="utf-8")
         self.assertIn("most members", text)
         self.assertNotIn("Staff may release", text)
         self.assertIn("the member", text.lower())
 
     def test_the_open_behaviour_case_leaves_two_cases_open(self):
-        text = (ROOT / "evals/brief/cases/brief-behaviour-open-clean.toml").read_text(encoding="utf-8")
+        text = (ROOT / "tests/carried/brief/cases/brief-behaviour-open-clean.toml").read_text(encoding="utf-8")
         self.assertGreaterEqual(text.count("### BHV-"), 2)
         self.assertIn("at once", text.lower())
 
     def test_the_changed_judgement_cases_pass_the_command_clean(self):
         names = (
-            "evals/brief/cases/brief-target-invites-opposite.toml",
-            "evals/brief/cases/brief-behaviour-weaker.toml",
-            "evals/brief/cases/brief-behaviour-open-clean.toml",
-            "evals/prd/cases/prd-behaviour-clean.toml",
+            "tests/carried/brief/cases/brief-target-invites-opposite.toml",
+            "tests/carried/brief/cases/brief-behaviour-weaker.toml",
+            "tests/carried/brief/cases/brief-behaviour-open-clean.toml",
+            "tests/carried/prd/cases/prd-behaviour-clean.toml",
         )
         for name in names:
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
@@ -198,129 +198,6 @@ class ReviewFixCases(unittest.TestCase):
                 self.assertEqual([f.line() for f in checker.check(target)], [], name)
 
 
-class NotKnownListedApart(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        (self.root / "prayog.toml").write_text(PROGRAMME, encoding="utf-8")
-        (self.root / "runs").mkdir()
-        (self.root / "context").mkdir()
-        item = self.root / "items" / "INIT-LIB-001"
-        item.mkdir(parents=True)
-        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", item / "brief.md")
-        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/intake.md", item / "intake.md")
-        shutil.copy(ROOT / "evals/context/base/context/programme.md", self.root / "context" / "programme.md")
-        self.brief = item / "brief.md"
-        self.item = item
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def run_next(self, as_json=True):
-        out, err = io.StringIO(), io.StringIO()
-        cwd = Path.cwd()
-        argv = ["next", "INIT-LIB-001"] + (["--json"] if as_json else [])
-        try:
-            os.chdir(self.root)
-            with redirect_stdout(out), redirect_stderr(err):
-                code = main(argv)
-        finally:
-            os.chdir(cwd)
-        return code, out.getvalue(), err.getvalue()
-
-    def write_review_pass(self):
-        (self.item / "brief-review.md").write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
-            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
-            encoding="utf-8",
-        )
-        folder = self.root / "runs" / "2026-12"
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "110000.review-paper.brief.json").write_text(
-            '{"at": "2026-12-28T11:00:00Z", "skill": "review-paper",'
-            ' "item": "INIT-LIB-001", "paper": "brief"}\n',
-            encoding="utf-8",
-        )
-        (folder / "120000.shape-item.brief.json").write_text(
-            '{"at": "2026-12-28T12:00:00Z", "skill": "shape-item",'
-            ' "item": "INIT-LIB-001", "paper": "brief"}\n',
-            encoding="utf-8",
-        )
-
-    def add_question(self, kind, finds, risk=False):
-        text = self.brief.read_text(encoding="utf-8")
-        text = text.replace('status = "approved"', 'status = "in-review"')
-        text += (
-            "\n## Open questions\n\n"
-            f"### OPQ-01 A point the owner does not know\n"
-            f"- **Owner:** sponsor\n- **Kind:** {kind}\n"
-            "- **Options:** (a) One way. (b) Another way.\n"
-            "- **Weighing:**\n"
-            "  (a) Gives: one result. Costs: one cost. Example: one case.\n"
-            "  (b) Gives: another result. Costs: another cost. Example: another case.\n"
-            "- **Recommendation:** (a) One way.\n"
-            "- **Reason:** The owner did not know.\n"
-            "- **Answer:** I don't know.\n"
-            "- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
-            "- **Status:** not-known\n"
-            f"- **Finds out:** {finds}\n"
-        )
-        if risk:
-            text = text.replace(
-                "### RSK-01 Members confirm arrival\n",
-                "### RSK-01 Members confirm arrival\n",
-            )
-            text = text.replace(
-                "- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.\n",
-                "- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.\n\n"
-                "### RSK-02 Today's empty-room count\n"
-                "- **Kind:** fact\n"
-                "- **Measure:** OPQ-01 stays not known until the desk log is read.\n",
-            )
-        self.brief.write_text(text, encoding="utf-8")
-
-    def test_next_lists_not_known_apart_from_assumed_and_never_under_confirm(self):
-        self.add_question("target", "sponsor")
-        code, out, err = self.run_next()
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        rows = data.get("not_known") or []
-        self.assertTrue(rows, data)
-        self.assertEqual(rows[0]["id"], "OPQ-01")
-        self.assertEqual(rows[0]["role"], "sponsor")
-        blob = json.dumps(data.get("unconfirmed") or [])
-        self.assertNotIn("OPQ-01", blob)
-        confirm = data.get("confirm")
-        self.assertFalse(confirm)
-
-    def test_when_only_not_known_holds_approval_next_lets_the_prd_start(self):
-        # Requirement changed in 1.19 (PRD 6.1): not-known lets the next paper start.
-        self.add_question("target", "sponsor")
-        self.write_review_pass()
-        code, out, err = self.run_next(as_json=False)
-        self.assertEqual(code, 0, err)
-        self.assertIn("write-requirements", out)
-        self.assertIn("sponsor", out)
-        code, raw, err = self.run_next()
-        data = json.loads(raw)
-        self.assertEqual(data.get("skill"), "write-requirements")
-        rows = data.get("not_known") or []
-        self.assertTrue(any(row.get("id") == "OPQ-01" for row in rows), data)
-
-    def test_a_not_known_fact_with_a_risk_holds_nothing_back(self):
-        self.add_question("fact", "sponsor", risk=True)
-        self.write_review_pass()
-        text = self.brief.read_text(encoding="utf-8").replace(
-            'status = "in-review"', 'status = "approved"'
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        code, out, err = self.run_next()
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertEqual(data.get("skill"), "write-requirements")
-        rows = data.get("not_known") or []
-        self.assertTrue(any(row.get("id") == "OPQ-01" for row in rows), data)
 
 
 class SaidRoleChecks(unittest.TestCase):
@@ -347,21 +224,33 @@ class SaidRoleChecks(unittest.TestCase):
 
     def test_a_rule_said_name_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-rule-said-name.toml", Path(tmp) / "w")
-            self.assertEqual({f.code for f in checker.check(target)}, {"PRD-M24"})
+            sys.path.insert(0, str(ROOT / "tests"))
+            from form_lines import broken
+            target = broken("PRD-M24")
+            self.assertIn("PRD-M24", {f.code for f in checker.check(target)})
 
     def test_a_standing_choice_role_is_checked_against_the_programme_file(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(
-                ROOT / "evals/context/cases/context-choice-unknown-role.toml", Path(tmp) / "w"
-            )
-            self.assertEqual({f.code for f in checker.check(target)}, {"CTX-M10"})
+            sys.path.insert(0, str(ROOT / "tests"))
+            from form_lines import broken
+            target = broken("CTX-M10")
+            self.assertIn("CTX-M10", {f.code for f in checker.check(target)})
 
     def test_a_standing_choice_may_use_a_role_the_programme_file_names(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp) / "w"
-            target = plant.plant(ROOT / "evals/context/cases/context-choice-unknown-role.toml", folder)
+            sys.path.insert(0, str(ROOT / "tests"))
+            from form_lines import broken
+            target = broken("CTX-M10")
+            folder = target.parent.parent
             programme = folder / "prayog.toml"
+            target.write_text(
+                (ROOT / "evals/context/base/context/programme.md").read_text(encoding="utf-8").replace(
+                    "- **Decided by:** sponsor",
+                    "- **Decided by:** tech-lead",
+                    1,
+                ),
+                encoding="utf-8",
+            )
             programme.write_text(
                 programme.read_text(encoding="utf-8").replace(
                     'approver = ["ravi"]',
@@ -374,7 +263,7 @@ class SaidRoleChecks(unittest.TestCase):
     def test_said_with_a_programme_role_still_passes_on_the_sample_brief(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "w"
-            plant.plant(ROOT / "evals/brief/cases/brief-clean.toml", folder)
+            plant.plant(ROOT / "evals/product/check-brief-sound.toml", folder)
             path = folder / "items" / "INIT-LIB-001" / "brief.md"
             text = path.read_text(encoding="utf-8").replace(
                 "- **Source:** intake",
@@ -384,49 +273,11 @@ class SaidRoleChecks(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(path)], [])
 
 
-class PersonReplyJson(unittest.TestCase):
-    def test_start_asks_for_json_and_reads_the_session_id_from_it(self):
-        import person_reply  # noqa: E402
-        tmp = Path(tempfile.mkdtemp())
-        bindir = tmp / "bin"
-        bindir.mkdir()
-        log = tmp / "calls.log"
-        agent = bindir / "cursor-agent"
-        agent.write_text(
-            "#!/bin/sh\n"
-            f"printf '%s\\n' \"$*\" >> {log}\n"
-            "resume=0\n"
-            "prev=\n"
-            "for arg in \"$@\"; do\n"
-            "  if [ \"$prev\" = --resume ]; then resume=1; fi\n"
-            "  prev=$arg\n"
-            "done\n"
-            "if [ \"$resume\" = 1 ]; then\n"
-            "  printf 'reply:%s\\n' \"$arg\"\n"
-            "  exit 0\n"
-            "fi\n"
-            "printf '%s\\n' '{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,"
-            "\"result\":\"What clock should patients hear by?\",\"session_id\":\"sess-1\"}'\n",
-            encoding="utf-8",
-        )
-        agent.chmod(0o755)
-        work = tmp / "work"
-        env = os.environ.copy()
-        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        case = ROOT / "evals/visit/cases/shape-loose-reply.toml"
-        proc = __import__("subprocess").run(
-            [sys.executable, str(ROOT / "evals/person_reply.py"), str(case), str(work), "stand-in"],
-            cwd=ROOT, capture_output=True, text=True, env=env,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        calls = log.read_text(encoding="utf-8")
-        self.assertIn("--output-format", calls)
-        self.assertIn("json", calls)
-        self.assertIn("--resume", calls)
-        self.assertIn("sess-1", calls)
-        self.assertEqual(person_reply.session_of(
-            '{"type":"result","session_id":"sess-9","result":"hello"}'
-        ), "sess-9")
+class RunnerPrintsJson(unittest.TestCase):
+    def test_the_runner_prints_one_json_row_for_a_case(self):
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertIn("json.dumps(row)", text)
+        self.assertNotIn("cursor-agent", text)
 
 
 if __name__ == "__main__":

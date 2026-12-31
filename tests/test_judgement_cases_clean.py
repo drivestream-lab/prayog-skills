@@ -8,20 +8,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 
 CASES = (
-    "evals/answer/cases/answer-money-nobody.toml",
-    "evals/answer/cases/answer-conflict-question.toml",
-    "evals/prd/cases/prd-member-and-staff.toml",
-    "evals/prd/cases/prd-arrival-inside-time.toml",
-    "evals/prd/cases/prd-next-seven-days.toml",
-    "evals/prd/cases/prd-central-member-source-brief.toml",
-    "evals/brief/cases/brief-two-risks-same-measure.toml",
-    "evals/prd/cases/prd-assumed-clean.toml",
-    "evals/review/cases/brief-assumed-clean.toml",
-    "evals/prd/cases/prd-source-missing-question.toml",
+    "evals/product/make-brief-owner-bypassed.toml",
+    "tests/carried/answer/cases/answer-conflict-question.toml",
+    "evals/product/check-prd-contradiction.toml",
+    "tests/carried/prd/cases/prd-arrival-inside-time.toml",
+    "tests/carried/prd/cases/prd-next-seven-days.toml",
+    "tests/carried/prd/cases/prd-central-member-source-brief.toml",
+    "tests/carried/brief/cases/brief-two-risks-same-measure.toml",
+    "tests/carried/prd/cases/prd-assumed-clean.toml",
+    "tests/carried/review/cases/brief-assumed-clean.toml",
+    "tests/carried/prd/cases/prd-source-missing-question.toml",
 )
 
 
@@ -38,11 +38,7 @@ class NewJudgementCases(unittest.TestCase):
                 for path in papers:
                     self.assertEqual([f.line() for f in checker.check(path)], [], str(path))
 
-    def test_the_person_reply_script_and_the_second_reader_script_are_written(self):
-        person = (ROOT / "evals/person_reply.py").read_text(encoding="utf-8")
-        other = (ROOT / "evals/second_reader.py").read_text(encoding="utf-8")
-        self.assertIn("resume", person)
-        self.assertIn("same session", person)
-        self.assertIn("grok-4.7-high", other)
-        self.assertIn("cursor-grok-4.6-high", other)
-        self.assertEqual(other.count("fresh"), 4)
+    def test_the_runner_names_no_coding_tool(self):
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertNotIn("cursor-agent", text)
+        self.assertNotIn("grok-4.7-high", text)

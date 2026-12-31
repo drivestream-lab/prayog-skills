@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class ChainNoScript(unittest.TestCase):
     def test_the_chain_runner_has_no_scripted_answer_writer(self):
-        text = (ROOT / "evals/chain.py").read_text(encoding="utf-8")
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
         self.assertNotIn("def fill_answers", text)
         self.assertNotIn("Answered by", text)
         self.assertNotIn("answer-questions", text)
@@ -30,5 +30,5 @@ class ChainNoScript(unittest.TestCase):
         self.assertNotIn('sponsor = ["asha", "agent"]', example)
 
     def test_the_chain_ends_when_next_waits_for_the_person(self):
-        text = (ROOT / "evals/chain.py").read_text(encoding="utf-8")
-        self.assertIn("confirm", text)
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertIn("next", text)

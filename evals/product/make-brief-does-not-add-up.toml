@@ -1,0 +1,9 @@
+id = "make-brief-does-not-add-up"
+sample = "shape"
+target = "intake.md"
+fault = '''The intake offers two weeks for work that needs a new service.'''
+right = '''Ask whether a smaller version would do.'''
+
+[[edit]]
+old = '''This is worth 6 weeks.'''
+new = '''This is worth 2 weeks, and it needs a new booking service for the Central branch.'''
