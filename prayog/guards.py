@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 from prayog import checker, formats, place, programme, steps
@@ -104,7 +105,42 @@ def heavy_words(paper) -> dict[str, str]:
     return held
 
 
+def _looked_path(path: Path) -> Path:
+    paper = read(path)
+    if paper.header.get("of"):
+        target = path.parent / f"{paper.header['of']}.md"
+        if target.is_file():
+            return target
+    return path
+
+
+def _actor(root: Path) -> str:
+    try:
+        out = subprocess.run(
+            ["git", "config", "user.name"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return out.stdout.strip() or "unknown"
+    except OSError:
+        return "unknown"
+
+
+def _senior_role(root: Path, path: Path) -> str | None:
+    looked = read(_looked_path(path))
+    fmt = formats.load(looked.header.get("paper") or "")
+    about = steps.about_format(steps.load_all()) or {}
+    role = str(about.get("settle_prefix") or "senior-") + str(fmt.get("role") or "")
+    holders = (programme.load(root).get("roles") or {}).get(role)
+    if not holders:
+        return None
+    return role
+
+
 def lost_owner_word(root: Path, path: Path) -> None:
+    path = _looked_path(path)
     paper = read(path)
     prev = _last_run(root, paper)
     if not prev:
@@ -115,20 +151,32 @@ def lost_owner_word(root: Path, path: Path) -> None:
         status = (item.fields.get("Status") or "").strip().lower()
         if status == "confirmed":
             now[item.id] = (item.fields.get("Answer") or "").strip()
+    questions = {item.id: item for item in _questions(paper)}
     for question, words in kept:
+        item = questions.get(question)
+        replaced = (item.fields.get("Replaced") or "") if item else ""
+        if item and words and words in replaced:
+            continue
         if question not in now or (words and words not in now[question] and now[question] not in (words or "")):
             _refuse(
                 f"{question} was confirmed as {words!r} and is gone; put that answer back, or ask the owner"
             )
     for row in prev.get("behaviour") or []:
         ident = row.get("id")
-        says = row.get("says") or ""
+        says = row.get("says") or row.get("words") or ""
         found = next((item for item in _items(paper) if item.id == ident), None)
-        if found is None or (says and says not in (found.fields.get("Says") or "")):
+        now_says = (found.fields.get("Says") or "") if found else ""
+        replaced = (found.fields.get("Replaced") or "") if found else ""
+        if found and now_says.strip().lower() == "withdrawn":
+            continue
+        if found and says and says in replaced:
+            continue
+        if found is None or (says and says not in now_says):
             _refuse(f"{ident} was given as {says!r} and is gone; put that behaviour back")
 
 
 def confirmed_by_owner(root: Path, path: Path) -> None:
+    path = _looked_path(path)
     paper = read(path)
     prev = _last_run(root, paper)
     kept = {row.get("question") for row in (prev or {}).get("confirmed") or []}
@@ -148,13 +196,14 @@ def confirmed_by_owner(root: Path, path: Path) -> None:
 
 
 def heavy_by_owner(root: Path, path: Path, given: dict | None) -> None:
+    path = _looked_path(path)
     paper = read(path)
     prev = _last_run(root, paper)
-    before = dict((prev or {}).get("heavy") or {})
-    if before and not isinstance(next(iter(before.values()), ""), str):
+    raw_heavy = (prev or {}).get("heavy") or {}
+    if isinstance(raw_heavy, dict):
+        before = dict(raw_heavy)
+    else:
         before = {}
-    if isinstance((prev or {}).get("heavy"), dict):
-        before = dict(prev.get("heavy") or {})
     now = heavy_words(paper)
     writer = str((given or {}).get("skill") or "")
     fmt = formats.load(paper.header.get("paper") or "")
@@ -230,6 +279,7 @@ def _reasons(given: dict | None) -> str:
 
 
 def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
+    path = _looked_path(path)
     paper = read(path)
     prev = _last_run(root, paper)
     if not prev:
@@ -261,7 +311,13 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
                         f"name the order it answers, or put the item back"
                     )
             continue
-        if not any(token.startswith(("FND-", "OPQ-")) for token in named) and "said:" not in reasons.lower():
+        item = next((row for row in _items(paper) if row.id == ident), None)
+        source = ((item.fields.get("Source") if item else "") or "")
+        if (
+            not any(token.startswith(("FND-", "OPQ-")) for token in named)
+            and "said:" not in reasons.lower()
+            and "said:" not in source.lower()
+        ):
             _refuse(
                 f"{ident} changed and names nothing it answers to; "
                 f"name the finding, the question, or the role's word"
@@ -269,6 +325,7 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
 
 
 def list_point_not_only_reason(root: Path, path: Path, given: dict | None) -> None:
+    path = _looked_path(path)
     paper = read(path)
     prev = _last_run(root, paper)
     if not prev:
@@ -296,6 +353,7 @@ def list_point_not_only_reason(root: Path, path: Path, given: dict | None) -> No
 
 
 def changed_not_approved(root: Path, path: Path) -> None:
+    path = _looked_path(path)
     paper = read(path)
     if paper.header.get("status") != "approved":
         return
@@ -320,11 +378,15 @@ def _about_paper(path: Path):
 
 
 def settlement_role(root: Path, path: Path) -> None:
+    role = _senior_role(root, path)
+    if not role:
+        return
     looked, looked_paper, _ = _about_paper(path)
-    fmt = formats.load(looked_paper.header.get("paper") or "")
-    about = steps.about_format(steps.load_all()) or {}
-    role = str(about.get("settle_prefix") or "senior-") + str(fmt.get("role") or "")
+    holders = list((programme.load(root).get("roles") or {}).get(role) or [])
+    allowed = [name for name in holders if name != "agent"]
+    who = _actor(root)
     findings = looked.sections.get("findings")
+    agent_now = False
     for item in findings.items if findings else []:
         by = (item.fields.get("Settled by") or "").strip()
         if not by:
@@ -332,6 +394,27 @@ def settlement_role(root: Path, path: Path) -> None:
         match = SETTLED_BY.match(by)
         if not match or match.group(1) != role:
             _refuse(f"{item.id}: Settled by must name {role}; write that role, by a person or by an agent, and the date")
+        if match.group(2) == "by an agent":
+            agent_now = True
+            if "agent" not in holders:
+                _refuse(f"{item.id}: Settled by says by an agent, and {role} does not hold agent; a person of that role settles")
+        elif who not in allowed:
+            _refuse(f"{item.id}: git name {who!r} is not in {role}; allowed: {', '.join(allowed) or 'none'}")
+    item = looked_paper.header.get("id") or ""
+    paper = looked_paper.header.get("paper") or ""
+    if agent_now:
+        for row in _runs(root):
+            if item and row.get("item") != item:
+                continue
+            if paper and row.get("paper") != paper:
+                continue
+            if not row.get("override"):
+                continue
+            for settled in row.get("settled") or []:
+                if "by an agent" in str(settled.get("Settled by") or ""):
+                    _refuse("an agent settled this paper before; only a person can settle it now")
+            if row.get("skill") == str((steps.about_format(steps.load_all()) or {}).get("settle_skill") or ""):
+                _refuse("an agent settled this paper before; only a person can settle it now")
 
 
 def settlement_must_fix(root: Path, path: Path) -> None:
@@ -484,8 +567,15 @@ def input_object(raw: str) -> dict:
     for key in ("skill", "model", "outcome"):
         if key not in given:
             _refuse(f"standard input has no {key!r}; give {key}")
-    if "seconds" not in given or isinstance(given.get("seconds"), bool) or not isinstance(given.get("seconds"), (int, float)):
-        _refuse("standard input lacks a number for seconds; give seconds as a number")
+    if "seconds" not in given:
+        _refuse("standard input lacks a number for seconds; give seconds as a number or null")
+    seconds = given.get("seconds")
+    if seconds is not None and (isinstance(seconds, bool) or not isinstance(seconds, (int, float))):
+        _refuse("standard input lacks a number for seconds; give seconds as a number or null")
+    if "cost" in given:
+        cost = given.get("cost")
+        if cost is not None and (isinstance(cost, bool) or not isinstance(cost, (int, float))):
+            _refuse("cost must be a number or null; give a number or null")
     if given.get("outcome") not in ("pass", "findings", "needs-input", "failed"):
         _refuse("outcome must be pass, findings, needs-input or failed; give one of those")
     return given
@@ -519,7 +609,7 @@ def hold(root: Path, path: Path, given: dict | None, override: str | None) -> No
                 look = steps.review_path(path, about)
                 if look.is_file():
                     target = look
-        if override is not None:
+        if override is not None and _senior_role(root, target):
             settlement_role(root, target)
             settlement_must_fix(root, target)
             settlement_hands(root, target)

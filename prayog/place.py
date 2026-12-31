@@ -577,12 +577,13 @@ def _paper_state(root: Path, fmt: dict, item: str | None, topic: str | None, pat
             "waits": waits, "list": listed, "paper": paper_name,
         }
 
+    looked = bool(review_path and review_path.is_file())
     if status in ("in-review", "approved") and (not passed or (last_about and last_checked and last_checked != text_now)):
-        if last_about and _must_fix_open(findings) and not text_changed:
+        if (last_about or looked) and _must_fix_open(findings) and not text_changed:
             used = _rounds_since_pass(
-                [row for row in rows if str(row.get("at") or "") <= str(last_about.get("at") or "")]
+                [row for row in rows if not last_about or str(row.get("at") or "") <= str(last_about.get("at") or "")]
             )
-            if used == 0 and review_path and review_path.is_file():
+            if used == 0 and looked:
                 used = int(read(review_path).header.get("round") or 1)
             if used >= allowed:
                 return {
@@ -682,14 +683,20 @@ def work(root: Path, arg: str) -> dict:
     item = arg
     writers = _writers()
     known = False
+    missing_start = None
     for fmt in writers:
         path = root / steps.paper_path(fmt, item=item)
         start = fmt.get("starts_from")
-        if path.is_file() or (start and (root / steps.fill(start, id=item)).is_file()):
+        start_path = root / steps.fill(start, id=item) if start else None
+        if path.is_file() or (start_path and start_path.is_file()) or (root / "items" / item).is_dir():
             known = True
+            if start_path and not start_path.is_file() and not path.is_file():
+                missing_start = steps.fill(start, id=item)
             break
     if not known:
         raise Unreadable("no-file", f"{item} is not there")
+    if missing_start:
+        raise Unreadable("no-file", f"{missing_start} is not there")
 
     chosen = None
     waits = []

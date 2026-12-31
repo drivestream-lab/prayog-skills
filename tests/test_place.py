@@ -360,8 +360,12 @@ class NineCourses(PlaceCase):
         self.assertEqual(got.get("place"), "check")
 
     def test_a_limit_changes_without_its_owner_word(self):
-        self.hand_over()
-        self.review_pass(1)
+        self.set_status("in-review")
+        code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(BRIEF_STDIN))
+        self.assertEqual(code, 0, err)
+        self.review.write_text(PASS_REVIEW.format(rnd=1), encoding="utf-8")
+        code, _, err = self.run_cmd(["record", str(self.review)], json.dumps(REVIEW_STDIN))
+        self.assertEqual(code, 0, err)
         text = self.brief.read_text(encoding="utf-8").replace(
             "Member cancellations stay under 8 in 100 bookings.",
             "Member cancellations stay under 4 in 100 bookings.",

@@ -3,6 +3,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -82,6 +83,8 @@ class GuardCase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "prayog.toml").write_text(PROGRAMME, encoding="utf-8")
+        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "ravi"], cwd=self.root, check=True, capture_output=True)
         (self.root / "runs").mkdir()
         (self.root / "context").mkdir()
         shutil.copy(ROOT / "evals/context/base/context/programme.md", self.root / "context" / "programme.md")

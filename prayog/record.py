@@ -1689,22 +1689,12 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
             "bad-header",
             "the paper changed; the status goes back to in-review first",
         )
-    if paper.header.get("of"):
-        looked = about_paper
-        looked_fmt = formats.load(looked.header.get("paper") or about_kind or kind)
-        if given is None:
-            journey = (table_prev or {}).get("journey")
-        else:
-            closing = (
-                last_review_passed(root, about, item, about_kind or kind)
-                and not checksums_hold(root, item, about_kind or kind, about)
-            )
-            journey = _check_journey(
-                looked, looked_fmt, given, table_prev if closing else None,
-            )
+    if given is None:
+        journey = (table_prev or {}).get("journey")
+        tried = None
     else:
-        journey = _check_journey(paper, fmt, given, table_prev)
-    tried = None if paper.header.get("of") else _check_tried(paper, paper_path, given, root, item, kind)
+        journey = given.get("journey")
+        tried = None if paper.header.get("of") else given.get("tried")
     kept = list((prev or {}).get("confirmed") or [])
     kept_behaviour = list((prev or {}).get("behaviour") or [])
     lost = lost_answers(kept, about_paper) + lost_behaviour(kept_behaviour, about_paper)
@@ -1748,11 +1738,11 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
         "text_sha": place.text_sha(about if paper.header.get("of") else paper_path),
         "answer_lines": place.answer_lines(about if paper.header.get("of") else paper_path),
         "pass_sha": pass_sha(about if paper.header.get("of") else paper_path),
-        "item_sha": item_checksums(about_paper if paper.header.get("of") else paper),
+        "item_sha": guards.item_sha(about_paper if paper.header.get("of") else paper),
         "item_sha_all": all_item_checksums(about_paper if paper.header.get("of") else paper),
         "question_sha": question_checksums(about_paper if paper.header.get("of") else paper),
         "question_rows": question_rows(about_paper if paper.header.get("of") else paper),
-        "heavy": sorted(_heavy_ids(about_paper if paper.header.get("of") else paper)),
+        "heavy": guards.heavy_words(about_paper if paper.header.get("of") else paper),
         "not_known_options": _not_known_options(about_paper, prev),
         "confirmed_choice": _confirmed_choice(about_paper, prev),
         "recommendations_rejected": _recommendations_rejected(paper),

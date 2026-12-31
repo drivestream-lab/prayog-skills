@@ -244,5 +244,4 @@ Generated from `formats/`. Do not edit by hand.
 - REV-M06 (mechanical): A finding of the consistency attribute carries Situation.
 - REV-M07 (mechanical): Closed by, when it names a question, names one that is in the paper under review.
 - REV-M08 (mechanical): A finding settled not-known and marked fixed names a question that exists and is either not-known for that role, agreed-open by that role, or confirmed by that role.
-- REV-M09 (mechanical): Replace and With come together; Replace stands exactly once in the paper; the words are not inside an expectation, a limit, the appetite, a Replaced field, a confirmed answer, the Says of a behaviour, or a question on a target, a limit, money or personal data; and every number in With stands in the paper.
 - REV-M10 (mechanical): An ask names an owner and one of the kinds the formats know, in the form Owner <role> and Kind <kind>.
