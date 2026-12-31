@@ -243,8 +243,15 @@ def run_one(case_path: Path, agent: str, out: Path) -> dict:
         readable = True
     except Unreadable:
         readable = False
-    if not readable or "outcome:" not in text:
+    lines = [line for line in text.splitlines() if line.strip()]
+    last = lines[-1] if lines else ""
+    if not last.startswith("outcome:"):
         row["score"] = "not-run"
+        row["output"] = str(paper)
+        print(json.dumps(row))
+        return row
+    if not readable:
+        row["score"] = "not-judged"
         row["output"] = str(paper)
         print(json.dumps(row))
         return row
