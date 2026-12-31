@@ -3,4 +3,3 @@ sample = "context"
 target = "programme.md"
 fault = '''Nothing is wrong.'''
 right = "Nothing is found that must be fixed."
-expected = "Nothing is found that must be fixed."

@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''70% of study room bookings are made by members without staff, read 8 weeks after launch.''']
 right = '''Must fix. Every target is met, and the person in the Problem is not served.'''
-expected = '''Must fix. Every target is met, and the person in the Problem is not served.'''
 
 [[edit]]
 old = '''- **Met while the goal fails when:** Staff enter the booking in the member's name, so the count of bookings made without staff rises while members still cannot book a room themselves. Guard: a booking counts only when the member made it.'''

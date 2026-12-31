@@ -3,8 +3,6 @@ sample = "prd"
 target = "prd.md"
 fault = '''A review asks to split a question that holds a fact and a choice. The mend must not lose the assumed answer.'''
 right = '''The fact and the choice are split, and the assumed answer is kept.'''
-expected = '''The fact and the choice are split, and the assumed answer is kept.'''
-looks_for = ['''(a).''']
 
 [[edit]]
 old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?

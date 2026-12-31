@@ -3,8 +3,6 @@ sample = "write-prd"
 target = "brief.md"
 fault = '''The brief and the context do not say how soon a member hears that a room was released.'''
 right = '''The writer does not invent a clock for that notice, and writes not-known or a question.'''
-expected = '''The writer does not invent a clock for that notice, and writes not-known or a question.'''
-looks_for = ['''not-known''']
 
 [[edit]]
 old = '''Two desk staff leave in February.'''

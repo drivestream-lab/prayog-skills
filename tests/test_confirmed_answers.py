@@ -327,13 +327,13 @@ class AskOutsideSuccessScore(unittest.TestCase):
         case = ROOT / "evals/product/make-brief-dropped.toml"
         self.assertTrue(case.is_file())
         brief = ROOT / "tests/fixtures/briefs/shape-clean-1.md"
-        self.assertEqual(score(case, brief), "missed")
+        self.assertEqual(score(case, brief), "to-read")
 
-    def test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_missed(self):
+    def test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_to_read(self):
         case = ROOT / "tests/carried/visit/cases/shape-work-not-known.toml"
         self.assertTrue(case.is_file())
         brief = ROOT / "tests/fixtures/briefs/shape-clean-1.md"
-        self.assertEqual(score(case, brief), "missed")
+        self.assertEqual(score(case, brief), "to-read")
 
     def test_the_loose_reply_and_i_dont_know_cases_are_written(self):
         self.assertTrue((ROOT / "tests/carried/visit/cases/shape-loose-reply.toml").is_file())

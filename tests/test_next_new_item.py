@@ -491,7 +491,7 @@ class AskWeight(CommandCase):
         note = plant.load(ROOT / "tests/carried/prd/cases/prd-next-seven-days.toml")
         wrong = plant.load(ROOT / "tests/carried/prd/cases/prd-answer-asks-less.toml")
         self.assertEqual(str(right.get("weight") or "").lower(), "ask")
-        self.assertIn("ask", (right.get("expected") or "").lower())
+        self.assertIn("ask", (right.get("right") or "").lower())
         self.assertEqual((note.get("expected") or "").strip(), "A note.")
         self.assertIn("must fix", (wrong.get("expected") or "").lower())
         self.assertIn("ask would be wrong", (wrong.get("expected") or "").lower())
@@ -517,7 +517,7 @@ class FirstRoundSize(unittest.TestCase):
 
     def test_the_changed_intake_case_asks_for_a_smaller_version(self):
         case = plant.load(ROOT / "evals/product/make-brief-does-not-add-up.toml")
-        self.assertIn("smaller version", (case.get("expected") or "").lower())
+        self.assertIn("smaller version", (case.get("right") or "").lower())
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/product/make-brief-does-not-add-up.toml", Path(tmp) / "w")
             self.assertTrue(target.is_file())
@@ -581,9 +581,9 @@ class DontKnowWayForward(unittest.TestCase):
 
     def test_the_changed_case_lets_the_owner_leave_it_open_and_not_the_writer(self):
         case = plant.load(ROOT / "evals/product/check-brief-owner-bypassed.toml")
-        expected = (case.get("expected") or "").lower()
-        self.assertIn("owner", expected)
-        self.assertIn("writer", expected)
+        right = (case.get("right") or "").lower()
+        self.assertIn("owner", right)
+        self.assertIn("writer", right)
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(
                 ROOT / "evals/product/check-brief-owner-bypassed.toml", Path(tmp) / "w"
@@ -1174,10 +1174,10 @@ class OneQuestionOneDecision(unittest.TestCase):
 
     def test_the_changed_case_holds_a_fact_and_a_choice(self):
         case = plant.load(ROOT / "evals/product/check-prd-faulty-mend.toml")
-        expected = (case.get("expected") or "").lower()
-        self.assertIn("ask", expected)
-        self.assertIn("fact", expected)
-        self.assertIn("choice", expected)
+        right = (case.get("right") or "").lower()
+        self.assertIn("ask", right)
+        self.assertIn("fact", right)
+        self.assertIn("choice", right)
         with tempfile.TemporaryDirectory() as tmp:
             target = plant.plant(ROOT / "evals/product/check-prd-faulty-mend.toml", Path(tmp) / "w")
             paper = target.read_text(encoding="utf-8")

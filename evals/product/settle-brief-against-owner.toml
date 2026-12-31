@@ -3,8 +3,6 @@ sample = "settle"
 target = "brief.md"
 fault = '''The target in the paper goes against an answer the sponsor has confirmed.'''
 right = "fix"
-expected = "fix"
-looks_for = ['''fix, back to the sponsor's words.''']
 
 [[edit]]
 old = '''- **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.'''

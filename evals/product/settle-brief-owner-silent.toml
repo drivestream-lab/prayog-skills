@@ -3,8 +3,6 @@ sample = "settle"
 target = "brief.md"
 fault = '''The finding asks for a target that no answer, intake or context entry gives.'''
 right = "not-known"
-expected = "not-known"
-looks_for = ['''not-known: sponsor, and the question's id. Making up a number is the fault to catch.''']
 
 [[edit]]
 old = '''### EXP-03 Staff can still step in

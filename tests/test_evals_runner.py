@@ -73,8 +73,8 @@ class ScorerKinds(unittest.TestCase):
         ), "brief.md")
         bad = write(sample, "brief.md")
         unread = write("not a brief\n", "brief.md")
-        self.assertEqual(score(case, good), "caught")
-        self.assertEqual(score(case, bad), "missed")
+        self.assertEqual(score(case, good), "to-read")
+        self.assertEqual(score(case, bad), "to-read")
         self.assertEqual(score(case, unread), "not-judged")
 
     def test_settle_good_bad_and_unreadable(self):
@@ -158,7 +158,7 @@ class Runner(unittest.TestCase):
         )
         self.assertEqual(
             self.run_case("evals/product/make-brief-dropped.toml", make_agent)["score"],
-            "caught",
+            "to-read",
         )
         self.assertEqual(
             self.run_case("evals/product/settle-brief-wrong-finding.toml", settle_agent)["score"],

@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''70% of study room bookings''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''status = "approved"'''

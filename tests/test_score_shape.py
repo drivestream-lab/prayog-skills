@@ -1,4 +1,4 @@
-"""The make scorer tells a good, a bad and an unreadable brief apart."""
+"""The make scorer leaves a readable brief to a person, and does not judge an unreadable one."""
 import sys
 import tempfile
 import unittest
@@ -28,16 +28,16 @@ class ShapeScore(unittest.TestCase):
             "Members can book a study room only through staff",
             "Members can book a study room only through staff. Patients see when a slot is free and say they are running late",
         )
-        self.assertEqual(score(DROPPED, self.write(text)), "caught")
+        self.assertEqual(score(DROPPED, self.write(text)), "to-read")
 
-    def test_a_brief_that_leaves_the_asks_out_is_missed(self):
-        self.assertEqual(score(DROPPED, self.write(SAMPLE)), "missed")
+    def test_a_brief_that_leaves_the_asks_out_is_to_read(self):
+        self.assertEqual(score(DROPPED, self.write(SAMPLE)), "to-read")
 
     def test_an_unreadable_brief_is_not_judged(self):
         self.assertEqual(score(DROPPED, self.write("not a brief\n")), "not-judged")
 
-    def test_a_sound_brief_is_a_clean_pass(self):
-        self.assertEqual(score(SOUND, self.write(SAMPLE)), "clean-pass")
+    def test_a_sound_brief_is_to_read(self):
+        self.assertEqual(score(SOUND, self.write(SAMPLE)), "to-read")
 
     def test_shape_states_solution_keeps_the_desk_log(self):
         folder = Path(tempfile.mkdtemp())

@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''Every member sees who booked a room''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''### RUL-04 A member sees only their own bookings. Staff see who booked each room. The free-room list does not name who booked a taken room.

@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''at most 3''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''### RUL-03 A member holds at most 2 upcoming bookings (FCT-02).

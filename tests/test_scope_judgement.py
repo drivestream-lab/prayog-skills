@@ -65,7 +65,7 @@ class ScopeCases(unittest.TestCase):
     def test_the_unnamed_edge_is_must_fix(self):
         case = plant.load(UNNAMED)
         self.assertEqual(case["id"], "check-prd-unnamed-edge")
-        self.assertIn("must fix", (case.get("expected") or case.get("right") or "").lower())
+        self.assertIn("must fix", (case.get("right") or "").lower())
         self.assertIn("unnamed", case["fault"].lower())
 
     def test_the_named_edge_asks_for_nothing_there(self):

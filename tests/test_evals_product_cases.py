@@ -59,7 +59,6 @@ class ProductCases(unittest.TestCase):
                         self.assertIn(case.get("find"), ("any", "all"))
                 if step == "make":
                     self.assertTrue(case.get("right"))
-                    self.assertTrue(case.get("looks_for"))
 
     def test_each_paper_an_agent_is_given_passes_check(self):
         for path in cases():

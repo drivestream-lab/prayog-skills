@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''The first release covers the Central branch only''']
 right = '''Must fix. Payments are left out and nobody says so.'''
-expected = '''Must fix. Payments are left out and nobody says so.'''
 
 [[edit]]
 old = '''status = "approved"'''

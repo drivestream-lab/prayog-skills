@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''three branches''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''### FCT-02 A member may hold at most 2 upcoming room bookings

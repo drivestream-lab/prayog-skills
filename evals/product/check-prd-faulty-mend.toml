@@ -6,7 +6,6 @@ weight = "ask"
 find = "any"
 quotes = ['''How many no-shows happen today, and who pauses self-booking''']
 right = '''An ask: split the fact from the choice. Who does it is a choice. Nothing the paper states is wrong.'''
-expected = '''An ask: split the fact from the choice. Who does it is a choice. Nothing the paper states is wrong.'''
 
 [[edit]]
 old = '''### OPQ-01 Should a member who misses 3 bookings in a month lose self-booking for a while?

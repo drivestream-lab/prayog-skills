@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''too small''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''### FCT-01 The library has four branches'''

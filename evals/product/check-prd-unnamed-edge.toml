@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''pay a deposit by card''']
 right = '''Must fix. The ordinary course of booking needs a payment, and Out of scope does not name that edge.'''
-expected = '''Must fix. The ordinary course of booking needs a payment, and Out of scope does not name that edge.'''
 
 [[edit]]
 old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''

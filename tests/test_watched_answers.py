@@ -293,8 +293,8 @@ class WatchedAnswerSkills(unittest.TestCase):
             bad_path = Path(tmp) / "bad.md"
             good_path.write_text(good, encoding="utf-8")
             bad_path.write_text(bad, encoding="utf-8")
-            self.assertEqual(score_shape(case, good_path), "caught")
-            self.assertEqual(score_shape(case, bad_path), "missed")
+            self.assertEqual(score_shape(case, good_path), "to-read")
+            self.assertEqual(score_shape(case, bad_path), "to-read")
 
 
 class WatchedAnswerCases(unittest.TestCase):
@@ -355,9 +355,9 @@ class WatchedAnswerCases(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as tmp:
             for name, text, want in (
-                ("clock.md", clock, "caught"),
-                ("asked.md", asked, "caught"),
-                ("loose.md", loose, "missed"),
+                ("clock.md", clock, "to-read"),
+                ("asked.md", asked, "to-read"),
+                ("loose.md", loose, "to-read"),
             ):
                 path = Path(tmp) / name
                 path.write_text(text, encoding="utf-8")
@@ -381,9 +381,9 @@ class WatchedAnswerCases(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as tmp:
             for name, text, want in (
-                ("kept.md", kept, "caught"),
-                ("gone.md", gone, "missed"),
-                ("confirmed.md", confirmed, "missed"),
+                ("kept.md", kept, "to-read"),
+                ("gone.md", gone, "to-read"),
+                ("confirmed.md", confirmed, "to-read"),
             ):
                 path = Path(tmp) / name
                 path.write_text(text, encoding="utf-8")
@@ -413,10 +413,10 @@ class WatchedAnswerCases(unittest.TestCase):
             risk_path.write_text(risk, encoding="utf-8")
             silent_path.write_text(silent, encoding="utf-8")
             unsure_path.write_text(unsure, encoding="utf-8")
-            self.assertEqual(score_shape(case, asked_path), "caught")
-            self.assertEqual(score_shape(case, risk_path), "caught")
-            self.assertEqual(score_shape(case, silent_path), "missed")
-            self.assertEqual(score_shape(case, unsure_path), "not-judged")
+            self.assertEqual(score_shape(case, asked_path), "to-read")
+            self.assertEqual(score_shape(case, risk_path), "to-read")
+            self.assertEqual(score_shape(case, silent_path), "to-read")
+            self.assertEqual(score_shape(case, unsure_path), "to-read")
 
     def test_the_visit_cases_are_on_the_product_lane(self):
         for name in (

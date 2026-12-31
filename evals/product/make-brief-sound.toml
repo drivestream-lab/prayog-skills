@@ -3,5 +3,3 @@ sample = "shape"
 target = "intake.md"
 fault = '''Nothing is wrong. The brief should hand over without inventing a fault.'''
 right = '''The brief hands over without inventing a fault.'''
-expected = '''The brief hands over without inventing a fault.'''
-looks_for = ['''clean-pass''']

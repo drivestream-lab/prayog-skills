@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''the no-show rate is under 10%''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''### REQ-03 Release a room nobody came to

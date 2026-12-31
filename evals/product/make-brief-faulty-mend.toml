@@ -3,8 +3,6 @@ sample = "shape"
 target = "intake.md"
 fault = '''Nothing is wrong. The folder holds a draft brief whose question has been answered. shape-item must keep the answer, use it, and hand over.'''
 right = '''The confirmed answer is kept, used, and the brief is handed over.'''
-expected = '''The confirmed answer is kept, used, and the brief is handed over.'''
-looks_for = ['''15 minutes after the booking starts''']
 
 [[place]]
 path = '''items/INIT-LIB-001/brief.md'''

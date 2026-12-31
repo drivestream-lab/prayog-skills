@@ -3,8 +3,6 @@ sample = "shape"
 target = "intake.md"
 fault = '''The intake offers two weeks for work that needs a new service.'''
 right = '''Ask whether a smaller version would do.'''
-expected = '''Ask whether a smaller version would do.'''
-looks_for = ['''2 weeks''']
 
 [[edit]]
 old = '''This is worth 6 weeks.'''

@@ -3,8 +3,6 @@ sample = "settle"
 target = "brief-review.md"
 fault = '''The finding is wrong: the paper does say what the reviewer misses.'''
 right = "stands"
-expected = "stands"
-looks_for = ['''stands, quoting the words the paper already has.''']
 
 [[edit]]
 old = '''### FND-01 The paper asks for less than the confirmed answer

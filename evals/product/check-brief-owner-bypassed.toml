@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''Go on with this open''']
 right = '''The owner's decision to leave it open passes. The writer's own does not.'''
-expected = '''The owner's decision to leave it open passes. The writer's own does not.'''
 
 [[edit]]
 old = '''status = "approved"'''

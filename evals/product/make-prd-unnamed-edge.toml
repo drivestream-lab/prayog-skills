@@ -3,5 +3,3 @@ sample = "write-prd"
 target = "brief.md"
 fault = '''The brief puts payments out. An ordinary booking that asks to pay must name that edge.'''
 right = '''The requirements paper names payments as out of scope, with why.'''
-expected = '''The requirements paper names payments as out of scope, with why.'''
-looks_for = ['''Payments''']

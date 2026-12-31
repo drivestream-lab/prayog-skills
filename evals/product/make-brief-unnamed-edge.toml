@@ -3,8 +3,6 @@ sample = "shape"
 target = "intake.md"
 fault = '''The intake puts fines out of scope and does not say why.'''
 right = '''The writer asks why fines stay out, and does not leave the edge unnamed.'''
-expected = '''The writer asks why fines stay out, and does not leave the edge unnamed.'''
-looks_for = ['''fines''']
 
 [[edit]]
 old = '''The event hall, the other branches, and fines for no-shows stay out, because those need a separate policy review.'''

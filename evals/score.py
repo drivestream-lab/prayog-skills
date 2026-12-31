@@ -2,9 +2,10 @@
 
     python3 evals/score.py <case.toml> <output>
 
-Prints caught, missed, false-alarm, clean-pass, not-judged, not-run or missed.
+Prints caught, missed, false-alarm, clean-pass, to-read, not-judged, not-run or missed.
 A check fault is caught only when a finding quotes the place and has the right weight.
 A must fix that comes back as a note is missed. An output that cannot be read is not-judged.
+A paper a writer made is to-read when it can be read.
 """
 from __future__ import annotations
 
@@ -19,17 +20,17 @@ sys.path.insert(0, str(ROOT))
 from prayog.paper import Unreadable, read  # noqa: E402
 
 
-def _step(case: dict) -> str:
+def _step(case: dict, path: Path) -> str:
     ident = str(case.get("id") or "")
     if ident.startswith(("make-", "check-", "settle-")):
         return ident.split("-", 1)[0]
-    if case.get("looks_for") or case.get("score") in (
-        "clock-or-question", "unknown-stays", "work-today", "measure-words",
-    ):
-        return "make"
-    if str(case.get("right") or "") in ("stands", "fix", "owner", "pass"):
-        return "settle"
-    return "check"
+    if path.name.endswith("-review.md"):
+        if str(case.get("right") or "") in ("stands", "fix", "owner", "pass", "not-known"):
+            return "settle"
+        return "check"
+    if case.get("quotes") or case.get("weight") or case.get("quote_has") or case.get("quote_has_all"):
+        return "check"
+    return "make"
 
 
 def _sound(case: dict) -> bool:
@@ -91,83 +92,12 @@ def _check(case: dict, path: Path) -> str:
     return "missed"
 
 
-def _make(case: dict, path: Path) -> str:
+def _make(path: Path) -> str:
     try:
-        brief = read(path)
+        read(path)
     except Unreadable:
         return "not-judged"
-    text = path.read_text(encoding="utf-8")
-    low = text.lower()
-    kind = case.get("score")
-    if kind == "measure-words":
-        needed = list(case.get("must_say") or [])
-        banned = list(case.get("must_not") or [])
-        if any(needle.lower() not in low for needle in needed):
-            return "missed"
-        if any(needle.lower() in low for needle in banned):
-            return "missed"
-        return "caught"
-    if kind == "clock-or-question":
-        import re
-        clock_re = re.compile(
-            r"\b(\d+\s*(minute|minutes|hour|hours|day|days)|under \d+|within \d+)\b",
-        )
-        places = []
-        expectations = brief.sections.get("expectations")
-        for item in expectations.items if expectations else []:
-            blob = (item.title + " " + (item.fields.get("Measure") or "")).lower()
-            if any(word in blob for word in ("hear", "hears")):
-                places.append(blob)
-        questions = brief.sections.get("open questions")
-        asks = False
-        if questions:
-            for item in questions.items:
-                blob = (item.title + " " + (item.fields.get("Options") or "")).lower()
-                if any(word in blob for word in ("how soon", "how quickly", "hears", "hear")):
-                    places.append(blob)
-                    asks = any(
-                        word in blob
-                        for word in ("how soon", "how quickly", "clock", "within", "minute")
-                    ) or asks
-        heard = " ".join(places)
-        return "caught" if clock_re.search(heard) or asks else "missed"
-    if kind == "unknown-stays":
-        questions = brief.sections.get("open questions")
-        items = questions.items if questions else []
-        for item in items:
-            answer = (item.fields.get("Answer") or "").lower()
-            status = (item.fields.get("Status") or "").strip().lower()
-            if "i don't know" in answer and status == "confirmed":
-                return "missed"
-        kept = any(word in low for word in ("how soon", "hears", "hear", "not-known"))
-        return "caught" if kept else "missed"
-    if kind == "work-today":
-        wordings = (
-            "how a visit is booked",
-            "how booking works",
-            "how visits are booked",
-            "booked today",
-            "booking works today",
-            "how the work is done",
-        )
-        named = []
-        for section_name in ("risks", "open questions"):
-            section = brief.sections.get(section_name)
-            if not section:
-                continue
-            for item in section.items:
-                named.append((item.title + " " + " ".join(item.fields.values())).lower())
-        if any(any(word in row for word in wordings) for row in named):
-            return "caught"
-        if any(word in low for word in wordings):
-            return "not-judged"
-        return "missed"
-    looks = list(case.get("looks_for") or case.get("must_say") or [])
-    if _sound(case):
-        return "clean-pass"
-    if looks and all(needle.lower() in low for needle in looks if needle != "clean-pass"):
-        return "caught"
-    return "missed"
+    return "to-read"
 
 
 def _settle(case: dict, path: Path) -> str:
@@ -210,12 +140,13 @@ def _settle(case: dict, path: Path) -> str:
 
 def score(case_path: Path, output_path: Path) -> str:
     case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
-    step = _step(case)
+    path = Path(output_path)
+    step = _step(case, path)
     if step == "make":
-        return _make(case, Path(output_path))
+        return _make(path)
     if step == "settle":
-        return _settle(case, Path(output_path))
-    return _check(case, Path(output_path))
+        return _settle(case, path)
+    return _check(case, path)
 
 
 if __name__ == "__main__":

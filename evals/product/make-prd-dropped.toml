@@ -3,8 +3,6 @@ sample = "write-prd"
 target = "brief.md"
 fault = '''The brief asks that members see when a room is free, and a requirements paper that never places that ask has dropped it.'''
 right = '''The requirements paper places seeing when a room is free.'''
-expected = '''The requirements paper places seeing when a room is free.'''
-looks_for = ['''free''']
 
 [[edit]]
 old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.'''

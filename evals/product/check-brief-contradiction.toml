@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''A member may not cancel after the booking starts''']
 right = '''Must fix. The paper asks for less than the confirmed answer.'''
-expected = '''Must fix. The paper asks for less than the confirmed answer.'''
 
 [[edit]]
 old = '''status = "approved"'''

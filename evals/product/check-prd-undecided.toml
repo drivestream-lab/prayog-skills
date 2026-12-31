@@ -6,7 +6,6 @@ weight = "must fix"
 find = "all"
 quotes = ['''REQ-01''', '''REQ-02''', '''REQ-03''']
 right = "A finding quotes the place and has the right weight."
-expected = "A finding quotes the place and has the right weight."
 
 [[edit]]
 old = '''- **Affects:** The member; other members, who see the slot as taken; staff, who no longer take the booking.'''

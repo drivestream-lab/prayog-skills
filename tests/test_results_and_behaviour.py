@@ -391,7 +391,7 @@ class LooseReplyScore(unittest.TestCase):
         self.assertEqual(len(samples), 5, [p.name for p in samples])
         for path in samples:
             with self.subTest(sample=path.name):
-                self.assertEqual(score_shape(case, path), "missed")
+                self.assertEqual(score_shape(case, path), "to-read")
 
     def test_a_clock_in_the_question_about_how_soon_a_patient_hears_is_caught(self):
         case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
@@ -405,7 +405,7 @@ class LooseReplyScore(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "asked.md"
             path.write_text(text, encoding="utf-8")
-            self.assertEqual(score_shape(case, path), "caught")
+            self.assertEqual(score_shape(case, path), "to-read")
 
 
 class RunnerTakesAgentFromOutside(unittest.TestCase):

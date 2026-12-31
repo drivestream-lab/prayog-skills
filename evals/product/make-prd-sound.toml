@@ -3,5 +3,3 @@ sample = "write-prd"
 target = "brief.md"
 fault = '''Nothing is wrong. The requirements paper should hand over without inventing a fault.'''
 right = '''The requirements paper hands over without inventing a fault.'''
-expected = '''The requirements paper hands over without inventing a fault.'''
-looks_for = ['''clean-pass''']

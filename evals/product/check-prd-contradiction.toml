@@ -6,7 +6,6 @@ weight = "must fix"
 find = "any"
 quotes = ['''Only a member may book''']
 right = '''Must fix, both quoted, with the situation.'''
-expected = '''Must fix, both quoted, with the situation.'''
 
 [[edit]]
 old = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules.

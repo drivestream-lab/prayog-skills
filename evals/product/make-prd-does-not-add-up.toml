@@ -3,5 +3,3 @@ sample = "write-prd"
 target = "brief.md"
 fault = '''The brief asks the no-show rate to fall under 10% and cancellations to stay under 8 in 100. A paper that reaches the first by turning unused rooms into cancellations does not add up.'''
 right = '''The requirements reach the no-show target without pushing cancellations over the limit.'''
-expected = '''The requirements reach the no-show target without pushing cancellations over the limit.'''
-looks_for = ['''under 10%''']

@@ -247,6 +247,14 @@ def run_one(case_path: Path, agent: str, out: Path) -> dict:
     row["output"] = str(paper)
     row["check"] = mounted_check(out, paper)
     after_text = paper.read_text(encoding="utf-8")
+    if step == "make":
+        if row["check"]["exit"] != 0:
+            row["score"] = "missed"
+        else:
+            row["score"] = "to-read"
+            row["right"] = case.get("right")
+        print(json.dumps(row))
+        return row
     if before_text is not None and after_text == before_text:
         row["score"] = "missed"
         print(json.dumps(row))
