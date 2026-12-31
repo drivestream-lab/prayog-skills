@@ -91,8 +91,10 @@ class MovedScriptFaults(unittest.TestCase):
     def test_out_of_scope_has_no_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / "w"
-            plant.plant(ROOT / "evals/prd/cases/prd-unknown-expectation.toml", work)
-            prd = next(work.rglob("prd.md"))
+            sys.path.insert(0, str(ROOT / "tests"))
+            from form_lines import copy_sound
+            _folder, prd = copy_sound("prd")
+            work = prd.parent.parent.parent
             text = prd.read_text(encoding="utf-8")
             start = text.find("## Out of scope")
             end = text.find("## Open questions")

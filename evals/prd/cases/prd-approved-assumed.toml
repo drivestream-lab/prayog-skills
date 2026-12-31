@@ -1,8 +1,0 @@
-id = "prd-approved-assumed"
-attribute = "PRD-M34"
-target = "prd.md"
-fault = "An approved PRD has an assumed answer."
-
-[[edit]]
-old = '''status = "in-review"'''
-new = '''status = "approved"'''

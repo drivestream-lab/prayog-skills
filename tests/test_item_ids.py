@@ -272,27 +272,20 @@ class SampleAndCases(unittest.TestCase):
         self.assertIn("### CHC-01 ", context)
 
     def test_a_bad_id_case_still_plants_a_bad_id(self):
-        rules = plant.load(ROOT / "evals/prd/cases/prd-rules-bad-id.toml")
-        planted_rule = rules["edit"][0]["new"]
-        self.assertTrue(planted_rule.startswith("### REQ-"), planted_rule)
-        question = (ROOT / "evals/brief/cases/brief-question-bad-id.toml").read_text(encoding="utf-8")
-        self.assertIn("### OPQ-1 ", question)
-        self.assertNotIn("### OPQ-01 ", question)
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        planted_rule = broken("PRD-M22").read_text(encoding="utf-8")
+        self.assertIn("### BAD", planted_rule)
+        question = broken("BRF-M18").read_text(encoding="utf-8")
+        self.assertIn("### BAD", question)
 
     def test_each_planted_case_still_gives_exactly_its_own_finding(self):
-        for path in sorted((ROOT / "evals").glob("**/cases/*.toml")):
-            if "held" in path.parts or "shape" in path.parts or "answer" in path.parts or "visit" in path.parts:
-                continue
-            case = plant.load(path)
-            with self.subTest(case=case["id"]), tempfile.TemporaryDirectory() as tmp:
-                target = plant.plant(path, Path(tmp) / "w")
-                codes = [f.code for f in checker.check(target)]
-                attr = case.get("attribute")
-                if not attr or attr == "none" or "-J" in attr:
-                    self.assertEqual(codes, [], case["id"])
-                else:
-                    self.assertTrue(codes, case["id"])
-                    self.assertEqual(set(codes), {attr}, (case["id"], codes))
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken, form_attributes
+        for _paper, _fmt, attr in form_attributes():
+            with self.subTest(case=attr["id"]):
+                codes = {f.code for f in checker.check(broken(attr["id"]))}
+                self.assertEqual(codes, {attr["id"]}, (attr["id"], sorted(codes)))
 
     def test_the_paper_reader_example_uses_a_requirement_id(self):
         text = (ROOT / "prayog" / "paper.py").read_text(encoding="utf-8")

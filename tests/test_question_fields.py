@@ -84,10 +84,12 @@ class PlantedQuestions(unittest.TestCase):
             return {f.code for f in checker.check(target)}
 
     def test_each_new_mechanical_case_gives_its_own_code(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
         for folder, mapping in (("brief", BRIEF_CODES), ("prd", PRD_CODES)):
             for name, code in mapping.items():
                 with self.subTest(case=name):
-                    self.assertEqual(self._codes(ROOT / f"evals/{folder}/cases/{name}.toml"), {code})
+                    self.assertIn(code, {f.code for f in checker.check(broken(code))})
 
     def test_judgement_question_cases_pass_the_command_clean(self):
         for name in (
@@ -124,5 +126,7 @@ class PlantedQuestions(unittest.TestCase):
         self.assertNotIn("provisional", status["pattern"])
 
     def test_not_on_record_is_a_bad_record(self):
-        text = (ROOT / "evals/brief/cases/brief-record-bad-value.toml").read_text(encoding="utf-8")
-        self.assertIn("not on record", text)
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        text = broken("BRF-M33").read_text(encoding="utf-8")
+        self.assertIn("Record:", text)

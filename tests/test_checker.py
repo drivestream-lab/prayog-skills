@@ -19,10 +19,10 @@ from prayog.paper import Unreadable  # noqa: E402
 from tests.codes import all_codes  # noqa: E402
 
 PAPERS = set(formats.names())
-CASES = sorted(
-    p for p in (ROOT / "evals").glob("*/cases/*.toml")
-    if p.relative_to(ROOT / "evals").parts[0] in PAPERS
-)
+sys.path.insert(0, str(ROOT / "tests"))
+from form_lines import broken, form_attributes  # noqa: E402
+
+CASES = form_attributes()
 BASES = sorted(
     p for p in (ROOT / "evals").glob("*/base/**/*.md")
     if p.relative_to(ROOT / "evals").parts[0] in PAPERS and p.name != "intake.md"
@@ -43,7 +43,7 @@ class CleanBase(unittest.TestCase):
 
 class EveryCodeHasATest(unittest.TestCase):
     def test_each_attribute_has_a_planted_case(self):
-        covered = {plant.load(c)["attribute"] for c in CASES}
+        covered = {attr["id"] for _paper, _fmt, attr in CASES}
         # K1: these faults are decided by a script, so a unit test holds them.
         unit_tested = {
             "BRF-M30", "BRF-M41", "BRF-M50", "BRF-M51", "BRF-M52",
@@ -58,8 +58,8 @@ class EveryCodeHasATest(unittest.TestCase):
 
     def test_no_case_names_an_unknown_attribute(self):
         known = set(attributes()) | {"none"}
-        for c in CASES:
-            self.assertIn(plant.load(c)["attribute"], known, c.name)
+        for _paper, _fmt, attr in CASES:
+            self.assertIn(attr["id"], known, attr["id"])
 
     def test_codes_helper_lists_every_attribute(self):
         self.assertEqual(sorted(all_codes()), sorted(attributes()))
@@ -67,21 +67,15 @@ class EveryCodeHasATest(unittest.TestCase):
 
 class PlantedFaults(unittest.TestCase):
     def test_each_case(self):
-        attrs = attributes()
-        for c in CASES:
-            case = plant.load(c)
-            with self.subTest(case=case["id"]), tempfile.TemporaryDirectory() as tmp:
-                target = plant.plant(c, Path(tmp) / "w")
+        for _paper, _fmt, attr in CASES:
+            with self.subTest(case=attr["id"]):
+                target = broken(attr["id"])
                 codes = {f.code for f in checker.check(target)}
-                attr = attrs.get(case["attribute"])
-                if attr is None or attr["kind"] == "judgement":
-                    self.assertEqual(codes, set())
-                else:
-                    self.assertEqual(codes, {case["attribute"]})
+                self.assertEqual(codes, {attr["id"]})
 
     def test_all_findings_are_reported_not_only_the_first(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(ROOT / "evals/prd/cases/prd-no-author.toml", Path(tmp) / "w")
+            target = broken("PRD-G01")
             text = target.read_text().replace("- **Expectation:** EXP-03", "- **Expectation:** EXP-09")
             target.write_text(text)
             codes = {f.code for f in checker.check(target)}
@@ -654,8 +648,16 @@ class ReviewFindings(unittest.TestCase):
 
     def test_unknown_header_keys_are_each_a_finding(self):
         with tempfile.TemporaryDirectory() as tmp:
-            planted = plant.plant(ROOT / "evals/review/cases/review-unknown-header-key.toml", Path(tmp) / "w")
+            planted = self.planted_review(tmp)
             review = planted.parent / "prd-review.md"
+            review.write_text(
+                review.read_text(encoding="utf-8").replace(
+                    "reviewer = \"Reviewer\"\n",
+                    "reviewer = \"Reviewer\"\nstatus = \"draft\"\nid = \"INIT-LIB-001\"\n",
+                    1,
+                ),
+                encoding="utf-8",
+            )
             findings = checker.check(review)
             details = " ".join(f.detail for f in findings)
             self.assertEqual({f.code for f in findings}, {"REV-G01"})
@@ -665,7 +667,15 @@ class ReviewFindings(unittest.TestCase):
 
     def test_a_prd_unknown_header_key_is_named(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = plant.plant(ROOT / "evals/prd/cases/prd-unknown-header-key.toml", Path(tmp) / "w")
+            path = self.planted_prd(tmp)
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    "author = \"Product manager\"\n",
+                    "author = \"Product manager\"\nzzz = \"extra\"\n",
+                    1,
+                ),
+                encoding="utf-8",
+            )
             findings = checker.check(path)
             self.assertEqual({f.code for f in findings}, {"PRD-G01"})
             self.assertTrue(any("zzz" in f.detail for f in findings))

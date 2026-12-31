@@ -177,8 +177,16 @@ class SamplePrd(unittest.TestCase):
             }
             if name in mapped:
                 case = ROOT / mapped[name]
-            elif (ROOT / "evals/prd/cases" / f"{name}.toml").is_file():
-                case = ROOT / "evals/prd/cases" / f"{name}.toml"
+            elif name == "prd-requirements-no-item":
+                sys.path.insert(0, str(ROOT / "tests"))
+                from form_lines import broken
+                target = broken("PRD-M19")
+                text = target.read_text(encoding="utf-8")
+                self.assertNotIn("### REQ-01", text)
+                self.assertNotIn("### REQ-06", text)
+                codes = {f.code for f in checker.check(target)}
+                self.assertIn("PRD-M19", codes)
+                continue
             else:
                 case = ROOT / "tests/carried/prd/cases" / f"{name}.toml"
             with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:

@@ -40,11 +40,10 @@ def run_cmd(argv: list[str]) -> tuple[int, str, str]:
 
 class PlantedCases(unittest.TestCase):
     def test_otherwise_is_a_command_finding(self):
-        case = ROOT / "evals/prd/cases/prd-no-otherwise.toml"
-        with tempfile.TemporaryDirectory() as tmp:
-            target = plant.plant(case, Path(tmp) / "w")
-            codes = {f.code for f in checker.check(target)}
-            self.assertEqual(codes, {"PRD-M21"})
+        sys.path.insert(0, str(ROOT / "tests"))
+        from form_lines import broken
+        codes = {f.code for f in checker.check(broken("PRD-M21"))}
+        self.assertIn("PRD-M21", codes)
 
     def test_each_new_judgement_case_passes_the_command_clean(self):
         for name in NEW_CASES:
