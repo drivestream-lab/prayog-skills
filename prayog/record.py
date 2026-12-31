@@ -717,22 +717,12 @@ def _paper_items(paper) -> list:
 
 def _ask_kind(row) -> str:
     rule = (row.fields.get("Rule") or "") if row else ""
-    match = re.search(r"Kind\s+([a-z][a-z0-9-]*)", rule, re.I)
+    match = re.search(r"\bKind\s+(fact|choice|target|limit|money|personal-data)\b", rule)
     return (match.group(1) if match else "").strip().lower()
 
 
 def _ask_is_heavy(row, paper_path: Path) -> bool:
-    if _ask_kind(row) in ("target", "limit", "money", "personal-data"):
-        return True
-    quote = (row.fields.get("Quote") or "").strip().strip('"')
-    if not quote or not paper_path.is_file():
-        return False
-    try:
-        looked = read(paper_path)
-        ofmt = formats.load(looked.header.get("paper") or "")
-    except Unreadable:
-        return False
-    return checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote)
+    return _ask_kind(row) in ("target", "limit", "money", "personal-data")
 
 
 def finding_rows(looked) -> list[dict]:

@@ -871,6 +871,26 @@ def repair_pair(paper, fmt, a):
     return out
 
 
+def ask_rule(paper, fmt, a):
+    sec = _section(paper, fmt, a["section"])
+    if sec is None:
+        return []
+    kinds = a.get("kinds") or []
+    kind_pat = re.compile(
+        r"\bKind\s+(" + "|".join(re.escape(k) for k in kinds) + r")\b"
+    )
+    owner_pat = re.compile(r"\bOwner\s+[a-z][a-z0-9-]*\b")
+    out = []
+    for it in sec.items:
+        weight = (it.fields.get("Weight") or "").strip().lower()
+        if weight != "ask":
+            continue
+        rule = it.fields.get("Rule") or ""
+        if not owner_pat.search(rule) or not kind_pat.search(rule) or re.search(r"\bKind\s*:", rule):
+            out.append((it.id, "an ask names an owner and one of the kinds the formats know"))
+    return out
+
+
 def quote_on_heavy(looked, ofmt, paper_text: str, quote: str) -> bool:
     if not quote:
         return False
@@ -973,6 +993,7 @@ RULES = {
     "later-shape": later_shape,
     "later-carried": later_carried,
     "out-scope": out_scope,
+    "ask-rule": ask_rule,
 }
 
 

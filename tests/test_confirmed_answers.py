@@ -119,7 +119,7 @@ class ConfirmedAnswerFormats(unittest.TestCase):
             self.assertNotIn("max_words", fmt, name)
             self.assertFalse(any(a.get("rule") == "max-words" for a in fmt["attribute"]), name)
         self.assertNotIn("max-words", formats.RULES)
-        self.assertEqual(len(formats.RULES), 22)
+        self.assertEqual(len(formats.RULES), 23)
 
     def test_mechanical_cases_give_their_own_code(self):
         for name, code in MECHANICAL.items():

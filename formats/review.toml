@@ -108,3 +108,11 @@ kind = "mechanical"
 rule = "repair-pair"
 section = "findings"
 statement = "Replace and With come together; Replace stands exactly once in the paper; the words are not inside an expectation, a limit, the appetite, a Replaced field, a confirmed answer, the Says of a behaviour, or a question on a target, a limit, money or personal data; and every number in With stands in the paper."
+
+[[attribute]]
+id = "REV-M10"
+kind = "mechanical"
+rule = "ask-rule"
+section = "findings"
+kinds = ["fact", "choice", "target", "limit", "money", "personal-data"]
+statement = "An ask names an owner and one of the kinds the formats know, in the form Owner <role> and Kind <kind>."

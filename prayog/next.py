@@ -77,19 +77,7 @@ def _question_closes_for(path: Path, qid: str, role: str) -> bool:
 
 def _ask_is_heavy(path: Path, row) -> bool:
     rule = row.fields.get("Rule") or ""
-    match = re.search(r"Kind\s+(target|limit|money|personal-data)", rule, re.I)
-    if match:
-        return True
-    quote = (row.fields.get("Quote") or "").strip().strip('"')
-    of = read(path).header.get("of")
-    if not of or not isinstance(of, str) or not quote:
-        return False
-    paper_path = path.parent / (of if of.endswith(".md") else of + ".md")
-    if not paper_path.is_file():
-        return False
-    looked = read(paper_path)
-    ofmt = formats.load(looked.header.get("paper") or of)
-    return checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote)
+    return bool(re.search(r"\bKind\s+(target|limit|money|personal-data)\b", rule))
 
 
 def _ask_still_holds(path: Path, row) -> bool:
