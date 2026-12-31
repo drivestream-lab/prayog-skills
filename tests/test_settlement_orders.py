@@ -181,6 +181,11 @@ class SettlementOrders(unittest.TestCase):
         self.assertEqual(code, 0, err + out)
         return json.loads(out)
 
+    def asked(self):
+        data = self.next_json()
+        self.assertNotEqual(data.get("stopped"), "review_rounds", data)
+        return data
+
     def next_text(self):
         code, out, err = self.run_cmd(["next", "INIT-LIB-001"])
         self.assertEqual(code, 0, err + out)
@@ -196,12 +201,16 @@ class SettlementOrders(unittest.TestCase):
 
     def walk_to_stop(self, findings):
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        self.asked()
         self.write_review(MUST_FIX, rnd=1, verdict="send-back")
         self.assertEqual(self.record(self.review, STDIN_REVIEW)[0], 0)
+        self.asked()
         self.assertEqual(self.next_json()["skill"], "shape-item")
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        self.asked()
         self.write_review(findings, rnd=2, verdict="send-back")
         self.assertEqual(self.record(self.review, STDIN_REVIEW)[0], 0)
+        self.asked()
         self.assertEqual(self.next_json()["skill"], "settle-paper")
 
     def carry(self, findings, outcome):
@@ -242,6 +251,7 @@ class SettlementOrders(unittest.TestCase):
             )
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.asked()["skill"], "review-paper")
 
     def closing_pass(self):
         findings = self.review.read_text(encoding="utf-8").split("## Findings", 1)[-1]
@@ -249,21 +259,22 @@ class SettlementOrders(unittest.TestCase):
         given = dict(STDIN_REVIEW, outcome="pass", must_fix=0)
         code, out, err = self.record(self.review, given)
         self.assertEqual(code, 0, err + out)
+        self.asked()
 
     def run_course(self, name, findings, outcome):
         self.walk_to_stop(findings)
         code, out, err = self.override()
         self.assertEqual(code, 0, err + out)
-        data = self.next_json()
+        data = self.asked()
         if outcome == "stands":
             self.assertIn(data.get("skill"), ("shape-item", "review-paper"))
         else:
             self.assertEqual(data["skill"], "shape-item")
         self.carry(findings, outcome)
-        data = self.next_json()
+        data = self.asked()
         self.assertEqual(data["skill"], "review-paper")
         self.closing_pass()
-        data = self.next_json()
+        data = self.asked()
         if data.get("skill") == "shape-item":
             self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
         text = self.next_text()
@@ -320,7 +331,7 @@ class SettlementOrders(unittest.TestCase):
         self.walk_to_stop(findings)
         code, out, err = self.override()
         self.assertEqual(code, 0, err + out)
-        self.assertEqual(self.next_json()["skill"], "shape-item")
+        self.assertEqual(self.asked()["skill"], "shape-item")
         text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
         if "## Open questions" not in text:
             text += QUESTION
@@ -340,7 +351,7 @@ class SettlementOrders(unittest.TestCase):
         }]
         code, out, err = self.record(self.brief, given)
         self.assertEqual(code, 0, err + out)
-        self.assertEqual(self.next_json()["skill"], "review-paper")
+        self.assertEqual(self.asked()["skill"], "review-paper")
         self.closing_pass()
         text = self.next_text()
         last = [line for line in text.splitlines() if line.strip()][-1]
