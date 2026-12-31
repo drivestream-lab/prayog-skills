@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 import shutil
 import subprocess
 import sys
@@ -196,6 +197,9 @@ def prepare(case_path: Path, out: Path, skill: str | None = None) -> dict:
             "Read only the inputs it names. Write the paper next names as the output. "
             "End with one line: outcome: and pass, findings, needs-input or failed."
         )
+    person = str(case.get("person") or "").strip()
+    if person:
+        prompt = prompt + " " + person
     (out / "PROMPT.txt").write_text(prompt + "\n", encoding="utf-8")
     return {"skill": skill, "prompt": prompt, "checksums": checksums(out)}
 
@@ -274,7 +278,7 @@ def main() -> None:
         return
     out.mkdir(parents=True, exist_ok=True)
     for case in cases:
-        run_one(case, agent, out / case.stem)
+        run_one(case, agent, out / secrets.token_hex(8))
 
 
 if __name__ == "__main__":

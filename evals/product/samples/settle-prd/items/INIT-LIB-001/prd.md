@@ -124,7 +124,7 @@ booking. The staff time goes down when staff can find and change a booking in on
 - **Before go-live:** not said
 
 ### OUT-03 Payments
-- **Why:** Payments.
+- **Why:** because those need a separate policy review.
 - **Leaves:** nothing
 - **Before go-live:** not said
 
