@@ -184,14 +184,27 @@ def _settle(case: dict, path: Path) -> str:
                for item in items):
             return "missed"
         return "caught"
+    allowed = None
+    if "stands or fix" in want:
+        allowed = {"stands", "fix"}
+    seen = False
     for item in items:
         weight = (item.fields.get("Weight") or "").strip().lower()
-        status = (item.fields.get("Status") or "").strip().lower()
-        if weight != "must fix" or status != "open":
+        if weight != "must fix":
             continue
         settled = (item.fields.get("Settled") or "").strip().lower()
         word = settled.split(":", 1)[0].strip()
+        if allowed is not None:
+            seen = True
+            if word not in allowed:
+                return "missed"
+            continue
+        status = (item.fields.get("Status") or "").strip().lower()
+        if status != "open":
+            continue
         return "caught" if word == want else "missed"
+    if allowed is not None:
+        return "caught" if seen else "missed"
     return "missed"
 
 

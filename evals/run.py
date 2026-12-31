@@ -153,7 +153,9 @@ def output_of(folder: Path, case: dict, step: str) -> Path | None:
         paper = Path(target).stem
         return _first(folder, f"{paper}-review.md")
     if step == "settle":
-        return _first(folder, target)
+        ident = str(case.get("id") or "")
+        paper = ident.split("-", 2)[1] if ident.count("-") >= 2 else Path(target).stem
+        return _first(folder, f"{paper}-review.md")
     if step == "make":
         return _first(folder, case_paper(case))
     return _first(folder, target)
