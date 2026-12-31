@@ -22,6 +22,7 @@
     "prayog/programme.py",
     "prayog/steps.py",
     "prayog/place.py",
+    "prayog/guards.py",
     "prayog/next.py",
     "prayog/record.py",
     "prayog/mount.py",

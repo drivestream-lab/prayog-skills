@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from prayog import checker, formats, place, programme, steps
+from prayog import checker, formats, guards, place, programme, steps
 from prayog.paper import Unreadable, read
 
 QUESTION = "What just happened?"
@@ -1847,43 +1847,16 @@ def run(paper: str, override: str | None, as_json: bool = False) -> int:
         if not path.is_file():
             path = root / paper
         path = path.resolve()
-        try:
-            path.relative_to(root)
-        except ValueError as err:
-            raise Unreadable("no-file", f"{paper} is outside this repo") from err
-        if not path.is_file():
-            raise Unreadable("no-file", f"{paper} is not there")
+        guards.inside_repo(root, path)
+        guards.paper_readable(path)
         if override is not None:
             if not str(override).strip():
-                raise Unreadable("bad-header", "an override needs a reason")
-            check_override(root, path)
+                raise Unreadable("bad-header", "an override needs a reason; give the reason")
+            guards.hold(root, path, None, override)
             written = write(root, path, None, override)
         else:
-            raw = sys.stdin.read()
-            try:
-                given = json.loads(raw)
-            except json.JSONDecodeError as err:
-                raise Unreadable("bad-header", f"standard input is not JSON ({err})") from err
-            if not isinstance(given, dict):
-                raise Unreadable("bad-header", "standard input is not a JSON object")
-            for key in NEEDED:
-                if key not in given:
-                    if key in ("questions", "notes"):
-                        raise Unreadable(
-                            "bad-header",
-                            f"{key} is missing; example: \"{key}\": 0",
-                        )
-                    raise Unreadable("bad-header", f"standard input has no {key!r}")
-            if given.get("outcome") not in OUTCOMES:
-                raise Unreadable("bad-header", "outcome must be pass, findings, needs-input or failed")
-            for key in ("questions", "notes"):
-                value = given.get(key)
-                if value is None or value == "":
-                    raise Unreadable(
-                        "bad-header",
-                        f"{key} is empty; example: \"{key}\": 0",
-                    )
-            _check_types(given)
+            given = guards.input_object(sys.stdin.read())
+            guards.hold(root, path, given, None)
             written = write(root, path, given, None)
         rel = str(written.relative_to(root))
         lost = getattr(write, "lost", []) or []
