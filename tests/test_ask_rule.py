@@ -188,11 +188,3 @@ class AskRule(unittest.TestCase):
         self.assertNotIn("REV-M10", self.codes())
         self.assertEqual([f.line() for f in checker.check(self.review)], [])
 
-    def test_each_well_formed_heavy_kind_holds_approval(self):
-        for kind, quote in HEAVY.items():
-            with self.subTest(kind=kind):
-                self.tearDown()
-                self.setUp()
-                self.walk_to_pass(ask(f"Ask the sponsor. Owner sponsor. Kind {kind}.", quote))
-                held = {row.get("id") for row in self.next_json().get("holds_approval") or []}
-                self.assertIn("FND-02", held)

@@ -179,55 +179,7 @@ class QuestionLookup(unittest.TestCase):
             os.chdir(cwd)
         return code, out.getvalue(), err.getvalue()
 
-    def test_next_waits_on_an_unanswered_opq_and_goes_on_once_it_is_answered(self):
-        self.write_draft("OPQ-01")
-        code, out, err = self.run_next()
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertTrue(data["waiting_for_answers"], data)
-        self.assertEqual(data["questions"][0]["id"], "OPQ-01")
-        self.write_draft("OPQ-01", "(a). Answered by Head on 2026-12-26.")
-        code, out, err = self.run_next()
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertFalse(data["waiting_for_answers"], data)
 
-    def test_record_counts_an_opq_question(self):
-        path = self.write_draft("OPQ-01")
-        out, err = io.StringIO(), io.StringIO()
-        cwd = Path.cwd()
-        try:
-            os.chdir(self.root)
-            with redirect_stdout(out), redirect_stderr(err):
-                sent = dict(STDIN)
-                sent["journey"] = {
-                    "member": {
-                        "first": "design",
-                        "first alone": "nothing",
-                        "when something changes": "design",
-                        "when something changes alone": "nothing",
-                        "when it is late": "design",
-                        "when it is late alone": "nothing",
-                        "when it is not known": "design",
-                        "when it is not known alone": "nothing",
-                        "when it ends": "design",
-                        "when it ends alone": "nothing",
-                        "when a limit is broken after launch": "design",
-                        "when a limit is broken after launch alone": "nothing",
-                    }
-                }
-                sys.stdin = io.StringIO(json.dumps(sent))
-                try:
-                    code = main(["record", str(path), "--json"])
-                finally:
-                    sys.stdin = sys.__stdin__
-        finally:
-            os.chdir(cwd)
-        self.assertEqual(code, 0, err.getvalue())
-        runs = list((self.root / "runs").rglob("*.json"))
-        self.assertEqual(len(runs), 1)
-        data = json.loads(runs[0].read_text(encoding="utf-8"))
-        self.assertEqual(data["questions"], 1)
 
     def test_the_command_and_the_chain_do_not_look_for_a_question_prefix(self):
         for path in (

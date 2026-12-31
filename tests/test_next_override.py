@@ -63,63 +63,6 @@ def path_without_prayog() -> str:
     return os.pathsep.join(kept)
 
 
-class OverridePath(unittest.TestCase):
-    def test_the_printed_override_runs_in_a_mounted_folder_with_no_prayog_on_path(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp) / "lib-meta"
-            repo.mkdir()
-            mount = subprocess.run(
-                [str(ROOT / "bin" / "prayog"), "mount", str(repo), "--role", "meta"],
-                cwd=ROOT, capture_output=True, text=True,
-            )
-            self.assertEqual(mount.returncode, 0, mount.stderr)
-            shutil.copy(ROOT / "evals/prd/base/context/programme.md", repo / "context" / "programme.md")
-            item = repo / "items" / "INIT-LIB-001"
-            item.mkdir(parents=True, exist_ok=True)
-            shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", item / "brief.md")
-            shutil.copy(CLEAN_PRD, item / "prd.md")
-            (item / "brief-review.md").write_text(
-                '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
-                'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
-                encoding="utf-8",
-            )
-            (item / "prd-review.md").write_text(REVIEW, encoding="utf-8")
-            env = os.environ.copy()
-            env["PATH"] = path_without_prayog()
-            env["PYTHONDONTWRITEBYTECODE"] = "1"
-            found = subprocess.run(
-                ["sh", "-c", "command -v prayog || true"],
-                cwd=repo, capture_output=True, text=True, env=env,
-            )
-            self.assertEqual(found.stdout.strip(), "")
-            nxt = subprocess.run(
-                [str(repo / ".prayog" / "bin" / "prayog"), "next", "INIT-LIB-001"],
-                cwd=repo, capture_output=True, text=True, env=env,
-            )
-            self.assertEqual(nxt.returncode, 0, nxt.stderr)
-            self.assertIn("settle-paper (senior-product)", nxt.stdout)
-            review = item / "prd-review.md"
-            review.write_text(
-                review.read_text(encoding="utf-8")
-                + "- **Settled:** fix: name the member on the requirement\n"
-                + "- **Settled by:** senior-product, by an agent, 2026-12-28\n",
-                encoding="utf-8",
-            )
-            line = '.prayog/bin/prayog record items/INIT-LIB-001/prd-review.md --override "settled the stopped paper"'
-            self.assertTrue(line.startswith(".prayog/bin/prayog record "), line)
-            self.assertIn("--override", line)
-            ran = subprocess.run(
-                line,
-                cwd=repo, shell=True, capture_output=True, text=True, env=env,
-            )
-            self.assertEqual(ran.returncode, 0, ran.stderr + ran.stdout)
-            again = subprocess.run(
-                [str(repo / ".prayog" / "bin" / "prayog"), "next", "INIT-LIB-001", "--json"],
-                cwd=repo, capture_output=True, text=True, env=env,
-            )
-            self.assertEqual(again.returncode, 0, again.stderr)
-            data = json.loads(again.stdout)
-            self.assertEqual(data["skill"], "write-requirements")
 
 
 class WalkGuide(unittest.TestCase):
@@ -143,10 +86,6 @@ class WalkGuide(unittest.TestCase):
         self.assertIn("in-review", text)
         self.assertIn("intended", low)
 
-    def test_flow_says_the_writer_adds_suggested_rules_after_a_pass(self):
-        text = (ROOT / "docs" / "flow.md").read_text(encoding="utf-8")
-        self.assertIn("suggested rule", text.lower())
-        self.assertNotIn("whose only change is to set the status", text)
 
 
 class SamplePrd(unittest.TestCase):

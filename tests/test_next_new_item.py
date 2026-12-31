@@ -151,14 +151,6 @@ class InstructionOrder(unittest.TestCase):
 
 
 class ClosedByAndOpenIds(CommandCase):
-    def test_next_prints_the_open_must_fix_ids(self):
-        self.stop_brief()
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertIn("shape-item", out)
-        self.assertIn("FND-01", out)
-        data = self.next_json()
-        self.assertIn("FND-01", data.get("open_findings") or [])
 
     def test_closed_by_naming_a_missing_question_is_a_finding(self):
         review = self.item / "prd-review.md"
@@ -227,35 +219,8 @@ class SettlementHolds(CommandCase):
     def override(self, reason="settled"):
         return self.run_cmd(["record", str(self.review), "--override", reason])
 
-    def test_stands_without_a_matching_override_stays_open(self):
-        self.stop_brief(SETTLED_STANDS)
-        data = self.next_json()
-        self.assertEqual(data["skill"], "shape-item")
-        self.assertIn("FND-01", data.get("open_findings") or [])
 
-    def test_stands_whose_words_differ_from_the_record_stays_open(self):
-        self.stop_brief(SETTLED_STANDS)
-        code, out, err = self.override()
-        self.assertEqual(code, 0, err + out)
-        changed = SETTLED_STANDS.replace(
-            "the paper already names the member in EXP-03",
-            "a different reason",
-        )
-        self.stop_brief(changed)
-        data = self.next_json()
-        self.assertEqual(data["skill"], "shape-item")
-        self.assertIn("FND-01", data.get("open_findings") or [])
 
-    def test_not_known_without_a_question_id_is_refused_at_override(self):
-        self.stop_brief(
-            FINDING
-            + "- **Settled:** not-known: sponsor\n"
-            + "- **Settled by:** senior-product, by an agent, 2026-12-28\n"
-        )
-        before = list((self.root / "runs").rglob("*.json"))
-        code, out, err = self.override()
-        self.assertEqual(code, 2, err + out)
-        self.assertEqual(before, list((self.root / "runs").rglob("*.json")))
 
     def test_fixed_not_known_needs_the_named_question(self):
         review = self.item / "prd-review.md"
@@ -274,13 +239,6 @@ class SettlementHolds(CommandCase):
         codes = {f.code for f in checker.check(review)}
         self.assertIn("REV-M08", codes)
 
-    def test_override_run_names_settle_paper_and_the_senior_role(self):
-        self.stop_brief(SETTLED_STANDS)
-        code, out, err = self.override()
-        self.assertEqual(code, 0, err + out)
-        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
-        self.assertEqual(data.get("skill"), "settle-paper")
-        self.assertEqual(data.get("role"), "senior-product")
 
     def test_fixed_not_known_without_the_question_is_rev_m08(self):
         review = self.item / "prd-review.md"
@@ -317,101 +275,8 @@ PROGRAMME_SENIOR_AGENT_ONLY = PROGRAMME.replace(
 )
 
 
-class PersonSettlesAfterAgent(CommandCase):
-    programme = PROGRAMME_SENIOR
-
-    def setUp(self):
-        super().setUp()
-        self.git_name("meera")
-        self.stop_brief(SETTLED_FIX, rnd=2)
-        code, out, err = self.override()
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        self.record()
-        time.sleep(1.1)
-        sent = dict(STDIN_BRIEF, skill="review-paper", outcome="findings", must_fix=1)
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 3\n'
-            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            + SETTLED_FIX,
-            encoding="utf-8",
-        )
-        self.record(self.review, json.dumps(sent))
-        time.sleep(1.1)
-        self.record()
-        time.sleep(1.1)
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 4\n'
-            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            + SETTLED_FIX,
-            encoding="utf-8",
-        )
-        self.record(self.review, json.dumps(sent))
-
-    def override(self, reason="settled"):
-        return self.run_cmd(["record", str(self.review), "--override", reason])
-
-    def test_failed_review_after_agent_settlement_names_findings_and_a_person(self):
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertIn("FND-01", out)
-        self.assertIn("person", out.lower())
-        self.assertIn("senior-product", out)
-        data = self.next_json()
-        self.assertIsNone(data.get("skill"))
-        self.assertIn("FND-01", data.get("open_findings") or [])
-
-    def test_override_is_printed_only_when_record_would_accept_it(self):
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertNotIn("--override", out)
-        self.assertIn("Settled", out)
-        self.stop_brief(PERSON_FIX, rnd=3)
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertIn("--override", out)
-        printed = [line.split("override: ", 1)[1] for line in out.splitlines() if line.startswith("override: ")]
-        self.assertTrue(printed)
-        command = printed[0].replace("<reason>", "a person settles")
-        argv = shlex.split(command)
-        self.assertEqual(argv[0], ".prayog/bin/prayog")
-        run = self.run_cmd(argv[1:])
-        self.assertEqual(run[0], 0, run[1] + run[2])
-
-    def test_a_printed_override_is_never_refused_for_a_reason_next_knew(self):
-        self.stop_brief(PERSON_FIX, rnd=3)
-        data = self.next_json()
-        command = data.get("override")
-        self.assertTrue(command)
-        argv = shlex.split(command.replace("<reason>", "a person settles"))
-        code, out, err = self.run_cmd(argv[1:])
-        self.assertNotEqual(code, 2, err + out)
 
 
-class PersonRoad(CommandCase):
-    programme = PROGRAMME_SENIOR_PERSON
-
-    def setUp(self):
-        super().setUp()
-        self.git_name("meera")
-        self.stop_brief(rnd=2)
-
-    def override(self, reason="settled"):
-        return self.run_cmd(["record", str(self.review), "--override", reason])
-
-    def test_a_person_settles_overrides_fixes_and_the_review_is_offered(self):
-        data = self.next_json()
-        self.assertEqual(data["skill"], "settle-paper")
-        self.stop_brief(PERSON_FIX, rnd=2)
-        code, out, err = self.override("a person settles")
-        self.assertEqual(code, 0, err + out)
-        data = self.next_json()
-        self.assertEqual(data["skill"], "shape-item")
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        data = self.next_json()
-        self.assertEqual(data["skill"], "review-paper")
 
 
 ASK = (
@@ -433,48 +298,10 @@ class AskWeight(CommandCase):
             encoding="utf-8",
         )
 
-    def test_check_accepts_weight_ask(self):
-        self.pass_with_ask()
-        codes = {f.code for f in checker.check(self.review)}
-        self.assertNotIn("REV-M02", codes)
-        self.assertEqual(codes, set())
 
-    def test_pass_with_an_open_ask_offers_the_writer_not_the_next_paper(self):
-        self.pass_with_ask()
-        time.sleep(1.1)
-        self.record()
-        data = self.next_json()
-        self.assertEqual(data["skill"], "shape-item")
-        self.assertNotEqual(data["skill"], "write-requirements")
 
-    def test_approval_is_refused_while_an_ask_is_open(self):
-        self.pass_with_ask(status="approved")
-        data = self.next_json()
-        self.assertEqual(data["skill"], "shape-item")
-        self.assertNotEqual(data.get("paper"), "prd")
 
-    def test_after_the_writer_closes_the_ask_the_lane_goes_on(self):
-        self.pass_with_ask()
-        time.sleep(1.1)
-        self.record()
-        self.review.write_text(
-            self.review.read_text(encoding="utf-8").replace("- **Status:** open\n", "- **Status:** accepted\n"),
-            encoding="utf-8",
-        )
-        text = self.brief.read_text(encoding="utf-8").replace('status = "in-review"', 'status = "approved"')
-        self.brief.write_text(text, encoding="utf-8")
-        time.sleep(1.1)
-        self.record()
-        data = self.next_json()
-        self.assertIn(data["skill"], ("write-requirements", "review-paper", None))
 
-    def test_record_counts_open_asks(self):
-        self.pass_with_ask()
-        sent = dict(STDIN_BRIEF, skill="review-paper")
-        code, out, err = self.record(self.review, json.dumps(sent))
-        self.assertEqual(code, 0, err + out)
-        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
-        self.assertEqual(data.get("asks"), 1)
 
     def test_review_and_writers_say_ask(self):
         review = skill("review-paper").lower()
@@ -606,49 +433,8 @@ class BehaviourChangeAndWithdraw(CommandCase):
         section = next(sec for sec in formats.load("brief")["section"] if sec["key"] == "behaviour")
         self.assertIn("Replaced", section["fields"])
 
-    def test_changed_with_replaced_and_an_honest_source_is_not_lost(self):
-        self.record_brief()
-        text = self.original.replace(
-            "- **Says:** When staff move a booking, the member is told.\n"
-            "- **Source:** intake\n",
-            "- **Says:** When staff move a booking, the member is told within 1 minute.\n"
-            "- **Source:** said: sponsor, 2026-12-29\n"
-            "- **Replaced:** When staff move a booking, the member is told. intake, 2026-12-28\n",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        self.assertEqual([f.line() for f in checker.check(self.brief)], [])
-        code, out, err = self.record_brief()
-        self.assertEqual(code, 0, err + out)
-        self.assertNotIn("answer-lost", out + err)
 
-    def test_withdrawn_is_not_lost_and_the_prd_need_not_carry_it(self):
-        self.record_brief()
-        text = self.original.replace(
-            "- **Says:** When staff move a booking, the member is told.\n"
-            "- **Source:** intake\n",
-            "- **Says:** withdrawn\n"
-            "- **Source:** said: sponsor, 2026-12-29\n",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        self.assertEqual([f.line() for f in checker.check(self.brief)], [])
-        code, out, err = self.record_brief()
-        self.assertEqual(code, 0, err + out)
-        self.assertNotIn("answer-lost", out + err)
-        prd = self.item / "prd.md"
-        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", prd)
-        codes = {f.code for f in checker.check(prd)}
-        self.assertNotIn("PRD-M42", codes)
 
-    def test_changed_without_replaced_is_reported(self):
-        self.record_brief()
-        text = self.original.replace(
-            "When staff move a booking, the member is told.",
-            "Staff may tell the member.",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        code, out, err = self.record_brief()
-        self.assertEqual(code, 1, err + out)
-        self.assertIn("answer-lost", out + err)
 
 
 QUESTION_OPEN = """
@@ -726,65 +512,8 @@ class OptionsOnlyWhileChoosing(CommandCase):
         codes = {f.code for f in checker.check(self.brief)}
         self.assertTrue(codes & {"BRF-M19", "BRF-M20"})
 
-    def test_the_last_replaced_answer_missing_is_reported(self):
-        self.add_question(QUESTION_CONFIRMED)
-        self.record()
-        text = self.brief.read_text(encoding="utf-8").replace(
-            "- **Answer:** (a) 70% without staff.",
-            "- **Answer:** (b) 50% without staff.",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 1, err + out)
-        self.assertIn("answer-lost", out + err)
 
-    def test_an_earlier_replaced_answer_missing_is_not_lost_and_stays_in_the_run_records(self):
-        self.add_question(QUESTION_CONFIRMED)
-        self.record()
-        first = self.brief.read_text(encoding="utf-8").replace(
-            "- **Answer:** (a) 70% without staff.\n"
-            "- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
-            "- **Status:** confirmed\n",
-            "- **Answer:** (b) 50% without staff.\n"
-            "- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
-            "- **Status:** confirmed\n"
-            "- **Replaced:** (a) 70% without staff. sponsor, by a person, 2026-12-28\n",
-        )
-        self.brief.write_text(first, encoding="utf-8")
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        second = self.brief.read_text(encoding="utf-8").replace(
-            "- **Answer:** (b) 50% without staff.\n"
-            "- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
-            "- **Status:** confirmed\n"
-            "- **Replaced:** (a) 70% without staff. sponsor, by a person, 2026-12-28\n",
-            "- **Answer:** (a) 60% without staff.\n"
-            "- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
-            "- **Status:** confirmed\n"
-            "- **Replaced:** (b) 50% without staff. sponsor, by a person, 2026-12-28\n",
-        )
-        self.brief.write_text(second, encoding="utf-8")
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        self.assertNotIn("answer-lost", out + err)
-        blob = " ".join(path.read_text(encoding="utf-8") for path in (self.root / "runs").rglob("*.json"))
-        self.assertIn("(a) 70% without staff.", blob)
 
-    def test_an_answer_against_the_recommendation_still_calls_for_a_new_review(self):
-        self.add_question(QUESTION_CONFIRMED.replace(
-            "- **Answer:** (a) 70% without staff.",
-            "- **Answer:** (b) 50% without staff.",
-        ))
-        self.record()
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err + out)
-        self.assertIn("review-paper", out)
 
 
 class SmallRepairs(CommandCase):
@@ -799,28 +528,6 @@ class SmallRepairs(CommandCase):
         self.assertIn("Measure:", brief)
         self.assertEqual(case["right"], "not-known")
 
-    def test_next_says_when_the_review_round_has_no_run_record(self):
-        text = self.brief.read_text(encoding="utf-8").replace(
-            'status = "approved"', 'status = "in-review"'
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        self.record()
-        self.review.write_text(
-            "+++\n"
-            'paper = "review"\n'
-            "format = 1\n"
-            'of = "brief"\n'
-            "round = 1\n"
-            'verdict = "pass"\n'
-            'reviewer = "Reviewer"\n'
-            "+++\n\n"
-            "## Findings\n",
-            encoding="utf-8",
-        )
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err + out)
-        self.assertIn("brief-review.md", out)
-        self.assertIn("no run record", out.lower())
 
     def test_review_treats_a_persons_name_as_a_finding_and_writers_bracket_the_role(self):
         review = skill("review-paper").lower()
@@ -897,45 +604,11 @@ class JourneyOnRecord(CommandCase):
         self.assertIn("rules", table.get("ids") or [])
         self.assertIn("questions", table.get("ids") or [])
 
-    def test_the_first_run_without_a_table_is_refused(self):
-        code, out, err = self.record_prd()
-        self.assertEqual(code, 2, err + out)
-        self.assertIn("journey", (err + out).lower())
 
-    def test_an_empty_cell_is_refused(self):
-        table = json.loads(json.dumps(JOURNEY))
-        table["member"]["first"] = ""
-        code, out, err = self.record_prd(table)
-        self.assertEqual(code, 2, err + out)
 
-    def test_an_id_the_paper_lacks_is_refused(self):
-        table = json.loads(json.dumps(JOURNEY))
-        table["member"]["first"] = "REQ-99"
-        code, out, err = self.record_prd(table)
-        self.assertEqual(code, 2, err + out)
 
-    def test_the_run_record_keeps_the_table(self):
-        code, out, err = self.record_prd(JOURNEY)
-        self.assertEqual(code, 0, err + out)
-        runs = list((self.root / "runs").rglob("*.json"))
-        data = json.loads(runs[-1].read_text(encoding="utf-8"))
-        self.assertEqual(data.get("journey"), JOURNEY)
 
-    def test_a_later_run_whose_requirement_ids_did_not_change_needs_no_table(self):
-        code, out, err = self.record_prd(JOURNEY)
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        code, out, err = self.record_prd()
-        self.assertEqual(code, 0, err + out)
 
-    def test_a_run_after_requirement_ids_changed_needs_the_table(self):
-        code, out, err = self.record_prd(JOURNEY)
-        self.assertEqual(code, 0, err + out)
-        text = self.prd.read_text(encoding="utf-8").replace("### REQ-06", "### REQ-07")
-        self.prd.write_text(text, encoding="utf-8")
-        time.sleep(1.1)
-        code, out, err = self.record_prd()
-        self.assertEqual(code, 2, err + out)
 
     def test_checklist_prints_the_journey_moments_ids_and_shape(self):
         code, out, err = self.run_cmd(["checklist", "prd"])
@@ -953,55 +626,8 @@ class JourneyOnRecord(CommandCase):
         self.assertEqual(code, 0, err + brief_out)
         self.assertNotIn("when a limit is broken after launch", brief_out.lower())
 
-    def test_a_table_built_from_what_checklist_printed_is_taken(self):
-        code, out, err = self.run_cmd(["checklist", "prd"])
-        self.assertEqual(code, 0, err + out)
-        moments = []
-        for line in out.splitlines():
-            if line.lower().startswith("journey moments:"):
-                moments = [part.strip() for part in line.split(":", 1)[1].split(";") if part.strip()]
-        self.assertTrue(moments)
-        table = {
-            "member": {moment: "REQ-01" for moment in moments},
-            "staff": {moment: "REQ-04" for moment in moments},
-        }
-        table["staff"][moments[0]] = "REQ-02"
-        table["member"][moments[-1]] = "REQ-03"
-        table["staff"][moments[-1]] = "REQ-05"
-        table["member"][moments[1]] = "REQ-06"
-        for row in table.values():
-            for moment in moments:
-                row[f"{moment} alone"] = "nothing"
-        code, rec_out, rec_err = self.record_prd(table)
-        self.assertEqual(code, 0, rec_err + rec_out)
 
-    def test_a_table_of_design_everywhere_is_refused_and_names_the_requirement(self):
-        fmt = formats.load("prd")
-        moments = list((fmt.get("journey") or {}).get("moments") or [])
-        table = {
-            "member": {moment: "design" for moment in moments},
-            "staff": {moment: "design" for moment in moments},
-        }
-        for row in table.values():
-            for moment in moments:
-                row[f"{moment} alone"] = "nothing"
-        code, out, err = self.record_prd(table)
-        self.assertEqual(code, 2, err + out)
-        text = err + out
-        self.assertIn("REQ-01", text)
-        self.assertIn("REQ-06", text)
 
-    def test_record_reports_every_wrong_journey_cell_in_one_refusal(self):
-        table = json.loads(json.dumps(JOURNEY))
-        table["member"]["first"] = ""
-        table["member"]["when it is late"] = "REQ-99"
-        table["staff"]["a moment nobody named"] = "REQ-04"
-        code, out, err = self.record_prd(table)
-        self.assertEqual(code, 2, err + out)
-        text = (err + out).lower()
-        self.assertIn("empty", text)
-        self.assertIn("req-99", text)
-        self.assertIn("a moment nobody named", text)
 
     def test_the_writer_hands_the_table_to_record_and_lists_no_moments(self):
         text = skill("write-requirements")
@@ -1023,97 +649,9 @@ class JourneyOnRecord(CommandCase):
         )
         return review
 
-    def test_a_writer_after_a_review_needs_no_table_when_no_requirement_changed(self):
-        code, out, err = self.record_prd(JOURNEY)
-        self.assertEqual(code, 0, err + out)
-        review = self._prd_review()
-        time.sleep(1.1)
-        sent = dict(STDIN_PRD, skill="review-paper", journey=JOURNEY)
-        code, out, err = self.run_cmd(["record", str(review)], json.dumps(sent))
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        code, out, err = self.record_prd()
-        self.assertEqual(code, 0, err + out)
 
-    def test_a_writer_after_an_override_needs_no_table_when_no_requirement_changed(self):
-        self.git_name("meera")
-        code, out, err = self.record_prd(JOURNEY)
-        self.assertEqual(code, 0, err + out)
-        review = self._prd_review("send-back")
-        review.write_text(
-            review.read_text(encoding="utf-8")
-            + "\n### FND-01 A requirement names no other party\n"
-            "- **Attribute:** PRD-J03\n- **Weight:** must fix\n"
-            "- **Quote:** \"Staff.\"\n- **Why:** The member is missing.\n"
-            "- **Status:** open\n"
-            "- **Settled:** stands: the member is named in Affects\n"
-            "- **Settled by:** senior-product, by a person, 2026-12-28\n",
-            encoding="utf-8",
-        )
-        time.sleep(1.1)
-        sent = dict(STDIN_PRD, skill="review-paper", journey=JOURNEY)
-        code, out, err = self.run_cmd(["record", str(review)], json.dumps(sent))
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        code, out, err = self.run_cmd(["record", str(review), "--override", "settled"])
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        code, out, err = self.record_prd()
-        self.assertEqual(code, 0, err + out)
 
-    def test_next_prints_the_table_run_for_the_reviewer_and_not_for_the_brief(self):
-        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", self.brief)
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
-            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
-            encoding="utf-8",
-        )
-        time.sleep(1.1)
-        sent = dict(STDIN_BRIEF, skill="review-paper")
-        code, out, err = self.record(self.review, json.dumps(sent))
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        text = self.brief.read_text(encoding="utf-8").replace(
-            'status = "in-review"', 'status = "approved"'
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        time.sleep(1.1)
-        code, out, err = self.record_prd(JOURNEY)
-        self.assertEqual(code, 0, err + out)
-        runs = sorted((self.root / "runs").rglob("*.json"))
-        table_run = None
-        for path in runs:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if data.get("journey"):
-                table_run = path
-        self.assertIsNotNone(table_run)
-        rel = str(table_run.relative_to(self.root))
-        code, nxt, err = self.next_text()
-        self.assertEqual(code, 0, err + nxt)
-        self.assertIn("review-paper", nxt)
-        lines = nxt.splitlines()
-        self.assertIn(rel, lines)
-        inputs = next(line for line in lines if line.startswith("inputs:"))
-        self.assertNotIn(rel, inputs)
 
-    def test_next_does_not_print_a_table_run_for_the_brief(self):
-        self.brief.write_text(
-            self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"'),
-            encoding="utf-8",
-        )
-        (self.item / "prd.md").unlink()
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        code, brief_next, err = self.next_text()
-        self.assertEqual(code, 0, err + brief_next)
-        self.assertIn("review-paper", brief_next)
-        self.assertNotIn("runs/", brief_next)
 
 
 class OrdinaryCourseFirst(unittest.TestCase):
@@ -1442,23 +980,6 @@ MISSING_ROLE_QUESTION = """
 """
 
 
-class RoleNobodyHolds(CommandCase):
-    def setUp(self):
-        super().setUp()
-        text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"')
-        self.brief.write_text(text + MISSING_ROLE_QUESTION, encoding="utf-8")
-
-    def test_a_role_the_programme_lacks_is_printed_once_and_the_step_stays(self):
-        before = self.next_json()
-        self.assertEqual(before["skill"], "review-paper")
-        code, out, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        listed = [line for line in out.splitlines() if "counsel" in line.lower() and "finds out" not in line.lower()]
-        self.assertEqual(len(listed), 1)
-        after = self.next_json()
-        self.assertEqual(after["skill"], before["skill"])
-        self.assertEqual(after.get("output"), before.get("output"))
-        self.assertEqual(after.get("missing_roles"), ["counsel"])
 
 
 NOTE_STANDS = (
@@ -1492,82 +1013,9 @@ class RecordMatchesThePaper(CommandCase):
         text = self.brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"')
         self.brief.write_text(text, encoding="utf-8")
 
-    def test_paper_sha_is_kept_and_next_says_when_the_paper_changed(self):
-        self.in_review()
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
-        self.assertTrue(data.get("paper_sha"))
-        before = self.next_json()
-        self.assertEqual(before["skill"], "review-paper")
-        text = self.brief.read_text(encoding="utf-8") + "\nA later sentence.\n"
-        self.brief.write_text(text, encoding="utf-8")
-        code, printed, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertIn("changed", printed.lower())
-        self.assertIn("shape-item", printed)
-        after = self.next_json()
-        self.assertEqual(after["skill"], before["skill"])
-        self.assertTrue(after.get("paper_changed"))
 
-    def test_options_changed_after_not_known_are_listed_for_the_owner(self):
-        self.in_review()
-        self.brief.write_text(self.brief.read_text(encoding="utf-8") + NOT_KNOWN_CHOICE, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        before = self.next_json()
-        text = self.brief.read_text(encoding="utf-8").replace(
-            "(a) The full change. (b) A smaller version.",
-            "(a) The full change. (b) Wait a year.",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        code, printed, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertIn("OPQ-01", printed)
-        self.assertIn("sponsor", printed)
-        after = self.next_json()
-        self.assertEqual(after["skill"], before["skill"])
-        changed = after.get("options_changed") or []
-        self.assertTrue(any(row.get("id") == "OPQ-01" for row in changed))
 
-    def test_recording_after_the_options_change_still_lists_the_question(self):
-        self.in_review()
-        self.brief.write_text(self.brief.read_text(encoding="utf-8") + NOT_KNOWN_CHOICE, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        text = self.brief.read_text(encoding="utf-8").replace(
-            "(a) The full change. (b) A smaller version.",
-            "(a) The full change. (b) Wait a year.",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        after = self.next_json()
-        changed = after.get("options_changed") or []
-        self.assertTrue(any(row.get("id") == "OPQ-01" for row in changed), after)
 
-    def test_a_new_answer_clears_the_options_changed_list(self):
-        self.in_review()
-        self.brief.write_text(self.brief.read_text(encoding="utf-8") + NOT_KNOWN_CHOICE, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        text = self.brief.read_text(encoding="utf-8").replace(
-            "(a) The full change. (b) A smaller version.",
-            "(a) The full change. (b) Wait a year.",
-        )
-        text = text.replace(
-            "- **Answer:** not known\n- **Status:** not-known\n- **Finds out:** sponsor\n",
-            "- **Answer:** (a) The full change.\n- **Source:** owner\n"
-            "- **Decided by:** sponsor, by a person, 2026-12-29\n- **Status:** confirmed\n",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        time.sleep(1.1)
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        after = self.next_json()
-        changed = after.get("options_changed") or []
-        self.assertFalse(any(row.get("id") == "OPQ-01" for row in changed), after)
 
     def test_writers_say_what_to_do_with_notes_after_a_review(self):
         for name in ("shape-item", "write-requirements"):
@@ -1587,57 +1035,6 @@ class RecordMatchesThePaper(CommandCase):
             self.assertEqual([f.line() for f in checker.check(target)], [])
 
 
-class NotesTheSeniorLetStand(CommandCase):
-    programme = PROGRAMME_SENIOR
-
-    def test_next_lists_notes_the_senior_role_let_stand_and_the_step_stays(self):
-        self.git_name("meera")
-        self.stop_brief(SETTLED_STANDS + NOTE_STANDS, rnd=2)
-        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
-        self.assertEqual(code, 0, err + out)
-        before = self.next_json()
-        code, printed, err = self.next_text()
-        self.assertEqual(code, 0, err)
-        self.assertIn("FND-02", printed)
-        after = self.next_json()
-        self.assertEqual(after["skill"], before["skill"])
-        notes = after.get("notes_stood") or []
-        self.assertTrue(any(row.get("id") == "FND-02" for row in notes))
-        data = json.loads(sorted((self.root / "runs").rglob("*.json"))[-1].read_text(encoding="utf-8"))
-        kept = data.get("settled") or []
-        self.assertTrue(any(row.get("id") == "FND-02" for row in kept), data)
-
-    def test_a_note_let_stand_stays_listed_after_the_next_reviewer_accepts_it(self):
-        self.git_name("meera")
-        self.stop_brief(SETTLED_STANDS + NOTE_STANDS, rnd=2)
-        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
-        self.assertEqual(code, 0, err + out)
-        text = self.review.read_text(encoding="utf-8").replace(
-            "- **Status:** open\n- **Settled:** stands: the member is already named\n",
-            "- **Status:** accepted\n- **Settled:** stands: the member is already named\n",
-        )
-        self.review.write_text(text, encoding="utf-8")
-        time.sleep(1.1)
-        sent = dict(STDIN_BRIEF, skill="review-paper")
-        code, out, err = self.record(self.review, json.dumps(sent))
-        self.assertEqual(code, 0, err + out)
-        after = self.next_json()
-        notes = after.get("notes_stood") or []
-        self.assertTrue(any(row.get("id") == "FND-02" for row in notes), after)
-
-    def test_an_open_note_with_no_stands_is_not_listed_after_an_override(self):
-        self.git_name("meera")
-        bare = (
-            "### FND-02 A small undecided point\n- **Attribute:** BRF-J04\n"
-            "- **Weight:** note\n- **Quote:** \"Staff.\"\n- **Why:** A small point.\n"
-            "- **Rule:** Name the member.\n- **Status:** open\n"
-        )
-        self.stop_brief(SETTLED_STANDS + bare, rnd=2)
-        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
-        self.assertEqual(code, 0, err + out)
-        after = self.next_json()
-        notes = after.get("notes_stood") or []
-        self.assertFalse(any(row.get("id") == "FND-02" for row in notes), after)
 
 
 class SeniorRoleHeldOnlyByAgent(unittest.TestCase):

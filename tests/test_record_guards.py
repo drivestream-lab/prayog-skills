@@ -40,6 +40,45 @@ STDIN = {
     "caused_by": None,
 }
 
+PRD_STDIN = {
+    "skill": "write-requirements",
+    "model": "test-model",
+    "outcome": "pass",
+    "seconds": 1,
+    "cost": None,
+    "caused_by": None,
+    "journey": {
+        "member": {
+            "first": "REQ-01",
+            "first alone": "nothing",
+            "when something changes": "REQ-02",
+            "when something changes alone": "nothing",
+            "when it is late": "REQ-03",
+            "when it is late alone": "nothing",
+            "when it is not known": "RUL-04",
+            "when it is not known alone": "nothing",
+            "when it ends": "REQ-02",
+            "when it ends alone": "nothing",
+            "when a limit is broken after launch": "REQ-05",
+            "when a limit is broken after launch alone": "nothing",
+        },
+        "staff": {
+            "first": "REQ-04",
+            "first alone": "nothing",
+            "when something changes": "REQ-04",
+            "when something changes alone": "nothing",
+            "when it is late": "RUL-10",
+            "when it is late alone": "nothing",
+            "when it is not known": "design",
+            "when it is not known alone": "nothing",
+            "when it ends": "REQ-04",
+            "when it ends alone": "nothing",
+            "when a limit is broken after launch": "REQ-06",
+            "when a limit is broken after launch alone": "nothing",
+        },
+    },
+}
+
 CONFIRMED = """
 ## Open questions
 
@@ -323,7 +362,6 @@ class Tables(GuardCase):
         shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", self.brief)
         prd = self.item / "prd.md"
         self.refused(self.guards.tables, self.root, prd, dict(STDIN, skill="write-requirements"))
-        from tests.test_record import STDIN as PRD_STDIN
         self.guards.tables(self.root, prd, PRD_STDIN)
 
     def test_tried_that_quotes_words_not_in_the_paper_is_refused(self):

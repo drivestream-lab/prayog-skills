@@ -131,55 +131,9 @@ class BuilderAlone(unittest.TestCase):
         time.sleep(1.1)
         return self.run_cmd(["record", str(path)], json.dumps(given))
 
-    def test_record_refuses_a_writer_table_without_the_alone_cell(self):
-        code, out, err = self.record(self.prd, dict(STDIN_PRD, journey=JOURNEY))
-        self.assertEqual(code, 2, err + out)
-        self.assertIn("alone", (err + out).lower())
 
-    def test_nothing_is_a_right_answer_for_the_writer(self):
-        code, out, err = self.record(self.prd, dict(STDIN_PRD, journey=with_alone(JOURNEY)))
-        self.assertEqual(code, 0, err + out)
 
-    def test_record_refuses_a_review_without_the_alone_cell(self):
-        code, out, err = self.record(self.prd, dict(STDIN_PRD, journey=with_alone(JOURNEY)))
-        self.assertEqual(code, 0, err + out)
-        self.prd.write_text(
-            self.prd.read_text(encoding="utf-8").replace(
-                'status = "draft"', 'status = "in-review"'
-            ),
-            encoding="utf-8",
-        )
-        code, out, err = self.record(self.prd, dict(STDIN_PRD, journey=with_alone(JOURNEY)))
-        self.assertEqual(code, 0, err + out)
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "prd"\n'
-            'round = 1\nverdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
-            encoding="utf-8",
-        )
-        code, out, err = self.record(self.review, STDIN_REVIEW)
-        self.assertEqual(code, 2, err + out)
-        self.assertIn("journey", (err + out).lower())
 
-    def test_nothing_is_a_right_answer_for_the_reviewer(self):
-        code, out, err = self.record(self.prd, dict(STDIN_PRD, journey=with_alone(JOURNEY)))
-        self.assertEqual(code, 0, err + out)
-        self.prd.write_text(
-            self.prd.read_text(encoding="utf-8").replace(
-                'status = "draft"', 'status = "in-review"'
-            ),
-            encoding="utf-8",
-        )
-        code, out, err = self.record(self.prd, dict(STDIN_PRD, journey=with_alone(JOURNEY)))
-        self.assertEqual(code, 0, err + out)
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "prd"\n'
-            'round = 1\nverdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
-            encoding="utf-8",
-        )
-        code, out, err = self.record(
-            self.review, dict(STDIN_REVIEW, journey=with_alone(JOURNEY))
-        )
-        self.assertEqual(code, 0, err + out)
 
     def test_the_writer_and_the_reviewer_fill_the_alone_cell(self):
         writer = (ROOT / "skills/write-requirements/SKILL.md").read_text(encoding="utf-8").lower()

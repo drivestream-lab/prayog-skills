@@ -23,21 +23,11 @@ class ShapeScore(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return path
 
-    def test_a_brief_that_places_the_dropped_asks_is_caught(self):
-        text = SAMPLE.replace(
-            "Members can book a study room only through staff",
-            "Members can book a study room only through staff. Patients see when a slot is free and say they are running late",
-        )
-        self.assertEqual(score(DROPPED, self.write(text)), "to-read")
 
-    def test_a_brief_that_leaves_the_asks_out_is_to_read(self):
-        self.assertEqual(score(DROPPED, self.write(SAMPLE)), "to-read")
 
     def test_an_unreadable_brief_is_not_judged(self):
         self.assertEqual(score(DROPPED, self.write("not a brief\n")), "not-judged")
 
-    def test_a_sound_brief_is_to_read(self):
-        self.assertEqual(score(SOUND, self.write(SAMPLE)), "to-read")
 
     def test_shape_states_solution_keeps_the_desk_log(self):
         folder = Path(tempfile.mkdtemp())

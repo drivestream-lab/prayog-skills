@@ -3151,3 +3151,433 @@ How those reasons sit:
 
 No difference was left that no point of this step asks for.
 
+
+D4 second commit. The old flow tests went after the comparison. Checker, format and skill tests that D3 did not make untrue stayed.
+
+Files that went, each test with what covers its fault now:
+- `tests/test_agreed_open_closes_ask.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `AgreedOpenClosesAsk.test_not_known_by_the_owner_closes_the_ask`
+  - `AgreedOpenClosesAsk.test_agreed_open_by_the_owner_closes_the_ask`
+  - `AgreedOpenClosesAsk.test_confirmed_by_the_owner_closes_the_ask`
+  - `AgreedOpenClosesAsk.test_another_role_agreeing_leaves_the_ask_open`
+- `tests/test_approved_again.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ApprovedAgain.test_after_the_check_next_asks_for_the_approval`
+  - `ApprovedAgain.test_a_proven_change_asks_for_the_approval_again`
+- `tests/test_approved_or_not.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ApprovedOrNot.test_approved_changed_and_recorded_is_refused`
+  - `ApprovedOrNot.test_set_back_checked_and_approved_again_holds`
+  - `ApprovedOrNot.test_recorded_twice_is_still_not_approved`
+- `tests/test_choice_fields_kept.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ChoiceFieldsKept.test_from_assumed_to_confirmed_the_four_fields_stay_in_the_record`
+  - `ChoiceFieldsKept.test_from_not_known_to_confirmed_the_four_fields_stay_in_the_record`
+  - `ChoiceFieldsKept.test_from_agreed_open_to_confirmed_the_four_fields_stay_in_the_record`
+- `tests/test_closing_ask.py` (1 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ClosingAsk.test_an_ask_from_the_closing_check_is_a_question_under_ask_first`
+- `tests/test_closing_return.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ClosingReturn.test_after_the_order_is_carried_out_the_reviewer_looks_again`
+  - `ClosingReturn.test_a_first_round_pass_still_gets_the_second_look`
+  - `ClosingReturn.test_an_order_still_open_after_the_second_look_goes_to_settling`
+- `tests/test_next.py` (16 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextStates.test_intake_without_a_brief_offers_the_first_writer`
+  - `NextStates.test_a_paper_in_review_offers_its_review`
+  - `NextStates.test_approved_brief_and_no_prd_offers_the_prd_writer`
+  - `NextStates.test_a_draft_waiting_for_answers`
+  - `NextStates.test_fixed_findings_offer_the_review_again`
+  - `NextStates.test_findings_offer_the_writer_again`
+  - `NextStates.test_a_pass_review_offers_the_writer_to_propose_approved`
+  - `NextStates.test_two_rounds_used_stops_the_item`
+  - `NextStates.test_a_standing_paper_in_review_is_asked_by_path`
+  - `NextStates.test_a_standing_paper_that_passed_review_is_not_offered_again`
+  - `NextStates.test_an_unknown_item_is_refused`
+  - `NextStates.test_waiting_text_names_the_question_and_its_owner`
+  - `NextStates.test_stopped_text_names_the_override`
+  - `NextStates.test_stopped_text_at_the_reviewer_step_names_the_review_path`
+  - `NextStates.test_the_json_answer_holds_the_section_7_keys`
+  - `NextStates.test_one_person_as_writer_and_approver_is_refused`
+- `tests/test_next_after_overturn.py` (6 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextAfterOverturn.test_the_whole_path_after_an_overturn`
+  - `NextAfterOverturn.test_wrong_file_times_give_the_same_step`
+  - `NextAfterOverturn.test_a_fresh_clone_of_a_finished_item_gives_the_same_step`
+  - `NextAfterOverturn.test_replaced_answer_and_approved_in_the_same_run_offers_the_reviewer`
+  - `NextAfterOverturn.test_a_later_brief_overturn_puts_the_approved_prd_behind`
+  - `NextAfterOverturn.test_approved_with_no_review_offers_the_reviewer`
+- `tests/test_next_and_record_say.py` (5 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextAndRecordSay.test_an_agent_may_settle_once_and_a_person_is_named_the_second_time`
+  - `NextAndRecordSay.test_the_next_paper_may_start_although_the_last_is_not_approved`
+  - `NextAndRecordSay.test_a_later_item_the_next_paper_settles_is_not_listed_as_waiting`
+  - `NextAndRecordSay.test_missing_or_empty_questions_and_notes_name_the_key_and_an_example`
+  - `NextAndRecordSay.test_after_a_pass_a_tried_row_may_name_the_role_whose_word_changed_the_text`
+- `tests/test_next_lists_asks.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextListsAsks.test_an_assumed_question_stands_under_ask_first_and_the_step_is_still_named`
+  - `NextListsAsks.test_an_open_ask_stands_under_holds_approval_with_its_reason`
+- `tests/test_next_says_first.py` (6 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextSaysFirst.test_ask_first_comes_before_the_step`
+  - `NextSaysFirst.test_holds_approval_is_listed_from_the_first_version`
+  - `NextSaysFirst.test_the_approving_role_is_printed`
+  - `NextSaysFirst.test_an_open_finding_prints_weight_and_the_first_why_words`
+  - `NextSaysFirst.test_agent_only_role_is_printed_only_when_that_role_is_next`
+  - `NextSaysFirst.test_the_table_run_line_says_it_holds_the_journey_table`
+- `tests/test_next_unconfirmed.py` (9 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NextUnconfirmed.test_an_open_question_holds_a_draft_an_in_review_and_an_approved_paper`
+  - `NextUnconfirmed.test_unconfirmed_lists_each_paper_and_owner_role`
+  - `NextUnconfirmed.test_assumed_answers_do_not_hide_the_next_step`
+  - `NextUnconfirmed.test_after_a_pass_the_writer_is_offered_once_then_the_prd`
+  - `NextUnconfirmed.test_when_only_confirming_is_left_next_waits_for_the_person`
+  - `NextUnconfirmed.test_an_approved_paper_with_an_assumed_answer_stops_the_item`
+  - `NextUnconfirmed.test_confirming_with_nothing_replaced_does_not_redo_the_prd`
+  - `NextUnconfirmed.test_a_replaced_answer_sends_the_brief_back_then_the_prd`
+  - `NextUnconfirmed.test_an_earlier_rejected_recommendation_is_not_a_new_overturn`
+- `tests/test_note_rule.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `NoteRule.test_a_new_rule_with_a_source_needs_no_check`
+  - `NoteRule.test_the_words_inside_one_rule_need_no_check`
+  - `NoteRule.test_a_loose_line_at_the_end_needs_a_check`
+  - `NoteRule.test_a_new_rule_with_another_field_needs_a_check`
+- `tests/test_owner_answer_covers.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `OwnerAnswerCovers.test_the_owners_new_answer_covers_the_change`
+  - `OwnerAnswerCovers.test_a_question_that_did_not_change_does_not_cover_the_change`
+  - `OwnerAnswerCovers.test_the_answer_of_a_role_that_does_not_own_the_question_does_not_cover`
+  - `OwnerAnswerCovers.test_after_a_settlement_the_owners_new_answer_covers_the_change`
+- `tests/test_owner_said.py` (5 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `OwnerSaid.test_the_sponsors_word_covers_a_changed_limit`
+  - `OwnerSaid.test_the_reviewers_word_does_not_cover_a_changed_limit`
+  - `OwnerSaid.test_the_senior_roles_word_does_not_cover_a_changed_limit`
+  - `OwnerSaid.test_the_approvers_word_does_not_cover_a_changed_limit`
+  - `OwnerSaid.test_a_role_the_programme_does_not_hold_does_not_cover_a_changed_limit`
+- `tests/test_pass_belongs_to_text.py` (14 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `PassBelongsToText.test_01_pass_then_nothing_changed_the_lane_goes_on`
+  - `PassBelongsToText.test_02_pass_then_each_proven_change_needs_no_check`
+  - `PassBelongsToText.test_03_pass_then_a_proven_change_and_one_other_word_needs_a_check`
+  - `PassBelongsToText.test_04_pass_then_a_limit_changed_on_its_owners_answer`
+  - `PassBelongsToText.test_05_pass_then_a_change_nothing_covers_is_refused`
+  - `PassBelongsToText.test_06_the_check_returns_an_order_then_settling_if_it_stays_open`
+  - `PassBelongsToText.test_07_the_check_finds_an_ask_the_writer_writes_the_question_no_second_check`
+  - `PassBelongsToText.test_08_the_second_writer_changes_the_first_paper`
+  - `PassBelongsToText.test_09_both_papers_changed_at_once`
+  - `PassBelongsToText.test_10_a_review_of_the_second_paper_read_the_changed_first_paper`
+  - `PassBelongsToText.test_11_a_paper_changed_while_its_own_review_runs`
+  - `PassBelongsToText.test_12_an_approved_paper_changed_is_not_approved_until_approved_again`
+  - `PassBelongsToText.test_13_an_item_removed_and_text_changed_outside_any_item`
+  - `PassBelongsToText.test_14_the_last_paper_lists_its_notes_for_the_approver`
+- `tests/test_passed_paper_rests.py` (10 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `PassedPaperRests.test_course_1_pass_with_asks_and_notes_goes_on_and_lists_them`
+  - `PassedPaperRests.test_course_2_own_words_refused_and_word_for_word_needs_no_check`
+  - `PassedPaperRests.test_course_3_ask_on_a_limit_holds_then_one_check_and_rest`
+  - `PassedPaperRests.test_course_4_new_ask_for_the_writer_goes_on_the_list`
+  - `PassedPaperRests.test_course_5_owner_answers_differently_then_one_check_and_rest`
+  - `PassedPaperRests.test_course_6_must_fix_with_exact_words_or_the_senior_role`
+  - `PassedPaperRests.test_course_7_settled_second_look_goes_on`
+  - `PassedPaperRests.test_course_8_the_list_survives_overwrite_and_a_fresh_clone`
+  - `PassedPaperRests.test_w2_mended_points_leave_the_list_and_a_clone_agrees`
+  - `PassedPaperRests.test_w2_a_carried_order_leaves_the_list`
+- `tests/test_proven_question.py` (5 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ProvenQuestion.test_the_asks_rule_word_for_word_needs_no_check`
+  - `ProvenQuestion.test_another_question_with_the_same_owner_and_kind_needs_a_check`
+  - `ProvenQuestion.test_an_assumed_answer_on_the_new_question_needs_a_check`
+  - `ProvenQuestion.test_another_field_on_the_new_question_needs_a_check`
+  - `ProvenQuestion.test_a_second_new_question_needs_a_check`
+- `tests/test_record.py` (29 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RecordWrites.test_record_writes_a_run_and_the_item_file`
+  - `RecordWrites.test_two_runs_write_two_files`
+  - `RecordWrites.test_override_lets_next_offer_one_more_round`
+  - `RecordWrites.test_an_override_on_the_brief_does_not_reopen_the_prd`
+  - `RecordWrites.test_the_first_run_of_a_second_item_is_round_one`
+  - `RecordWrites.test_an_unknown_outcome_is_refused`
+  - `RecordWrites.test_empty_override_is_refused`
+  - `RecordWrites.test_stdin_that_is_not_an_object_is_refused`
+  - `RecordWrites.test_stdin_missing_a_field_is_refused`
+  - `RecordWrites.test_stdin_missing_any_needed_field_is_refused`
+  - `RecordWrites.test_a_paper_outside_the_repo_is_refused`
+  - `RecordWrites.test_record_json_prints_the_run_path`
+  - `RecordWrites.test_a_rejected_recommendation_is_counted_by_option_letter`
+  - `RecordWrites.test_the_run_record_holds_the_prd_shape`
+  - `RecordWrites.test_a_review_writes_no_item_record_file`
+  - `RecordWrites.test_a_review_with_a_status_still_writes_no_item_record_file`
+  - `RecordWrites.test_record_on_a_context_file_writes_only_a_run_file`
+  - `RecordWrites.test_a_second_writer_run_before_any_review_is_still_round_one`
+  - `RecordWrites.test_the_fix_after_a_send_back_is_round_two`
+  - `RecordWrites.test_an_approval_carries_the_round_that_passed`
+  - `RecordWrites.test_record_ignores_the_counts_a_writer_sends`
+  - `RecordWrites.test_record_counts_open_must_fix_and_notes_on_a_review`
+  - `RecordWrites.test_must_fix_as_text_is_refused`
+  - `RecordWrites.test_questions_as_text_is_refused`
+  - `RecordWrites.test_notes_as_a_sentence_is_refused`
+  - `RecordWrites.test_answered_from_context_as_a_list_is_refused`
+  - `RecordWrites.test_seconds_as_text_is_refused`
+  - `RecordWrites.test_cost_as_text_is_refused`
+  - `RecordWrites.test_seconds_and_cost_may_be_null`
+- `tests/test_record_letters.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RecordLetters.test_a_letter_in_brackets_anywhere_wins`
+  - `RecordLetters.test_a_bare_letter_counts_only_at_the_start`
+  - `RecordLetters.test_an_answer_in_the_owners_own_words_counts_as_rejected`
+  - `RecordLetters.test_an_assumed_answer_replaced_by_the_owners_words_raises_the_total`
+- `tests/test_removed_heavy.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RemovedHeavy.test_a_removed_expectation_needs_the_owners_word`
+  - `RemovedHeavy.test_a_removed_limit_needs_the_owners_word`
+  - `RemovedHeavy.test_a_removed_appetite_item_needs_the_owners_word`
+  - `RemovedHeavy.test_the_owners_word_covers_a_removed_expectation`
+- `tests/test_repair_carried_out.py` (3 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairCarriedOut.test_a_carried_out_pair_lets_the_same_review_pass_and_the_next_round_record`
+  - `RepairCarriedOut.test_an_open_finding_still_needs_replace_once_in_the_paper`
+  - `RepairCarriedOut.test_a_fixed_finding_still_needs_both_fields`
+- `tests/test_repair_from_record.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairFromRecord.test_writer_words_in_the_review_file_do_not_pass_the_paper`
+  - `RepairFromRecord.test_next_lists_the_pair_from_the_review_record`
+- `tests/test_repair_open_only.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairOpenOnly.test_a_fixed_finding_without_a_pair_does_not_block_the_open_repair`
+  - `RepairOpenOnly.test_an_open_finding_without_a_pair_does_not_pass`
+- `tests/test_repair_protected.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairProtected.test_replace_that_names_the_answer_field_is_reported`
+  - `RepairProtected.test_replace_of_the_decider_words_is_reported`
+  - `RepairProtected.test_with_holding_zero_days_is_reported_when_zero_stands_inside_ten`
+  - `RepairProtected.test_replace_that_begins_before_a_protected_part_and_ends_inside_it_is_reported`
+- `tests/test_repair_then_ask.py` (4 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `RepairThenAsk.test_after_a_proven_repair_an_ask_does_not_send_the_paper_back`
+  - `RepairThenAsk.test_after_a_proven_repair_a_note_does_not_send_the_paper_back`
+  - `RepairThenAsk.test_the_last_round_with_an_ask_still_starts_the_next_paper`
+  - `RepairThenAsk.test_the_writer_run_records_that_the_repair_was_proven`
+- `tests/test_review_reads_recorded.py` (1 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `ReviewReadsRecorded.test_a_pass_belongs_to_the_text_the_writer_recorded`
+- `tests/test_send_back_owner_answer.py` (1 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `SendBackOwnerAnswer.test_after_a_send_back_a_changed_limit_may_name_an_expectation`
+- `tests/test_settled_repair.py` (16 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `SettledRepair.test_review_run_keeps_the_checksum_of_the_paper_it_read`
+  - `SettledRepair.test_one_pair_without_the_other_is_reported`
+  - `SettledRepair.test_replace_not_found_exactly_once_is_reported`
+  - `SettledRepair.test_replace_inside_a_limit_is_reported`
+  - `SettledRepair.test_a_number_in_with_that_the_paper_does_not_hold_is_reported`
+  - `SettledRepair.test_a_lawful_pair_on_out_of_scope_passes_check`
+  - `SettledRepair.test_next_names_the_writer_when_every_open_must_fix_has_the_pair`
+  - `SettledRepair.test_one_pair_then_the_paper_counts_as_passed`
+  - `SettledRepair.test_two_pairs_then_the_paper_counts_as_passed`
+  - `SettledRepair.test_words_only_taken_out_count_as_passed`
+  - `SettledRepair.test_a_pair_and_one_further_change_does_not_pass`
+  - `SettledRepair.test_a_mixed_list_does_not_pass`
+  - `SettledRepair.test_the_last_allowed_round_can_pass_by_repair`
+  - `SettledRepair.test_asks_and_notes_are_handled_as_after_any_pass`
+  - `SettledRepair.test_next_lists_the_repair_for_the_approver`
+  - `SettledRepair.test_the_review_skill_writes_the_pair_only_when_answers_settle_it`
+- `tests/test_settlement_orders.py` (10 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `SettlementOrders.test_must_fix_ordered_fix`
+  - `SettlementOrders.test_must_fix_ordered_not_known`
+  - `SettlementOrders.test_must_fix_let_stand`
+  - `SettlementOrders.test_ask_ordered_fix`
+  - `SettlementOrders.test_ask_ordered_not_known`
+  - `SettlementOrders.test_ask_let_stand`
+  - `SettlementOrders.test_note_ordered_fix`
+  - `SettlementOrders.test_note_ordered_not_known`
+  - `SettlementOrders.test_note_let_stand`
+  - `SettlementOrders.test_all_weights_and_outcomes_in_one_settlement`
+- `tests/test_tried_against_earlier.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `TriedAgainstEarlier.test_a_changed_rule_may_be_tried_against_an_id_of_the_brief`
+  - `TriedAgainstEarlier.test_a_changed_rule_tried_against_an_id_that_stands_nowhere_is_refused`
+- `tests/test_writer_journey_table.py` (2 tests). Place and course: `tests/test_place.py`. Refusals: `tests/test_record_guards.py`. Proofs and old keys: `tests/test_what_goes.py`.
+  - `WriterJourneyTable.test_after_a_review_next_names_the_writer_run`
+  - `WriterJourneyTable.test_a_closing_check_keeps_the_table_on_record`
+
+Tests taken from files that also hold checker, format or skill tests:
+- `tests/test_agreed_open.py`
+  - `AgreedOpen.test_an_approved_brief_with_agreed_open_does_not_hold_approval`
+  - `AgreedOpen.test_next_lists_agreed_open_with_owner_meanwhile_and_look_again`
+- `tests/test_ask_on_heavy.py`
+  - `AskOnHeavy.test_an_ask_let_stand_on_a_confirmed_answer_reports_rev_m09`
+  - `AskOnHeavy.test_an_ask_let_stand_on_a_limit_after_the_first_800_characters_reports_rev_m09`
+  - `AskOnHeavy.test_an_ask_let_stand_on_a_money_question_reports_rev_m09`
+  - `AskOnHeavy.test_an_ask_let_stand_on_an_expectation_reports_rev_m09`
+  - `AskOnHeavy.test_next_does_not_drop_an_ask_let_stand_on_an_expectation`
+  - `AskOnHeavy.test_override_refuses_an_ask_let_stand_on_an_expectation`
+- `tests/test_ask_rule.py`
+  - `AskRule.test_each_well_formed_heavy_kind_holds_approval`
+- `tests/test_brief_holds_sponsor.py`
+  - `BriefHoldsSponsor.test_next_lists_later_items_for_the_requirements_writer`
+- `tests/test_builder_alone.py`
+  - `BuilderAlone.test_nothing_is_a_right_answer_for_the_reviewer`
+  - `BuilderAlone.test_nothing_is_a_right_answer_for_the_writer`
+  - `BuilderAlone.test_record_refuses_a_review_without_the_alone_cell`
+  - `BuilderAlone.test_record_refuses_a_writer_table_without_the_alone_cell`
+- `tests/test_confirmed_answers.py`
+  - `AskOutsideSuccessScore.test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed`
+  - `AskOutsideSuccessScore.test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_to_read`
+  - `ConfirmedAnswerRecord.test_a_vanished_confirmed_answer_is_reported`
+  - `ConfirmedAnswerRecord.test_another_confirmed_answer_without_replaced_is_lost`
+  - `ConfirmedAnswerRecord.test_assumed_with_other_words_is_reported`
+  - `ConfirmedAnswerRecord.test_assumed_with_the_same_words_is_not_lost`
+  - `ConfirmedAnswerRecord.test_next_stops_on_a_lost_answer_and_carries_on_when_restored`
+  - `ConfirmedAnswerRecord.test_record_keeps_each_confirmed_answer`
+- `tests/test_confirmed_keeps_answer.py`
+  - `ConfirmedKeepsAnswer.test_record_keeps_the_four_fields_as_they_stood`
+- `tests/test_item_ids.py`
+  - `QuestionLookup.test_next_waits_on_an_unanswered_opq_and_goes_on_once_it_is_answered`
+  - `QuestionLookup.test_record_counts_an_opq_question`
+- `tests/test_must_fix_list.py`
+  - `NextAfterPass.test_a_pass_with_open_notes_still_offers_the_writer`
+  - `NextAfterPass.test_an_approved_prd_is_done`
+  - `SkillGuidance.test_write_requirements_adds_suggested_rules_after_a_pass`
+- `tests/test_next_missing_intake.py`
+  - `MissingIntake.test_next_names_the_missing_intake_from_the_format`
+  - `RecommendationLetters.test_record_reads_the_letter_forms_the_skills_write`
+- `tests/test_next_new_item.py`
+  - `AskWeight.test_after_the_writer_closes_the_ask_the_lane_goes_on`
+  - `AskWeight.test_approval_is_refused_while_an_ask_is_open`
+  - `AskWeight.test_check_accepts_weight_ask`
+  - `AskWeight.test_pass_with_an_open_ask_offers_the_writer_not_the_next_paper`
+  - `AskWeight.test_record_counts_open_asks`
+  - `BehaviourChangeAndWithdraw.test_changed_with_replaced_and_an_honest_source_is_not_lost`
+  - `BehaviourChangeAndWithdraw.test_changed_without_replaced_is_reported`
+  - `BehaviourChangeAndWithdraw.test_withdrawn_is_not_lost_and_the_prd_need_not_carry_it`
+  - `ClosedByAndOpenIds.test_next_prints_the_open_must_fix_ids`
+  - `JourneyOnRecord.test_a_later_run_whose_requirement_ids_did_not_change_needs_no_table`
+  - `JourneyOnRecord.test_a_run_after_requirement_ids_changed_needs_the_table`
+  - `JourneyOnRecord.test_a_table_built_from_what_checklist_printed_is_taken`
+  - `JourneyOnRecord.test_a_table_of_design_everywhere_is_refused_and_names_the_requirement`
+  - `JourneyOnRecord.test_a_writer_after_a_review_needs_no_table_when_no_requirement_changed`
+  - `JourneyOnRecord.test_a_writer_after_an_override_needs_no_table_when_no_requirement_changed`
+  - `JourneyOnRecord.test_an_empty_cell_is_refused`
+  - `JourneyOnRecord.test_an_id_the_paper_lacks_is_refused`
+  - `JourneyOnRecord.test_next_does_not_print_a_table_run_for_the_brief`
+  - `JourneyOnRecord.test_next_prints_the_table_run_for_the_reviewer_and_not_for_the_brief`
+  - `JourneyOnRecord.test_record_reports_every_wrong_journey_cell_in_one_refusal`
+  - `JourneyOnRecord.test_the_first_run_without_a_table_is_refused`
+  - `JourneyOnRecord.test_the_run_record_keeps_the_table`
+  - `NotesTheSeniorLetStand.test_a_note_let_stand_stays_listed_after_the_next_reviewer_accepts_it`
+  - `NotesTheSeniorLetStand.test_an_open_note_with_no_stands_is_not_listed_after_an_override`
+  - `NotesTheSeniorLetStand.test_next_lists_notes_the_senior_role_let_stand_and_the_step_stays`
+  - `OptionsOnlyWhileChoosing.test_an_answer_against_the_recommendation_still_calls_for_a_new_review`
+  - `OptionsOnlyWhileChoosing.test_an_earlier_replaced_answer_missing_is_not_lost_and_stays_in_the_run_records`
+  - `OptionsOnlyWhileChoosing.test_the_last_replaced_answer_missing_is_reported`
+  - `PersonRoad.test_a_person_settles_overrides_fixes_and_the_review_is_offered`
+  - `PersonSettlesAfterAgent.test_a_printed_override_is_never_refused_for_a_reason_next_knew`
+  - `PersonSettlesAfterAgent.test_failed_review_after_agent_settlement_names_findings_and_a_person`
+  - `PersonSettlesAfterAgent.test_override_is_printed_only_when_record_would_accept_it`
+  - `RecordMatchesThePaper.test_a_new_answer_clears_the_options_changed_list`
+  - `RecordMatchesThePaper.test_options_changed_after_not_known_are_listed_for_the_owner`
+  - `RecordMatchesThePaper.test_paper_sha_is_kept_and_next_says_when_the_paper_changed`
+  - `RecordMatchesThePaper.test_recording_after_the_options_change_still_lists_the_question`
+  - `RoleNobodyHolds.test_a_role_the_programme_lacks_is_printed_once_and_the_step_stays`
+  - `SettlementHolds.test_not_known_without_a_question_id_is_refused_at_override`
+  - `SettlementHolds.test_override_run_names_settle_paper_and_the_senior_role`
+  - `SettlementHolds.test_stands_whose_words_differ_from_the_record_stays_open`
+  - `SettlementHolds.test_stands_without_a_matching_override_stays_open`
+  - `SmallRepairs.test_next_says_when_the_review_round_has_no_run_record`
+- `tests/test_next_override.py`
+  - `OverridePath.test_the_printed_override_runs_in_a_mounted_folder_with_no_prayog_on_path`
+  - `WalkGuide.test_flow_says_the_writer_adds_suggested_rules_after_a_pass`
+- `tests/test_next_settle.py`
+  - `OverrideRefusals.test_agent_when_the_role_list_has_no_agent_is_refused`
+  - `OverrideRefusals.test_bad_settled_form_is_refused`
+  - `OverrideRefusals.test_every_unsettled_finding_is_named`
+  - `OverrideRefusals.test_not_known_role_the_programme_lacks_is_refused`
+  - `OverrideRefusals.test_open_must_fix_without_settled_is_refused`
+  - `OverrideRefusals.test_override_run_holds_each_finding_settled_and_settled_by`
+  - `OverrideRefusals.test_person_whose_git_name_is_not_in_the_list_is_refused`
+  - `OverrideRefusals.test_programme_without_the_role_still_overrides_as_today`
+  - `OverrideRefusals.test_second_agent_try_is_refused_and_a_person_is_accepted`
+  - `OverrideRefusals.test_settled_by_another_role_is_refused`
+  - `ReplacedHoles.test_earlier_replaced_text_may_leave_the_paper_and_stays_in_the_run_records`
+  - `ReplacedHoles.test_old_words_are_whole_words`
+  - `ReplacedHoles.test_old_words_only_in_replaced_count_when_not_known`
+  - `ReplacedHoles.test_old_words_only_in_replaced_need_confirmed_or_not_known`
+  - `ReplacedHoles.test_review_lost_prints_no_override`
+  - `SettlingFlow.test_a_pass_with_not_known_still_open_counts_as_passed`
+  - `SettlingFlow.test_after_override_a_fix_offers_the_writer`
+  - `SettlingFlow.test_after_override_a_mix_offers_the_writer`
+  - `SettlingFlow.test_after_override_all_stands_goes_to_the_review`
+  - `SettlingFlow.test_after_the_writer_records_the_review_is_offered`
+  - `SettlingFlow.test_failed_review_after_settlement_stops_for_a_person`
+  - `SettlingFlow.test_programme_without_the_role_stops_as_today`
+  - `SettlingFlow.test_stands_left_out_of_the_next_review_are_still_listed`
+  - `SettlingFlow.test_stands_never_keeps_a_paper_from_passing`
+  - `SettlingFlow.test_stopped_paper_is_offered_to_the_senior_role`
+- `tests/test_out_of_scope_items.py`
+  - `OutOfScopeItems.test_a_journey_cell_may_be_an_out_of_scope_id`
+  - `OutOfScopeItems.test_next_lists_before_go_live_yes`
+- `tests/test_record_split_answer.py`
+  - `NotKnownStartsNext.test_a_never_confirmed_answer_is_not_named_was_confirmed`
+  - `NotKnownStartsNext.test_a_reopened_answer_is_named_was_confirmed`
+  - `NotKnownStartsNext.test_after_a_pass_a_not_known_lets_the_prd_start`
+  - `NotKnownStartsNext.test_when_nothing_else_is_left_next_waits_for_the_not_known_role`
+  - `SplitAnswerRecord.test_a_confirmed_answer_split_into_two_confirmed_questions_is_not_lost`
+- `tests/test_results_and_behaviour.py`
+  - `BehaviourRecord.test_a_behaviour_changed_through_a_confirmed_question_is_not_lost`
+  - `BehaviourRecord.test_a_behaviour_item_that_vanishes_is_reported`
+  - `BehaviourRecord.test_a_behaviour_item_whose_words_change_is_reported`
+  - `BehaviourRecord.test_unchanged_behaviour_after_two_runs_is_not_lost`
+  - `LooseReplyScore.test_a_clock_in_the_question_about_how_soon_a_patient_hears_is_caught`
+  - `LooseReplyScore.test_the_loose_reply_scorer_fails_the_five_sample_briefs`
+  - `NotKnownNext.test_next_does_not_offer_a_not_known_question_for_confirmation`
+- `tests/test_review_fix_notes.py`
+  - `NotKnownListedApart.test_a_not_known_fact_with_a_risk_holds_nothing_back`
+  - `NotKnownListedApart.test_next_lists_not_known_apart_from_assumed_and_never_under_confirm`
+  - `NotKnownListedApart.test_when_only_not_known_holds_approval_next_lets_the_prd_start`
+- `tests/test_score_shape.py`
+  - `ShapeScore.test_a_brief_that_leaves_the_asks_out_is_to_read`
+  - `ShapeScore.test_a_brief_that_places_the_dropped_asks_is_caught`
+  - `ShapeScore.test_a_sound_brief_is_to_read`
+- `tests/test_settlement_closes.py`
+  - `SettlementCloses.test_a_changed_item_after_a_passing_review_no_finding_covers_is_refused`
+  - `SettlementCloses.test_a_changed_item_no_order_covers_is_refused`
+  - `SettlementCloses.test_a_new_fault_that_needs_an_owner_is_an_ask_and_the_next_paper_starts`
+  - `SettlementCloses.test_a_new_fault_with_exact_words_can_pass_by_repair`
+  - `SettlementCloses.test_a_new_must_fix_without_the_pair_is_reported`
+  - `SettlementCloses.test_a_reopened_finding_no_order_covers_is_reported`
+  - `SettlementCloses.test_after_the_closing_check_passes_the_next_paper_starts`
+  - `SettlementCloses.test_all_orders_carried_out_then_the_closing_check_is_named`
+  - `SettlementCloses.test_an_ask_let_stand_is_listed_and_does_not_hold_the_paper`
+  - `SettlementCloses.test_an_ask_on_money_let_stand_is_reported`
+  - `SettlementCloses.test_one_order_not_carried_out_goes_back_to_the_writer`
+  - `SettlementCloses.test_one_order_not_carried_out_twice_stops_and_names_a_person`
+- `tests/test_skills_handover.py`
+  - `MissingReviewStopsNext.test_a_moved_review_stops_next`
+  - `MissingReviewStopsNext.test_after_an_overturn_a_missing_review_is_not_review_lost`
+  - `ReplacedAnswers.test_a_changed_answer_with_replaced_is_not_lost`
+  - `ReplacedAnswers.test_a_changed_answer_without_replaced_is_lost`
+  - `ReplacedAnswers.test_a_dropped_short_answer_is_lost`
+  - `ReplacedAnswers.test_a_longer_answer_that_holds_the_old_words_in_full_is_not_lost`
+  - `ReplacedAnswers.test_an_answer_moved_to_another_id_is_lost`
+  - `ReplacedAnswers.test_an_answer_split_with_replaced_is_not_lost`
+- `tests/test_skills_think.py`
+  - `RecordCountsCitations.test_record_counts_context_citations_and_answers_and_leaves_environment_null`
+  - `RecordCountsCitations.test_record_stores_the_intake_among_a_brief_review_inputs`
+  - `ReviewGetsIntake.test_a_brief_review_is_given_the_intake`
+  - `ReviewGetsIntake.test_next_prints_each_waiting_question_title_and_assumed_answer`
+  - `ReviewGetsIntake.test_next_prints_how_to_ask_for_the_understanding_on_a_writer_step_only`
+- `tests/test_tried_before_review.py`
+  - `ItemChecksum.test_the_checksum_is_sha256_of_the_item_words`
+  - `TriedBeforeReview.test_a_changed_limit_after_a_review_needs_a_tried_row`
+  - `TriedBeforeReview.test_a_changed_requirement_after_a_review_needs_a_tried_row`
+  - `TriedBeforeReview.test_a_complete_tried_row_is_kept`
+  - `TriedBeforeReview.test_a_first_version_needs_no_tried_row`
+  - `TriedBeforeReview.test_an_unchanged_item_needs_no_row_after_a_review`
+  - `TriedBeforeReview.test_every_tried_fault_is_named_at_once`
+  - `TriedBeforeReview.test_record_keeps_a_checksum_for_each_limit_and_behaviour`
+  - `TriedBeforeReview.test_words_put_in_as_an_exact_repair_need_no_tried_row`
+- `tests/test_tried_quotes.py`
+  - `TriedQuotes.test_a_changed_measure_needs_a_tried_row`
+  - `TriedQuotes.test_a_repair_put_in_under_a_pair_needs_no_row`
+  - `TriedQuotes.test_a_semicolon_inside_the_quoted_words_is_not_a_second_entry`
+  - `TriedQuotes.test_record_refuses_an_id_without_the_words_it_was_held_against`
+  - `TriedQuotes.test_record_refuses_words_that_do_not_stand_in_that_item`
+  - `TriedQuotes.test_record_takes_the_id_and_the_words_that_stand_in_that_item`
+  - `TriedQuotes.test_the_printed_shape_says_a_semicolon_parts_two_entries`
+- `tests/test_watched_answers.py`
+  - `WatchedAnswerCases.test_i_dont_know_scorer_keeps_the_point_unconfirmed`
+  - `WatchedAnswerCases.test_loose_reply_scorer_catches_a_clock_or_a_question`
+  - `WatchedAnswerCases.test_work_not_known_scorer_reads_a_risk_or_question`
+  - `WatchedAnswerRecord.test_a_lost_run_still_watches_an_answer_confirmed_in_that_run`
+  - `WatchedAnswerRecord.test_next_names_the_lost_question_and_words_in_both_forms`
+  - `WatchedAnswerRecord.test_two_steps_that_lose_an_answer_are_reported`
+  - `WatchedAnswerSkills.test_a_writer_brief_with_the_new_measure_wording_is_caught`
+  - `WatchedAnswerSkills.test_writers_put_those_words_into_the_measure`
+
+To-read tests that since 1.26 expected `to-read` for a good and a bad paper alike:
+- `test_score_shape.py`: `test_a_brief_that_places_the_dropped_asks_is_caught`, `test_a_brief_that_leaves_the_asks_out_is_to_read`, `test_a_sound_brief_is_to_read`. The planted cases `make-brief-dropped` and `make-brief-sound` still exist; `test_an_unreadable_brief_is_not_judged` stays.
+- `test_watched_answers.py`: `test_a_writer_brief_with_the_new_measure_wording_is_caught`, `test_loose_reply_scorer_catches_a_clock_or_a_question`, `test_i_dont_know_scorer_keeps_the_point_unconfirmed`, `test_work_not_known_scorer_reads_a_risk_or_question`. The visit cases stay on the product lane.
+- `test_confirmed_answers.py`: `test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed`, `test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_to_read`.
+- `test_results_and_behaviour.py`: `test_the_loose_reply_scorer_fails_the_five_sample_briefs`, `test_a_clock_in_the_question_about_how_soon_a_patient_hears_is_caught`.
+
+D3 skill lines whose tests went or lost the line D3 made untrue:
+- `test_writers_put_those_words_into_the_measure` and `test_write_requirements_adds_suggested_rules_after_a_pass`: the note-rule proof and the extra writer turn. `tests/test_what_goes.py` `test_notes_after_a_pass_go_on_the_list_and_do_not_start_a_writer_turn`.
+- `test_an_ask_on_money_let_stand_is_reported`: REV-M09 went. `tests/test_record_guards.py` `test_a_settlement_that_lets_a_heavy_ask_stand_is_refused`.
+- `test_a_no_change_note_is_accepted_and_changes_nothing`: the writer lines went with the extra turn. The review still lists every `said:` in one note.
+- `test_the_review_skill_has_a_list_after_a_settlement`: the word `replace` went with Replace and With. The rest of that test stays.
+
+`python3 -m unittest discover -s tests -t .` printed `Ran 636 tests in 40.628s` and `OK`.

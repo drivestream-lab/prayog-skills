@@ -183,53 +183,11 @@ class AskOnHeavy(unittest.TestCase):
     def codes(self):
         return {f.code for f in checker.check(self.review)}
 
-    def test_an_ask_let_stand_on_an_expectation_reports_rev_m09(self):
-        self.write_review(stands_ask("70% of study room bookings are made by members without staff"))
-        self.assertIn("REV-M09", self.codes())
 
-    def test_an_ask_let_stand_on_a_limit_after_the_first_800_characters_reports_rev_m09(self):
-        pad = "\n".join(f"- A filler limit line number {n} that holds no quote." for n in range(40))
-        text = self.brief.read_text(encoding="utf-8")
-        text = text.replace(
-            "- No payments.\n",
-            pad + "\n- Night bookings stay inside the opening hours of the desk.\n",
-        )
-        self.brief.write_text(text, encoding="utf-8")
-        limits = text.split("## Limits", 1)[-1]
-        quote = "Night bookings stay inside the opening hours of the desk."
-        self.assertGreater(limits.find(quote), 800)
-        self.write_review(stands_ask(quote))
-        self.assertIn("REV-M09", self.codes())
 
-    def test_an_ask_let_stand_on_a_money_question_reports_rev_m09(self):
-        self.brief.write_text(self.brief.read_text(encoding="utf-8") + MONEY_Q, encoding="utf-8")
-        self.write_review(stands_ask("No deposit is taken."))
-        self.assertIn("REV-M09", self.codes())
 
-    def test_an_ask_let_stand_on_a_confirmed_answer_reports_rev_m09(self):
-        self.brief.write_text(self.brief.read_text(encoding="utf-8") + CONFIRMED_Q, encoding="utf-8")
-        self.write_review(stands_ask("Members may book two rooms."))
-        self.assertIn("REV-M09", self.codes())
 
-    def test_override_refuses_an_ask_let_stand_on_an_expectation(self):
-        self.write_review(stands_ask("70% of study room bookings are made by members without staff"))
-        code, out, err = self.run_cmd(["record", str(self.review)], json.dumps(STDIN_REVIEW))
-        self.assertEqual(code, 0, err + out)
-        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
-        blob = err + out
-        self.assertEqual(code, 2, blob)
-        self.assertIn("FND-02", blob)
 
-    def test_next_does_not_drop_an_ask_let_stand_on_an_expectation(self):
-        self.write_review(stands_ask("70% of study room bookings are made by members without staff"))
-        text = self.review.read_text(encoding="utf-8").replace(
-            'verdict = "send-back"', 'verdict = "pass"'
-        )
-        self.review.write_text(text, encoding="utf-8")
-        code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
-        self.assertEqual(code, 0, err + out)
-        data = json.loads(out)
-        self.assertNotEqual(data.get("skill"), "write-requirements")
 
     def test_no_sentence_of_a_planted_paper_stands_in_the_command(self):
         command = "\n".join(

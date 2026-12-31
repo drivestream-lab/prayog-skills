@@ -119,7 +119,7 @@ class ConfirmedAnswerFormats(unittest.TestCase):
             self.assertNotIn("max_words", fmt, name)
             self.assertFalse(any(a.get("rule") == "max-words" for a in fmt["attribute"]), name)
         self.assertNotIn("max-words", formats.RULES)
-        self.assertEqual(len(formats.RULES), 23)
+        self.assertEqual(len(formats.RULES), 22)
 
     def test_mechanical_cases_give_their_own_code(self):
         sys.path.insert(0, str(ROOT / "tests"))
@@ -146,125 +146,6 @@ class ConfirmedAnswerFormats(unittest.TestCase):
         self.assertNotIn("passed on by", text)
 
 
-class ConfirmedAnswerRecord(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        (self.root / "prayog.toml").write_text(PROGRAMME, encoding="utf-8")
-        (self.root / "runs").mkdir()
-        (self.root / "context").mkdir()
-        item = self.root / "items" / "INIT-LIB-001"
-        item.mkdir(parents=True)
-        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/brief.md", item / "brief.md")
-        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", item / "prd.md")
-        (item / "brief-review.md").write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
-            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
-            encoding="utf-8",
-        )
-        shutil.copy(ROOT / "evals/context/base/context/programme.md", self.root / "context" / "programme.md")
-        self.prd = item / "prd.md"
-        self.original = self.prd.read_text(encoding="utf-8")
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def run_cmd(self, argv, stdin=""):
-        out, err = io.StringIO(), io.StringIO()
-        cwd = Path.cwd()
-        try:
-            os.chdir(self.root)
-            with redirect_stdout(out), redirect_stderr(err):
-                old = sys.stdin
-                sys.stdin = io.StringIO(stdin)
-                try:
-                    code = main(argv)
-                finally:
-                    sys.stdin = old
-        finally:
-            os.chdir(cwd)
-        return code, out.getvalue(), err.getvalue()
-
-    def record(self):
-        return self.run_cmd(["record", str(self.prd)], json.dumps(STDIN))
-
-    def test_record_keeps_each_confirmed_answer(self):
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err)
-        data = json.loads(next((self.root / "runs").rglob("*.json")).read_text())
-        self.assertTrue(data.get("confirmed"))
-        row = data["confirmed"][0]
-        self.assertEqual(row["question"], "OPQ-02")
-        self.assertIn("A member sees only their own bookings", row["words"])
-        self.assertIn("by a person", row["decider"])
-
-    def test_a_vanished_confirmed_answer_is_reported(self):
-        self.record()
-        text = self.original.replace("- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n", "")
-        self.prd.write_text(text, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 1, err + out)
-        self.assertIn("answer-lost", out + err)
-        self.assertIn("OPQ-02", out + err)
-
-    def test_assumed_with_other_words_is_reported(self):
-        self.record()
-        text = self.original.replace(
-            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed\n",
-            "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed\n",
-            1,
-        )
-        # The first (a)/owner block is OPQ-01 assumed; replace the confirmed OPQ-02 block uniquely.
-        text = self.original.replace(
-            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
-            "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed",
-        )
-        self.prd.write_text(text, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 1, err + out)
-        self.assertIn("answer-lost", out + err)
-
-    def test_another_confirmed_answer_without_replaced_is_lost(self):
-        # E2 of step 1.20 replaces the old rule that any new confirmed words kept the answer.
-        self.record()
-        text = self.original.replace(
-            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
-            "- **Answer:** (b).\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-28\n- **Status:** confirmed",
-        )
-        self.prd.write_text(text, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 1, err + out)
-        self.assertIn("answer-lost", out + err)
-
-    def test_assumed_with_the_same_words_is_not_lost(self):
-        self.record()
-        text = self.original.replace(
-            "- **Status:** confirmed",
-            "- **Status:** assumed",
-        )
-        self.prd.write_text(text, encoding="utf-8")
-        code, out, err = self.record()
-        self.assertEqual(code, 0, err + out)
-        self.assertNotIn("answer-lost", out + err)
-
-    def test_next_stops_on_a_lost_answer_and_carries_on_when_restored(self):
-        self.record()
-        lost = self.original.replace(
-            "- **Answer:** A member sees only their own bookings. Staff see who booked each room. The free-room list names no member.\n- **Source:** owner\n- **Decided by:** sponsor, by a person, 2026-12-25\n- **Status:** confirmed",
-            "- **Answer:** (b).\n- **Source:** recommendation\n- **Decided by:** product, by an agent, 2026-12-27\n- **Status:** assumed",
-        )
-        self.prd.write_text(lost, encoding="utf-8")
-        self.record()
-        code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertEqual(data["stopped"], "answer-lost")
-        self.assertEqual(data["skill"], "write-requirements")
-        self.prd.write_text(self.original, encoding="utf-8")
-        code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
-        self.assertEqual(code, 0, err)
-        data = json.loads(out)
-        self.assertNotEqual(data.get("stopped"), "answer-lost")
 
 
 class ConfirmedAnswerSkills(unittest.TestCase):
@@ -323,17 +204,7 @@ class ConfirmedAnswerSkills(unittest.TestCase):
 
 
 class AskOutsideSuccessScore(unittest.TestCase):
-    def test_a_brief_that_drops_an_ask_outside_the_success_list_is_missed(self):
-        case = ROOT / "evals/product/make-brief-dropped.toml"
-        self.assertTrue(case.is_file())
-        brief = ROOT / "tests/fixtures/briefs/shape-clean-1.md"
-        self.assertEqual(score(case, brief), "to-read")
 
-    def test_a_brief_with_no_risk_or_question_on_how_work_is_done_is_to_read(self):
-        case = ROOT / "tests/carried/visit/cases/shape-work-not-known.toml"
-        self.assertTrue(case.is_file())
-        brief = ROOT / "tests/fixtures/briefs/shape-clean-1.md"
-        self.assertEqual(score(case, brief), "to-read")
 
     def test_the_loose_reply_and_i_dont_know_cases_are_written(self):
         self.assertTrue((ROOT / "tests/carried/visit/cases/shape-loose-reply.toml").is_file())

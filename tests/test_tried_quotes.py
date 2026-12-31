@@ -136,104 +136,12 @@ class TriedQuotes(unittest.TestCase):
             "against": against,
         }
 
-    def test_record_refuses_an_id_without_the_words_it_was_held_against(self):
-        self.first_version_then_send_back()
-        text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
-        self.brief.write_text(text, encoding="utf-8")
-        given = dict(STDIN_BRIEF, tried=[self.row("LIM-01", "EXP-01")])
-        code, out, err = self.record(self.brief, given)
-        self.assertEqual(code, 2, err + out)
-        self.assertIn("EXP-01", err + out)
 
-    def test_record_refuses_words_that_do_not_stand_in_that_item(self):
-        self.first_version_then_send_back()
-        text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
-        self.brief.write_text(text, encoding="utf-8")
-        given = dict(
-            STDIN_BRIEF,
-            tried=[self.row("LIM-01", "EXP-01: members fly to the moon")],
-        )
-        code, out, err = self.record(self.brief, given)
-        self.assertEqual(code, 2, err + out)
-        self.assertIn("EXP-01", err + out)
 
-    def test_record_takes_the_id_and_the_words_that_stand_in_that_item(self):
-        self.first_version_then_send_back()
-        text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
-        self.brief.write_text(text, encoding="utf-8")
-        given = dict(
-            STDIN_BRIEF,
-            tried=[self.row("LIM-01", f"EXP-01: {WORDS}")],
-        )
-        code, out, err = self.record(self.brief, given)
-        self.assertEqual(code, 0, err + out)
 
-    def test_a_changed_measure_needs_a_tried_row(self):
-        self.first_version_then_send_back()
-        text = self.brief.read_text(encoding="utf-8").replace(MEASURE_OLD, MEASURE_NEW, 1)
-        self.brief.write_text(text, encoding="utf-8")
-        code, out, err = self.record(self.brief, STDIN_BRIEF)
-        self.assertEqual(code, 2, err + out)
-        self.assertIn("EXP-01", err + out)
-        given = dict(
-            STDIN_BRIEF,
-            tried=[self.row("EXP-01", f"LIM-01: {LIMIT_OLD}")],
-        )
-        code, out, err = self.record(self.brief, given)
-        self.assertEqual(code, 0, err + out)
 
-    def test_a_repair_put_in_under_a_pair_needs_no_row(self):
-        code, out, err = self.record(self.brief, STDIN_BRIEF)
-        self.assertEqual(code, 0, err + out)
-        self.brief.write_text(
-            self.brief.read_text(encoding="utf-8").replace(
-                'status = "draft"', 'status = "in-review"'
-            ),
-            encoding="utf-8",
-        )
-        code, out, err = self.record(self.brief, STDIN_BRIEF)
-        self.assertEqual(code, 0, err + out)
-        old = "because those need a separate policy review."
-        new = "because those need a separate policy review later."
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\n'
-            'round = 1\nverdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n'
-            "## Findings\n\n"
-            "### FND-01 Settled words\n- **Attribute:** BRF-J04\n"
-            "- **Weight:** must fix\n- **Quote:** \"policy review\"\n"
-            "- **Why:** The reason is short.\n- **Status:** open\n"
-            f"- **Replace:** {old}\n- **With:** {new}\n",
-            encoding="utf-8",
-        )
-        code, out, err = self.record(self.review, STDIN_REVIEW)
-        self.assertEqual(code, 0, err + out)
-        text = self.brief.read_text(encoding="utf-8").replace(old, new, 1)
-        self.brief.write_text(text, encoding="utf-8")
-        self.review.write_text(
-            self.review.read_text(encoding="utf-8").replace(
-                "- **Status:** open\n", "- **Status:** fixed\n", 1
-            ),
-            encoding="utf-8",
-        )
-        code, out, err = self.record(self.brief, STDIN_BRIEF)
-        self.assertEqual(code, 0, err + out)
 
-    def test_a_semicolon_inside_the_quoted_words_is_not_a_second_entry(self):
-        self.first_version_then_send_back()
-        quoted = LIMIT_NEW.rstrip(".") + "; the desk counts them."
-        text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, quoted, 1)
-        self.brief.write_text(text, encoding="utf-8")
-        given = dict(
-            STDIN_BRIEF,
-            tried=[self.row("LIM-01", f"LIM-01: {quoted}")],
-        )
-        code, out, err = self.record(self.brief, given)
-        self.assertEqual(code, 0, err + out)
 
-    def test_the_printed_shape_says_a_semicolon_parts_two_entries(self):
-        from prayog.record import TRIED_SHAPE
-        self.assertIn("semicolon", TRIED_SHAPE.lower())
-        self.assertIn("two entries", TRIED_SHAPE.lower())
 
     def test_the_writers_say_against_holds_the_words(self):
         for name in ("shape-item", "write-requirements"):
