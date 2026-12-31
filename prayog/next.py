@@ -1348,16 +1348,11 @@ def decide(root: Path, arg: str) -> dict:
                         stopped["override"] = None
                         stopped["missing"] = err.message + " Settled by a person is required."
                     return stopped
-                if stamp and _writer_after(root, item, fmt, stamp):
-                    turns = [
-                        when for when, _ in _writer_runs(root, item, fmt["paper"], fmt["skill"])
-                        if when > stamp
-                    ]
-                    if turns and (not about_at or about_at < turns[-1]):
-                        return _offer_about(
-                            root, path, about, prog, all_fmts, unconfirmed, not_known,
-                            hold_rounds=True,
-                        )
+                if stamp and _writer_after(root, item, fmt, stamp) and (not about_at or about_at < stamp):
+                    return _offer_about(
+                        root, path, about, prog, all_fmts, unconfirmed, not_known,
+                        hold_rounds=True,
+                    )
             if written and about_ok and _open_findings(written, root, item, fmt["paper"]):
                 if used >= allowed:
                     skill, role = _senior(fmt, about, prog)
