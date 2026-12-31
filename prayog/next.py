@@ -1627,7 +1627,10 @@ def _print_after_step(answer: dict) -> None:
         holders = answer.get("approving_holders") or []
         extra = (" " + ", ".join(holders)) if holders else ""
         print(f"approving role: {answer['approving_role']}{extra}")
+    listed = {row.get("id") for row in answer.get("listed") or []}
     for row in answer.get("open_finding_rows") or []:
+        if row.get("id") in listed:
+            continue
         why = row.get("why") or ""
         print(f"{row.get('id')} {row.get('weight')}: {why}".rstrip())
 

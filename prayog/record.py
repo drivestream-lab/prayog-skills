@@ -735,30 +735,95 @@ def _ask_is_heavy(row, paper_path: Path) -> bool:
     return checker.quote_on_heavy(looked, ofmt, paper_path.read_text(encoding="utf-8"), quote)
 
 
-def listed_rows(looked, paper_path: Path) -> list[dict]:
+def finding_rows(looked) -> list[dict]:
     rows = []
     findings = looked.sections.get("findings") if looked else None
     for row in findings.items if findings else []:
-        weight = (row.fields.get("Weight") or "").strip().lower()
-        status = (row.fields.get("Status") or "").strip().lower()
-        if status not in ("open", "accepted"):
-            continue
-        if weight == "note" or (weight == "ask" and not _ask_is_heavy(row, paper_path)):
+        rows.append({
+            "id": row.id,
+            "weight": (row.fields.get("Weight") or "").strip().lower(),
+            "status": (row.fields.get("Status") or "").strip().lower(),
+            "why": (row.fields.get("Why") or "").strip(),
+            "rule": (row.fields.get("Rule") or "").strip(),
+            "settled": (row.fields.get("Settled") or "").strip(),
+        })
+    return rows
+
+
+def _listable(row: dict, paper_path: Path) -> bool:
+    weight = (row.get("weight") or "").strip().lower()
+    if weight == "note":
+        return True
+    if weight != "ask":
+        return False
+    fake = type("Row", (), {"fields": {"Rule": row.get("rule") or "", "Quote": ""}})()
+    return not _ask_is_heavy(fake, paper_path)
+
+
+def _stays_listed(row: dict, paper_path: Path, listed_sha: str) -> bool:
+    status = (row.get("status") or "").strip().lower()
+    settled = (row.get("settled") or "").strip().lower()
+    rule = (row.get("rule") or "").strip()
+    if status == "fixed":
+        return False
+    if settled.startswith("fix:") and status != "open":
+        return False
+    if status == "open":
+        return True
+    if status != "accepted":
+        return False
+    return rule.lower() == "no change"
+
+
+def listed_rows(looked, paper_path: Path) -> list[dict]:
+    rows = []
+    listed_sha = pass_sha(paper_path) if paper_path.is_file() else ""
+    for row in finding_rows(looked):
+        if _listable(row, paper_path) and _stays_listed(row, paper_path, listed_sha):
             rows.append({
-                "id": row.id,
-                "weight": weight,
-                "why": (row.fields.get("Why") or "").strip(),
-                "rule": (row.fields.get("Rule") or "").strip(),
+                "id": row["id"],
+                "weight": row["weight"],
+                "why": row["why"],
+                "rule": row["rule"],
             })
     return rows
 
 
 def listed_from_runs(root: Path, item: str | None, kind: str) -> list[dict]:
     held = {}
+    last = {}
+    paper_path = Path()
+    try:
+        fmt = formats.load(kind)
+        if item:
+            paper_path = root / steps.paper_path(fmt, item=item)
+    except Unreadable:
+        paper_path = Path()
     for run in _about_runs(root, item, kind):
-        for row in run.get("listed") or []:
+        named = run.get("findings")
+        if named is None:
+            for row in run.get("listed") or []:
+                if row.get("id"):
+                    held[row["id"]] = row
+            continue
+        held = {}
+        listed_sha = str(run.get("pass_sha") or "")
+        for row in named:
             if row.get("id"):
-                held[row["id"]] = row
+                last[row["id"]] = (row, listed_sha)
+        for ident, (row, sha) in last.items():
+            if paper_path and _listable(row, paper_path) and _stays_listed(row, paper_path, sha):
+                held[ident] = {
+                    "id": ident,
+                    "weight": row.get("weight") or "",
+                    "why": row.get("why") or "",
+                    "rule": row.get("rule") or "",
+                }
+            else:
+                held.pop(ident, None)
+        for ident, row in list(held.items()):
+            if ident not in last:
+                held[ident] = row
     return [held[key] for key in held]
 
 
@@ -1747,6 +1812,7 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if paper.header.get("of"):
         run["must_fix"], run["notes"], run["asks"] = _finding_counts(paper)
         run["listed"] = listed_rows(paper, about)
+        run["findings"] = finding_rows(paper)
         run["questions"] = None
     else:
         run["must_fix"] = None

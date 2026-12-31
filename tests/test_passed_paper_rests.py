@@ -608,3 +608,134 @@ class PassedPaperRests(unittest.TestCase):
         )
         self.last_course_8 = self.last_line(root=clone / "copy")
         shutil.rmtree(clone)
+
+    def test_w2_mended_points_leave_the_list_and_a_clone_agrees(self):
+        self.set_status("draft")
+        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        self.asked()
+        self.set_status("in-review")
+        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        self.asked()
+        self.write_review(ASK_CHOICE + "\n" + NOTE_A, rnd=1, verdict="pass")
+        given = dict(STDIN_REVIEW, outcome="pass", must_fix=0, notes=1)
+        self.assertEqual(self.record(self.review, given)[0], 0)
+        self.asked()
+        text = self.brief.read_text(encoding="utf-8")
+        if RULE not in text:
+            text = text.replace(
+                "- **About:** EXP-03\n",
+                "- **About:** EXP-03\n\n"
+                "### BHV-02 The desk count is known\n"
+                f"- **Says:** {RULE}\n"
+                "- **Source:** intake\n"
+                "- **About:** EXP-01\n",
+                1,
+            )
+        self.brief.write_text(text, encoding="utf-8")
+        self.review.write_text(
+            self.review.read_text(encoding="utf-8").replace(
+                "- **Status:** open\n", "- **Status:** accepted\n",
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
+        self.asked()
+        held = (
+            ASK_CHOICE.replace("- **Status:** open\n", "- **Status:** accepted\n")
+            + NOTE_A.replace("- **Status:** open\n", "- **Status:** accepted\n")
+            + NOTE_C
+        )
+        self.write_review(held, rnd=2, verdict="pass")
+        self.assertEqual(self.record(self.review, given)[0], 0)
+        data = self.asked()
+        self.assertEqual(self.listed_ids(data), {"FND-06"})
+        printed = self.next_text()
+        self.assertEqual(printed.count("FND-06"), 1, printed)
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "commit", "-m", "listed"],
+            cwd=self.root, check=True, capture_output=True,
+        )
+        clone = Path(tempfile.mkdtemp())
+        subprocess.run(
+            ["git", "clone", str(self.root), str(clone / "copy")],
+            check=True, capture_output=True,
+        )
+        data = self.next_json(root=clone / "copy")
+        self.assertEqual(self.listed_ids(data), {"FND-06"})
+        cloned = self.next_text(root=clone / "copy")
+        self.assertEqual(cloned.count("FND-06"), 1, cloned)
+        shutil.rmtree(clone)
+
+    def test_w2_a_carried_order_leaves_the_list(self):
+        self.walk_to_pass(NOTE_A)
+        self.assertIn("FND-04", self.listed_ids(self.asked()))
+        text = self.brief.read_text(encoding="utf-8").replace(LIMIT_OLD, LIMIT_NEW, 1)
+        text += "\nsaid: sponsor, 2026-12-29. The limit is 6 in 100.\n"
+        self.brief.write_text(text, encoding="utf-8")
+        given = dict(STDIN_BRIEF)
+        given["tried"] = [{
+            "id": "LIM-01",
+            "case": "A member cancels twice.",
+            "result": "The new count holds.",
+            "against": "said: sponsor, 2026-12-29: The limit is 6 in 100.",
+        }]
+        self.assertEqual(self.record(self.brief, given)[0], 0)
+        self.assertEqual(self.asked()["skill"], "review-paper")
+        settled_note = NOTE_A + (
+            "- **Settled:** fix: put the later words in\n"
+            "- **Settled by:** senior-product, by a person, 2026-12-29\n"
+        )
+        self.write_review(MUST_OPEN + "\n" + settled_note, rnd=3, verdict="send-back")
+        self.assertEqual(self.record(self.review, STDIN_REVIEW)[0], 0)
+        self.assertEqual(self.asked()["skill"], "settle-paper")
+        self.review.write_text(
+            self.review.read_text(encoding="utf-8").replace(
+                "- **Status:** open\n",
+                "- **Status:** open\n"
+                "- **Settled:** fix: put the owner's limit back\n"
+                "- **Settled by:** senior-product, by a person, 2026-12-29\n",
+                1,
+            ),
+            encoding="utf-8",
+        )
+        time.sleep(1.1)
+        code, out, err = self.run_cmd(["record", str(self.review), "--override", "settled"])
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.asked()["skill"], "shape-item")
+        self.brief.write_text(
+            self.brief.read_text(encoding="utf-8").replace(LIMIT_NEW, LIMIT_OLD, 1).replace(
+                OLD, NEW, 1,
+            ),
+            encoding="utf-8",
+        )
+        self.review.write_text(
+            self.review.read_text(encoding="utf-8").replace("- **Status:** open\n", "- **Status:** fixed\n"),
+            encoding="utf-8",
+        )
+        given2 = dict(STDIN_BRIEF)
+        given2["tried"] = [{
+            "id": "LIM-01",
+            "case": "A member cancels twice.",
+            "result": "The old count holds.",
+            "against": "FND-08: put the owner's limit back; FND-04: put the later words in",
+        }]
+        self.assertEqual(self.record(self.brief, given2)[0], 0)
+        self.assertEqual(self.asked()["skill"], "review-paper")
+        self.write_review(
+            MUST_OPEN.replace("- **Status:** open\n", "- **Status:** fixed\n")
+            + "- **Settled:** fix: put the owner's limit back\n"
+            + "- **Settled by:** senior-product, by a person, 2026-12-29\n"
+            + NOTE_A.replace("- **Status:** open\n", "- **Status:** fixed\n")
+            + "- **Settled:** fix: put the later words in\n"
+            + "- **Settled by:** senior-product, by a person, 2026-12-29\n",
+            rnd=4,
+            verdict="pass",
+        )
+        self.assertEqual(
+            self.record(self.review, dict(STDIN_REVIEW, outcome="pass", must_fix=0))[0],
+            0,
+        )
+        data = self.asked()
+        self.assertNotIn("FND-04", self.listed_ids(data))
+        self.assertNotIn("FND-08", self.listed_ids(data))
