@@ -984,7 +984,7 @@ Every question `next` answers is one question: who has the work now. There are f
 | check | no must fix | approve, and the next paper may start |
 | | a must fix, with a review left | make |
 | | a must fix at the last allowed review | settle; by a person if an agent has settled this paper before |
-| settle | with orders, a decision `not-known` among them | make, then check of the changed text only |
+| settle | with orders | make, then check of the changed text only |
 | | every point let stand | approve |
 | | a must fix after that, the first time | make |
 | | the second time | settle, by a person |
