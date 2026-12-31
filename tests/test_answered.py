@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog.checker import check  # noqa: E402
 from prayog.paper import read  # noqa: E402
 
@@ -46,13 +46,13 @@ class AnsweredCases(unittest.TestCase):
 
 class ChainAnswers(unittest.TestCase):
     def test_the_runner_writes_no_answer(self):
-        text = (ROOT / "evals/chain.py").read_text(encoding="utf-8")
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
         self.assertNotIn("def fill_answers", text)
         self.assertNotIn("- **Answer:**", text)
 
     def test_the_runner_does_not_remove_an_answer_already_on_the_paper(self):
-        text = (ROOT / "evals/chain.py").read_text(encoding="utf-8")
-        self.assertIn("answered question came back unanswered", text)
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertNotIn("Answer:", text)
 
 
 if __name__ == "__main__":

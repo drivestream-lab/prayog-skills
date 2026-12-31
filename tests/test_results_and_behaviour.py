@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
-from score_shape import score as score_shape  # noqa: E402
+from score import score as score_shape  # noqa: E402
 
 PROGRAMME = """
 programme = "LIB"
@@ -406,44 +406,11 @@ class LooseReplyScore(unittest.TestCase):
             self.assertEqual(score_shape(case, path), "caught")
 
 
-class PersonReplySendsCase(unittest.TestCase):
-    def test_main_sends_the_case_reply_into_the_same_session(self):
-        import person_reply  # noqa: E402
-        tmp = Path(tempfile.mkdtemp())
-        bindir = tmp / "bin"
-        bindir.mkdir()
-        log = tmp / "calls.log"
-        agent = bindir / "cursor-agent"
-        agent.write_text(
-            "#!/bin/sh\n"
-            f"printf '%s\\n' \"$*\" >> {log}\n"
-            "resume=0\n"
-            "prev=\n"
-            "for arg in \"$@\"; do\n"
-            "  if [ \"$prev\" = --resume ]; then resume=1; fi\n"
-            "  prev=$arg\n"
-            "done\n"
-            "if [ \"$resume\" = 1 ]; then\n"
-            "  printf 'reply:%s\\n' \"$arg\"\n"
-            "  exit 0\n"
-            "fi\n"
-            "printf '%s\\n' '{\"type\":\"result\",\"session_id\":\"sess-1\",\"result\":\"What clock should patients hear by?\"}'\n",
-            encoding="utf-8",
-        )
-        agent.chmod(0o755)
-        work = tmp / "work"
-        env = os.environ.copy()
-        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
-        proc = __import__("subprocess").run(
-            [sys.executable, str(ROOT / "evals/person_reply.py"), str(case), str(work), "stand-in"],
-            cwd=ROOT, capture_output=True, text=True, env=env,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        calls = log.read_text(encoding="utf-8")
-        self.assertIn("--resume", calls)
-        self.assertIn("sess-1", calls)
-        self.assertIn("Patients should hear at once.", calls)
+class RunnerTakesAgentFromOutside(unittest.TestCase):
+    def test_the_runner_starts_the_given_agent_command(self):
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertIn("<agent-command>", text)
+        self.assertNotIn("cursor-agent", text)
 
 
 if __name__ == "__main__":

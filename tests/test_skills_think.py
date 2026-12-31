@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 
@@ -373,22 +373,10 @@ class SkillsThink(unittest.TestCase):
         self.assertIn("Reason", text)
         self.assertIn("Rests on", text)
 
-    def test_person_reply_can_start_both_ways_and_correct_one_line(self):
-        text = (ROOT / "evals/person_reply.py").read_text(encoding="utf-8").lower()
-        self.assertIn("understanding", text)
-        self.assertIn("both", text)
-        self.assertIn("correct", text)
-        self.assertIn("written", text)
-        self.assertIn("run", text)
-        sys.path.insert(0, str(ROOT / "evals"))
-        import person_reply  # noqa: E402
-        self.assertTrue(callable(person_reply.start))
-        self.assertTrue(callable(person_reply.start_understanding))
-        usual = person_reply.prompt_for(False)
-        asked = person_reply.prompt_for(True)
-        self.assertNotEqual(usual, asked)
-        self.assertIn("understanding", asked.lower())
-        self.assertNotIn("understanding", usual.lower())
+    def test_the_runner_starts_the_agent_with_the_prompt_and_no_case_name(self):
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertIn("PROMPT.txt", text)
+        self.assertNotIn("check-prd-undecided", text)
 
 
 class SumAndReasonCases(unittest.TestCase):

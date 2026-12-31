@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 from tests.generate_docs import formats_text  # noqa: E402
@@ -233,7 +233,7 @@ class QuestionLookup(unittest.TestCase):
         for path in (
             ROOT / "prayog" / "next.py",
             ROOT / "prayog" / "record.py",
-            ROOT / "evals" / "chain.py",
+            ROOT / "evals" / "run.py",
         ):
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=path.name):

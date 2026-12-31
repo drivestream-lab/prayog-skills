@@ -12,13 +12,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 
 CLEAN_PRD = ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md"
 REVIEW_PRD = ROOT / "evals/review/base/items/INIT-LIB-001/prd.md"
-BATCH = ROOT / "evals" / "run_case.py"
-CHAIN = ROOT / "evals" / "chain.py"
+RUNNER = ROOT / "evals" / "run.py"
 
 B01 = (
     "Every booking is held by one member, who may see it and cancel it. "
@@ -211,13 +210,10 @@ class SamplePrd(unittest.TestCase):
 
 
 class RunnerSnapshot(unittest.TestCase):
-    def test_the_runners_decide_a_stop_from_the_quiet_snapshot_alone(self):
-        for path in (BATCH, CHAIN):
-            text = path.read_text(encoding="utf-8")
-            loop = text.split("while time.time()", 1)[1].split("proc.kill()", 1)[0]
-            with self.subTest(runner=path.name):
-                self.assertNotIn("run_files(", loop)
-                self.assertIn("snap", loop)
+    def test_the_runner_takes_the_agent_command_from_outside(self):
+        text = RUNNER.read_text(encoding="utf-8")
+        self.assertIn("agent-command", text)
+        self.assertNotIn("cursor-agent", text)
 
 
 if __name__ == "__main__":

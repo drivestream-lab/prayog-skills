@@ -13,7 +13,7 @@ import run as runner  # noqa: E402
 class RunPrompt(unittest.TestCase):
     def prompt_for(self, case: Path, skill: str) -> str:
         out = Path(tempfile.mkdtemp()) / "run"
-        runner.prepare(case, out, skill)
+        runner.prepare(case, out)
         return (out / "PROMPT.txt").read_text(encoding="utf-8")
 
     def test_a_context_case_asks_next_about_the_programme_file(self):

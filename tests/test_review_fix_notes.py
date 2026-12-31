@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker  # noqa: E402
 from prayog.cli import main  # noqa: E402
 
@@ -384,49 +384,11 @@ class SaidRoleChecks(unittest.TestCase):
             self.assertEqual([f.line() for f in checker.check(path)], [])
 
 
-class PersonReplyJson(unittest.TestCase):
-    def test_start_asks_for_json_and_reads_the_session_id_from_it(self):
-        import person_reply  # noqa: E402
-        tmp = Path(tempfile.mkdtemp())
-        bindir = tmp / "bin"
-        bindir.mkdir()
-        log = tmp / "calls.log"
-        agent = bindir / "cursor-agent"
-        agent.write_text(
-            "#!/bin/sh\n"
-            f"printf '%s\\n' \"$*\" >> {log}\n"
-            "resume=0\n"
-            "prev=\n"
-            "for arg in \"$@\"; do\n"
-            "  if [ \"$prev\" = --resume ]; then resume=1; fi\n"
-            "  prev=$arg\n"
-            "done\n"
-            "if [ \"$resume\" = 1 ]; then\n"
-            "  printf 'reply:%s\\n' \"$arg\"\n"
-            "  exit 0\n"
-            "fi\n"
-            "printf '%s\\n' '{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,"
-            "\"result\":\"What clock should patients hear by?\",\"session_id\":\"sess-1\"}'\n",
-            encoding="utf-8",
-        )
-        agent.chmod(0o755)
-        work = tmp / "work"
-        env = os.environ.copy()
-        env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        case = ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"
-        proc = __import__("subprocess").run(
-            [sys.executable, str(ROOT / "evals/person_reply.py"), str(case), str(work), "stand-in"],
-            cwd=ROOT, capture_output=True, text=True, env=env,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        calls = log.read_text(encoding="utf-8")
-        self.assertIn("--output-format", calls)
-        self.assertIn("json", calls)
-        self.assertIn("--resume", calls)
-        self.assertIn("sess-1", calls)
-        self.assertEqual(person_reply.session_of(
-            '{"type":"result","session_id":"sess-9","result":"hello"}'
-        ), "sess-9")
+class RunnerPrintsJson(unittest.TestCase):
+    def test_the_runner_prints_one_json_row_for_a_case(self):
+        text = (ROOT / "evals/run.py").read_text(encoding="utf-8")
+        self.assertIn("json.dumps(row)", text)
+        self.assertNotIn("cursor-agent", text)
 
 
 if __name__ == "__main__":

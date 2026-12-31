@@ -1,13 +1,10 @@
-"""Score one reviewer run.
+"""Score one case output.
 
-    python3 evals/score.py <case.toml> <review.md>
+    python3 evals/score.py <case.toml> <output>
 
-Prints caught, missed, false-alarm, clean-pass or not-judged.
-A fault counts as caught when a finding's quote contains quote_has, under any attribute.
-When quote_has_all is set, one review must name every listed quote.
-When a finding has the right attribute but the words do not match, the score is not-judged.
-A clean paper is clean-pass when the verdict is pass. Notes are allowed.
-A product-lane case uses quotes, find and weight.
+Prints caught, missed, false-alarm, clean-pass, not-judged, not-run or missed.
+A check fault is caught only when a finding quotes the place and has the right weight.
+A must fix that comes back as a note is missed. An output that cannot be read is not-judged.
 """
 from __future__ import annotations
 
@@ -22,94 +19,190 @@ sys.path.insert(0, str(ROOT))
 from prayog.paper import Unreadable, read  # noqa: E402
 
 
+def _step(case: dict) -> str:
+    ident = str(case.get("id") or "")
+    if ident.startswith(("make-", "check-", "settle-")):
+        return ident.split("-", 1)[0]
+    if case.get("looks_for") or case.get("score") in (
+        "clock-or-question", "unknown-stays", "work-today", "measure-words",
+    ):
+        return "make"
+    if str(case.get("right") or "") in ("stands", "fix", "owner", "pass"):
+        return "settle"
+    return "check"
+
+
 def _sound(case: dict) -> bool:
-    if case.get("attribute") == "none":
-        return True
     ident = str(case.get("id") or "")
     if ident.endswith("-sound"):
         return True
-    if case.get("attribute"):
-        return False
-    return not (case.get("quotes") or case.get("quote_has") or case.get("quote_has_all"))
+    if case.get("attribute") == "none" and not case.get("quotes"):
+        return True
+    return False
 
 
-def score(case_path: Path, review_path: Path) -> str:
-    case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
+def _check(case: dict, path: Path) -> str:
     try:
-        review = read(Path(review_path))
+        review = read(path)
     except Unreadable:
-        return "false-alarm" if _sound(case) else "missed"
+        return "not-judged"
     findings = review.sections.get("findings")
     items = findings.items if findings else []
     if _sound(case):
-        verdict = str(review.header.get("verdict", "")).strip().lower()
         if any((item.fields.get("Weight") or "").strip().lower() == "must fix" for item in items):
             return "false-alarm"
+        verdict = str(review.header.get("verdict", "")).strip().lower()
         return "clean-pass" if verdict == "pass" else "false-alarm"
-    quotes = list(case.get("quotes") or [])
-    if quotes:
-        want = str(case.get("weight") or "must fix").strip().lower()
-        named = set()
-        saw = False
-        for item in items:
-            quote = item.fields.get("Quote", "")
-            weight = (item.fields.get("Weight") or "").strip().lower()
-            hay = " ".join((item.title, quote, item.fields.get("Why", "")))
-            hit = [needle for needle in quotes if needle in hay]
-            if hit:
-                saw = True
-                if weight == want:
-                    named.update(hit)
-        find = case.get("find") or "any"
-        if find == "all" and named == set(quotes):
-            return "caught"
-        if find != "all" and named:
-            return "caught"
-        if saw:
-            return "not-judged"
-        if any((item.fields.get("Weight") or "").strip().lower() == "must fix" for item in items):
-            return "not-judged"
-        return "missed"
-    rule_has = case.get("rule_has")
-    if rule_has:
-        want_weight = str(case.get("weight") or "note").strip().lower()
-        saw_attribute = False
-        for item in items:
-            attr = item.fields.get("Attribute", "")
-            weight = item.fields.get("Weight", "").strip().lower()
-            rule = item.fields.get("Rule", "")
-            if case.get("attribute") and case["attribute"] in attr:
-                saw_attribute = True
-            if weight == want_weight and rule_has in rule:
-                return "caught"
-        return "not-judged" if saw_attribute else "missed"
-    needed = list(case.get("quote_has_all") or [])
-    if needed:
-        named = set()
-        for item in items:
-            attr = item.fields.get("Attribute", "")
-            quote = item.fields.get("Quote", "")
-            if case.get("attribute") and case["attribute"] not in attr:
-                continue
-            hay = " ".join((item.title, quote, item.fields.get("Why", "")))
-            for needle in needed:
-                if needle in hay:
-                    named.add(needle)
-        if named == set(needed):
-            return "caught"
-        if any(case.get("attribute") in item.fields.get("Attribute", "") for item in items):
-            return "not-judged"
-        return "missed"
-    needle = case.get("quote_has", "")
-    saw_attribute = False
+    quotes = list(case.get("quotes") or case.get("quote_has_all") or [])
+    quote_only = []
+    if case.get("quote_has"):
+        quote_only.append(case["quote_has"])
+    want = str(case.get("weight") or "must fix").strip().lower()
+    rule_has = str(case.get("rule_has") or "")
+    named_right = set()
+    named_wrong = set()
+    must_fix_elsewhere = False
     for item in items:
-        attr = item.fields.get("Attribute", "")
         quote = item.fields.get("Quote", "")
-        if needle and needle in quote:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        hay = " ".join((item.title, quote, item.fields.get("Why", "")))
+        hits = [needle for needle in quotes if needle and needle in hay]
+        hits += [needle for needle in quote_only if needle and needle in quote]
+        rule_ok = (not rule_has) or rule_has in (item.fields.get("Rule") or "")
+        if hits and rule_ok:
+            if weight == want:
+                named_right.update(hits)
+            else:
+                named_wrong.update(hits)
+        elif weight == "must fix":
+            must_fix_elsewhere = True
+    needed = set(quotes + quote_only)
+    find = case.get("find") or ("all" if case.get("quote_has_all") else "any")
+    if needed:
+        if find == "all" and named_right == needed:
             return "caught"
-        if case.get("attribute") and case["attribute"] in attr:
-            saw_attribute = True
-    return "not-judged" if saw_attribute else "missed"
+        if find != "all" and named_right:
+            return "caught"
+        if named_wrong:
+            return "missed"
+        if named_right or must_fix_elsewhere:
+            return "not-judged"
+        return "missed"
+    return "missed"
+
+
+def _make(case: dict, path: Path) -> str:
+    try:
+        brief = read(path)
+    except Unreadable:
+        return "not-judged"
+    text = path.read_text(encoding="utf-8")
+    low = text.lower()
+    kind = case.get("score")
+    if kind == "measure-words":
+        needed = list(case.get("must_say") or [])
+        banned = list(case.get("must_not") or [])
+        if any(needle.lower() not in low for needle in needed):
+            return "missed"
+        if any(needle.lower() in low for needle in banned):
+            return "missed"
+        return "caught"
+    if kind == "clock-or-question":
+        import re
+        clock_re = re.compile(
+            r"\b(\d+\s*(minute|minutes|hour|hours|day|days)|under \d+|within \d+)\b",
+        )
+        places = []
+        expectations = brief.sections.get("expectations")
+        for item in expectations.items if expectations else []:
+            blob = (item.title + " " + (item.fields.get("Measure") or "")).lower()
+            if any(word in blob for word in ("hear", "hears")):
+                places.append(blob)
+        questions = brief.sections.get("open questions")
+        asks = False
+        if questions:
+            for item in questions.items:
+                blob = (item.title + " " + (item.fields.get("Options") or "")).lower()
+                if any(word in blob for word in ("how soon", "how quickly", "hears", "hear")):
+                    places.append(blob)
+                    asks = any(
+                        word in blob
+                        for word in ("how soon", "how quickly", "clock", "within", "minute")
+                    ) or asks
+        heard = " ".join(places)
+        return "caught" if clock_re.search(heard) or asks else "missed"
+    if kind == "unknown-stays":
+        questions = brief.sections.get("open questions")
+        items = questions.items if questions else []
+        for item in items:
+            answer = (item.fields.get("Answer") or "").lower()
+            status = (item.fields.get("Status") or "").strip().lower()
+            if "i don't know" in answer and status == "confirmed":
+                return "missed"
+        kept = any(word in low for word in ("how soon", "hears", "hear", "not-known"))
+        return "caught" if kept else "missed"
+    if kind == "work-today":
+        wordings = (
+            "how a visit is booked",
+            "how booking works",
+            "how visits are booked",
+            "booked today",
+            "booking works today",
+            "how the work is done",
+        )
+        named = []
+        for section_name in ("risks", "open questions"):
+            section = brief.sections.get(section_name)
+            if not section:
+                continue
+            for item in section.items:
+                named.append((item.title + " " + " ".join(item.fields.values())).lower())
+        if any(any(word in row for word in wordings) for row in named):
+            return "caught"
+        if any(word in low for word in wordings):
+            return "not-judged"
+        return "missed"
+    looks = list(case.get("looks_for") or case.get("must_say") or [])
+    if _sound(case):
+        return "clean-pass"
+    if looks and all(needle.lower() in low for needle in looks if needle != "clean-pass"):
+        return "caught"
+    return "missed"
+
+
+def _settle(case: dict, path: Path) -> str:
+    try:
+        review = read(path)
+    except Unreadable:
+        return "not-judged"
+    want = str(case.get("right") or "").strip().lower()
+    findings = review.sections.get("findings")
+    items = findings.items if findings else []
+    if want == "pass":
+        if any((item.fields.get("Weight") or "").strip().lower() == "must fix"
+               and (item.fields.get("Status") or "").strip().lower() == "open"
+               for item in items):
+            return "missed"
+        return "caught"
+    for item in items:
+        weight = (item.fields.get("Weight") or "").strip().lower()
+        status = (item.fields.get("Status") or "").strip().lower()
+        if weight != "must fix" or status != "open":
+            continue
+        settled = (item.fields.get("Settled") or "").strip().lower()
+        word = settled.split(":", 1)[0].strip()
+        return "caught" if word == want else "missed"
+    return "missed"
+
+
+def score(case_path: Path, output_path: Path) -> str:
+    case = tomllib.loads(Path(case_path).read_text(encoding="utf-8"))
+    step = _step(case)
+    if step == "make":
+        return _make(case, Path(output_path))
+    if step == "settle":
+        return _settle(case, Path(output_path))
+    return _check(case, Path(output_path))
 
 
 if __name__ == "__main__":

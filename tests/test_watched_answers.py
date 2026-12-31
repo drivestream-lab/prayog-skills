@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-import plant  # noqa: E402
+import run as plant  # noqa: E402
 from prayog import checker, formats  # noqa: E402
 from prayog.cli import main  # noqa: E402
 from score import score as score_review  # noqa: E402
-from score_shape import score as score_shape  # noqa: E402
+from score import score as score_shape  # noqa: E402
 
 PROGRAMME = """
 programme = "LIB"
@@ -416,26 +416,12 @@ class WatchedAnswerCases(unittest.TestCase):
             self.assertEqual(score_shape(case, silent_path), "missed")
             self.assertEqual(score_shape(case, unsure_path), "not-judged")
 
-    def test_the_scripted_person_runner_can_send_a_cases_reply(self):
-        import person_reply  # noqa: E402
-        self.assertTrue(callable(person_reply.reply_for))
-        self.assertEqual(
-            person_reply.reply_for(ROOT / "tests/carried/visit/cases/shape-loose-reply.toml"),
-            "Patients should hear at once.",
-        )
-        self.assertEqual(
-            person_reply.reply_for(ROOT / "evals/product/make-brief-unsourced.toml"),
-            "I don't know.",
-        )
-
-    def test_the_shape_set_includes_the_visit_cases(self):
-        import run_set  # noqa: E402
-        names = {path.name for path in run_set.SHAPE}
+    def test_the_visit_cases_are_on_the_product_lane(self):
         for name in (
             "make-brief-dropped.toml",
             "make-brief-unsourced.toml",
         ):
-            self.assertIn(name, names)
+            self.assertTrue((ROOT / "evals/product" / name).is_file(), name)
 
 
 if __name__ == "__main__":
