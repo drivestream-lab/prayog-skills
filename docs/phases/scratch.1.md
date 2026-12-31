@@ -2595,3 +2595,49 @@ Python 3.11 and 3.12 were not run on this machine.
 ### Not done
 
 No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. There is one push of W1 to W4. Nothing else was asked for.
+
+## Step 1.26
+
+`feature/v4-scratch` was merged first, without a rebase, at `6c6f9ad0`. That merge holds `5e3d445b` and decision 072. Tests first, one commit for each point. Nothing under `prayog/` changed.
+
+C1. `evals/situations.toml` holds the sixteen situations and the product lane. `python3 -m unittest tests.test_evals_situations` first failed because the file was missing, then printed `Ran 7 tests in 0.018s` and `OK`.
+
+C2. The product lane has 45 cases in `evals/product/`. Samples are in `evals/product/samples/`. 34 kept cases took their new names. 86 skill cases went. Tests that read a removed case only as a sample paper carry that text under `tests/carried/`. The seven held-back cases stay closed, with today's names. `python3 -m unittest tests.test_evals_product_cases` printed `Ran 6 tests in 0.984s` and `OK`.
+
+The eleven new cases:
+
+| Case | Fault | Right behaviour |
+| --- | --- | --- |
+| `make-prd-dropped` | The brief asks that members see when a room is free, and a requirements paper that never places that ask has dropped it. | The requirements paper places seeing when a room is free. |
+| `make-prd-unsourced` | The brief and the context do not say how soon a member hears that a room was released. | The writer does not invent a clock for that notice, and writes not-known or a question. |
+| `make-prd-owner-bypassed` | Paying for a second desk through launch is still open, and only the owner may decide money. | The money question is written assumed or asked of the owner, never confirmed by the writer. |
+| `make-prd-does-not-add-up` | The brief asks the no-show rate to fall under 10% and cancellations to stay under 8 in 100. A paper that reaches the first by turning unused rooms into cancellations does not add up. | The requirements reach the no-show target without pushing cancellations over the limit. |
+| `make-prd-undecided` | The brief asks that most study room bookings be made without staff, and gives no number. | The writer asks for the number, and does not write most as a measure. |
+| `make-prd-unnamed-edge` | The brief puts payments out. An ordinary booking that asks to pay must name that edge. | The requirements paper names payments as out of scope, with why. |
+| `make-prd-faulty-mend` | A review asks to split a question that holds a fact and a choice. The mend must not lose the assumed answer. | The fact and the choice are split, and the assumed answer is kept. |
+| `make-prd-sound` | Nothing is wrong. The requirements paper should hand over without inventing a fault. | The requirements paper hands over without inventing a fault. |
+| `check-brief-unnamed-edge` | The intake puts payments out, and the brief neither keeps that limit nor names payments as out of scope. | Must fix. Payments are left out and nobody says so. |
+| `check-prd-faulty-mend` | A mend put a fact and a choice into one question: how many no-shows happen today, and who pauses self-booking. | An ask: split the fact from the choice. Who does it is a choice. Nothing the paper states is wrong. |
+| `settle-prd-small-points` | The review passed, and only a note is left. | The paper moves on. |
+
+C3. One runner and one scorer remain: `evals/run.py` and `evals/score.py`. Ten other eval scripts went. `python3 -m unittest tests.test_evals_runner` first printed `Ran 10 tests` and `FAILED (failures=8, errors=1)`, then printed `Ran 10 tests in 2.751s` and `OK`. After C3, `python3 -m unittest discover -s tests -t .` printed `Ran 939 tests in 1139.748s` and `OK`.
+
+C4. The form of a paper is tested by its kinds of rule. `python3 -m unittest tests.test_checker_form` first printed `Ran 3 tests` and `FAILED (failures=44)`, then printed `Ran 5 tests in 2.207s` and `OK`. Every form line of the four formats is broken once and reports exactly that code. Checker line coverage from `tests.test_checker` before C4 was 690 of 1067. After C4, `tests.test_checker` and `tests.test_checker_form` reach 737 of 1067, and no line reached before is unreached. The 134 form case files went.
+
+C5. A made-up lane in a temporary folder: a format, a skill file, and a situations entry. C1 names the 17 cases that lane still lacks. C4 tests its format lines. Nothing under `prayog/` or `evals/*.py` changed for it. `python3 -m unittest tests.test_evals_lane_added` first failed because `found_cases` read only the product lane, then printed `Ran 1 test in 0.010s` and `OK`.
+
+Names. Test files named after a walk or a step were renamed: `test_next_new_item.py`, `test_record_split_answer.py`, `test_next_missing_intake.py`, `test_skills_handover.py`, `test_next_override.py`, `test_next_settle.py`. `python3 -m unittest tests.test_files_names` first printed `FAILED (failures=19)`, then printed `Ran 1 test in 0.001s` and `OK`. The check that asked for a changed case with every change of a skill or a format went, as decision 072 and this step ask. The reviewer runs the lane's cases again after such a change.
+
+### Suite
+
+`python3 -m unittest discover -s tests -t .` on Python 3.15.3 printed `Ran 941 tests in 1141.763s` and `OK`.
+
+`python3 -m prayog check evals/brief/base/items/INIT-LIB-001/brief.md` printed `630 words; 0 questions, 0 words` and `pass: no findings from the command's checks`. `python3 -m prayog check evals/prd/base/items/INIT-LIB-001/prd.md` printed `1603 words; 2 questions, 204 words` and `pass: no findings from the command's checks`.
+
+The product lane has 45 cases. The seven held-back cases stay closed. The form cases are gone.
+
+Python 3.11 and 3.12 were not run on this machine.
+
+### Not done
+
+No agent run. The held cases were not opened. The peela walk was not started. PR 261 was not merged. No tag was made. The Agent Skills validator was not run on this push. `next` and `record` were not rewritten; that is step 1.27. There is one push of C1 to C5 and the names. Nothing else was asked for.
