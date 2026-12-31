@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -193,12 +192,9 @@ class SettlementCloses(unittest.TestCase):
 
     def settle_fix(self):
         self.assertEqual(self.record(self.brief, STDIN_BRIEF)[0], 0)
-        time.sleep(1.1)
         self.write_review(FINDING)
         self.assertEqual(self.record(self.review, STDIN_REVIEW)[0], 0)
-        time.sleep(1.1)
         self.assertEqual(self.override()[0], 0)
-        time.sleep(1.1)
 
     def carry_fix(self):
         text = self.brief.read_text(encoding="utf-8").replace(OLD, NEW, 1)

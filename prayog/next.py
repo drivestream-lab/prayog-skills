@@ -60,4 +60,7 @@ def run(arg: str, as_json: bool) -> int:
         print(json.dumps(payload))
         return 0
     _print_text(answer)
+    said = programme.report(root, (answer.get("step") or {}).get("role"))
+    if said:
+        print(said)
     return 0

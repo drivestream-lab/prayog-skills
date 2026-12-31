@@ -3581,3 +3581,5 @@ D3 skill lines whose tests went or lost the line D3 made untrue:
 - `test_the_review_skill_has_a_list_after_a_settlement`: the word `replace` went with Replace and With. The rest of that test stays.
 
 `python3 -m unittest discover -s tests -t .` printed `Ran 636 tests in 40.628s` and `OK`.
+
+D5. Tests first: `python3 -m unittest tests.test_dead_code` printed `Ran 4 tests in 0.260s` and `FAILED (failures=2)` while unused functions and `time.sleep` were still there. Unused functions under `prayog/` went, among them the leftover proof helpers in `record.py`. `record.write` takes `now`. Run files are read in filename order, so two records in the same second keep their order and the tests do not wait. `next` says a senior role held only by an agent when that role is next. `place.event` is asked by `record` on an override. `python3 -m unittest tests.test_dead_code` printed `Ran 4 tests` and `OK`. `python3 -m unittest discover -s tests -t .` printed `Ran 640 tests in 48.919s` and `OK`. The full run is under five minutes.

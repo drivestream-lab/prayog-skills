@@ -5,7 +5,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -102,7 +101,6 @@ class TriedQuotes(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def record(self, path, given):
-        time.sleep(1.1)
         return self.run_cmd(["record", str(path)], json.dumps(given))
 
     def first_version_then_send_back(self):

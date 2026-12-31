@@ -7,7 +7,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -1042,9 +1041,65 @@ class SeniorRoleHeldOnlyByAgent(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "prayog.toml").write_text(PROGRAMME_SENIOR_AGENT_ONLY, encoding="utf-8")
-            data = programme.load(root)
-            self.assertEqual(data["programme"], "LIB")
-            text = programme.report(root)
+            (root / "runs").mkdir()
+            item = root / "items" / "INIT-LIB-001"
+            item.mkdir(parents=True)
+            shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/intake.md", item / "intake.md")
+            brief = item / "brief.md"
+            shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", brief)
+            brief.write_text(
+                brief.read_text(encoding="utf-8").replace('status = "approved"', 'status = "in-review"'),
+                encoding="utf-8",
+            )
+            review = item / "brief-review.md"
+            stdin_brief = json.dumps({
+                "skill": "shape-item", "model": "test-model", "outcome": "pass",
+                "seconds": 1, "cost": None, "caused_by": None,
+            })
+            stdin_review = json.dumps({
+                "skill": "review-paper", "model": "test-model", "outcome": "findings",
+                "seconds": 1, "cost": None, "caused_by": None,
+            })
+            finding = (
+                '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = {rnd}\n'
+                'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+                "### FND-01 A party is missing\n- **Attribute:** BRF-J04\n"
+                "- **Weight:** must fix\n- **Quote:** Staff can still step in\n"
+                "- **Why:** Other members are not named.\n- **Status:** open\n"
+            )
+
+            def run_cmd(argv, stdin=""):
+                out, err = io.StringIO(), io.StringIO()
+                cwd = Path.cwd()
+                try:
+                    os.chdir(root)
+                    with redirect_stdout(out), redirect_stderr(err):
+                        old = sys.stdin
+                        sys.stdin = io.StringIO(stdin)
+                        try:
+                            code = main(argv)
+                        finally:
+                            sys.stdin = old
+                finally:
+                    os.chdir(cwd)
+                return code, out.getvalue(), err.getvalue()
+
+            self.assertEqual(run_cmd(["record", str(brief)], stdin_brief)[0], 0)
+            review.write_text(finding.format(rnd=1), encoding="utf-8")
+            self.assertEqual(run_cmd(["record", str(review)], stdin_review)[0], 0)
+            brief.write_text(
+                brief.read_text(encoding="utf-8").replace(
+                    "Members can book a study room only through staff",
+                    "Members can book a study room only through staff at the desk",
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cmd(["record", str(brief)], stdin_brief)[0], 0)
+            review.write_text(finding.format(rnd=2), encoding="utf-8")
+            self.assertEqual(run_cmd(["record", str(review)], stdin_review)[0], 0)
+            code, text, err = run_cmd(["next", "INIT-LIB-001"])
+            self.assertEqual(code, 0, err)
+            self.assertIn("settle-paper", text)
             self.assertIn("senior-product", text)
             self.assertIn("agent", text.lower())
 

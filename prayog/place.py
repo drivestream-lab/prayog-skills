@@ -21,14 +21,13 @@ def load_runs(root: Path) -> list[dict]:
     if not folder.is_dir():
         return []
     found = []
-    for path in folder.rglob("*.json"):
+    for path in sorted(folder.rglob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
         if isinstance(data, dict):
             found.append(data)
-    found.sort(key=lambda row: (str(row.get("at") or ""), str(row.get("skill") or "")))
     return found
 
 
@@ -119,13 +118,6 @@ def _last(rows: list[dict], skill: str | None = None, not_skill: str | None = No
     return held[-1] if held else None
 
 
-def _handed(path: Path, rows: list[dict], writer_skill: str) -> bool:
-    if not path.is_file():
-        return False
-    header = read(path).header
-    if header.get("status") not in ("in-review", "approved"):
-        return False
-    return _last(rows, skill=writer_skill) is not None or header.get("status") == "in-review"
 
 
 def _must_fix_open(findings: list) -> list:
@@ -198,18 +190,6 @@ def _orders(findings: list) -> bool:
     return False
 
 
-def _all_stand(findings: list) -> bool:
-    must = _must_fix_open(findings)
-    if not must and not _settled_rows(findings):
-        return False
-    for item in findings:
-        weight = (item.fields.get("Weight") or "").strip().lower()
-        status = (item.fields.get("Status") or "").strip().lower()
-        settled = (item.fields.get("Settled") or "").strip().lower()
-        if weight == "must fix" and status == "open":
-            if not settled.startswith("stands:"):
-                return False
-    return bool(_settled_rows(findings)) and not _orders(findings)
 
 
 def _settlement_on_record(rows: list[dict]) -> dict | None:
@@ -734,7 +714,7 @@ def work(root: Path, arg: str) -> dict:
                 }
                 break
             continue
-        state = _paper_state(root, fmt, item, None, path, runs, prog)
+        state = of_paper(root, item, fmt["paper"])
         waits.extend(state.get("waits") or [])
         listed.extend(state.get("list") or [])
         if state.get("place") in ("approve", "done") and not state.get("step"):
@@ -771,3 +751,5 @@ def event(root: Path, arg: str, paper: str, name: str) -> dict:
     if name not in allowed.get(place, set()):
         return {"refused": f"{place}: expected one of {sorted(allowed.get(place, set()))}, not {name}"}
     return here
+
+

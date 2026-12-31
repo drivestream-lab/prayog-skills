@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -132,7 +131,6 @@ class AskRule(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def record(self, path, given):
-        time.sleep(1.1)
         return self.run_cmd(["record", str(path)], json.dumps(given))
 
     def next_json(self):

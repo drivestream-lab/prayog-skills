@@ -3,7 +3,6 @@ import io
 import json
 import os
 import shutil
-import time
 import subprocess
 import sys
 import tempfile
