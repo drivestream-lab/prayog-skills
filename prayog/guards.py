@@ -11,6 +11,8 @@ from prayog.paper import Unreadable, read
 
 HEAVY = ("target", "limit", "money", "personal-data")
 HEAVY_SECTIONS = ("expectations", "limits", "appetite")
+ROW_SECTIONS = ("expectations", "limits", "behaviour", "requirements", "rules")
+ANSWERED = ("confirmed", "agreed-open", "not-known")
 SETTLED = re.compile(r"^(fix: .+|stands: .+|not-known: ([a-z][a-z0-9-]*), (\S+))$")
 SETTLED_BY = re.compile(r"^([a-z][a-z0-9-]*), (by a person|by an agent), \d{4}-\d{2}-\d{2}$")
 NAMED = re.compile(r"\b((?:FND|OPQ|EXP|LIM|APP|REQ|RUL|BHV|OUT|RSK|PNT)-\d{2,})\b")
@@ -70,15 +72,69 @@ def _owner_moved_own_question(paper, ident: str) -> bool:
     return False
 
 
-def _owner_answer_named(paper, given: dict | None, ident: str) -> bool:
-    reasons = _reasons(given)
+def _id_in_keys(fmt: dict, ident: str, keys: tuple[str, ...]) -> bool:
+    for section in fmt.get("section") or []:
+        if section.get("key") not in keys:
+            continue
+        pattern = section.get("item_id")
+        if pattern and re.fullmatch(pattern, ident):
+            return True
+    return False
+
+
+def _changed_ids(before: dict, now: dict) -> list[str]:
+    found = [ident for ident, digest in now.items() if before.get(ident) != digest]
+    found += [ident for ident in before if ident not in now]
+    return found
+
+
+def _needs_row(fmt: dict, ident: str, passed: bool) -> bool:
+    if _id_in_keys(fmt, ident, ("questions",)):
+        return False
+    if passed:
+        return True
+    return _id_in_keys(fmt, ident, ROW_SECTIONS)
+
+
+def _owner_answered_since(paper, prev: dict | None, qid: str) -> bool:
+    held = ((prev or {}).get("question_rows") or {}).get(qid) or {}
     for item in place.questions(paper):
+        if item.id != qid:
+            continue
         status = (item.fields.get("Status") or "").strip().lower()
         owner = (item.fields.get("Owner") or "").strip()
-        decided = (item.fields.get("Decided by") or "")
-        if status != "confirmed" or not owner or owner not in decided:
+        decided = (item.fields.get("Decided by") or "").strip()
+        role = decided.split(",")[0].strip() if decided else ""
+        if status not in ANSWERED or not owner or role != owner:
+            return False
+        answer = item.fields.get("Answer") or ""
+        if (
+            answer == (held.get("Answer") or "")
+            and (item.fields.get("Status") or "") == (held.get("Status") or "")
+            and decided == (held.get("Decided by") or "")
+        ):
+            return False
+        return True
+    return False
+
+
+def _row_names_owner_answer(paper, prev: dict | None, row: dict | None) -> bool:
+    if not row:
+        return False
+    for qid in _named_in({"tried": [row]}):
+        if _owner_answered_since(paper, prev, qid):
+            return True
+    return False
+
+
+def _names_order(findings: list, given: dict | None) -> bool:
+    reasons = _reasons(given)
+    named = _named_in(given)
+    for item in findings:
+        settled = (item.fields.get("Settled") or "").strip()
+        if not settled.lower().startswith(("fix:", "not-known:")):
             continue
-        if item.id in reasons:
+        if item.id in named or item.id in reasons or settled.lower() in reasons.lower():
             return True
     return False
 
@@ -254,51 +310,6 @@ def confirmed_by_owner(root: Path, path: Path) -> None:
             _refuse(f"{item.id} was confirmed and is now {status or 'unset'}; put confirmed back, or ask the owner")
 
 
-def heavy_by_owner(root: Path, path: Path, given: dict | None) -> None:
-    path = _looked_path(path)
-    paper = read(path)
-    prev = _last_run(root, paper)
-    raw_heavy = (prev or {}).get("heavy") or {}
-    if isinstance(raw_heavy, dict):
-        before = dict(raw_heavy)
-    else:
-        before = {}
-    now = heavy_words(paper)
-    writer = str((given or {}).get("skill") or "")
-    fmt = formats.load(paper.header.get("paper") or "")
-    writer_skill = str(fmt.get("skill") or "")
-    about = steps.about_format(steps.load_all()) or {}
-    checkers = {str(about.get("skill") or ""), str(about.get("settle_skill") or "")}
-    for ident, words in now.items():
-        old = before.get(ident)
-        if old is None or old == words:
-            continue
-        owner_answered = False
-        for item in place.questions(paper):
-            status = (item.fields.get("Status") or "").strip().lower()
-            owner = (item.fields.get("Owner") or "").strip()
-            decided = (item.fields.get("Decided by") or "")
-            if status == "confirmed" and owner and owner in decided and ident in (
-                (item.fields.get("Answer") or "") + item.title
-            ):
-                owner_answered = True
-        if owner_answered:
-            continue
-        if not _review_seen(root, paper):
-            continue
-        if _owner_moved_own_question(paper, ident):
-            continue
-        if not _pass_seen(root, paper):
-            continue
-        if _owner_answer_named(paper, given, ident):
-            continue
-        if writer in checkers or writer == writer_skill or not writer:
-            _refuse(
-                f"{ident} changed, and only its owner may set a target, a limit, money or personal data; "
-                f"put the owner's words back, or ask the owner"
-            )
-
-
 def settlement_stands_heavy(root: Path, path: Path) -> None:
     paper = read(path)
     about_path = path
@@ -405,11 +416,10 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
     if not before:
         return
     now = item_sha(paper)
-    changed = [ident for ident, digest in now.items() if before.get(ident) != digest]
-    changed += [ident for ident in before if ident not in now]
+    changed = _changed_ids(before, now)
     if not changed:
         return
-    reasons = _reasons(given)
+    fmt = formats.load(paper.header.get("paper") or "")
     settled = settlement_on_record(root, paper.header.get("id") or "", paper.header.get("paper") or "")
     about = steps.about_format(steps.load_all())
     look = steps.review_path(path, about) if about else None
@@ -419,33 +429,41 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
         findings = list(section.items) if section else []
     finding_ids = {item.id for item in findings}
     question_ids = {item.id for item in place.questions(paper)}
-    orders = " ".join((item.fields.get("Settled") or "") + " " + item.id for item in findings)
     passed = _pass_seen(root, paper)
     named = _named_in(given)
+    needed = [
+        ident for ident in changed
+        if _needs_row(fmt, ident, passed) and not _owner_moved_own_question(paper, ident)
+    ]
+    rows = {
+        row.get("id"): row
+        for row in ((given or {}).get("tried") or [])
+        if isinstance(row, dict)
+    }
     faults = []
-    for ident in changed:
-        if _owner_moved_own_question(paper, ident):
-            continue
-        if settled and not passed:
-            if not any(item.id in reasons or ident in (item.fields.get("Settled") or "") for item in findings if (item.fields.get("Settled") or "").lower().startswith(("fix:", "not-known:"))):
-                if "FND-" not in reasons and "fix:" not in reasons.lower():
-                    faults.append(
-                        f"{ident} changed after a settlement and names no order; "
-                        f"name the order it answers, or put the item back"
-                    )
-            continue
-        if passed and ident in heavy_words(paper):
-            if not _owner_answer_named(paper, given, ident):
+    if passed:
+        for ident in needed:
+            if not (_id_in_keys(fmt, ident, HEAVY_SECTIONS) or ident in heavy_words(paper)):
+                continue
+            if not _row_names_owner_answer(paper, prev, rows.get(ident)):
                 faults.append(
                     f"{ident} changed after a pass and names no question its owner has answered; "
                     f"name that question in the tried row"
                 )
-            continue
-        if not (named & finding_ids) and not (named & question_ids):
-            faults.append(
-                f"{ident} changed and names nothing it answers to; "
-                f"name a finding of the last look or a question of this paper"
-            )
+    elif needed:
+        if settled:
+            if not _names_order(findings, given):
+                for ident in needed:
+                    faults.append(
+                        f"{ident} changed after a settlement and names no order; "
+                        f"name the order it answers, or put the item back"
+                    )
+        elif not (named & finding_ids) and not (named & question_ids):
+            for ident in needed:
+                faults.append(
+                    f"{ident} changed and names nothing it answers to; "
+                    f"name a finding of the last look or a question of this paper"
+                )
     if faults:
         _refuse("; ".join(faults))
 
@@ -635,12 +653,18 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
     looked_at = any(row.get("skill") == str((steps.about_format(steps.load_all()) or {}).get("skill") or "") for row in abouts)
     before = dict((prev or {}).get("item_sha") or {})
     now = item_sha(paper)
-    changed = [ident for ident, digest in now.items() if before.get(ident) and before.get(ident) != digest]
-    changed += [ident for ident in before if ident not in now]
-    changed = [ident for ident in changed if not _owner_moved_own_question(paper, ident)]
+    fmt_now = formats.load(paper.header.get("paper") or "")
+    passed = _pass_seen(root, paper)
+    changed = [
+        ident for ident in _changed_ids(before, now)
+        if _needs_row(fmt_now, ident, passed) and not _owner_moved_own_question(paper, ident)
+    ]
     offered = (given or {}).get("tried")
     if looked_at and changed and not offered:
-        _refuse("a changed item needs a tried row; give id, case, result and against")
+        _refuse(
+            "tried has no row for " + ", ".join(changed)
+            + "; give id, case, result and against"
+        )
     if offered is None:
         return
     if not isinstance(offered, list) or (changed and not offered):
@@ -741,7 +765,6 @@ def hold(root: Path, path: Path, given: dict | None, override: str | None) -> No
         check_clean(root, path, given)
         lost_owner_word(root, path)
         confirmed_by_owner(root, path)
-        heavy_by_owner(root, path, given)
         change_has_reason(root, path, given)
         list_point_not_only_reason(root, path, given)
         changed_not_approved(root, path)

@@ -239,7 +239,7 @@ class OwnerWord(GuardCase):
             "Member cancellations stay under 4 in 100 bookings.",
         )
         self.brief.write_text(text, encoding="utf-8")
-        self.refused(self.guards.heavy_by_owner, self.root, self.brief, STDIN)
+        self.refused(self.guards.change_has_reason, self.root, self.brief, STDIN)
 
     def test_a_settlement_that_lets_a_heavy_ask_stand_is_refused(self):
         self.review.write_text(
