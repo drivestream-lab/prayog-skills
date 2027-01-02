@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import subprocess
 from pathlib import Path
 
 from prayog import checker, formats, place, programme, steps
@@ -58,7 +57,7 @@ def _pass_seen(root: Path, paper) -> bool:
 
 
 def _owner_moved_own_question(paper, ident: str) -> bool:
-    for item in _questions(paper):
+    for item in place.questions(paper):
         if item.id != ident:
             continue
         status = (item.fields.get("Status") or "").strip().lower()
@@ -70,7 +69,7 @@ def _owner_moved_own_question(paper, ident: str) -> bool:
 
 def _owner_answer_named(paper, given: dict | None, ident: str) -> bool:
     reasons = _reasons(given)
-    for item in _questions(paper):
+    for item in place.questions(paper):
         status = (item.fields.get("Status") or "").strip().lower()
         owner = (item.fields.get("Owner") or "").strip()
         decided = (item.fields.get("Decided by") or "")
@@ -134,18 +133,6 @@ def _last_run(root: Path, paper, skill: str | None = None) -> dict | None:
     return found[-1] if found else None
 
 
-def _questions(paper) -> list:
-    kind = paper.header.get("paper")
-    if not kind:
-        return []
-    try:
-        title = formats.section_title(formats.load(kind), "questions")
-    except Unreadable:
-        return []
-    section = paper.sections.get(title.lower())
-    return list(section.items) if section else []
-
-
 def _items(paper) -> list:
     found = []
     for section in paper.sections.values():
@@ -181,7 +168,7 @@ def heavy_words(paper) -> dict[str, str]:
         section = paper.sections.get(title.lower())
         for item in section.items if section else []:
             held[item.id] = _item_text(item)
-    for item in _questions(paper):
+    for item in place.questions(paper):
         qkind = (item.fields.get("Kind") or "").strip().lower()
         if qkind in HEAVY:
             held[item.id] = _item_text(item)
@@ -197,21 +184,7 @@ def _looked_path(path: Path) -> Path:
     return path
 
 
-def _actor(root: Path) -> str:
-    try:
-        out = subprocess.run(
-            ["git", "config", "user.name"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return out.stdout.strip() or "unknown"
-    except OSError:
-        return "unknown"
-
-
-def _senior_role(root: Path, path: Path) -> str | None:
+def senior_role(root: Path, path: Path) -> str | None:
     looked = read(_looked_path(path))
     fmt = formats.load(looked.header.get("paper") or "")
     about = steps.about_format(steps.load_all()) or {}
@@ -230,11 +203,11 @@ def lost_owner_word(root: Path, path: Path) -> None:
         return
     kept = {(row.get("question"), row.get("words")) for row in prev.get("confirmed") or []}
     now = {}
-    for item in _questions(paper):
+    for item in place.questions(paper):
         status = (item.fields.get("Status") or "").strip().lower()
         if status == "confirmed":
             now[item.id] = (item.fields.get("Answer") or "").strip()
-    questions = {item.id: item for item in _questions(paper)}
+    questions = {item.id: item for item in place.questions(paper)}
     for question, words in kept:
         item = questions.get(question)
         replaced = (item.fields.get("Replaced") or "") if item else ""
@@ -263,7 +236,7 @@ def confirmed_by_owner(root: Path, path: Path) -> None:
     paper = read(path)
     prev = _last_run(root, paper)
     kept = {row.get("question") for row in (prev or {}).get("confirmed") or []}
-    for item in _questions(paper):
+    for item in place.questions(paper):
         status = (item.fields.get("Status") or "").strip().lower()
         owner = (item.fields.get("Owner") or "").strip()
         decided = (item.fields.get("Decided by") or "").strip()
@@ -298,7 +271,7 @@ def heavy_by_owner(root: Path, path: Path, given: dict | None) -> None:
         if old is None or old == words:
             continue
         owner_answered = False
-        for item in _questions(paper):
+        for item in place.questions(paper):
             status = (item.fields.get("Status") or "").strip().lower()
             owner = (item.fields.get("Owner") or "").strip()
             decided = (item.fields.get("Decided by") or "")
@@ -346,7 +319,7 @@ def settlement_stands_heavy(root: Path, path: Path) -> None:
         if weight == "ask" and settled.startswith("stands:") and heavy:
             bad.append(item.id)
         if weight == "ask" and settled.startswith("stands:"):
-            for question in _questions(looked_paper):
+            for question in place.questions(looked_paper):
                 status = (question.fields.get("Status") or "").strip().lower()
                 answer = (question.fields.get("Answer") or "").strip()
                 if status == "confirmed" and answer and answer in quote:
@@ -394,7 +367,7 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
         section = read(look).sections.get("findings")
         findings = list(section.items) if section else []
     finding_ids = {item.id for item in findings}
-    question_ids = {item.id for item in _questions(paper)}
+    question_ids = {item.id for item in place.questions(paper)}
     orders = " ".join((item.fields.get("Settled") or "") + " " + item.id for item in findings)
     passed = _pass_seen(root, paper)
     for ident in changed:
@@ -477,13 +450,13 @@ def _about_paper(path: Path):
 
 
 def settlement_role(root: Path, path: Path) -> None:
-    role = _senior_role(root, path)
+    role = senior_role(root, path)
     if not role:
         return
     looked, looked_paper, _ = _about_paper(path)
     holders = list((programme.load(root).get("roles") or {}).get(role) or [])
     allowed = [name for name in holders if name != "agent"]
-    who = _actor(root)
+    who = programme.actor(root)
     findings = looked.sections.get("findings")
     agent_now = False
     for item in findings.items if findings else []:
@@ -537,7 +510,7 @@ def settlement_must_fix(root: Path, path: Path) -> None:
 def settlement_hands(root: Path, path: Path) -> None:
     looked, looked_paper, _ = _about_paper(path)
     roles = (programme.load(root).get("roles") or {})
-    questions = {item.id for item in _questions(looked_paper)}
+    questions = {item.id for item in place.questions(looked_paper)}
     findings = looked.sections.get("findings")
     for item in findings.items if findings else []:
         settled = (item.fields.get("Settled") or "").strip()
@@ -720,7 +693,7 @@ def hold(root: Path, path: Path, given: dict | None, override: str | None) -> No
                 look = steps.review_path(path, about)
                 if look.is_file():
                     target = look
-        if override is not None and _senior_role(root, target):
+        if override is not None and senior_role(root, target):
             settlement_role(root, target)
             settlement_must_fix(root, target)
             settlement_hands(root, target)

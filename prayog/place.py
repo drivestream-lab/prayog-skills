@@ -94,7 +94,7 @@ def _writers():
     return steps.writer_formats(steps.load_all())
 
 
-def _questions(paper) -> list:
+def questions(paper) -> list:
     kind = paper.header.get("paper")
     if not kind:
         return []
@@ -134,7 +134,7 @@ def _skill_of(fmt: dict) -> str:
     return str(fmt.get("skill") or "")
 
 
-def _about_skill() -> str:
+def about_skill() -> str:
     about = _about()
     return str((about or {}).get("skill") or "")
 
@@ -166,7 +166,7 @@ def _must_fix_open(findings: list) -> list:
 
 
 def _review_passed(path: Path, rows: list[dict]) -> bool:
-    last = _last(rows, skill=_about_skill())
+    last = _last(rows, skill=about_skill())
     return bool(last and str(last.get("outcome") or "").lower() == "pass")
 
 
@@ -174,7 +174,7 @@ def _rounds_since_pass(rows: list[dict]) -> int:
     count = 0
     seen_pass = False
     for row in rows:
-        if row.get("skill") != _about_skill():
+        if row.get("skill") != about_skill():
             continue
         if str(row.get("outcome") or "").lower() == "pass":
             count = 0
@@ -199,7 +199,7 @@ def _agent_settled(rows: list[dict]) -> bool:
     return False
 
 
-def _settled_rows(findings: list) -> list[tuple[str, str]]:
+def settled_rows(findings: list) -> list[tuple[str, str]]:
     held = []
     for item in findings:
         settled = (item.fields.get("Settled") or "").strip()
@@ -208,8 +208,24 @@ def _settled_rows(findings: list) -> list[tuple[str, str]]:
     return held
 
 
+def settled_from_paper(paper) -> list[dict]:
+    rows = []
+    findings = paper.sections.get("findings") if paper else None
+    for item in findings.items if findings else []:
+        settled = (item.fields.get("Settled") or "").strip()
+        if not settled:
+            continue
+        rows.append({
+            "id": item.id,
+            "Settled": settled,
+            "Settled by": item.fields.get("Settled by", ""),
+            "Weight": item.fields.get("Weight", ""),
+        })
+    return rows
+
+
 def _orders(findings: list) -> bool:
-    for _, settled in _settled_rows(findings):
+    for _, settled in settled_rows(findings):
         word = settled.split(":", 1)[0].strip().lower()
         if word in ("fix", "not-known"):
             return True
@@ -239,7 +255,7 @@ def _ask_holds(item, paper) -> bool:
     if match.group(1).lower() in HEAVY:
         return True
     quote = (item.fields.get("Quote") or "") + " " + (item.fields.get("Why") or "")
-    for question in _questions(paper):
+    for question in questions(paper):
         status = (question.fields.get("Status") or "").strip().lower()
         answer = (question.fields.get("Answer") or "").strip()
         if status == "confirmed" and answer and answer in quote:
@@ -255,7 +271,7 @@ def _touches(item) -> str:
 
 def _holds_approval_questions(paper, writer_role: str) -> list[dict]:
     rows = []
-    for item in _questions(paper):
+    for item in questions(paper):
         status = (item.fields.get("Status") or "").strip().lower()
         kind = (item.fields.get("Kind") or "").strip().lower()
         owner = (item.fields.get("Owner") or "").strip()
@@ -339,7 +355,7 @@ def _later_points(root: Path, item: str, fmt: dict) -> list:
     if not path.is_file():
         return found
     paper = read(path)
-    for item_row in _questions(paper):
+    for item_row in questions(paper):
         status = (item_row.fields.get("Status") or "").strip().lower()
         if status == "later":
             found.append({"id": item_row.id, "words": item_row.title})
@@ -373,7 +389,7 @@ def _answers_moved(path: Path, last_about: dict | None) -> bool:
 
 def _first_pass_at(rows: list[dict]) -> str:
     for row in rows:
-        if row.get("skill") == _about_skill() and str(row.get("outcome") or "").lower() == "pass":
+        if row.get("skill") == about_skill() and str(row.get("outcome") or "").lower() == "pass":
             return str(row.get("at") or "")
     return ""
 
@@ -383,7 +399,7 @@ def _must_fix_after(rows: list[dict], stamp: str) -> int:
     for row in rows:
         if str(row.get("at") or "") <= stamp:
             continue
-        if row.get("skill") != _about_skill():
+        if row.get("skill") != about_skill():
             continue
         if str(row.get("outcome") or "").lower() == "pass":
             continue
@@ -415,7 +431,7 @@ def _by_for_settle(rows: list[dict], prog: dict, role: str) -> str:
 def _list_rows(findings: list, paper, rows_in: list[dict] | None = None) -> list[dict]:
     held = {}
     for row in rows_in or []:
-        if row.get("skill") != _about_skill() and not row.get("override"):
+        if row.get("skill") != about_skill() and not row.get("override"):
             continue
         for item in row.get("findings") or []:
             ident = item.get("id")
@@ -516,7 +532,7 @@ def _paper_state(root: Path, fmt: dict, item: str | None, topic: str | None, pat
 
     status = paper.header.get("status")
     last_writer = _last(rows, skill=writer_skill)
-    last_about = _last(rows, skill=_about_skill())
+    last_about = _last(rows, skill=about_skill())
     if last_about and str(last_about.get("outcome") or "").lower() == "pass" and review_path and not review_path.is_file():
         raise Unreadable(
             "no-file",
@@ -588,7 +604,7 @@ def _paper_state(root: Path, fmt: dict, item: str | None, topic: str | None, pat
                 "place": "make", "step": make_step,
                 "waits": waits, "list": listed, "paper": paper_name,
             }
-        if not _orders(findings) and _settled_rows(findings) and not _must_fix_open([
+        if not _orders(findings) and settled_rows(findings) and not _must_fix_open([
             item for item in findings
             if not (item.fields.get("Settled") or "").strip().lower().startswith("stands:")
         ]):
@@ -724,7 +740,7 @@ def _earlier_changed(root: Path, item: str, fmt: dict, runs: list[dict]) -> bool
     if here == 0:
         return False
     later_rows = _runs_for(runs, item, None, fmt["paper"])
-    last_about = _last(later_rows, skill=_about_skill())
+    last_about = _last(later_rows, skill=about_skill())
     if not last_about:
         return False
     stamp = str(last_about.get("at") or "")
