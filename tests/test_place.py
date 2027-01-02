@@ -445,7 +445,7 @@ class NineCourses(PlaceCase):
         self.review.write_text(PASS_REVIEW.format(rnd=1) + "\n" + asks, encoding="utf-8")
         self.write_run("review-paper", "brief", outcome="pass")
         got = self.work()
-        self.assertEqual(got.get("place"), "approve")
+        self.assertEqual(got.get("place"), "make")
         self.assertEqual((got.get("step") or {}).get("skill"), "shape-item")
         text = self.brief.read_text(encoding="utf-8").replace(
             "Two desk staff leave in February.",

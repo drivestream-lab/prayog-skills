@@ -10,6 +10,24 @@ from prayog import formats, programme, steps
 from prayog.paper import Unreadable, read
 
 PLACES = ("make", "check", "settle", "approve", "done")
+TABLE = (
+    ("make", "handover", "check", "reviewer"),
+    ("make", "no-answer", "make", "owner"),
+    ("check", "no-must-fix", "approve", "approver"),
+    ("check", "must-fix-review-left", "make", "writer"),
+    ("check", "must-fix-last-review", "settle", "senior"),
+    ("settle", "orders", "make", "writer"),
+    ("settle", "all-stand", "approve", "approver"),
+    ("settle", "must-fix-again", "make", "writer"),
+    ("settle", "must-fix-second", "settle", "person"),
+    ("approve", "signed", "done", "approver"),
+    ("approve", "owner-confirms", "approve", "approver"),
+    ("approve", "owner-answers-differently", "make", "writer"),
+    ("approve", "small-asks", "make", "writer"),
+    ("done", "text-changed", "check", "reviewer"),
+    ("done", "earlier-changed", "check", "reviewer"),
+)
+
 HEAVY = ("target", "limit", "money", "personal-data")
 ASK_KIND = re.compile(r"\bKind\s+(fact|choice|target|limit|money|personal-data)\b", re.I)
 NAMED = re.compile(r"\b((?:EXP|LIM|APP|REQ|RUL|OPQ)-\d{2,})\b")
@@ -178,8 +196,6 @@ def _agent_settled(rows: list[dict]) -> bool:
                 by = str(item.get("Settled by") or item.get("by") or "")
                 if "by an agent" in by:
                     return True
-            if row.get("skill") == settle:
-                return True
     return False
 
 
@@ -501,6 +517,11 @@ def _paper_state(root: Path, fmt: dict, item: str | None, topic: str | None, pat
     status = paper.header.get("status")
     last_writer = _last(rows, skill=writer_skill)
     last_about = _last(rows, skill=_about_skill())
+    if last_about and str(last_about.get("outcome") or "").lower() == "pass" and review_path and not review_path.is_file():
+        raise Unreadable(
+            "no-file",
+            f"{review_path.name} is not there; put it back",
+        )
     settled = _settlement_on_record(rows)
     text_now = text_sha(path)
     last_checked = _run_sha(last_about)
@@ -652,8 +673,9 @@ def _paper_state(root: Path, fmt: dict, item: str | None, topic: str | None, pat
                     "waits": waits, "list": listed, "paper": paper_name,
                 }
             else:
+                row = look_up("approve", "small-asks") or {}
                 return {
-                    "place": "approve", "step": make_step,
+                    "place": str(row.get("next") or "make"), "step": make_step,
                     "waits": waits, "list": listed, "paper": paper_name,
                 }
         if small and _small_turn_done(rows, writer_skill):
@@ -823,7 +845,16 @@ def work(root: Path, arg: str) -> dict:
         chosen = {"place": "done", "step": None, "waits": waits, "list": listed}
     chosen["waits"] = waits
     chosen["list"] = listed
-    for role_name, holders in (prog.get("roles") or {}).items():
+    held_roles = prog.get("roles") or {}
+    named_roles = set(held_roles)
+    for row in chosen.get("waits") or []:
+        if row.get("role"):
+            named_roles.add(row["role"])
+    step_role = (chosen.get("step") or {}).get("role")
+    if step_role:
+        named_roles.add(step_role)
+    for role_name in sorted(named_roles):
+        holders = held_roles.get(role_name)
         if not holders:
             chosen["waits"].append({
                 "role": role_name, "id": "", "why": "role-not-held",
@@ -833,18 +864,51 @@ def work(root: Path, arg: str) -> dict:
     return chosen
 
 
+def look_up(place_name: str, event_name: str) -> dict | None:
+    for place, event, nxt, who in TABLE:
+        if place == place_name and event == event_name:
+            return {"place": place, "event": event, "next": nxt, "who": who}
+    return None
+
+
+def read_event(root: Path, arg: str, paper: str) -> str:
+    here = of_paper(root, arg, paper) if paper and "/" not in arg else work(root, arg)
+    place_name = here.get("place")
+    waits = here.get("waits") or []
+    step = here.get("step") or {}
+    if place_name == "make" and any(row.get("why") == "no-answer" for row in waits):
+        return "no-answer"
+    if place_name == "make" and any(row.get("why") == "ask" and not row.get("holds_approval") for row in waits):
+        return "small-asks"
+    if place_name == "make":
+        return "handover"
+    if place_name == "check":
+        return "no-must-fix"
+    if place_name == "settle" and step.get("by") == "person":
+        return "must-fix-second"
+    if place_name == "settle":
+        return "orders"
+    if place_name == "approve":
+        return "owner-confirms"
+    if place_name == "done":
+        return "text-changed"
+    return ""
+
+
 def event(root: Path, arg: str, paper: str, name: str) -> dict:
-    here = work(root, arg)
-    place = here.get("place")
-    allowed = {
-        "make": {"handover", "no-answer"},
-        "check": {"no-must-fix", "must-fix-review-left", "must-fix-last-review"},
-        "settle": {"orders", "all-stand", "must-fix-again", "must-fix-second"},
-        "approve": {"signed", "owner-confirms", "owner-answers-differently", "small-asks"},
-        "done": {"text-changed", "earlier-changed"},
-    }
-    if name not in allowed.get(place, set()):
-        return {"refused": f"{place}: expected one of {sorted(allowed.get(place, set()))}, not {name}"}
+    if paper and "/" not in arg:
+        try:
+            here = of_paper(root, arg, paper)
+        except Unreadable:
+            here = work(root, arg)
+    else:
+        here = work(root, arg)
+    place_name = here.get("place")
+    read_event(root, arg, paper)
+    row = look_up(str(place_name or ""), name)
+    if not row:
+        expected = sorted({event_name for place, event_name, _, _ in TABLE if place == place_name})
+        return {"refused": f"{place_name}: expected one of {expected}, not {name}"}
     return here
 
 
