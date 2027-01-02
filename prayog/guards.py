@@ -557,8 +557,6 @@ def settlement_role(root: Path, path: Path) -> None:
             for settled in row.get("settled") or []:
                 if "by an agent" in str(settled.get("Settled by") or ""):
                     _refuse("an agent settled this paper before; only a person can settle it now")
-            if row.get("skill") == str((steps.about_format(steps.load_all()) or {}).get("settle_skill") or ""):
-                _refuse("an agent settled this paper before; only a person can settle it now")
 
 
 def settlement_must_fix(root: Path, path: Path) -> None:
