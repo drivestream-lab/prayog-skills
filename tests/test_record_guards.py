@@ -222,9 +222,18 @@ class OwnerWord(GuardCase):
         self.refused(self.guards.confirmed_by_owner, self.root, self.brief)
 
     def test_a_limit_changed_without_the_owner_is_refused(self):
-        from prayog.paper import read
-        self.prior(heavy=self.guards.heavy_words(read(self.brief)))
-        self.guards.heavy_by_owner(self.root, self.brief, STDIN)
+        given = dict(STDIN, must_fix=0, notes=0, questions=0)
+        code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(given))
+        self.assertEqual(code, 0, err)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        code, _, err = self.run_cmd(
+            ["record", str(self.review)], json.dumps(dict(given, skill="review-paper")),
+        )
+        self.assertEqual(code, 0, err)
         text = self.brief.read_text(encoding="utf-8").replace(
             "Member cancellations stay under 8 in 100 bookings.",
             "Member cancellations stay under 4 in 100 bookings.",
@@ -254,13 +263,9 @@ class OwnerWord(GuardCase):
 
 class ChangeReason(GuardCase):
     def test_a_changed_item_that_names_nothing_is_refused(self):
-        self.prior(item_sha={"LIM-01": "old"})
-        given = dict(STDIN, tried=[{
-            "id": "LIM-01", "case": "a member cancels", "result": "the count rises",
-            "against": "LIM-01",
-        }])
-        self.refused(self.guards.change_has_reason, self.root, self.brief, given)
-        given["tried"][0]["against"] = "FND-01 LIM-01"
+        given = dict(STDIN, must_fix=0, notes=0, questions=0)
+        code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(given))
+        self.assertEqual(code, 0, err)
         self.review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
             'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
@@ -269,11 +274,22 @@ class ChangeReason(GuardCase):
             "- **Why:** The owner set 8.\n- **Status:** open\n",
             encoding="utf-8",
         )
+        code, _, err = self.run_cmd(
+            ["record", str(self.review)],
+            json.dumps(dict(given, skill="review-paper", outcome="findings", must_fix=1)),
+        )
+        self.assertEqual(code, 0, err)
         text = self.brief.read_text(encoding="utf-8").replace(
             "Member cancellations stay under 8 in 100 bookings.",
             "Member cancellations stay under 7 in 100 bookings.",
         )
         self.brief.write_text(text, encoding="utf-8")
+        given = dict(STDIN, tried=[{
+            "id": "LIM-01", "case": "a member cancels", "result": "the count rises",
+            "against": "LIM-01",
+        }])
+        self.refused(self.guards.change_has_reason, self.root, self.brief, given)
+        given["tried"][0]["against"] = "FND-01 LIM-01"
         self.guards.change_has_reason(self.root, self.brief, given)
 
     def test_after_a_pass_a_list_point_alone_is_not_a_reason(self):
@@ -365,7 +381,27 @@ class Tables(GuardCase):
         self.guards.tables(self.root, prd, PRD_STDIN)
 
     def test_tried_that_quotes_words_not_in_the_paper_is_refused(self):
-        self.prior(item_sha={"LIM-01": "old"})
+        given = dict(STDIN, must_fix=0, notes=0, questions=0)
+        code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(given))
+        self.assertEqual(code, 0, err)
+        self.review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+            "### FND-01 The limit moved\n- **Attribute:** BRF-J01\n"
+            "- **Weight:** must fix\n- **Quote:** Member cancellations stay under 8 in 100 bookings.\n"
+            "- **Why:** The owner set 8.\n- **Status:** open\n",
+            encoding="utf-8",
+        )
+        code, _, err = self.run_cmd(
+            ["record", str(self.review)],
+            json.dumps(dict(given, skill="review-paper", outcome="findings", must_fix=1)),
+        )
+        self.assertEqual(code, 0, err)
+        text = self.brief.read_text(encoding="utf-8").replace(
+            "Member cancellations stay under 8 in 100 bookings.",
+            "Member cancellations stay under 7 in 100 bookings.",
+        )
+        self.brief.write_text(text, encoding="utf-8")
         given = dict(STDIN, tried=[{
             "id": "LIM-01", "case": "a cancel", "result": "count rises",
             "against": "LIM-01 not-these-words",
