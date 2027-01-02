@@ -13,7 +13,10 @@ HEAVY = ("target", "limit", "money", "personal-data")
 HEAVY_SECTIONS = ("expectations", "limits", "appetite")
 SETTLED = re.compile(r"^(fix: .+|stands: .+|not-known: ([a-z][a-z0-9-]*), (\S+))$")
 SETTLED_BY = re.compile(r"^([a-z][a-z0-9-]*), (by a person|by an agent), \d{4}-\d{2}-\d{2}$")
-NAMED = re.compile(r"\b((?:FND|OPQ|EXP|LIM|APP|REQ|RUL|BHV|OUT)-\d{2,})\b")
+NAMED = re.compile(r"\b((?:FND|OPQ|EXP|LIM|APP|REQ|RUL|BHV|OUT|RSK|PNT)-\d{2,})\b")
+ITEM_ID = re.compile(r"^[A-Z]{3}-\d{2,}")
+SAID = re.compile(r"^said:\s*([^,]+),\s*(\d{4}-\d{2}-\d{2})", re.I)
+ENTRY_START = re.compile(r"^(?:said:|[A-Z]{3}-\d{2,})", re.I)
 ASK_KIND = re.compile(r"\bKind\s+(fact|choice|target|limit|money|personal-data)\b", re.I)
 
 
@@ -342,6 +345,54 @@ def _reasons(given: dict | None) -> str:
     return " ".join(blob)
 
 
+def _against_entries(against: str) -> list[str]:
+    entries = []
+    for piece in against.split(";"):
+        piece = piece.strip()
+        if not piece:
+            continue
+        if ENTRY_START.match(piece) or not entries:
+            entries.append(piece)
+        else:
+            entries[-1] = entries[-1] + "; " + piece
+    return entries
+
+
+def _parse_entry(entry: str) -> tuple[list[str], str, str]:
+    text = entry.strip()
+    said = SAID.match(text)
+    ids = []
+    held = ""
+    if said:
+        held = f"said: {said.group(1).strip()}, {said.group(2)}"
+        text = text[said.end():].lstrip()
+    else:
+        while True:
+            match = ITEM_ID.match(text)
+            if not match:
+                break
+            ids.append(match.group(0))
+            text = text[match.end():].lstrip(" ,")
+    if text.startswith(":"):
+        text = text[1:].lstrip()
+    return ids, held, text
+
+
+def _named_in(given: dict | None) -> set[str]:
+    found = set()
+    rows = (given or {}).get("tried") or []
+    if not isinstance(rows, list):
+        return found
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        for entry in _against_entries(str(row.get("against") or "")):
+            ids, _, _ = _parse_entry(entry)
+            found.update(ids)
+        found.update(NAMED.findall(str(row.get("against") or "")))
+    return found
+
+
 def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
     path = _looked_path(path)
     paper = read(path)
@@ -370,30 +421,33 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
     question_ids = {item.id for item in place.questions(paper)}
     orders = " ".join((item.fields.get("Settled") or "") + " " + item.id for item in findings)
     passed = _pass_seen(root, paper)
+    named = _named_in(given)
+    faults = []
     for ident in changed:
         if _owner_moved_own_question(paper, ident):
             continue
-        named = set(NAMED.findall(reasons))
         if settled and not passed:
             if not any(item.id in reasons or ident in (item.fields.get("Settled") or "") for item in findings if (item.fields.get("Settled") or "").lower().startswith(("fix:", "not-known:"))):
                 if "FND-" not in reasons and "fix:" not in reasons.lower():
-                    _refuse(
+                    faults.append(
                         f"{ident} changed after a settlement and names no order; "
                         f"name the order it answers, or put the item back"
                     )
             continue
         if passed and ident in heavy_words(paper):
             if not _owner_answer_named(paper, given, ident):
-                _refuse(
+                faults.append(
                     f"{ident} changed after a pass and names no question its owner has answered; "
                     f"name that question in the tried row"
                 )
             continue
         if not (named & finding_ids) and not (named & question_ids):
-            _refuse(
+            faults.append(
                 f"{ident} changed and names nothing it answers to; "
                 f"name a finding of the last look or a question of this paper"
             )
+    if faults:
+        _refuse("; ".join(faults))
 
 
 def list_point_not_only_reason(root: Path, path: Path, given: dict | None) -> None:
@@ -606,13 +660,18 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
             if not str(row.get(cell) or "").strip():
                 faults.append(f"tried {ident} has an empty {cell}")
         against = str(row.get("against") or "")
-        ids = NAMED.findall(against)
-        words = NAMED.sub("", against).strip()
-        for named in ids:
-            if named not in known and named not in hay:
-                faults.append(f"tried {ident} names {named}, which this paper does not hold")
-        if words and words not in hay:
-            faults.append(f"tried {ident} names words that do not stand in the paper")
+        for entry in _against_entries(against):
+            ids, held, words = _parse_entry(entry)
+            if not ids and not held:
+                faults.append(f"tried {ident} names words that do not stand in the paper: {entry}")
+                continue
+            for named in ids:
+                if named not in known and named not in hay:
+                    faults.append(f"tried {ident} names {named}, which this paper does not hold")
+            if held and held not in hay and held.lower() not in hay.lower():
+                faults.append(f"tried {ident} names words that do not stand in the paper: {held}")
+            if words and words not in hay:
+                faults.append(f"tried {ident} names words that do not stand in the paper: {words}")
     if faults:
         _refuse("; ".join(faults) + "; quote words that stand in the paper")
 
