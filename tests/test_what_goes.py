@@ -100,32 +100,37 @@ class WhatGoes(unittest.TestCase):
             self.assertNotIn("Replace and With", text, path.name)
             self.assertNotIn("exact repair", text, path.name)
 
-    def test_a_changed_text_after_a_pass_is_checked_even_when_it_was_an_exact_repair(self):
-        from prayog.place import text_sha
-        folder = self.root / "runs" / "2026-12"
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "w.json").write_text(json.dumps({
-            "at": "2026-12-27T10:00:00Z", "skill": "shape-item", "item": "INIT-LIB-001",
-            "paper": "brief", "outcome": "pass", "text_sha": text_sha(self.brief),
-        }) + "\n", encoding="utf-8")
+    def record_writer(self):
+        given = {
+            "skill": "shape-item", "model": "test-model", "outcome": "pass",
+            "must_fix": 0, "notes": 0, "questions": 0, "seconds": 1,
+            "cost": None, "caused_by": None,
+        }
+        code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(given))
+        self.assertEqual(code, 0, err)
+
+    def record_review(self, findings=""):
         self.review.write_text(
             '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
-            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n' + findings,
             encoding="utf-8",
         )
-        (folder / "r.json").write_text(json.dumps({
-            "at": "2026-12-27T10:00:01Z", "skill": "review-paper", "item": "INIT-LIB-001",
-            "paper": "brief", "outcome": "pass", "text_sha": text_sha(self.brief),
-        }) + "\n", encoding="utf-8")
+        given = {
+            "skill": "review-paper", "model": "test-model", "outcome": "pass",
+            "must_fix": 0, "notes": 1 if findings else 0, "questions": 0, "seconds": 1,
+            "cost": None, "caused_by": None,
+        }
+        code, _, err = self.run_cmd(["record", str(self.review)], json.dumps(given))
+        self.assertEqual(code, 0, err)
+
+    def test_a_changed_text_after_a_pass_is_checked_even_when_it_was_an_exact_repair(self):
+        self.record_writer()
+        self.record_review()
         text = self.brief.read_text(encoding="utf-8").replace(
             "Two desk staff leave in February.",
             "Two desk staff leave in March.",
         )
         self.brief.write_text(text, encoding="utf-8")
-        (folder / "w2.json").write_text(json.dumps({
-            "at": "2026-12-27T10:00:02Z", "skill": "shape-item", "item": "INIT-LIB-001",
-            "paper": "brief", "outcome": "pass", "text_sha": text_sha(self.brief),
-        }) + "\n", encoding="utf-8")
         code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
         self.assertEqual(code, 0, err)
         data = json.loads(out)
@@ -133,26 +138,13 @@ class WhatGoes(unittest.TestCase):
         self.assertEqual((data.get("step") or {}).get("skill"), "review-paper")
 
     def test_notes_after_a_pass_go_on_the_list_and_do_not_start_a_writer_turn(self):
-        from prayog.place import text_sha
-        folder = self.root / "runs" / "2026-12"
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "w.json").write_text(json.dumps({
-            "at": "2026-12-27T10:00:00Z", "skill": "shape-item", "item": "INIT-LIB-001",
-            "paper": "brief", "outcome": "pass", "text_sha": text_sha(self.brief),
-        }) + "\n", encoding="utf-8")
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 1\n'
-            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
-            "### FND-01 A note\n- **Attribute:** BRF-J04\n"
+        self.record_writer()
+        self.record_review(
+            "\n### FND-01 A note\n- **Attribute:** BRF-J04\n"
             "- **Weight:** note\n- **Quote:** Staff can still step in\n"
             "- **Why:** Say who is told.\n- **Rule:** Tell the member.\n"
             "- **Status:** open\n",
-            encoding="utf-8",
         )
-        (folder / "r.json").write_text(json.dumps({
-            "at": "2026-12-27T10:00:01Z", "skill": "review-paper", "item": "INIT-LIB-001",
-            "paper": "brief", "outcome": "pass", "text_sha": text_sha(self.brief),
-        }) + "\n", encoding="utf-8")
         code, out, err = self.run_cmd(["next", "INIT-LIB-001", "--json"])
         self.assertEqual(code, 0, err)
         data = json.loads(out)

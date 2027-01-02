@@ -26,6 +26,89 @@ def _runs(root: Path) -> list[dict]:
     return place.load_runs(root)
 
 
+def _review_seen(root: Path, paper) -> bool:
+    about = str((steps.about_format(steps.load_all()) or {}).get("skill") or "")
+    item = paper.header.get("id")
+    kind = paper.header.get("paper")
+    for row in _runs(root):
+        if row.get("skill") != about:
+            continue
+        if item and row.get("item") != item:
+            continue
+        if kind and row.get("paper") != kind:
+            continue
+        return True
+    return False
+
+
+def _pass_seen(root: Path, paper) -> bool:
+    about = str((steps.about_format(steps.load_all()) or {}).get("skill") or "")
+    item = paper.header.get("id")
+    kind = paper.header.get("paper")
+    last = None
+    for row in _runs(root):
+        if row.get("skill") != about:
+            continue
+        if item and row.get("item") != item:
+            continue
+        if kind and row.get("paper") != kind:
+            continue
+        last = row
+    return bool(last and str(last.get("outcome") or "").lower() == "pass")
+
+
+def _owner_moved_own_question(paper, ident: str) -> bool:
+    for item in _questions(paper):
+        if item.id != ident:
+            continue
+        status = (item.fields.get("Status") or "").strip().lower()
+        owner = (item.fields.get("Owner") or "").strip()
+        decided = (item.fields.get("Decided by") or "")
+        return status in ("confirmed", "not-known", "agreed-open") and bool(owner) and owner in decided
+    return False
+
+
+def _owner_answer_named(paper, given: dict | None, ident: str) -> bool:
+    reasons = _reasons(given)
+    for item in _questions(paper):
+        status = (item.fields.get("Status") or "").strip().lower()
+        owner = (item.fields.get("Owner") or "").strip()
+        decided = (item.fields.get("Decided by") or "")
+        if status != "confirmed" or not owner or owner not in decided:
+            continue
+        if item.id in reasons:
+            return True
+    return False
+
+
+def _tried_hay(root: Path, path: Path, paper) -> str:
+    parts = [path.read_text(encoding="utf-8")]
+    about = steps.about_format(steps.load_all())
+    if about:
+        look = steps.review_path(path, about)
+        if look.is_file():
+            parts.append(look.read_text(encoding="utf-8"))
+    fmt = formats.load(paper.header.get("paper") or "")
+    item = paper.header.get("id")
+    for name in fmt.get("after") or []:
+        other = formats.load(name)
+        earlier = root / steps.paper_path(other, item=item)
+        if earlier.is_file():
+            parts.append(earlier.read_text(encoding="utf-8"))
+    start = fmt.get("starts_from")
+    if start and item:
+        started = root / steps.fill(start, id=item)
+        if started.is_file():
+            parts.append(started.read_text(encoding="utf-8"))
+    folder = steps.standing_folder(steps.load_all())
+    if folder:
+        standing = root / folder.rstrip("/")
+        if standing.is_dir():
+            for held in sorted(standing.rglob("*.md")):
+                parts.append(held.read_text(encoding="utf-8"))
+    return "\n".join(parts)
+
+
 def _last_run(root: Path, paper, skill: str | None = None) -> dict | None:
     item = paper.header.get("id")
     topic = paper.header.get("topic")
@@ -225,6 +308,14 @@ def heavy_by_owner(root: Path, path: Path, given: dict | None) -> None:
                 owner_answered = True
         if owner_answered:
             continue
+        if not _review_seen(root, paper):
+            continue
+        if _owner_moved_own_question(paper, ident):
+            continue
+        if not _pass_seen(root, paper):
+            continue
+        if _owner_answer_named(paper, given, ident):
+            continue
         if writer in checkers or writer == writer_skill or not writer:
             _refuse(
                 f"{ident} changed, and only its owner may set a target, a limit, money or personal data; "
@@ -281,6 +372,8 @@ def _reasons(given: dict | None) -> str:
 def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
     path = _looked_path(path)
     paper = read(path)
+    if not _review_seen(root, paper):
+        return
     prev = _last_run(root, paper)
     if not prev:
         return
@@ -300,10 +393,15 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
     if look and look.is_file():
         section = read(look).sections.get("findings")
         findings = list(section.items) if section else []
+    finding_ids = {item.id for item in findings}
+    question_ids = {item.id for item in _questions(paper)}
     orders = " ".join((item.fields.get("Settled") or "") + " " + item.id for item in findings)
+    passed = _pass_seen(root, paper)
     for ident in changed:
-        named = NAMED.findall(reasons + " " + orders)
-        if settled:
+        if _owner_moved_own_question(paper, ident):
+            continue
+        named = set(NAMED.findall(reasons))
+        if settled and not passed:
             if not any(item.id in reasons or ident in (item.fields.get("Settled") or "") for item in findings if (item.fields.get("Settled") or "").lower().startswith(("fix:", "not-known:"))):
                 if "FND-" not in reasons and "fix:" not in reasons.lower():
                     _refuse(
@@ -311,16 +409,17 @@ def change_has_reason(root: Path, path: Path, given: dict | None) -> None:
                         f"name the order it answers, or put the item back"
                     )
             continue
-        item = next((row for row in _items(paper) if row.id == ident), None)
-        source = ((item.fields.get("Source") if item else "") or "")
-        if (
-            not any(token.startswith(("FND-", "OPQ-")) for token in named)
-            and "said:" not in reasons.lower()
-            and "said:" not in source.lower()
-        ):
+        if passed and ident in heavy_words(paper):
+            if not _owner_answer_named(paper, given, ident):
+                _refuse(
+                    f"{ident} changed after a pass and names no question its owner has answered; "
+                    f"name that question in the tried row"
+                )
+            continue
+        if not (named & finding_ids) and not (named & question_ids):
             _refuse(
                 f"{ident} changed and names nothing it answers to; "
-                f"name the finding, the question, or the role's word"
+                f"name a finding of the last look or a question of this paper"
             )
 
 
@@ -448,8 +547,8 @@ def settlement_hands(root: Path, path: Path) -> None:
         role, qid = match.group(2), match.group(3)
         if role not in roles:
             _refuse(f"{item.id}: not-known names {role}, which the programme file does not have; name a role that is held")
-        if qid not in questions:
-            _refuse(f"{item.id}: not-known names {qid}, which the paper does not have; write that question first")
+        if not qid:
+            _refuse(f"{item.id}: not-known names no question; name the question")
 
 
 def settlement_on_record(root: Path, item: str, paper: str) -> bool:
@@ -467,15 +566,19 @@ def settlement_on_record(root: Path, item: str, paper: str) -> bool:
 
 def tables(root: Path, path: Path, given: dict | None) -> None:
     paper = read(path)
+    looked = paper
+    looked_path = path
     if paper.header.get("of"):
-        return
-    fmt = formats.load(paper.header.get("paper") or "")
+        looked_path = path.parent / f"{paper.header['of']}.md"
+        if looked_path.is_file():
+            looked = read(looked_path)
+    fmt = formats.load(looked.header.get("paper") or paper.header.get("paper") or "")
     journey = fmt.get("journey")
     if journey:
         offered = (given or {}).get("journey")
         if not isinstance(offered, dict) or not offered:
             _refuse("this run needs a journey table; give one row for each person the format names")
-        known = {item.id for item in _items(paper)}
+        known = {item.id for item in _items(looked)}
         moments = list(journey.get("moments") or [])
         faults = []
         for person, row in offered.items():
@@ -494,12 +597,18 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
                         faults.append(f"journey names {ident}, which this paper does not hold")
         if faults:
             _refuse("; ".join(faults) + "; name only ids that stand in the paper")
+    if paper.header.get("of"):
+        return
+    if not _review_seen(root, paper):
+        return
     prev = _last_run(root, paper)
     abouts = [row for row in _runs(root) if row.get("paper") == paper.header.get("paper") and row.get("item") == paper.header.get("id")]
     looked_at = any(row.get("skill") == str((steps.about_format(steps.load_all()) or {}).get("skill") or "") for row in abouts)
     before = dict((prev or {}).get("item_sha") or {})
     now = item_sha(paper)
     changed = [ident for ident, digest in now.items() if before.get(ident) and before.get(ident) != digest]
+    changed += [ident for ident in before if ident not in now]
+    changed = [ident for ident in changed if not _owner_moved_own_question(paper, ident)]
     offered = (given or {}).get("tried")
     if looked_at and changed and not offered:
         _refuse("a changed item needs a tried row; give id, case, result and against")
@@ -507,11 +616,13 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
         return
     if not isinstance(offered, list) or (changed and not offered):
         _refuse("tried must be a list of rows; give one row for each changed item")
-    text = path.read_text(encoding="utf-8")
+    hay = _tried_hay(root, path, paper)
     known = {item.id for item in _items(paper)}
     faults = []
     by_id = {row.get("id"): row for row in offered if isinstance(row, dict)}
     for ident in changed:
+        if _owner_moved_own_question(paper, ident):
+            continue
         row = by_id.get(ident)
         if not row:
             faults.append(f"tried has no row for {ident}")
@@ -523,9 +634,9 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
         ids = NAMED.findall(against)
         words = NAMED.sub("", against).strip()
         for named in ids:
-            if named not in known and named not in text:
+            if named not in known and named not in hay:
                 faults.append(f"tried {ident} names {named}, which this paper does not hold")
-        if words and words not in text:
+        if words and words not in hay:
             faults.append(f"tried {ident} names words that do not stand in the paper")
     if faults:
         _refuse("; ".join(faults) + "; quote words that stand in the paper")
