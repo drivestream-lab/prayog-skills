@@ -685,7 +685,10 @@ def write(root: Path, paper_path: Path, given: dict | None, override: str | None
     if override is not None:
         looked, _ = _review_paper(root, paper, paper_path)
         if looked is not None:
-            run["settled"] = place.settled_from_paper(looked)
+            run["settled"] = place.settled_from_paper(
+                looked,
+                place.last_review_settled(root, item or "", about_kind or kind),
+            )
     if paper.header.get("of"):
         run["must_fix"], run["notes"], run["asks"] = _finding_counts(paper)
         run["findings"] = finding_rows(paper)

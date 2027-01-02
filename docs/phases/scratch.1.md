@@ -3959,3 +3959,13 @@ Y1. An agent settles a paper once before its first recorded pass and once after 
 Y2. `_section` again refuses a section the paper's own format does not define. Only `_other`, when it opens another paper, and the rule that looks up the questions of the paper a review is about, may find that the other format has no such section. `python3 -m unittest tests.test_a_format_names_its_own_sections tests.test_next_holds_these_five tests.test_checker tests.test_an_agent_settles_on_each_side_of_the_pass tests.test_who_settles -v` printed `Ran 79 tests in 15.527s` and `OK`.
 
 `python3 -m unittest discover -s tests -t .` printed `Ran 725 tests in 167.231s` and `OK`. The product lane still has 45 cases. Agent runs were not started. The held cases were not opened. The 45 cases were not run. The agent walk was not started from this checkout.
+
+## Check of step 1.28: Y3
+
+Skills, formats, cases and the held-back cases stayed as they were. `tests/test_a_person_settles_after_an_agent.py` was not changed.
+
+Cherry-pick. Commit `4c3021057cf86ad17992f419f4415d3358cd1af8` from `claude/project-thread-r7fr1r` was taken as `f564d3e0`. It adds `tests/test_a_person_settles_after_an_agent.py`. `python3 -m unittest tests.test_a_person_settles_after_an_agent -v` printed `Ran 2 tests in 3.025s` and `FAILED (failures=1)`. `test_an_agent_is_still_refused_there` held. `test_a_person_settles_what_an_agent_may_not` was refused: `an agent settled this paper before; only a person can settle it now`.
+
+Y3. Only a finding whose `Settled` differs from what the last recorded review held for it counts as settled now. `settlement_role` reads that. `settled_from_paper` writes only those findings into the run record. The last review's `findings` already hold `settled`. `python3 -m unittest tests.test_a_person_settles_after_an_agent tests.test_who_settles tests.test_an_agent_settles_on_each_side_of_the_pass tests.test_record_guards.Settlement tests.test_course_through_commands.Settling tests.test_course_through_commands.AgentSenior -v` printed `Ran 16 tests in 19.271s` and `OK`.
+
+`python3 -m unittest discover -s tests -t .` printed `Ran 727 tests in 163.133s` and `OK`. The product lane still has 45 cases. Agent runs were not started. The held cases were not opened. The 45 cases were not run. The agent walk was not started from this checkout.

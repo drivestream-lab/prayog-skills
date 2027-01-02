@@ -212,12 +212,33 @@ def settled_rows(findings: list) -> list[tuple[str, str]]:
     return held
 
 
-def settled_from_paper(paper) -> list[dict]:
+def last_review_settled(root: Path, item: str, paper: str) -> dict[str, str]:
+    last = None
+    skill = about_skill()
+    for row in load_runs(root):
+        if row.get("skill") != skill:
+            continue
+        if item and row.get("item") != item:
+            continue
+        if paper and row.get("paper") != paper:
+            continue
+        last = row
+    held = {}
+    for row in (last or {}).get("findings") or []:
+        ident = row.get("id")
+        if ident:
+            held[str(ident)] = str(row.get("settled") or "").strip()
+    return held
+
+
+def settled_from_paper(paper, held: dict[str, str] | None = None) -> list[dict]:
     rows = []
     findings = paper.sections.get("findings") if paper else None
     for item in findings.items if findings else []:
         settled = (item.fields.get("Settled") or "").strip()
         if not settled:
+            continue
+        if held is not None and settled == held.get(item.id, ""):
             continue
         rows.append({
             "id": item.id,

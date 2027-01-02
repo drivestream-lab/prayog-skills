@@ -530,8 +530,14 @@ def settlement_role(root: Path, path: Path) -> None:
     allowed = [name for name in holders if name != "agent"]
     who = programme.actor(root)
     findings = looked.sections.get("findings")
+    held = place.last_review_settled(
+        root, looked_paper.header.get("id") or "", looked_paper.header.get("paper") or ""
+    )
     agent_now = False
     for item in findings.items if findings else []:
+        settled = (item.fields.get("Settled") or "").strip()
+        if settled == held.get(item.id, ""):
+            continue
         by = (item.fields.get("Settled by") or "").strip()
         if not by:
             continue
