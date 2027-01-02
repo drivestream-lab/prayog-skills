@@ -23,12 +23,16 @@ def _print_text(answer: dict) -> None:
         print("capabilities: none")
         for row in step.get("later") or []:
             print(f"later: {row.get('id')} {row.get('words')}")
-        print("To stop after the understanding, say so when you start this step.")
+        from prayog import steps
+        writers = {str(fmt.get("skill") or "") for fmt in steps.writer_formats(steps.load_all())}
+        if step.get("skill") in writers:
+            print("To stop after the understanding, say so when you start this step.")
     elif answer.get("place") == "done":
         print("nothing to do")
     for row in answer.get("waits") or []:
         hold = "holds approval" if row.get("holds_approval") else "holds nothing"
-        line = f"{row.get('id')} {row.get('role')}: {row.get('why')} ({hold})"
+        title = row.get("title") or ""
+        line = f"{row.get('id')} {title} {row.get('role')}: {row.get('why')} ({hold})".replace("  ", " ")
         if row.get("answer"):
             line += f" {row['answer']}"
         if row.get("touches"):

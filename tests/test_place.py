@@ -7,12 +7,24 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from prayog.cli import main  # noqa: E402
+from prayog import record  # noqa: E402
+
+
+class Clock(datetime):
+    at = datetime(2026, 12, 28, 10, tzinfo=timezone.utc)
+
+    @classmethod
+    def now(cls, tz=None):
+        cls.at += timedelta(seconds=5)
+        return cls.at
 
 PROGRAMME = """
 programme = "LIB"
@@ -89,6 +101,14 @@ CONFIRMED = QUESTION + (
     "- **Decided by:** sponsor, by a person, 2026-12-28\n"
     "- **Status:** confirmed\n"
 )
+CONFIRMED_WRITTEN = "\n".join(
+    line for line in CONFIRMED.splitlines()
+    if not line.startswith("- **Options:**")
+    and not line.startswith("- **Weighing:**")
+    and not line.startswith("- **Recommendation:**")
+    and not line.startswith("- **Reason:**")
+    and not line.startswith("  (")
+) + "\n"
 NO_ANSWER = QUESTION
 
 
@@ -106,7 +126,9 @@ class PlaceCase(unittest.TestCase):
         shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", self.item / "brief.md")
         self.brief = self.item / "brief.md"
         self.review = self.item / "brief-review.md"
-        self.stamp = 0
+        patch = mock.patch.object(record, "datetime", Clock)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -141,31 +163,37 @@ class PlaceCase(unittest.TestCase):
         return json.loads(out)
 
     def write_run(self, skill, paper, **extra):
-        self.stamp += 1
-        folder = self.root / "runs" / "2026-12"
-        folder.mkdir(parents=True, exist_ok=True)
-        data = {
-            "at": f"2026-12-27T10:00:{self.stamp:02d}Z",
-            "skill": skill,
-            "item": "INIT-LIB-001",
-            "paper": paper,
-            "outcome": extra.pop("outcome", "pass"),
-            "text_sha": extra.pop("text_sha", None),
-            "answer_lines": extra.pop("answer_lines", None),
-        }
-        if data["text_sha"] is None and self.brief.is_file():
-            from prayog.place import text_sha
-            data["text_sha"] = text_sha(self.brief)
-        if data["answer_lines"] is None and self.brief.is_file():
-            lines = [
-                line for line in self.brief.read_text(encoding="utf-8").splitlines()
-                if line.startswith("- **Answer:**")
-            ]
-            data["answer_lines"] = "\n".join(lines)
-        data.update(extra)
-        (folder / f"{self.stamp:04d}.{skill}.json").write_text(
-            json.dumps(data) + "\n", encoding="utf-8",
-        )
+        extra.pop("text_sha", None)
+        extra.pop("answer_lines", None)
+        extra.pop("confirmed", None)
+        extra.pop("settled", None)
+        override = extra.pop("override", None)
+        outcome = extra.pop("outcome", "pass")
+        tried = extra.pop("tried", None)
+        if extra:
+            raise AssertionError(f"record writes the run; unused fields {sorted(extra)}")
+        if skill == "review-paper" or skill == "settle-paper":
+            path = self.review
+        elif paper == "prd":
+            path = self.item / "prd.md"
+        else:
+            path = self.brief
+        if skill == "settle-paper" or override:
+            code, _, err = self.run_cmd(
+                ["record", str(path), "--override", str(override or "the last review")],
+            )
+        else:
+            given = dict(BRIEF_STDIN, skill=skill, outcome=outcome)
+            if tried is not None:
+                given["tried"] = tried
+            if paper == "prd":
+                from prayog import formats
+                moments = formats.load("prd")["journey"]["moments"]
+                row = {moment: "REQ-01" for moment in moments}
+                row.update({f"{moment} alone": "nothing" for moment in moments})
+                given["journey"] = {"member": row}
+            code, _, err = self.run_cmd(["record", str(path)], json.dumps(given))
+        self.assertEqual(code, 0, err)
 
     def set_status(self, status):
         text = self.brief.read_text(encoding="utf-8")
@@ -205,7 +233,7 @@ class PlaceCase(unittest.TestCase):
                 f"- **Settled by:** senior-product, {by}, 2026-12-28\n",
             )
             self.review.write_text(text, encoding="utf-8")
-        self.write_run("settle-paper", "brief", override="settle", settled=[{"id": "FND-01", "Settled": decided}])
+        self.write_run("settle-paper", "brief", override="the last review")
 
 
 class EveryPlaceEveryEvent(PlaceCase):
@@ -243,10 +271,10 @@ class EveryPlaceEveryEvent(PlaceCase):
         self.settle("fix: name the other members")
         mark("settle", "orders", "make")
 
+        self.add_questions(CONFIRMED_WRITTEN)
         self.set_status("in-review")
         self.write_run("shape-item", "brief")
         self.review_pass(1)
-        self.add_questions(CONFIRMED)
         mark("check", "no-must-fix", "approve")
 
         self.set_status("approved")
@@ -267,6 +295,8 @@ class EveryPlaceEveryEvent(PlaceCase):
             .replace('status = "approved"', 'status = "in-review"'),
             encoding="utf-8",
         )
+        for path in (self.root / "runs").rglob("*.json"):
+            path.unlink()
         self.add_questions(ASSUMED)
         self.write_run("shape-item", "brief")
         self.review_pass(1)
@@ -376,12 +406,9 @@ class NineCourses(PlaceCase):
         self.assertTrue(err)
 
     def test_a_confirmed_answer_disappears(self):
-        self.add_questions(CONFIRMED)
+        self.add_questions(CONFIRMED_WRITTEN)
         self.hand_over()
-        self.write_run(
-            "shape-item", "brief",
-            confirmed=[{"question": "OPQ-01", "words": "(a). Under 1 minute."}],
-        )
+        self.write_run("shape-item", "brief")
         self.add_questions("")
         code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(BRIEF_STDIN))
         self.assertIn(code, (1, 2), err)
@@ -420,7 +447,7 @@ class NineCourses(PlaceCase):
         self.review.write_text(PASS_REVIEW.format(rnd=1) + "\n" + asks, encoding="utf-8")
         self.write_run("review-paper", "brief", outcome="pass")
         got = self.work()
-        self.assertEqual(got.get("place"), "approve")
+        self.assertEqual(got.get("place"), "make")
         self.assertEqual((got.get("step") or {}).get("skill"), "shape-item")
         text = self.brief.read_text(encoding="utf-8").replace(
             "Two desk staff leave in February.",
@@ -442,26 +469,42 @@ class NineCourses(PlaceCase):
         self.assertNotEqual(last.get("place"), "check")
 
     def test_a_settlement_leaves_a_limit_and_personal_data_not_known(self):
-        self.hand_over()
-        self.review.write_text(
-            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = 2\n'
-            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+        findings = (
             "### FND-01 The limit is open\n- **Attribute:** BRF-J01\n"
             "- **Weight:** must fix\n- **Quote:** Member cancellations stay under 8 in 100 bookings.\n"
-            "- **Why:** The owner has not set this limit.\n- **Status:** open\n"
-            "- **Settled:** not-known: sponsor, OPQ-01\n"
-            "- **Settled by:** senior-product, by an agent, 2026-12-28\n\n"
+            "- **Why:** The owner has not set this limit.\n- **Status:** open\n\n"
             "### FND-02 Who sees a booking is open\n- **Attribute:** BRF-J04\n"
             "- **Weight:** must fix\n- **Quote:** Staff can still step in\n"
             "- **Why:** The owner has not said who sees whose data.\n- **Status:** open\n"
+        )
+        settled = findings.replace(
+            "- **Status:** open\n\n### FND-02",
+            "- **Status:** open\n- **Settled:** not-known: sponsor, OPQ-01\n"
+            "- **Settled by:** senior-product, by an agent, 2026-12-28\n\n### FND-02",
+        ).replace(
+            "- **Why:** The owner has not said who sees whose data.\n- **Status:** open\n",
+            "- **Why:** The owner has not said who sees whose data.\n- **Status:** open\n"
             "- **Settled:** not-known: sponsor, OPQ-02\n"
             "- **Settled by:** senior-product, by an agent, 2026-12-28\n",
-            encoding="utf-8",
         )
+        header = (
+            '+++\npaper = "review"\nformat = 1\nof = "brief"\nround = {rnd}\n'
+            'verdict = "send-back"\nreviewer = "Reviewer"\n+++\n\n## Findings\n\n'
+        )
+        self.hand_over()
+        self.review.write_text(header.format(rnd=1) + findings, encoding="utf-8")
         self.write_run("review-paper", "brief", outcome="findings")
-        self.write_run("settle-paper", "brief", override="settle")
+        self.set_status("in-review")
+        self.write_run("shape-item", "brief")
+        self.review.write_text(header.format(rnd=2) + findings, encoding="utf-8")
+        self.write_run("review-paper", "brief", outcome="findings")
+        self.review.write_text(header.format(rnd=2) + settled, encoding="utf-8")
+        self.write_run("settle-paper", "brief", override="the last review")
         self.add_questions(
-            CONFIRMED.replace("- **Status:** confirmed\n", "- **Status:** not-known\n")
+            QUESTION.replace("- **Kind:** target\n", "- **Kind:** limit\n")
+            + "- **Answer:** not-known\n- **Source:** owner\n"
+            "- **Decided by:** sponsor, by a person, 2026-12-28\n"
+            "- **Status:** not-known\n"
             + "\n### OPQ-02 Who may see who booked a room?\n"
             "- **Owner:** sponsor\n- **Kind:** personal-data\n"
             "- **Options:** (a) Staff only. (b) Every member.\n"

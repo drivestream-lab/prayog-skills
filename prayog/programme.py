@@ -1,6 +1,7 @@
 """Read the programme file and find the repo a command is running in."""
 from __future__ import annotations
 
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -99,3 +100,17 @@ def _independence(roles: dict, path: Path) -> None:
                         found = True
         if not found:
             raise Unreadable("bad-programme-file", f"{path}: one person is the only writer and the only approver")
+
+
+def actor(root: Path) -> str:
+    try:
+        out = subprocess.run(
+            ["git", "config", "user.name"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return out.stdout.strip() or "unknown"
+    except OSError:
+        return "unknown"

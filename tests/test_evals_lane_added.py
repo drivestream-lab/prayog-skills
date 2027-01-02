@@ -326,7 +326,7 @@ class MadeUpLane(unittest.TestCase):
                         "id": "PNT-01",
                         "case": "the list names the door",
                         "result": "pass",
-                        "against": "The desk keeps a paper list of visits at the door.",
+                        "against": "FND-01",
                     }]))
                     self._review(review, 2, "send-back", MUST_FIX)
                     self._record(root, review, dict(STDIN_REVIEW, outcome="findings"))

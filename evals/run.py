@@ -169,6 +169,115 @@ def case_paper(case: dict) -> str:
     return f"{paper}.md" if paper != "context" else "programme.md"
 
 
+def _stdin(skill: str, outcome: str = "pass", journey: dict | None = None) -> dict:
+    given = {
+        "skill": skill, "model": "planted", "outcome": outcome,
+        "must_fix": 0, "notes": 0, "questions": 0, "seconds": 1,
+        "cost": None, "caused_by": None,
+    }
+    if journey is not None:
+        given["journey"] = journey
+    return given
+
+
+def _record_planted_run(out: Path, paper: Path, given: dict) -> bool:
+    proc = subprocess.run(
+        [str(out / ".prayog" / "bin" / "prayog"), "record", str(paper)],
+        cwd=out, input=json.dumps(given), capture_output=True, text=True,
+    )
+    return proc.returncode == 0
+
+
+def _set_status(path: Path, status: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    for old in ("draft", "in-review", "approved"):
+        text = text.replace(f'status = "{old}"', f'status = "{status}"')
+    path.write_text(text, encoding="utf-8")
+
+
+def _journey_for(paper: Path) -> dict | None:
+    try:
+        kind = read(paper).header.get("paper")
+    except Unreadable:
+        return None
+    fmt = tomllib.loads((ROOT / "formats" / f"{kind}.toml").read_text(encoding="utf-8"))
+    journey = fmt.get("journey")
+    if not journey:
+        return None
+    ident = "REQ-01"
+    for line in paper.read_text(encoding="utf-8").splitlines():
+        if line.startswith("### REQ-"):
+            ident = line.split()[1]
+            break
+    row = {moment: ident for moment in journey.get("moments") or []}
+    if journey.get("alone"):
+        row.update({f"{moment} alone": "nothing" for moment in journey.get("moments") or []})
+    return {"member": row}
+
+
+def _must_fix_open(review: Path) -> bool:
+    return review.is_file() and "- **Weight:** must fix" in review.read_text(encoding="utf-8")
+
+
+def _plant_paper(out: Path, paper: Path, review: Path, skill: str, about_skill: str) -> None:
+    if not paper.is_file():
+        return
+    try:
+        status = str(read(paper).header.get("status") or "")
+    except Unreadable:
+        return
+    if status == "draft":
+        return
+    held = status
+    if held == "approved":
+        _set_status(paper, "in-review")
+    journey = _journey_for(paper)
+    if not _record_planted_run(out, paper, _stdin(skill, journey=journey)):
+        if held == "approved":
+            _set_status(paper, held)
+        return
+    if review.is_file():
+        rounds = 1
+        try:
+            rounds = int(read(review).header.get("round") or 1)
+        except (Unreadable, TypeError, ValueError):
+            rounds = 1
+        findings = _must_fix_open(review)
+        outcome = "findings" if findings else "pass"
+        about_journey = _journey_for(paper)
+        if findings and rounds >= 2:
+            if not _record_planted_run(out, review, _stdin(about_skill, outcome, about_journey)):
+                return
+            if not _record_planted_run(out, paper, _stdin(skill, journey=journey)):
+                return
+        if not _record_planted_run(out, review, _stdin(about_skill, outcome, about_journey)):
+            return
+        if held == "approved" and outcome == "pass":
+            _set_status(paper, "approved")
+            _record_planted_run(out, paper, _stdin(skill, journey=journey))
+            return
+    if held == "approved":
+        _set_status(paper, held)
+
+
+def record_planted(out: Path) -> None:
+    items = out / "items"
+    if not items.is_dir():
+        return
+    about = tomllib.loads((ROOT / "formats" / "review.toml").read_text(encoding="utf-8"))
+    about_skill = str(about.get("skill") or "review-paper")
+    writers = []
+    for path in sorted((ROOT / "formats").glob("*.toml")):
+        fmt = tomllib.loads(path.read_text(encoding="utf-8"))
+        if fmt.get("skill") and fmt.get("skill") != "none" and fmt.get("path") and "{id}" in str(fmt.get("path")):
+            writers.append(fmt)
+    for folder in sorted(p for p in items.iterdir() if p.is_dir()):
+        for fmt in writers:
+            paper = out / str(fmt["path"]).replace("{id}", folder.name)
+            review = paper.with_name(f"{paper.stem}-review.md")
+            _plant_paper(out, paper, review, str(fmt["skill"]), about_skill)
+
+
 def prepare(case_path: Path, out: Path, skill: str | None = None) -> dict:
     case_path = Path(case_path)
     case = load(case_path)
@@ -182,6 +291,7 @@ def prepare(case_path: Path, out: Path, skill: str | None = None) -> dict:
         code = prayog(["mount", str(out), "--role", "meta"])
     if code != 0:
         raise SystemExit(f"mount failed with {code}")
+    record_planted(out)
     skill = skill or skill_of(case_path)
     fmt = format_of(case_path)
     if fmt.get("per") == "programme":
