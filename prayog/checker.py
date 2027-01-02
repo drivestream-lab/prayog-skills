@@ -43,11 +43,7 @@ class Finding:
 
 
 def _section(paper: Paper, fmt: dict, key: str) -> Section | None:
-    try:
-        title = formats.section_title(fmt, key)
-    except Unreadable:
-        return None
-    return paper.sections.get(title.lower())
+    return paper.sections.get(formats.section_title(fmt, key).lower())
 
 
 def _ids(text: str) -> list[str]:
@@ -103,7 +99,10 @@ def _other(paper: Paper, target: str, fmt: dict | None = None) -> tuple[dict, Se
     if "/" not in rel and not rel.endswith(".md"):
         rel = f"{rel}.md"
     other, ofmt = _open_named(paper, rel)
-    return ofmt, _section(other, ofmt, key)
+    try:
+        return ofmt, _section(other, ofmt, key)
+    except Unreadable:
+        return ofmt, None
 
 
 def _defined_header_keys(fmt: dict) -> set[str]:
@@ -444,7 +443,10 @@ def settled_question(paper, fmt, a):
         return []
     rel = of if of.endswith(".md") else of + ".md"
     other, ofmt = _open_named(paper, rel)
-    questions = _section(other, ofmt, "questions")
+    try:
+        questions = _section(other, ofmt, "questions")
+    except Unreadable:
+        questions = None
     by_id = {it.id: it for it in questions.items} if questions else {}
     form = _not_known_form(ofmt)
     out = []
