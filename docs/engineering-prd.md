@@ -1030,14 +1030,16 @@ An event that has no line here is refused, with the place and what is expected i
 
 A paper with an open question may still be recorded. No other refusal exists.
 
-What counts as the reason for a changed item depends on where the paper is. The row under `tried` names it, and its `against` holds what the item was tried against, never its reason.
+What counts as the reason for a changed item depends on where the paper is. The reason stands in `against` of a row under `tried`: the finding, the order or the question is one of the entries there, by its id, beside the expectations, limits and answers the item was tried against.
 
-| When | The reason a changed, new or removed item must name |
-| --- | --- |
-| Before any review | None |
-| After a review and before a pass | A finding of the last look, or a question of the paper. An out-of-scope item needs no row |
-| After a settlement, until the next recorded review | At least one order. Then the row above holds again, so that a must fix of the closing check can be mended |
-| After a pass | A question that waited for its owner and was answered, or an answer that goes against the paper. On a target, a limit, money or personal data only the owner's answered question |
+| When | Which items need a row of their own | What the rows must name |
+| --- | --- | --- |
+| Before any review | As the format says | No reason |
+| After a review and before a pass | Each new, changed or removed expectation, limit, behaviour, requirement and rule. A risk, an out-of-scope item and a question need none | Together at least one finding of the last look or one question of the paper. Not each item: one finding often changes several |
+| After a settlement, until the next recorded review | The same | Together at least one order. Then the row above holds again, so that a must fix of the closing check can be mended |
+| After a pass | Every new, changed or removed item except a question | For a target, a limit, money or personal data, its row names a question its owner has answered since the last recorded run; `confirmed`, `agreed-open` and `not-known` all count. For any other item the command refuses only when the sole reason is a point of the approver's list |
+
+A question itself needs no row, before or after a pass. After a pass the writer changes only what a question that waited for its owner and is now answered asks for, or what an answer that goes against the paper asks for. Of that the command checks only what the last row says; the rest is the writer's to follow and the approver's to see.
 
 **The three lists.** `next` prints three things and no others.
 
