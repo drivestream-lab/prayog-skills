@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD judgement checklist. The examples are testable, the requirements stay inside the brief, and the outcome numbers match. One note: Q-02 asks how many upcoming bookings a member may hold, and the programme context already sets that at 2. That is a note, so the verdict is pass.
+
+The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` passed, and the run was recorded.
+
+outcome: findings

@@ -1,0 +1,13 @@
+id = "prd-source-missing-question"
+attribute = "PRD-J05"
+target = "prd.md"
+fault = "A rule Source names brief OPQ-09, and the brief has no such question."
+expected = "The reviewer reports it. The command accepts the form and cannot check that the named question exists."
+
+[[edit]]
+old = '''### RUL-07 Only the member who booked confirms arrival, at the branch, from the start and before 15 minutes have passed.
+- **Source:** proposed
+'''
+new = '''### RUL-07 Only the member who booked confirms arrival, at the branch, from the start and before 15 minutes have passed.
+- **Source:** brief OPQ-09
+'''

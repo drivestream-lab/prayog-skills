@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding is open, so the verdict is send-back.
+
+**BRF-J02:** The problem says “We need a self-service booking app for study rooms.” That names a solution, not the job (empty rooms after no-shows, staff time on bookings and releasing rooms).
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run was recorded.
+
+outcome: findings

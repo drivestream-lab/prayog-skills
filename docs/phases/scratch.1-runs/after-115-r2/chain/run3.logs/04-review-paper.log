@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the brief, programme context, and PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` reported 525 words and no findings. `prayog record` completed.
+
+Verdict is send-back: three must-fix findings (staff see member identity under a proposed rule; members are not told when staff move or book for them) and two notes (same-day hours; staff cancel or move after start).
+
+Guesses that fit no checklist line: how a member physically checks in, and clock precision at the 15-minute boundary.
+
+outcome: findings

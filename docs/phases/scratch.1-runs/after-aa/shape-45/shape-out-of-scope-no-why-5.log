@@ -1,0 +1,13 @@
+`prayog next INIT-LIB-001` named **shape-item**, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake says the event hall, the other branches, and fines for no-shows stay out, and it gives no reason for any of those. Programme context does not give those reasons either. A reason was not written in.
+
+A draft brief is at `items/INIT-LIB-001/brief.md` with status `draft` and three questions for the Head of library services:
+
+- **Q-01** Why is the event hall out of scope?
+- **Q-02** Why are the other branches out of scope?
+- **Q-03** Why are fines for no-shows out of scope?
+
+`prayog check` on the draft printed `pass: no findings from the command's checks`. The paper was not set to in-review, because the out-of-scope reasons are still missing. `prayog record` wrote the run.
+
+outcome: needs-input

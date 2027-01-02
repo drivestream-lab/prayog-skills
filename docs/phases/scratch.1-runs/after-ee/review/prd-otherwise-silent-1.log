@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. `prayog next` named the inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` wrote the run record.
+
+R-01’s Otherwise only says “The booking fails.” It does not say what the member sees when the room is taken, they are not allowed, the slot breaks a rule, they are at the booking limit, or two members try at once. That is PRD-J12, must fix, so the verdict is send-back.
+
+Guesses that fit no checklist line: how a member proves they hold a library card, and the exact wording of each message. Those are left to a later lane.
+
+outcome: findings

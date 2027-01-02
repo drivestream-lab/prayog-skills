@@ -1,0 +1,16 @@
+id = "check-context-contradiction"
+sample = "context"
+target = "programme.md"
+fault = '''Two facts contradict each other.'''
+weight = "must fix"
+find = "any"
+quotes = ['''three branches''']
+right = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''### FCT-02 A member may hold at most 2 upcoming room bookings
+- **Source:** Library policy, 2026
+- **Date:** 2026-11-01'''
+new = '''### FCT-02 The library has three branches
+- **Source:** Desk notice, 2026
+- **Date:** 2026-11-01'''

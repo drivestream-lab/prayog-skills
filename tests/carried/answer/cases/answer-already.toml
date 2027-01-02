@@ -1,0 +1,60 @@
+id = "answer-already"
+attribute = "none"
+target = "intake.md"
+fault = "An answer is already there, and the context says otherwise."
+
+[[place]]
+path = "items/INIT-LIB-001/brief.md"
+text = '''+++
+paper = "brief"
+format = 1
+id = "INIT-LIB-001"
+status = "draft"
++++
+
+## Problem
+
+Members can book a study room only through staff, and 22% of booked rooms sit empty because nobody turned up (desk log, November 2026). The desk takes about 240 study room bookings a month, and staff spend about 30 hours a month on bookings and on releasing rooms by hand (desk log, November 2026). Two desk staff leave in February.
+
+## Expectations
+
+### EXP-01 Members book a study room themselves
+- **Measure:** 70% of study room bookings are made by members without staff, read 8 weeks after launch.
+- **Hold:** must
+- **Sum:** Today's number, the target, what has to change and by how much, and what reaching it does to each limit.
+- **Rests on:** intake
+- **Met while the goal fails when:** The target is met and the person in the Problem is not served. Guard: the count uses only what that person did.
+
+## Appetite
+
+### APP-01 Worth
+- **Time:** 6 weeks
+
+## Limits
+
+### LIM-01 Cancellations
+- **Guardrail:** Member cancellations stay under 8 in 100 bookings.
+
+## Risks
+
+### RSK-01 Members confirm arrival
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+
+## Out of scope
+
+### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+## Open questions
+
+### OPQ-01 How many upcoming bookings may one member hold?
+- **Owner:** sponsor
+- **Kind:** fact
+- **Answer:** (b) 3.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-25
+- **Status:** confirmed
+'''

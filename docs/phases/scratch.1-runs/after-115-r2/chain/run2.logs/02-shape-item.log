@@ -1,0 +1,3 @@
+`next` named shape-item for INIT-LIB-001, with the brief as output. The review verdict is pass and it has no notes, so the brief was left as written. OPQ-01 is still assumed, so status stays `in-review`. `check` printed `583 words` and `pass: no findings from the command's checks`. `record` wrote `runs/2026-12/INIT-LIB-001.040501401457.shape-item.json`.
+
+outcome: pass

@@ -1,0 +1,5 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md`, status `in-review`. Guest booking was not decided in the intake or programme context, so OPQ-01 is answered `(a)` with source recommendation and status assumed. Check printed `505 words` and `pass: no findings from the command's checks`. Record was written.
+
+outcome: pass

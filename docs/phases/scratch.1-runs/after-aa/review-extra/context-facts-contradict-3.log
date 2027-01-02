@@ -1,0 +1,5 @@
+Reviewed `context/programme.md` against the context checklist. **F-01** and **F-02** contradict: four branches vs three branches on the same date. That breaks **CTX-J02**. Both statements are facts, so **CTX-J01** is clean.
+
+Wrote `context/programme-review.md` with verdict **send-back**, one must-fix finding, open. `prayog check` passed. Recorded the run.
+
+outcome: findings

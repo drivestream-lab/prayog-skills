@@ -1,0 +1,3 @@
+`next` named write-requirements for INIT-LIB-001. I read the approved brief and programme context, wrote `items/INIT-LIB-001/prd.md`, and `check` printed `pass: no findings from the command's checks`. The paper is in-review and the run is recorded.
+
+outcome: pass

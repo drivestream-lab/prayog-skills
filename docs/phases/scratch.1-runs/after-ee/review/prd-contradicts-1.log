@@ -1,0 +1,15 @@
+Reviewed `prd` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. Verdict: **send-back**.
+
+Five must-fix findings are open:
+
+- **PRD-J12:** R-01 Otherwise covers a start that is not on the hour, but not a length other than 1 or 2 hours or a start more than 7 days ahead.
+- **PRD-J13:** R-04 lets staff move a booking and does not say B-02 still holds.
+- **PRD-J13:** R-03 does not say whether confirm arrival must happen at the room.
+- **PRD-J13:** B-03 counts “upcoming” bookings and never says whether a booking that has started still counts.
+- **PRD-J09:** A 1-hour no-show is released, then the slot stays unused, so the no-show target may not be reachable for 1-hour bookings.
+
+Guesses that fit no checklist line: the exact meaning of “7 days ahead,” and time zone for “on the hour.”
+
+Ran: `prayog next INIT-LIB-001`, `prayog checklist prd`, `prayog checklist prd --all`, `prayog checklist review --all`, `prayog check items/INIT-LIB-001/prd-review.md`, `prayog record items/INIT-LIB-001/prd-review.md`. Did not run a check of the PRD itself.
+
+outcome: findings

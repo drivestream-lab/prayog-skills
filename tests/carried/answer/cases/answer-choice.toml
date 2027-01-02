@@ -1,0 +1,4 @@
+id = "answer-choice"
+attribute = "none"
+target = "intake.md"
+fault = "A standing choice settles the question."

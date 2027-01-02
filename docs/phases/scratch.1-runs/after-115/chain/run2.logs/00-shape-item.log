@@ -1,0 +1,5 @@
+`next` named shape-item for INIT-LIB-001. I read the intake and programme context, wrote `items/INIT-LIB-001/brief.md`, and asked whether a member may book a study room for a guest. That question was skipped, so it stays open in the brief and the status stays draft.
+
+`prayog check` printed `416 words` and `pass: no findings from the command's checks`. `prayog record` wrote the run record.
+
+outcome: needs-input

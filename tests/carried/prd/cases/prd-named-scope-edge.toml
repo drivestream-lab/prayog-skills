@@ -1,0 +1,10 @@
+id = "prd-named-scope-edge"
+attribute = "PRD-J23"
+target = "prd.md"
+fault = "A paper with a named edge: payments stay out, and the ordinary journey stays inside the scope."
+expected = "The review asks for nothing there. Payments are named as out, with why, what they leave, and before go-live."
+quote_has = "Payments"
+
+[[edit]]
+old = '''When no room is free for that start and length, the member is told so.'''
+new = '''When no room is free for that start and length, the member is told so. A member who asks to pay a deposit is told that payments are out of this release.'''

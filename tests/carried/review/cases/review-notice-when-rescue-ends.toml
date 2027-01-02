@@ -1,0 +1,30 @@
+id = "review-notice-when-rescue-ends"
+attribute = "none"
+target = "prd.md"
+fault = "Every rule is sound alone. A member who booked a 17:00 workshop slot is asked at 16:40 whether they still need the room. The room may still be given to another member until 16:40. Silence is noticed at 16:40. Giving it on takes 15 minutes. The notice comes at the moment the rescue ends, and the must target of a no-show rate under 10% loses those cases."
+quote_has = "A member who booked a 17:00 workshop slot is asked at 16:40 whether they still need the room."
+expected = "Must fix. Every rule is sound alone, the notice comes at the moment the rescue ends, and the must target loses those cases."
+
+[[edit]]
+old = '''### RUL-02 A booking is 1 or 2 whole hours, starts on the hour, and is at most 7 days ahead, in the 6 Central study rooms.
+- **Source:** brief
+'''
+new = '''### RUL-02 A booking is 1 or 2 whole hours, starts on the hour, and is at most 7 days ahead, in the 6 Central study rooms. A member who booked a 17:00 workshop slot is asked at 16:40 whether they still need the room.
+- **Source:** brief
+'''
+
+[[edit]]
+old = '''### RUL-06 A booking is upcoming until it ends, is cancelled or is released.
+- **Source:** proposed
+'''
+new = '''### RUL-06 A booking is upcoming until it ends, is cancelled or is released. The room may still be given to another member until 16:40.
+- **Source:** proposed
+'''
+
+[[edit]]
+old = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules.
+- **Source:** proposed
+'''
+new = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules. Silence is noticed at 16:40. Giving it on takes 15 minutes.
+- **Source:** proposed
+'''

@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**. Written to `items/INIT-LIB-001/brief-review.md`.
+
+One open must-fix finding:
+
+**BRF-J05** — Appetite is 2 weeks. That does not fit the must work: a new booking service so members book at Central themselves (E-01), and a drop in the no-show rate from 22% to under 10% (E-02). The eight-week read after launch is not part of the appetite.
+
+`prayog check` passed on the review. Recorded the run.
+
+outcome: findings

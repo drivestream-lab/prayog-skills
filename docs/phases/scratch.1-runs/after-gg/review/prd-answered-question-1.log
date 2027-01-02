@@ -1,0 +1,12 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist. The command’s check of the review passed. Four must-fix findings are open, so the verdict is send-back.
+
+- **PRD-J05:** B-01 requires a library card and cites the brief; the brief and context never confirm a card.
+- **PRD-J13:** Nothing stops one member holding two rooms in the same hour.
+- **PRD-J13:** After a no-show release, the paper does not say whether the member must leave during the hour already started.
+- **PRD-J13:** After staff cancel or move a booking that has started, the paper does not say whether a later whole hour becomes free.
+
+Guesses that fit no checklist line: what instant “7 days ahead” is counted from, and whether the no-show rate follows arrival confirmation or whether the member actually came.
+
+Ran: `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist prd`, `.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` (pass), `.prayog/bin/prayog record` on the review.
+
+outcome: findings

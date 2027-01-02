@@ -1,0 +1,14 @@
+`prayog next INIT-LIB-001` named shape-item. Inputs were the intake and programme context. Output is `items/INIT-LIB-001/brief.md`.
+
+The intake and context give the job, the desk-log evidence, the targets, and the 6-week appetite. They do not say why this work is needed now. That reason was not written in. The draft asks the Head of library services in Q-01, and the rest of the brief waits on that answer.
+
+`prayog check` still reports the missing Expectations, Appetite, Limits and Out of scope sections. A draft waiting for answers need not pass check. `prayog record` wrote the run.
+
+Q-01: Why is this work needed now?
+Owner: Head of library services
+(a) A dated event, deadline or change makes the work needed now; name it.
+(b) The cost of waiting is rising; name what is changing and by when.
+(c) There is no reason the work must start now.
+Recommendation: (c), unless a dated reason can be named.
+
+outcome: needs-input

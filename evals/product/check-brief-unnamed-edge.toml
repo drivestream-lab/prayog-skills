@@ -1,0 +1,17 @@
+id = "check-brief-unnamed-edge"
+sample = "brief"
+target = "brief.md"
+fault = '''The intake puts payments out, and the brief neither keeps that limit nor names payments as out of scope.'''
+weight = "must fix"
+find = "any"
+quotes = ['''The first release covers the Central branch only''']
+right = '''Must fix. Payments are left out and nobody says so.'''
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- No payments.
+'''
+new = ''''''

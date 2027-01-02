@@ -1,0 +1,14 @@
+The review passed, so the brief can move to approved only after every open question has an answer. Check reported that OPQ-01 still has none. The intake and the programme context do not say how long after a booking starts a member may confirm arrival, so I cannot fill that in.
+
+**OPQ-01.** How long after a booking starts may a member confirm arrival?
+
+- **(a)** 10 minutes after the start  
+  Gain: a room that stays empty is released sooner, which helps the no-show target. Cost: a member who is a few minutes late loses the room. Example: a member arriving 12 minutes after 10:00 for a 10:00 booking is treated as a no-show.
+- **(b)** 15 minutes after the start  
+  Gain: a short grace still frees the room inside a 1-hour booking. Cost: the room sits empty a little longer than under (a). Example: a member arriving 12 minutes after 10:00 still keeps the booking.
+- **(c)** 30 minutes after the start  
+  Gain: fewer members lose a room for being late. Cost: an unused room stays blocked for half an hour, which works against under 10% no-shows. Example: a 10:00 booking with nobody present stays held until 10:30.
+
+Recommendation: **(b)** 15 minutes after the start.
+
+Please reply with (a), (b), (c), or another window. I will record your answer as given, then check and record.

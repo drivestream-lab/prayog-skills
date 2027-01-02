@@ -1,0 +1,16 @@
+id = "brief-said-clean"
+attribute = "none"
+target = "brief.md"
+fault = "Nothing is wrong. A fact is written as said, with role, not name, and date."
+
+[[edit]]
+old = '''### EXP-03 Staff can still step in
+- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+- **Hold:** may flex
+- **Sum:** Today's time for staff to cancel or move a booking is not known; it will be read from the booking records. The target is under 1 minute. Staff need one place to find and change a booking. LIM-01 is not moved by this.
+'''
+new = '''### EXP-03 Staff can still step in
+- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+- **Hold:** may flex
+- **Sum:** Today's time for staff to cancel or move a booking is about 4 minutes (said: product, 2026-12-20). The target is under 1 minute, so what has to change is the time, by how much: about 3 minutes. Staff need one place to find and change a booking. LIM-01 is not moved by this.
+'''

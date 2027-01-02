@@ -1,0 +1,5 @@
+Reviewed `brief` for INIT-LIB-001 against the brief checklist. The problem names the job, why it matters now, how often it happens, the cost, and the desk-log source. Each measure has a window and a target that can be counted. The six-week appetite fits the must expectations; the eight-week measure window after launch is outside that appetite. Each out-of-scope entry gives a reason. Programme facts and standing choices match the limits. No checklist fault, and no proposed rule that should have been a question.
+
+Wrote `items/INIT-LIB-001/brief-review.md` with verdict pass and an empty findings list. `prayog check` reported pass. Recorded the run.
+
+outcome: pass

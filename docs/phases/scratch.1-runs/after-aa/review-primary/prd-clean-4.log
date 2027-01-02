@@ -1,0 +1,5 @@
+Reviewed `prd.md` against the PRD checklist, using the brief and programme context as inputs. Every example is testable, the paper stays on what people can do, parties and brief limits are covered, the outcome numbers match the brief, and the brief’s risk is carried forward. No open must-fix or note findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` with verdict pass. `prayog check` reported no findings. Recorded the run.
+
+outcome: pass

@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states a job, why now, frequency, cost, and source. Each measure can be counted, the 6-week appetite fits the must expectations, and each out-of-scope entry says why. Check passed on `items/INIT-LIB-001/brief-review.md`, and the run was recorded.
+
+Guesses that fit no checklist line: L-05 does not name the period for the 8-in-100 cancellation limit; E-03 does not name the period for staff cancel-or-move time; K-01 does not name the act that counts as confirming arrival.
+
+outcome: pass

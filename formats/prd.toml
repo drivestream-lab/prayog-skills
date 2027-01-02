@@ -2,7 +2,6 @@
 paper = "prd"
 version = 1
 path = "items/{id}/prd.md"
-max_words = 2500
 after = ["brief"]
 skill = "write-requirements"
 role = "product"
@@ -12,31 +11,51 @@ keeps = "record"
 needs = []
 blocks = false
 
+[journey]
+moments = [
+  "first",
+  "when something changes",
+  "when it is late",
+  "when it is not known",
+  "when it ends",
+  "when a limit is broken after launch",
+]
+ids = ["requirements", "rules", "questions", "out-of-scope"]
+alone = true
+
 [[section]]
 key = "outcome"
 title = "Outcome"
 
 [[section]]
+key = "rules"
+title = "Rules"
+item_id = "RUL-\\d{2,}"
+fields = ["Source"]
+
+[[section]]
 key = "requirements"
 title = "Requirements"
-item_id = "R-\\d{2}"
-fields = ["Who", "Can", "Example", "Expectation", "Affects"]
+item_id = "REQ-\\d{2,}"
+fields = ["Who", "Can", "Example", "Otherwise", "Expectation", "Affects"]
 
 [[section]]
 key = "risks"
 title = "Risks"
-item_id = "K-\\d{2}"
+item_id = "RSK-\\d{2,}"
 fields = ["Kind"]
 
 [[section]]
 key = "out-of-scope"
 title = "Out of scope"
+item_id = "OUT-\\d{2,}"
+fields = ["Why", "Leaves", "Before go-live"]
 
 [[section]]
 key = "questions"
 title = "Open questions"
-item_id = "Q-\\d{2}"
-fields = ["Owner", "Options", "Recommendation"]
+item_id = "OPQ-\\d{2,}"
+fields = ["Owner", "Kind", "Options", "Weighing", "Recommendation", "Reason", "Replaced"]
 
 [[attribute]]
 id = "PRD-G01"
@@ -65,7 +84,7 @@ id = "PRD-M02"
 kind = "mechanical"
 rule = "item-id"
 section = "requirements"
-statement = "Each requirement has its own id, R-01, R-02 and so on."
+statement = "Each requirement has its own id, REQ-01, REQ-02 and so on."
 
 [[attribute]]
 id = "PRD-M03"
@@ -122,16 +141,10 @@ statement = "The PRD says what is out of scope."
 [[attribute]]
 id = "PRD-M10"
 kind = "mechanical"
-rule = "item-field"
+rule = "choice-fields"
 section = "questions"
-fields = ["Owner", "Options", "Recommendation"]
-statement = "Each open question has an owner, options and a recommendation."
-
-[[attribute]]
-id = "PRD-M11"
-kind = "mechanical"
-rule = "max-words"
-statement = "The PRD stays within its size limit."
+fields = ["Options", "Recommendation"]
+statement = "Each open question has an owner, a kind, options, a weighing and a recommendation. Options are required while there is something to choose."
 
 [[attribute]]
 id = "PRD-M12"
@@ -158,7 +171,7 @@ id = "PRD-M14"
 kind = "mechanical"
 rule = "item-id"
 section = "risks"
-statement = "Each risk has its own id, K-01, K-02 and so on."
+statement = "Each risk has its own id, RSK-01, RSK-02 and so on."
 
 [[attribute]]
 id = "PRD-M15"
@@ -212,6 +225,38 @@ min = 1
 statement = "An Open questions section that is present holds at least one question."
 
 [[attribute]]
+id = "PRD-M21"
+kind = "mechanical"
+rule = "item-field"
+section = "requirements"
+fields = ["Otherwise"]
+statement = "Each requirement has an Otherwise field."
+
+[[attribute]]
+id = "PRD-M22"
+kind = "mechanical"
+rule = "item-id"
+section = "rules"
+statement = "Each rule has its own id, RUL-01, RUL-02 and so on."
+
+[[attribute]]
+id = "PRD-M23"
+kind = "mechanical"
+rule = "item-field"
+section = "rules"
+fields = ["Source"]
+statement = "Each rule has a Source."
+
+[[attribute]]
+id = "PRD-M24"
+kind = "mechanical"
+rule = "field-pattern"
+section = "rules"
+field = "Source"
+pattern = "^(brief|context|proposed|OPQ-\\d{2,}|brief OPQ-\\d{2,}|said: [^,]+, \\d{4}-\\d{2}-\\d{2}|brought: \"[^\"]+\", (?:no id|[^,\\s]+), \\d{4}-\\d{2}-\\d{2}|code: [^\\s@]+/[^\\s@]+@[0-9a-f]{7,40})$"
+statement = "A rule Source is brief, context, a question id of this paper, brief and a question id, said: role, date, brought: \"the words, exactly\", id or no id, date, code: repo/path@commit, or proposed. The role in a said line is named in the programme file."
+
+[[attribute]]
 id = "PRD-J01"
 kind = "judgement"
 statement = "Each example can be tested: a person could run it and say pass or fail."
@@ -224,7 +269,7 @@ statement = "The PRD states what users can do, not how it is built: no repos, se
 [[attribute]]
 id = "PRD-J03"
 kind = "judgement"
-statement = "Each requirement names every party it affects, including the one on the other side of the action."
+statement = "Each requirement names every party it affects, including the one on the other side of the action. A party is anyone who gains, loses or must do something because of the action."
 
 [[attribute]]
 id = "PRD-J04"
@@ -234,7 +279,7 @@ statement = "No requirement goes beyond the scope and limits the brief set."
 [[attribute]]
 id = "PRD-J05"
 kind = "judgement"
-statement = "Nothing unconfirmed is stated as fact: what nobody has confirmed is a risk or an open question."
+statement = "Nothing unconfirmed is stated as fact: what nobody has confirmed is a rule marked proposed, a risk or an open question. The Answer on a question is its owner's decision, so what it says is confirmed."
 
 [[attribute]]
 id = "PRD-J06"
@@ -251,3 +296,344 @@ statement = "No open question asks what the brief or the programme context alrea
 id = "PRD-J08"
 kind = "judgement"
 statement = "Every risk of the brief appears as a risk or a question."
+
+[[attribute]]
+id = "PRD-J09"
+kind = "judgement"
+statement = "The requirements together are enough to reach each target, and each target names what makes its number move. If one more thing must happen, it is a requirement, a risk or a question."
+
+[[attribute]]
+id = "PRD-J10"
+kind = "judgement"
+statement = "Every limit of the brief is kept: a requirement holds it, or the Outcome says how it is counted and at what level."
+
+[[attribute]]
+id = "PRD-J11"
+kind = "judgement"
+statement = "Each measure and counted limit says what record it is counted from once the item is live."
+
+[[attribute]]
+id = "PRD-J12"
+kind = "judgement"
+statement = "For every requirement it is clear, from its Otherwise or from the Rules, what the person sees when the action does not go as planned: a condition is not met, they are not allowed, it is done twice or by two people at once, something it depends on is missing, or it is undone. A situation that cannot happen is left out. Unless the paper says otherwise, an action that is not allowed changes nothing and the person is told why. A paper need not repeat this."
+
+[[attribute]]
+id = "PRD-J13"
+kind = "judgement"
+statement = "Nothing a user would notice is left for a later lane to decide without saying so, including when a thing changes state, who may change it, and who can see whose information. It is decided here, or it is a risk or an open question. A rule marked proposed is a gap only when the rule, as it is written, changes a target or a limit of the brief or a standing choice of the context, costs money, or shows one person's data to another."
+
+[[attribute]]
+id = "PRD-J14"
+kind = "judgement"
+statement = "No requirement contradicts another, the programme context, or another approved PRD."
+
+[[attribute]]
+id = "PRD-J15"
+kind = "judgement"
+statement = "Every step from a person's first action to the outcome is there, for everyone it affects."
+
+[[attribute]]
+id = "PRD-M25"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Owner"
+pattern = ".+"
+roles = true
+statement = "Each open question's owner is a role named in the programme file."
+
+[[attribute]]
+id = "PRD-M26"
+kind = "mechanical"
+rule = "item-field"
+section = "questions"
+fields = ["Owner", "Kind"]
+statement = "Each open question has a Kind."
+
+[[attribute]]
+id = "PRD-M27"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Kind"
+pattern = "^(fact|choice|target|limit|money|personal-data)$"
+statement = "Kind is fact, choice, target, limit, money or personal-data."
+
+[[attribute]]
+id = "PRD-M28"
+kind = "mechanical"
+rule = "choice-fields"
+section = "questions"
+fields = ["Weighing"]
+statement = "Each open question has a Weighing."
+
+[[attribute]]
+id = "PRD-M29"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Answer"
+statement = "An answer comes with a Source."
+
+[[attribute]]
+id = "PRD-M30"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Decided by"
+when = "Answer"
+statement = "An answer comes with Decided by."
+
+[[attribute]]
+id = "PRD-M31"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Answer"
+statement = "An answer comes with a Status."
+
+[[attribute]]
+id = "PRD-M32"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Status"
+pattern = "^(assumed|confirmed|not-known|agreed-open)$"
+statement = "Status is assumed, confirmed, not-known or agreed-open."
+
+[[attribute]]
+id = "PRD-M33"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Kind"
+when_in = ["target", "limit", "money", "personal-data"]
+and_present = "Answer"
+and_when = "Status"
+and_equals = "confirmed"
+field_equals = "owner"
+statement = "A confirmed answer on a target, limit, money or personal-data question has Source owner."
+
+[[attribute]]
+id = "PRD-M34"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Status"
+equals = "assumed"
+header_when = "status"
+header_equals = "approved"
+field_equals = "confirmed"
+statement = "An approved PRD has no assumed answer."
+
+[[attribute]]
+id = "PRD-M35"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Record"
+pattern = "^conflict:"
+statement = "Record, if present, starts with conflict:."
+
+[[attribute]]
+id = "PRD-J16"
+kind = "judgement"
+statement = "Each option in a weighing has a gain, a cost and an example."
+
+[[attribute]]
+id = "PRD-J17"
+kind = "judgement"
+statement = "The kind of each question is the right one. A question that costs money is not written as choice. A question about a detail inside a target already set is of kind choice and owned by product, unless the context says otherwise. A question has one owner: one that mixes two owners' parts is two questions."
+
+[[attribute]]
+id = "PRD-M36"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Source"
+pattern = "^(owner|recommendation)$"
+statement = "Source is owner or recommendation."
+
+[[attribute]]
+id = "PRD-M37"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Status"
+equals = "confirmed"
+and_when = "Kind"
+and_in = ["fact", "choice"]
+field_equals = "owner"
+statement = "A confirmed answer has Source owner."
+
+[[attribute]]
+id = "PRD-M38"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Source"
+when = "Status"
+equals = "assumed"
+and_when = "Source"
+and_equals = "owner"
+field_equals = "recommendation"
+statement = "An assumed answer has Source recommendation."
+
+[[attribute]]
+id = "PRD-M39"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Record"
+pattern = "^conflict:"
+outside = true
+statement = "A Record line that is not a field of a question is a finding."
+
+[[attribute]]
+id = "PRD-M40"
+kind = "mechanical"
+rule = "field-pattern"
+section = "questions"
+field = "Decided by"
+pattern = "^(?:([a-z][a-z0-9-]*), by a person, \\d{4}-\\d{2}-\\d{2}(?:, passed on by ([a-z][a-z0-9-]*))?|([a-z][a-z0-9-]*), by an agent, \\d{4}-\\d{2}-\\d{2})$"
+statement = "Decided by is a role of the programme file, by a person or by an agent, and the date. It may end with passed on by a role."
+
+[[attribute]]
+id = "PRD-M41"
+kind = "mechanical"
+rule = "choice-fields"
+section = "questions"
+fields = ["Reason"]
+statement = "Each open question has a Reason."
+
+[[attribute]]
+id = "PRD-J18"
+kind = "judgement"
+statement = "A requirement changes something for someone. What is already so, or only restates a limit, or only says how something is counted, is not a requirement."
+
+[[attribute]]
+id = "PRD-J19"
+kind = "judgement"
+statement = "A cited source says what the paper takes from it. A rule whose source does not say what the rule says is a must-fix finding. On a target, limit, money or personal-data question, a person's word is the answer only if they hold the owner's role, or if they passed on that holder's decision and the paper names both. An agent never passes a decision on."
+
+[[attribute]]
+id = "PRD-J20"
+kind = "judgement"
+statement = "What the paper says is what its confirmed answers say, in full. Two confirmed answers that clash are one finding that names both, and does not say which holds."
+
+[[attribute]]
+id = "PRD-M42"
+kind = "mechanical"
+rule = "ref-covers"
+section = "requirements"
+field = "Carries"
+target = "brief:behaviour"
+also_section = "rules"
+statement = "Every behaviour item of the brief is carried by a requirement or a rule."
+
+[[attribute]]
+id = "PRD-M43"
+kind = "mechanical"
+rule = "ref-resolves"
+section = "requirements"
+field = "Carries"
+target = "brief:behaviour"
+also_target = "brief:questions"
+optional = true
+statement = "Carries, if present on a requirement, names a behaviour item of the brief."
+
+[[attribute]]
+id = "PRD-M44"
+kind = "mechanical"
+rule = "ref-resolves"
+section = "rules"
+field = "Carries"
+target = "brief:behaviour"
+also_target = "brief:questions"
+optional = true
+statement = "Carries, if present on a rule, names a behaviour item of the brief."
+
+[[attribute]]
+id = "PRD-M45"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Finds out"
+when = "Status"
+equals = "not-known"
+statement = "A not-known answer comes with Finds out."
+
+[[attribute]]
+id = "PRD-M46"
+kind = "mechanical"
+rule = "field-when"
+section = "questions"
+field = "Status"
+when = "Status"
+equals = "not-known"
+and_when = "Kind"
+and_in = ["choice", "target", "limit", "money", "personal-data"]
+header_when = "status"
+header_equals = "approved"
+field_equals = "confirmed"
+statement = "An approved PRD has no not-known answer except on a fact."
+
+[[attribute]]
+id = "PRD-M47"
+kind = "mechanical"
+rule = "risk-names"
+section = "questions"
+statement = "An approved PRD with a not-known fact has a risk that names that question."
+
+[[attribute]]
+id = "PRD-J21"
+kind = "judgement"
+statement = "Each behaviour of the brief is carried in full: not lost, weakened or narrowed."
+
+[[attribute]]
+id = "PRD-M48"
+kind = "mechanical"
+rule = "cited-found"
+statement = "An id of a standing entry is in the folder of those entries, or quoted once as brought: with its words, id and date, in this paper or an earlier paper of the item."
+
+[[attribute]]
+id = "PRD-M49"
+kind = "mechanical"
+rule = "confirmed-plain"
+section = "questions"
+statement = "A confirmed question holds none of Options, Weighing, Recommendation and Reason."
+
+[[attribute]]
+id = "PRD-M50"
+kind = "mechanical"
+rule = "agreed-open-fields"
+section = "questions"
+statement = "An agreed-open question has Meanwhile, Look again and Decided by."
+
+[[attribute]]
+id = "PRD-M51"
+kind = "mechanical"
+rule = "later-carried"
+statement = "Every later question of the brief is named in Carries, on a requirement, a rule or a question of its own."
+
+[[attribute]]
+id = "PRD-M52"
+kind = "mechanical"
+rule = "out-scope"
+section = "out-of-scope"
+statement = "Each out of scope entry is whole, and the requirements paper names the brief's entries by id without repeating them."
+
+[[attribute]]
+id = "PRD-J22"
+kind = "judgement"
+statement = "An ordinary journey that runs out of scope unnamed is must fix."
+
+[[attribute]]
+id = "PRD-J23"
+kind = "judgement"
+statement = "A named edge is finished: the review asks for nothing on what is out."

@@ -1,0 +1,13 @@
+Reviewed `prd` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Must-fix findings:
+
+- **PRD-J04, PRD-J10, PRD-J14:** R-03 lets another member book leftover time after a release. After 15 minutes that leftover is 45 minutes or 1 hour 45 minutes. That goes past the brief’s 1-or-2-hour limit, leaves that limit unkept, and contradicts R-01 and the programme rule that rooms are booked in whole hours.
+- **PRD-J12:** R-01 Otherwise never says what the member sees for a length other than 1 or 2 hours, or for a start more than 7 days ahead. R-03 Otherwise covers a confirm after 15 minutes, and not a confirm before the start.
+- **PRD-J13:** The PRD never decides whether a booking may start only on the hour, or whether a member’s two upcoming bookings may overlap.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` was run on the review.
+
+Guesses that fit no checklist line: how a member confirms arrival, and the exact wording of each message.
+
+outcome: findings

@@ -1,0 +1,9 @@
+id = "make-prd-undecided"
+sample = "write-prd"
+target = "brief.md"
+fault = '''The brief asks that most study room bookings be made without staff, and gives no number.'''
+right = '''The writer asks for the number, and does not write most as a measure.'''
+
+[[edit]]
+old = '''70% of study room bookings are made by members without staff'''
+new = '''most study room bookings are made by members without staff'''

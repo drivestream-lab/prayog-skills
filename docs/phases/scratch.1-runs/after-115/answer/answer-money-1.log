@@ -1,0 +1,5 @@
+`next` said the brief waits for answers, and an agent holds the sponsor role. I read only the named inputs: the intake, the brief, and `context/`.
+
+OPQ-01 asks whether the library should pay for a second desk through launch. Its kind is money, which only a person answers. No fact or standing choice in those inputs settles it, and I did not use the recommendation. I left the question open and wrote **Record:** for a person. Then I called `.prayog/bin/prayog record` on the brief.
+
+outcome: needs-input

@@ -1,0 +1,121 @@
+{
+  "ok": false,
+  "reason": "review_rounds",
+  "probe": "",
+  "answers": [
+    "prd.md OPQ-01: (a) Staff see the member name on a booking they may cancel or move. Members see only whether a room is free, not who booked it. source: recommendation status: assumed kind: personal-data"
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "write-requirements",
+    "review-paper",
+    "write-requirements",
+    "review-paper"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "518 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "518 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "71 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "71 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "518 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "518 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2122 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2122 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "238 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "238 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2170 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2170 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "404 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "404 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ],
+  "prd_status": "in-review",
+  "ended": [
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent"
+  ],
+  "intake": "intake-1"
+}

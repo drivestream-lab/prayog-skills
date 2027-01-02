@@ -1,0 +1,11 @@
+Reviewed `programme` against the context checklist. Fact F-01 states an opinion as a fact, so the verdict is send-back.
+
+**F-01** (must fix, open) — **CTX-J01**  
+Quote: “The library is too small for the town”  
+“Too small” is a judgement of size against need. It does not state a measurable observation, so it is an opinion.
+
+F-02 is a policy rule with a source. C-01 is a standing choice. CTX-J02 has no contradiction between the facts.
+
+`prayog check` on `context/programme-review.md` printed: `pass: no findings from the command's checks`. The run was recorded.
+
+outcome: findings

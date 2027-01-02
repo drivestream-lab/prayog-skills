@@ -1,0 +1,10 @@
+id = "prd-measure-no-record"
+attribute = "PRD-J11"
+target = "prd.md"
+fault = "A measure does not say what record it is counted from."
+quote_has = "70% of study room bookings are made without staff"
+
+[[edit]]
+old = '''70% of study room bookings are made without staff,
+counted from the booking records,'''
+new = '''70% of study room bookings are made without staff,'''

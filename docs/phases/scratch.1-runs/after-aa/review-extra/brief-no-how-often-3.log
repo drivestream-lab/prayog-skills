@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+Verdict is **send-back**. One must-fix finding is open:
+
+**BRF-J04** — The problem gives a no-show share and a source (`22%` from the desk log, November 2026) but does not say how often members must book through staff, nor what that costs.
+
+The other checklist lines hold: measures are countable, the problem is a job with a why-now, the 6-week appetite fits the musts (the 8-week read is after launch), and the out-of-scope line gives a why.
+
+`prayog check` passed. The run is recorded.
+
+outcome: findings

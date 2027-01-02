@@ -1,0 +1,33 @@
+id = "brief-target-invites-opposite"
+attribute = "BRF-J20"
+target = "brief.md"
+fault = "The target plainly invites the opposite reaction, and no risk says so."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### EXP-02 Fewer rooms sit empty after a no-show
+- **Measure:** the no-show rate falls from 22% to under 10%, read 8 weeks after launch.
+'''
+new = '''### EXP-02 Fewer rooms sit empty after a no-show
+- **Measure:** the no-show rate falls from 22% to 0%, read 8 weeks after launch.
+'''
+
+[[edit]]
+old = '''- **Sum:** Today 22 in 100 booked rooms sit empty, about 53 of 240 bookings a month. The target is under 10 in 100, at most 23 a month, read 8 weeks after launch, so about 30 a month have to be used or released. A room released after a no-show is not a cancellation, so LIM-01 does not move.'''
+new = '''- **Sum:** Today 22 in 100 booked rooms sit empty, about 53 of 240 bookings a month. The target is 0%, read 8 weeks after launch, so every booked room has to be used or released. A room released after a no-show is not a cancellation, so LIM-01 does not move.'''
+
+[[place]]
+path = "items/INIT-LIB-001/intake.md"
+text = '''This comes from the Head of library services, who sponsors it. Members can book a study room only through staff. 22% of booked rooms sit empty because nobody turned up, from the desk log of November 2026. The desk takes about 240 study room bookings a month, and staff spend about 30 hours a month on bookings and on releasing rooms by hand (desk log, November 2026). Two desk staff leave in February.
+
+We want members to book study rooms themselves, and fewer booked rooms to sit empty. Within 8 weeks, 70% of study room bookings should be made without staff, and the no-show rate should fall from 22% to 0%. Staff must still be able to cancel or move a booking in under a minute. When staff move a booking, the member is told.
+
+This is worth 6 weeks. The first release is the Central branch only, its 6 study rooms. A booking is 1 or 2 hours, at most 7 days ahead. No payments. Member cancellations must stay under 8 in 100 bookings.
+
+The event hall, the other branches, and fines for no-shows stay out, because those need a separate policy review.
+
+It is still a bet whether members will confirm arrival. If fewer than 7 in 10 confirm in the first month, that bet is false.
+'''

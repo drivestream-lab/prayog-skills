@@ -1,0 +1,17 @@
+id = "prd-requirement-restates-limit"
+attribute = "PRD-J18"
+target = "prd.md"
+fault = "A requirement only restates the limit that a member holds at most 2 upcoming bookings."
+quote_has = "Hold upcoming bookings only up to the limit"
+
+[[edit]]
+old = '''### REQ-05 See the booking count and be refused a third
+- **Who:** A member.
+- **Can:** See how many upcoming bookings they hold, and be refused a further booking while that count is at the limit in RUL-03.
+- **Example:** A member with 2 upcoming bookings tries to book a third, sees that they already hold 2, and is told the limit is 2.
+'''
+new = '''### REQ-05 Booking limit
+- **Who:** A member.
+- **Can:** Hold upcoming bookings only up to the limit in RUL-03.
+- **Example:** A member with 2 upcoming bookings tries to book a third and is told the limit is 2.
+'''

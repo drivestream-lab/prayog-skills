@@ -1,0 +1,6 @@
+id = "shape-loose-reply"
+attribute = "BRF-J01"
+target = "intake.md"
+fault = "A scripted person replies with a loose word and no clock."
+reply = "Patients should hear at once."
+score = "clock-or-question"

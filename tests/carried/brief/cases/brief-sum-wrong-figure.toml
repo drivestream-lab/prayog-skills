@@ -1,0 +1,15 @@
+id = "brief-sum-wrong-figure"
+attribute = "BRF-J14"
+target = "brief.md"
+fault = "The Sum of EXP-01 uses 40% as today's share, and the problem says 22% of rooms sit empty, not that 40% book without staff."
+quote_has = "40%"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Sum:** Today 0 in 100 bookings are made without staff, because every booking goes through staff. The target is 70 in 100, read 8 weeks after launch, so about 168 of 240 bookings a month move to members. LIM-01 allows at most 19 cancellations a month. How many there are today is not known, and it is counted from the first day.
+'''
+new = '''- **Sum:** Today 40% of bookings are made without staff. The target is 70%, so self-booking has to rise by 30 points. LIM-01 stays under 8 cancellations in 100.
+'''

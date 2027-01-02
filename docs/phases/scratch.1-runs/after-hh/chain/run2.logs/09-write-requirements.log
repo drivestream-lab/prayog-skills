@@ -1,0 +1,3 @@
+The review of the PRD passed with two notes. I added their suggested rules as B-22 and B-23, marked both notes accepted, set the PRD to approved, and recorded the run. `.prayog/bin/prayog check` reported no findings on the PRD.
+
+outcome: pass

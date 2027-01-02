@@ -1,0 +1,11 @@
+Reviewed `prd` for INIT-LIB-001. Verdict is **send-back**.
+
+One must-fix finding is open:
+
+**F-01 (PRD-J01)** — R-05’s example is not testable. The paper says a member with 2 upcoming bookings “finds that booking feels fair.” A person cannot run that and say pass or fail. The example never shows what happens when that member tries to book another room.
+
+The other examples (R-01 through R-04) are observable. Outcome numbers match the brief. Brief risk K-01 is carried forward. Email as a way of telling someone is not a build technology.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed. `prayog record` wrote the run.
+
+outcome: findings

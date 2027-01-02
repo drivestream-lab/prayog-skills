@@ -1,0 +1,9 @@
+Reviewed `prd` for INIT-LIB-001. Verdict is **send-back**: three open must-fix findings, all **PRD-J03** (every party who gains, loses, or must act).
+
+- **F-01** R-01 names the member and staff, not other members who lose the booked slot.
+- **F-02** R-02 frees the slot for others but does not name them in Affects.
+- **F-03** R-03 says the released room “can be booked by someone else” and does not name those members.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed.
+
+outcome: findings

@@ -1,0 +1,3 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I wrote that brief from the intake and programme context. `prayog check` printed `335 words` and `pass: no findings from the command's checks`. Status is `in-review`. `prayog record` wrote the run record.
+
+outcome: pass

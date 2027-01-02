@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named `review-paper`, with inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`, and output `items/INIT-LIB-001/prd-review.md`.
+
+I judged the PRD against every line of the PRD checklist. Each example can be run to a pass or fail. The requirements stay with what members and staff can do. Each requirement names the parties it affects. Nothing goes past the brief’s Central-only scope, booking length, or payment limit. The 2-booking cap matches programme context, and the no-limit rule after a missed visit is confirmed by the owner’s answer on Q-01. The outcome keeps the brief’s 70%, 8 weeks, 22%, and under 10%. The brief’s arrival-confirmation risk is in the PRD. No open question repeats an answer the brief or programme already gives.
+
+The review is a round 1 pass with an empty findings list. `.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on the review exited 0.
+
+outcome: pass

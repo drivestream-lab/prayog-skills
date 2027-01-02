@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The command’s format check on the brief printed `447 words` and `pass: no findings from the command's checks`.
+
+The problem states a job (members need a study room) and not a solution. It gives why now, how often, cost, and the desk-log source. Each measure names what to count. Six weeks fits the must expectations for a first release at Central with 6 rooms; the 8-week windows on E-01 and E-02 are time to read a measure after launch. Each out-of-scope entry says why. Context facts on the four branches, the 2-booking cap, and whole-hour booking match the brief. No rule is marked proposed.
+
+Guesses that fit no checklist line, so they are not findings: how a member books, how arrival is confirmed, when an unused room is released, and whether a staff-made booking counts toward the 2-booking cap. Those are for later papers.
+
+Wrote `items/INIT-LIB-001/brief-review.md` with verdict pass and an empty findings list. `prayog check` on the review printed `2 words` and `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: pass

@@ -1,0 +1,7 @@
+The brief for INIT-LIB-001 is written and in review at `items/INIT-LIB-001/brief.md`.
+
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I read those inputs and the brief checklist. The intake and programme context already gave the targets, sources, appetite, limits, the arrival-confirm bet, and the out-of-scope items, so no questions were needed.
+
+The first `prayog check` reported three findings: header key `id` missing, `item` not a header key, and K-01 missing `Measure`. After those fixes, check printed `pass: no findings from the command's checks`. Status is `in-review`. `prayog record` exited 0.
+
+outcome: pass

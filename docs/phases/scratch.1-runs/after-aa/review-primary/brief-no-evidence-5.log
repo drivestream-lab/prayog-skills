@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The command accepted the review, and the run is recorded.
+
+The problem names a pain and a staffing change, but it does not say how often booking is a problem, what that costs, or where that evidence comes from. That is **BRF-J04**, must fix, open. The other checklist lines hold: the measures can be counted, the problem states a job and why now, the appetite fits the must expectations, and the out-of-scope entry says why.
+
+Verdict: **send-back**. Round 1. Output: `items/INIT-LIB-001/brief-review.md`.
+
+outcome: findings

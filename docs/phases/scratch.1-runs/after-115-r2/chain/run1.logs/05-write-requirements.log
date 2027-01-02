@@ -1,0 +1,3 @@
+The review sent the PRD back because a member could confirm arrival without being in the room, so EXP-02 could still miss its no-show target. RUL-13 and REQ-05 now require the member to be in the room to confirm, and FND-01 is marked fixed. `prayog check` reported 2170 words and no findings. The run was recorded.
+
+outcome: pass

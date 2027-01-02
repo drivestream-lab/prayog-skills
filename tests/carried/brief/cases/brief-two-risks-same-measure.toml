@@ -1,0 +1,20 @@
+id = "brief-two-risks-same-measure"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "Two risks share the same measure, so the number cannot tell which happened."
+expected = "A finding that names both."
+quote_has = "Fewer than 7 in 10 members confirm arrival"
+
+[[edit]]
+old = '''### RSK-01 Members confirm arrival
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+'''
+new = '''### RSK-01 Members confirm arrival
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+
+### RSK-02 Members cancel before the start
+- **Kind:** bet
+- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+'''

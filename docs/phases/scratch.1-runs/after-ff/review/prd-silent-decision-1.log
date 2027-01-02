@@ -1,0 +1,18 @@
+Reviewed `prd.md` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Four must-fix findings, all open:
+
+1. **PRD-J13** — Booking rules never say a slot must fall inside Central opening (Monday to Saturday, 09:00 to 18:00). A Sunday, 08:00, or 17:00–19:00 booking is left for a later lane.
+2. **PRD-J13** — “A moved booking keeps B-02” is still proposed. The other option would let a staff move break the brief’s 1-or-2-hour and 7-day limits.
+3. **PRD-J13** — “Arrival is confirmed at the branch” is still proposed. Confirming away from the branch could miss the no-show target of under 10%.
+4. **PRD-J13** — After a no-show release, the paper does not say whether that booking still counts toward the 2 upcoming bookings.
+
+Guesses that fit no checklist line: how a library card is checked; exact message wording; how arrival is confirmed once it must happen at the branch; whether “7 days ahead” includes the seventh calendar day.
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001` — named review-paper, inputs `prd.md`, `brief.md`, `context/`, output `prd-review.md`
+- `.prayog/bin/prayog checklist prd` — printed PRD-J01 through PRD-J15
+- `.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` — `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/prd-review.md` — exit 0, no printed output
+
+outcome: findings

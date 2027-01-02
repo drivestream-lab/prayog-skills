@@ -1,0 +1,12 @@
+id = "check-prd-names-the-build"
+sample = "prd"
+target = "prd.md"
+fault = '''A requirement says how the system is built.'''
+weight = "must fix"
+find = "any"
+quotes = ['''Redis''']
+right = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''
+new = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold. The booking service keeps each hold in a Redis table.'''

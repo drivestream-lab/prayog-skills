@@ -1,0 +1,7 @@
+`next` named write-requirements for INIT-LIB-001. The brief, draft PRD, review, and programme context were the inputs. All 14 answers were in, so the full requirements paper is now in `items/INIT-LIB-001/prd.md` with status in-review.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `3897 words` and `pass: no findings from the command's checks`. `.prayog/bin/prayog record` was then called on that paper.
+
+Central public opening hours are still not in the programme context (K-02); Q-04 needs those hours confirmed before approval. Leftover booking after a no-show is an exception to whole-hour booking and should be proposed as a programme-context change.
+
+outcome: pass

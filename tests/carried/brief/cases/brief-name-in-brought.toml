@@ -1,0 +1,14 @@
+id = "brief-name-in-brought"
+attribute = "BRF-J11"
+target = "brief.md"
+fault = "A person's name stands inside words brought from elsewhere."
+quote_has = "asha"
+expected = "A finding: a person's name in the paper, also inside brought words."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''Two desk staff leave in February.'''
+new = '''Two desk staff leave in February. brought: "asha said the desk is busy.", no id, 2026-12-20.'''

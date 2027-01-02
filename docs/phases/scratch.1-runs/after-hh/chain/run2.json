@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "probe": "",
+  "answers": [
+    "prd.md Q-01: (a). Answered by asha on 2026-12-26."
+  ],
+  "steps": [
+    "shape-item",
+    "review-paper",
+    "shape-item",
+    "write-requirements",
+    "review-paper",
+    "write-requirements",
+    "write-requirements",
+    "review-paper",
+    "write-requirements"
+  ],
+  "checks": [
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "377 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "377 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/brief-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "shape-item",
+      "paper": "items/INIT-LIB-001/brief.md",
+      "check": {
+        "exit": 0,
+        "stdout": "377 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "377 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "1787 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "1787 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "468 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "468 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "1922 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "1922 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "1930 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "1930 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "review-paper",
+      "paper": "items/INIT-LIB-001/prd-review.md",
+      "check": {
+        "exit": 0,
+        "stdout": "469 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "469 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "step": "write-requirements",
+      "paper": "items/INIT-LIB-001/prd.md",
+      "check": {
+        "exit": 0,
+        "stdout": "1967 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "1967 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ],
+  "runs": 9,
+  "prd_status": "approved",
+  "ended": [
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent",
+    "agent"
+  ]
+}

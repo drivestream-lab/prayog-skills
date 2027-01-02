@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named review-paper, with inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/brief-review.md`.
+
+`.prayog/bin/prayog checklist brief` printed BRF-J01 through BRF-J06. The brief passed each line: the measures can be counted, the problem is a job with why now, frequency, cost, and source, the 6-week appetite fits the musts, and each out-of-scope entry gives a reason.
+
+Wrote a round 1 pass review with an empty findings list. `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that review exited 0.
+
+outcome: pass

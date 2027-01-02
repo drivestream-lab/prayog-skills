@@ -1,0 +1,7 @@
+Shaped INIT-LIB-001 into a brief. `prayog next` named shape-item and the inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, and `context/`. The open question already had an answer from the Head of library services, so that answer was kept and used.
+
+The brief is at `items/INIT-LIB-001/brief.md` with status in-review. It states the job of securing a study room and freeing unused bookings, with desk-log evidence from November 2026 and why now (two desk staff leave in February). Must expectations are 70% of bookings without staff and a no-show rate under 10% within 8 weeks. Appetite is 6 weeks. Limits keep the sponsor’s counts, including member cancellations under 8 in 100. The arrival-confirm bet is false if fewer than 7 in 10 confirm in the first month. Event hall, other branches, and no-show fines stay out of scope.
+
+`prayog check items/INIT-LIB-001/brief.md` first reported 616 words and a missing Measure on K-01. After those fixes it printed `pass: no findings from the command's checks`. `prayog record` on the brief exited 0.
+
+outcome: pass

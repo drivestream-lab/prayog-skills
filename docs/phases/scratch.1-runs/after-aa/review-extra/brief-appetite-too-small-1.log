@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+**BRF-J05 (must fix, open):** Appetite is **2 weeks**. That does not fit the must work: a **new booking service** members use themselves (E-01) and a drop in no-shows from **22% to under 10%** (E-02). The eight-week read windows sit on the measures, not on the appetite.
+
+J01–J04 and J06 hold. The problem is a job with why-now, counts, cost, and source. Out of scope has a why. Measures can be counted.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `check` passed; `record` ran.
+
+outcome: findings

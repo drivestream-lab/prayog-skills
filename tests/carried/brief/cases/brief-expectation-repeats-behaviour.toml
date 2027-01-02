@@ -1,0 +1,15 @@
+id = "brief-expectation-repeats-behaviour"
+attribute = "BRF-J19"
+target = "brief.md"
+fault = "An expectation repeats the rules of a behaviour item."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute. When staff move a booking, the member is told.
+'''
+

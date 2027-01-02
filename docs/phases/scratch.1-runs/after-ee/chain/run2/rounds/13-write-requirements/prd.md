@@ -1,0 +1,244 @@
++++
+paper = "prd"
+format = 1
+id = "INIT-LIB-001"
+status = "draft"
+brief = "brief.md"
+author = "agent"
++++
+
+## Outcome
+
+Members get a Central study room at a time they can use, without asking desk staff.
+
+Within 8 weeks of the first release, the share of study room bookings made without staff is 70%, counted from booking records. A booking the member makes without desk staff raises that share. A booking desk staff make for a member lowers it. Booking records show whether each booking was made without staff.
+
+Within 8 weeks of the first release, the no-show rate is under 10%, from 22% in November 2026. The no-show rate is booked study rooms where nobody turned up, as a share of booked study rooms, counted from the desk log. A booking that becomes a no-show raises that rate. A booking where the member confirms arrival lowers it.
+
+The time a staff member needs to cancel or move one booking, timed at the desk, is under a minute. Each extra step staff must take to find the booking raises that time.
+
+Member cancellations stay under 8 in 100 bookings, counted from booking records. Each cancellation by the member who holds the booking raises that count. A cancel by desk staff does not.
+
+The first release covers the Central branch only, and its 6 study rooms. The 8 weeks above are time to read the measures after launch.
+
+## Rules
+
+### B-01 The first release covers the Central branch only, and its 6 study rooms
+- **Source:** brief
+
+### B-02 A booking is 1 or 2 hours, and at most 7 days ahead
+- **Source:** brief
+
+### B-03 Study rooms are booked in whole hours
+- **Source:** context
+
+### B-04 The work takes no payments
+- **Source:** brief
+
+### B-05 A member may hold at most 2 upcoming room bookings
+- **Source:** context
+
+### B-06 A Central study room may be booked for any whole hour the Central branch is open to members
+- **Source:** Q-06
+
+### B-07 The member who holds a booking sees that booking. Desk staff see every Central study room booking. Other members see that a room is taken at that time, and do not see which member holds it
+- **Source:** Q-03
+
+### B-08 The member confirms arrival without desk staff
+- **Source:** Q-05
+
+### B-09 Each arrival confirmation is written in the desk log
+- **Source:** brief
+
+### B-10 If the member has not confirmed arrival 15 minutes after the booked start, the booking is a no-show, the member loses the rest of that booking, and the room is free for another member to book
+- **Source:** Q-01
+
+### B-11 A member may cancel their own study room booking until the booked start. After the start, a member cannot cancel; the booking follows the no-show rule
+- **Source:** Q-02
+
+### B-12 Desk staff may cancel or move a Central study room booking until its booked end, including after the member has confirmed arrival. The member then sees the booking as it now stands
+- **Source:** Q-04
+
+### B-13 A booking that desk staff move still keeps B-01, B-02, B-03, B-05 and B-06. The member still holds that 1 booking
+- **Source:** proposed
+
+### B-14 Desk staff may still make a Central study room booking for a member. That booking keeps B-01, B-02, B-03, B-05 and B-06
+- **Source:** proposed
+
+### B-15 A Central study room is free for an hour when no booking holds it: the booking was cancelled, the booking is a no-show, the booking was moved off that hour, or the booked end has passed
+- **Source:** proposed
+
+### B-16 A no-show is written in the desk log
+- **Source:** proposed
+
+## Requirements
+
+### R-01 A member sees which Central study rooms are free
+- **Who:** A member
+- **Can:** See, for each of the 6 Central study rooms, whether it is free or taken for each whole hour under B-06, up to 7 days ahead, under B-07
+- **Example:** On 2026-12-26 a member looks at Central study room 1 for 2026-12-27 at 10:00. If nobody holds it, the member sees it free. If another member holds it, the member sees it taken and does not see that other member. Pass if both hold.
+- **Otherwise:** If the member asks about a branch other than Central, or a room that is not one of the 6, they see that it is not offered in this release. If the hour is not a whole hour the branch is open, they see that the room cannot be booked then. If the hour is more than 7 days ahead, they see that they can look only up to 7 days ahead.
+- **Expectation:** E-01
+- **Affects:** member, other members
+
+### R-02 A member books a free Central study room without staff
+- **Who:** A member
+- **Can:** Book 1 free Central study room without desk staff, under B-01, B-02, B-03, B-05 and B-06
+- **Example:** A member who holds 0 upcoming bookings books Central study room 2 for 2 hours starting 2026-12-27 at 14:00, 1 day ahead, while that room is free. Booking records show the booking was made without staff. Pass if the member holds that booking and the records show it was made without staff.
+- **Otherwise:** If the room is already taken for any of those hours, or the member already holds 2 upcoming bookings, or the length is not 1 or 2 hours, or the start is more than 7 days ahead, or the hour is not open under B-06, the booking is not made and the member sees which of those is true. The work takes no payment, under B-04.
+- **Expectation:** E-01
+- **Affects:** member, other members, desk staff
+
+### R-03 A member sees their own booking
+- **Who:** A member who holds a Central study room booking
+- **Can:** See that booking under B-07: the room, the start, the length, and whether arrival is confirmed
+- **Example:** After booking Central study room 2 for 2 hours from 14:00, the member looks up the booking and sees room 2, 14:00, and 2 hours. Pass if those 3 facts match.
+- **Otherwise:** If the member asks for a booking they do not hold, they do not see it. If the booking was cancelled, moved, a no-show, or has ended, the member sees the booking as it now stands.
+- **Expectation:** E-01
+- **Affects:** member, desk staff
+
+### R-04 Desk staff see every Central study room booking
+- **Who:** Desk staff
+- **Can:** See every Central study room booking, including which member holds it, under B-07
+- **Example:** Desk staff look up Central study room 2 at 14:00 on 2026-12-27 and see the booking and the member who holds it, in 1 look-up. Pass if staff see that member.
+- **Otherwise:** If no booking holds that room and hour, staff see that it is free. If staff ask about a branch other than Central, or a room that is not one of the 6, they see that it is not offered in this release.
+- **Expectation:** E-03
+- **Affects:** desk staff, member
+
+### R-05 A member cancels their own booking until the start
+- **Who:** A member who holds a Central study room booking
+- **Can:** Cancel that booking until its booked start, under B-11
+- **Example:** A member who holds a booking starting at 14:00 cancels it at 13:00. The booking is cancelled, the room is free from 14:00 under B-15, and the member holds 1 fewer upcoming booking. Pass if all 3 hold.
+- **Otherwise:** After the booked start, the member cannot cancel and sees that the booking follows the no-show rule. If the booking is already cancelled or a no-show, the member sees that it has already ended. A member cannot cancel a booking they do not hold.
+- **Expectation:** E-02
+- **Affects:** member, other members, desk staff
+
+### R-06 A member confirms arrival without staff
+- **Who:** A member who holds a Central study room booking
+- **Can:** Confirm arrival without desk staff, under B-08. The confirmation is written in the desk log, under B-09
+- **Example:** A member with a booking starting at 14:00 confirms arrival at 14:05. The desk log holds 1 confirmation for that booking, and the booking is not a no-show at 14:15. Pass if both hold.
+- **Otherwise:** After 15 minutes without confirmation, B-10 applies. If the member confirms twice, the desk log still holds 1 confirmation. A member cannot confirm arrival for a booking they do not hold.
+- **Expectation:** E-02
+- **Affects:** member, desk staff, other members
+
+### R-07 A booking with no arrival confirmation becomes a no-show
+- **Who:** A member who holds a Central study room booking
+- **Can:** Keep the rest of the booking only by confirming arrival within 15 minutes after the booked start. If they do not, B-10 applies and the no-show is written in the desk log under B-16
+- **Example:** A booking of 2 hours starts at 14:00. At 14:15 the member has not confirmed arrival. The booking is a no-show, the member does not keep the rest of those 2 hours, the desk log holds 1 no-show, and another member can book the room for a later whole hour that day. Pass if all 4 hold.
+- **Otherwise:** If the member confirmed arrival by 14:15, the booking is not a no-show and the room stays held until the booked end unless staff cancel or move it under B-12.
+- **Expectation:** E-02
+- **Affects:** member, other members, desk staff
+
+### R-08 Desk staff cancel a booking
+- **Who:** Desk staff
+- **Can:** Cancel 1 Central study room booking until its booked end, under B-12
+- **Example:** Desk staff cancel 1 booking that ends at 16:00, at 15:10, after the member confirmed arrival. The member sees the booking as cancelled, and hours of that booking that no longer hold the room are free under B-15. Pass if both hold.
+- **Otherwise:** If the booking has already ended, staff see that it cannot be cancelled. If 2 staff cancel the same booking, 1 cancel stands and the second staff member sees it is already cancelled.
+- **Expectation:** E-03
+- **Affects:** desk staff, member, other members
+
+### R-09 Desk staff move a booking
+- **Who:** Desk staff
+- **Can:** Move 1 Central study room booking to another free Central study room or another allowed time, until its booked end, under B-12 and B-13
+- **Example:** Desk staff move 1 booking from room 2 at 14:00 for 2 hours to room 3 at 14:00 for 2 hours, when room 3 is free. The member sees room 3 at 14:00 for 2 hours, and room 2 is free at 14:00. Pass if both hold.
+- **Otherwise:** If the new room and time are not free, or the move would break B-13, the booking is not moved and staff see why. The member still sees the booking as it was. If 2 staff move the same booking at once, 1 move is kept and the other staff member sees the booking as it now stands.
+- **Expectation:** E-03
+- **Affects:** desk staff, member, other members
+
+### R-10 Desk staff still make a booking for a member
+- **Who:** Desk staff
+- **Can:** Make 1 Central study room booking for a member, under B-14
+- **Example:** Desk staff make 1 booking for a member who holds 0 upcoming bookings, for Central study room 4, 1 hour starting at 10:00, 2 days ahead, when the room is free. The member sees that booking. Booking records show it was made with staff. Pass if both hold.
+- **Otherwise:** If a limit in B-14 would be broken, the booking is not made and staff see which limit. If the room is taken, staff see that it is taken. The member is the one who holds the booking.
+- **Expectation:** E-01
+- **Affects:** desk staff, member, other members
+
+### R-11 A booking ends at its booked end
+- **Who:** A member who holds a Central study room booking
+- **Can:** Use the room until the booked end. After the booked end the booking is over, the room is free under B-15, and the member sees that the booking has ended
+- **Example:** A booking of 1 hour starts at 10:00. At 11:00 the booking has ended and the room is free for 11:00. Pass if both hold.
+- **Otherwise:** If staff cancelled or moved the booking before the end, the member sees the booking as it now stands under B-12, and this end does not apply to hours they no longer hold. If the booking became a no-show, B-10 already freed the room.
+- **Expectation:** E-01
+- **Affects:** member, other members, desk staff
+
+## Risks
+
+### K-01 Members may not confirm arrival
+- **Kind:** bet
+- **Measure:** The first release has each member confirm arrival when they use a booked study room. Each confirmation is written in the desk log. In the first month after the first release, count from the desk log the share of members who used a booked study room and confirmed arrival. If that share is fewer than 7 in 10, this bet is false.
+
+### K-02 Two desk staff leave in February
+- **Kind:** fact
+
+### K-03 The hours the Central branch is open to members are not listed in the programme context
+- **Kind:** fact
+
+## Out of scope
+
+- The event hall, because it needs a separate policy review.
+- The other branches, because they need a separate policy review.
+- Fines for no-shows, because they need a separate policy review.
+- Payments, because the work takes no payments.
+
+## Open questions
+
+### Q-01 When a member does not confirm arrival, when is the booking a no-show and when is the room free?
+- **Owner:** asha
+- **Options:** (a) If the member has not confirmed arrival 15 minutes after the booked start, the booking is a no-show, the member loses the rest of that booking, and the room is free for another member to book. (b) If the member has not confirmed arrival by the booked start, the booking is a no-show at once and the room is free. (c) The booking stays held until the booked end. Desk staff mark a no-show and release the room by hand, as they do today.
+- **Recommendation:** (a) A short wait after the start still lets a late member keep the room, and frees a room that stays empty so another member can use it. Holding the room until staff release it keeps empty rooms waiting on the desk, and two desk staff leave in February.
+- **Answer:** (a). Answered by asha on 2026-12-26.
+
+### Q-02 Until when may a member cancel their own study room booking?
+- **Owner:** asha
+- **Options:** (a) Until the booked start. After the start, a member who does not confirm arrival cannot cancel; the booking follows the no-show rule. (b) Until the member confirms arrival, including after the booked start. (c) Until 1 hour before the booked start.
+- **Recommendation:** (a) A member who knows they will not come can cancel up to the start, which helps the no-show rate. Cancelling after the start would hide a no-show as a cancellation. The brief keeps member cancellations under 8 in 100 bookings.
+- **Answer:** (a). Answered by asha on 2026-12-26.
+
+### Q-03 Who may see which member holds a Central study room booking?
+- **Owner:** asha
+- **Options:** (a) The member who holds the booking sees that booking. Desk staff see every Central study room booking. Other members see that a room is taken at that time, and do not see which member holds it. (b) Any member may see which member holds each Central study room booking. (c) Only desk staff see study room bookings. A member cannot look up a booking after they make it.
+- **Recommendation:** (a) Staff need to see bookings to cancel or move them in under a minute. Other members need to see that a room is taken. A member's name is personal data other members do not need.
+- **Answer:** (a). Answered by asha on 2026-12-26.
+
+### Q-04 After a member has confirmed arrival, may desk staff still cancel or move that booking?
+- **Owner:** asha
+- **Options:** (a) Desk staff may cancel or move a Central study room booking until its booked end, including after the member has confirmed arrival. The member then sees the booking as it now stands. (b) Desk staff may cancel or move a booking until the member confirms arrival. After confirmation, the booking stands until the booked end. (c) Desk staff may cancel or move a booking only until the booked start, the same limit as the member.
+- **Recommendation:** (a) Expectation E-03 keeps staff able to cancel or move a booking, and a room that cannot be used after arrival still needs a move. The member sees the change.
+- **Answer:** (a). Answered by asha on 2026-12-26.
+
+### Q-05 How does a member confirm arrival at a booked study room?
+- **Owner:** asha
+- **Options:** (a) The member confirms arrival without desk staff. (b) The member confirms arrival at the desk, and a staff member records it. (c) Desk staff confirm arrival when they see the member in the room.
+- **Recommendation:** (a) Two desk staff leave in February, so arrival should not wait on the desk. The brief already has each member confirm arrival, and each confirmation is written in the desk log.
+- **Answer:** (a). Answered by asha on 2026-12-26.
+
+### Q-06 For which hours of a day may a Central study room be booked?
+- **Owner:** asha
+- **Options:** (a) Any whole hour the Central branch is open to members. (b) Only whole hours when the desk is staffed. (c) Any whole hour of the day, including hours the branch is closed.
+- **Recommendation:** (a) Members need a room at a time they can use, and study rooms are booked in whole hours. Booking only while the desk is staffed would keep room use tied to desk hours after two staff leave in February.
+- **Answer:** (a). Answered by asha on 2026-12-26.
+
+### Q-07 When does a booking stop counting toward a member's 2 upcoming room bookings?
+- **Owner:** asha
+- **Options:** (a) From when it is made until its booked start, unless it is cancelled first. After the start it does not count, so a member sitting in a room may book another. (b) From when it is made until its booked end, unless it is cancelled or a no-show first. A booking the member is using still counts. (c) Until the booked start, and a member who has confirmed arrival may hold only 1 other upcoming booking.
+- **Recommendation:** (b) The limit of 2 is there so one member does not hold many rooms. A room they are using is still held.
+
+### Q-08 From when may a member confirm arrival at a booked study room?
+- **Owner:** asha
+- **Options:** (a) From the booked start until 15 minutes after the booked start. (b) From when the booking is made, including before the start, until 15 minutes after the booked start. (c) From 15 minutes before the booked start until 15 minutes after the booked start.
+- **Recommendation:** (a) Confirming before the start would let a member confirm without turning up, which would hide a no-show and miss the target of under 10%.
+
+### Q-09 When two people try to book the same free hours at once, whose booking stands?
+- **Owner:** asha
+- **Options:** (a) The first booking recorded is kept, whether the people are members or desk staff. The other person does not hold those hours. (b) Neither booking is kept. Both people see the hours are still free and may try again. (c) A booking desk staff make for a member is kept over a booking a member makes without staff. When two members clash, or two staff clash, the first recorded is kept. (d) Desk staff decide which booking stands.
+- **Recommendation:** (a) One booking stands, and staff booking for a member follows the same rule. Leaving the clash to the desk puts empty-room work back on staff, and two desk staff leave in February.
+
+### Q-10 May a member change the room or time of their own booking without cancelling?
+- **Owner:** asha
+- **Options:** (a) A member does not move their own booking. To change room or time before the start, the member cancels and may book again. That cancel counts as a member cancellation. (b) A member may move their own booking to another free Central room or allowed time until the booked start. A move is not a member cancellation. (c) A member may move their own booking until 1 hour before the start. After that they cancel and book again.
+- **Recommendation:** (b) A move lets a member change plans without raising the member-cancellation count, which the brief keeps under 8 in 100 bookings.
+
+### Q-11 May a member or desk staff book a whole hour that has already started?
+- **Owner:** asha
+- **Options:** (a) A booking may start only at a whole hour that has not yet begun. An hour that has already started cannot be booked, including an hour freed after a no-show. (b) A member or desk staff may book the current whole hour if the room is free, including an hour freed after a no-show. (c) Only desk staff may book a whole hour that has already started. A member may book only hours that have not yet begun.
+- **Recommendation:** (b) The no-show rule frees the room so another member can use it. If that hour cannot be booked, the freed room sits empty until the next hour.

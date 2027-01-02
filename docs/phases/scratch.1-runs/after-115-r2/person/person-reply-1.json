@@ -1,0 +1,11 @@
+{
+  "case": "person-reply",
+  "skill": "shape-item",
+  "model": "grok-4.7-high",
+  "output": null,
+  "seconds": 50.146,
+  "ended": "agent",
+  "log": "outcome: needs-input",
+  "person": "prompt said a person is in the session; no reply was given",
+  "score": "not-run"
+}

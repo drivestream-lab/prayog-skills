@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist. Verdict is **send-back**: three open must-fix findings, all on PRD-J03. Each of R-01, R-02 and R-03 leaves out a party who gains or loses a room.
+
+- **R-01:** other members lose the booked slot; the example’s second member is told it is taken.
+- **R-02:** other members gain the slot after a cancel.
+- **R-03:** someone else can book the released room.
+
+R-04 and R-05 name the other members they affect. The other checklist lines held: examples are testable, the paper stays on user actions, scope matches the brief, the outcome numbers match, the open question is not already answered, and the brief’s risk is carried over.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: findings

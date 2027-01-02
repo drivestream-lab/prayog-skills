@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named write-requirements and the inputs `brief.md`, `prd.md`, `prd-review.md`, and `context/`. The review was send-back with every finding already marked fixed, and all twelve questions already had answers, so the full paper was written to `items/INIT-LIB-001/prd.md`.
+
+The answers that were still missing from the requirements are now in the paper: a booking counts as upcoming until its start time, a member may move their own booking before it starts, and a booking starts on the hour. Status is `in-review`.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `4962 words` and `pass: no findings from the command's checks`. `.prayog/bin/prayog record items/INIT-LIB-001/prd.md` exited 0 and printed nothing.
+
+outcome: pass

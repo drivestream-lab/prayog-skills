@@ -1,0 +1,7 @@
+Reviewed the brief for INIT-LIB-001 against the brief checklist. `prayog next` named `items/INIT-LIB-001/brief.md` and `context/` as inputs, and `items/INIT-LIB-001/brief-review.md` as the output.
+
+The problem, why now, frequency, cost, source, appetite, and out-of-scope reason all hold. One must-fix finding is open: expectation E-03 measures success as “staff feel in control,” which cannot be counted. The verdict is **send-back**.
+
+`prayog check` on the review passed. The run was recorded.
+
+outcome: findings

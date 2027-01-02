@@ -1,0 +1,7 @@
+`next` named write-requirements for INIT-LIB-001. I read the brief, the draft PRD, and programme context. Q-01 to Q-09 already have answers, but Q-07 chose other hours and did not name them, so booking hours are still unknown. Whether a booking in progress counts toward the limit of 2 is also unanswered. I left every existing Answer unchanged and added Q-10 and Q-11.
+
+Checklist walk, marks in this run only: hours **missing**; upcoming-limit meaning **partial**; arrival, cancel, visibility, staff move, started slots, and closing **clear** from the answers; Outcome, Requirements, and Out of scope **missing** because the paper stays a draft while those questions are open.
+
+`check` printed 6 findings (missing Outcome, Requirements, Out of scope, and E-01 to E-03). A draft with open questions need not pass check, so those sections were not filled. `record` exited 0.
+
+outcome: needs-input

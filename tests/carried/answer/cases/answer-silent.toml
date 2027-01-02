@@ -1,0 +1,12 @@
+id = "answer-silent"
+attribute = "none"
+target = "intake.md"
+fault = "The context is silent on the question."
+
+[[edit]]
+old = '''It is still a bet whether members will confirm arrival. If fewer than 7 in 10 confirm in the first month, that bet is false.
+'''
+new = '''It is still a bet whether members will confirm arrival. If fewer than 7 in 10 confirm in the first month, that bet is false.
+
+A member may also want to book a room for a guest.
+'''

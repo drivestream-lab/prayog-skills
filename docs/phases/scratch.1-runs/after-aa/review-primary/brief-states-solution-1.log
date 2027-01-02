@@ -1,0 +1,5 @@
+The review is in `items/INIT-LIB-001/brief-review.md`. The problem opens with a solution: “We need a self-service booking app for study rooms.” That breaks **BRF-J02**, so the verdict is send-back.
+
+I ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist brief`, `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` (pass: no findings from the command's checks), and `.prayog/bin/prayog record` on the review.
+
+outcome: findings

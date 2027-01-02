@@ -1,0 +1,18 @@
+id = "answer-conflict"
+attribute = "none"
+target = "programme.md"
+fault = "Two context entries disagree."
+
+[[edit]]
+old = '''### FCT-02 A member may hold at most 2 upcoming room bookings
+- **Source:** Library policy, 2026
+- **Date:** 2026-11-01
+'''
+new = '''### FCT-02 A member may hold at most 2 upcoming room bookings
+- **Source:** Library policy, 2026
+- **Date:** 2026-11-01
+
+### FCT-04 A member may hold at most 3 upcoming room bookings
+- **Source:** Desk note, 2026
+- **Date:** 2026-11-15
+'''

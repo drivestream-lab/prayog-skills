@@ -1,0 +1,40 @@
++++
+paper = "prd"
+format = 1
+id = "INIT-LIB-001"
+status = "draft"
+brief = "brief.md"
+author = "agent"
++++
+
+## Open questions
+
+### Q-01 If a member does not confirm arrival, is the room released, and after how long?
+- **Owner:** Head of library services
+- **Options:** (a) The member has 15 minutes from the start to confirm arrival. If they do not, the booking ends and the room is free for others. (b) The member has 30 minutes from the start to confirm arrival. If they do not, the booking ends and the room is free for others. (c) The member is asked to confirm arrival, but the room stays booked for the full slot even if they do not. (d) The member has 15 minutes from the start to confirm arrival. If they do not, staff are asked to release the room.
+- **Recommendation:** (a) Empty booked rooms need to fall from 22% to under 10%. Leaving the room booked, or waiting for staff, keeps rooms empty and keeps staff releasing rooms by hand.
+
+### Q-02 Does a booking that ends because arrival was not confirmed count toward the limit of 8 member cancellations in 100 bookings?
+- **Owner:** Head of library services
+- **Options:** (a) No. Only a cancellation the member asks for counts toward that limit. (b) Yes. Any booking the member does not use counts toward that limit.
+- **Recommendation:** (a) Today's no-show share is 22%. Counting those as member cancellations would break the 8 in 100 limit even if members rarely cancel.
+
+### Q-03 Until when may a member cancel their own upcoming study room booking?
+- **Owner:** Head of library services
+- **Options:** (a) Until the booking starts. (b) Until 1 hour before the booking starts. (c) Until the member confirms arrival. (d) At any time, including after the booking has started.
+- **Recommendation:** (a) A member can free a room they will not use, which helps empty rooms fall, and cannot cancel after the slot has begun.
+
+### Q-04 Who can see which member holds a study room booking?
+- **Owner:** Head of library services
+- **Options:** (a) The member who holds the booking, and staff. Other members see only that the room is taken. (b) Any member can see which member holds each booking. (c) Only staff can see which member holds a booking. The holding member is told at the time of booking and cannot look the booking up later.
+- **Recommendation:** (a) Staff need to cancel or move a booking. Other members need to see which rooms are free, not who booked them. The holding member needs to see their own booking to cancel it or confirm arrival.
+
+### Q-05 During which hours may a study room at Central be booked?
+- **Owner:** Head of library services
+- **Options:** (a) During the hours Central is open to members. Those hours will be named in the answer. (b) From 09:00 to 17:00 every day. (c) From 08:00 to 20:00 every day.
+- **Recommendation:** (a) Members need a room in order to work while the branch is open. A shorter fixed window would refuse bookings the branch could still serve.
+
+### Q-06 When staff move a booking, must the member agree first, and is the member told?
+- **Owner:** Head of library services
+- **Options:** (a) Staff may move a booking to another free room or time within the same limits, without waiting for the member to agree, and the member is told. (b) Staff may move a booking only after the member agrees. (c) Staff may cancel a booking, but may not move it.
+- **Recommendation:** (a) Staff must still be able to move a booking in under a minute. Waiting for agreement would miss that. The member should still be told that the slot changed.

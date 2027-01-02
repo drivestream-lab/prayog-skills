@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named write-requirements, inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/prd.md`. I read those inputs and the PRD checklist.
+
+Three gaps need a person, because the options change time, who sees personal data, or what a member loses:
+
+- **Q-01** When an unused booking becomes a no-show, and when the room is free again
+- **Q-02** Until when a member may cancel
+- **Q-03** Who may see which member holds a booking
+
+The draft is at `items/INIT-LIB-001/prd.md` with status `draft`. `prayog check` printed 6 findings (missing Outcome, Requirements, and Out of scope, and E-01 to E-03 unanswered). Those stay until the answers are in; a waiting draft need not pass check. `prayog record` wrote `runs/2026-12/INIT-LIB-001.064509445193.write-requirements.json`.
+
+outcome: needs-input

@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+One must-fix finding:
+
+- **BRF-J05** — Appetite is **2 weeks**. That does not fit the must work: a new self-service booking service at Central (E-01) and cutting no-shows from 22% to under 10% (E-02). The 8-week read window is measurement time, not build time.
+
+The other checklist lines hold: measures are countable, the problem is a job with why-now and sourced cost/frequency, and out-of-scope entries give a reason.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. Recorded the run.
+
+outcome: findings

@@ -1,0 +1,7 @@
+Reviewed `prd.md` for INIT-LIB-001 against the PRD checklist, using the brief and programme context as inputs.
+
+`.prayog/bin/prayog next INIT-LIB-001` named this review step. `.prayog/bin/prayog checklist prd` printed PRD-J01 through PRD-J08. Each requirement example can be run and scored. The paper states what people can do. Each requirement names the parties it affects. Nothing goes past the brief’s scope and limits. Unconfirmed points sit as a risk or an open question. The outcome uses the brief’s numbers. The open question is not already answered. The brief’s risk appears as K-01. No must-fix or note findings.
+
+Wrote `items/INIT-LIB-001/prd-review.md` with verdict pass and an empty findings list. `.prayog/bin/prayog check` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` exited 0.
+
+outcome: pass

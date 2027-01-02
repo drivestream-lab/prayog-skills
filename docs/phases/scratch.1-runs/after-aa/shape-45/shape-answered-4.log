@@ -1,0 +1,9 @@
+The brief for INIT-LIB-001 is written at `items/INIT-LIB-001/brief.md` and is in review.
+
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, and `context/`. Q-01 already had an Answer: members may confirm arrival 15 minutes after the booking starts. That Answer is unchanged and is used in the no-show measure.
+
+The brief covers the job of getting a study room and having booked rooms used, the desk-log evidence from November 2026, the February staff leavers, the 70% and under-10% must targets, the 6-week appetite, the sponsor’s limits, the arrival-confirmation bet, and the out-of-scope items.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. Status is `in-review`. `.prayog/bin/prayog record` completed with exit 0.
+
+outcome: pass

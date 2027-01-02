@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem never says how often booking a study room is annoying, what it costs, or where that evidence comes from, so the review is a send-back with one open must-fix finding on BRF-J04.
+
+`prayog check` on the review passed. The run was recorded.
+
+outcome: findings

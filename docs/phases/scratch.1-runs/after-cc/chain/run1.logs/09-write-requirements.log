@@ -1,0 +1,9 @@
+`next` named write-requirements for INIT-LIB-001. The PRD review had nine open must-fix findings. Six were wording or Otherwise gaps and are now in the paper. Three need a person: when a booking stops counting as upcoming, whether a member may move their own booking, and whether a booking must start on the hour. Those are Q-10, Q-11 and Q-12 on the draft. Existing answers were left as they were.
+
+`check` on the PRD printed `4176 words` and `pass: no findings from the command's checks`. `check` on the review printed `870 words` and the same pass line. `record` was called with outcome needs-input.
+
+Q-10 When a booking stops counting as upcoming. Owner: Head of library services. Recommendation: (a).
+Q-11 Whether a member may move their own booking. Owner: Head of library services. Recommendation: (a).
+Q-12 Whether a booking must start on the hour. Owner: Head of library services. Recommendation: (a).
+
+outcome: needs-input

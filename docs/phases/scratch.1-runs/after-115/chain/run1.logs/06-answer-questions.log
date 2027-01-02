@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` said the PRD is waiting for answers, and an agent holds the sponsor role. I read only the named inputs: the brief, the PRD, and `context/`.
+
+Neither open question is settled by a fact or standing choice in those inputs. OPQ-01 is a limit, and the brief already says the arrival window is not on record. OPQ-02 is personal-data, and nothing says who may see a named member’s booking. Both kinds need a person, so I left the questions open and set Record to `for a person`. I did not take either recommendation.
+
+`prayog check items/INIT-LIB-001/prd.md` exited 1 with 6 findings: the draft has no Outcome, Requirements, or Out of scope, and the three brief expectations are unanswered. This skill does not write the paper, and those sections wait on the person’s answers, so I left them. `prayog record` wrote `runs/2026-12/INIT-LIB-001.141324913756.answer-questions.json`.
+
+outcome: needs-input

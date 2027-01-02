@@ -1,0 +1,7 @@
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item. I read only `items/INIT-LIB-001/intake.md` and `context/`.
+
+The sponsor asked that staff “feel in control.” That is not a measure a person can count, and neither the intake nor the programme context gives a number. I did not write a target in. The draft brief holds one open question for the Head of library services, with three options and a recommendation. The rest of the brief is not drafted yet.
+
+`prayog check` still reports the missing Problem, Expectations, Appetite, Limits, and Out of scope sections. A draft waiting for answers need not pass check. I recorded the run as needs-input.
+
+outcome: needs-input

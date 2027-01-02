@@ -1,0 +1,11 @@
+Reviewed `prd` for INIT-LIB-001 against the requirements checklist. The command’s format check on the review passed, and the run was recorded.
+
+The Outcome counts the 70% self-booking share and the no-show rate “from those same records,” but it never names a record. That leaves both targets uncountable as written (`PRD-J11`, must fix). The arrival-bet measure also names no record (`PRD-J11`, note).
+
+R-01 says what a member sees when the start is not on the hour, but not when the length is not 1 or 2 hours or the start is more than 7 days ahead (`PRD-J12`, must fix). R-03 says what they see if they confirm after 15 minutes, but not if they confirm before the start (`PRD-J12`, must fix).
+
+Guesses that fit no checklist line: exact message wording, and how a member confirms arrival. Those stay with later lanes.
+
+Verdict: send-back. Review written to `items/INIT-LIB-001/prd-review.md`.
+
+outcome: findings

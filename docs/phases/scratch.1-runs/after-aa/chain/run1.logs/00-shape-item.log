@@ -1,0 +1,3 @@
+Asked `.prayog/bin/prayog next INIT-LIB-001`. It named shape-item, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. Read those inputs and `.prayog/bin/prayog checklist --all brief`. Wrote the brief from the intake and programme context. First check reported three findings (header `id`, extra `item` key, bet risk missing `Measure`); those were fixed. Check then printed `pass: no findings from the command's checks`. Status set to in-review. `.prayog/bin/prayog record` on the brief exited 0.
+
+outcome: pass

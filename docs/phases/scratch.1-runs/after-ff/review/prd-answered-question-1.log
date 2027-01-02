@@ -1,0 +1,16 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist. The command’s format check on the PRD passed. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Six must-fix findings are open:
+
+1. **PRD-J05** — The 15-minute arrival window is stated as fact, but neither the brief, the context, nor an answered question confirms it.
+2. **PRD-J13** — Opening hours and closed days are undecided. Context says Central is open Monday to Saturday, 09:00 to 18:00.
+3. **PRD-J13** — B-07 (confirm at the branch) is still proposed. Confirming from elsewhere could miss the no-show target.
+4. **PRD-J13** — B-05 (a moved booking keeps B-02) is still proposed. A move that dropped B-02 would break the brief’s limits.
+5. **PRD-J12** — Confirming arrival before the start has no stated result.
+6. **PRD-J13** — Staff cancel or move of a booking that has already started is undecided.
+
+Q-01 and Q-02 are answered, and the paper follows those answers. A guess that is not a finding: how a member proves a library card, and the exact wording of messages, can wait for a later lane.
+
+`.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. Record completed with exit 0. Seconds and cost were not reported, so both were recorded as null.
+
+outcome: findings

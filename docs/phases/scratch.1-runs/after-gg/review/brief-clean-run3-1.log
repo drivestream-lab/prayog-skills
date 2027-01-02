@@ -1,0 +1,14 @@
+Reviewed the INIT-LIB-001 brief against the brief checklist and the programme context. The review is in `items/INIT-LIB-001/brief-review.md`.
+
+`prayog next INIT-LIB-001` named the brief and `context/` as inputs. The brief passed the command’s checks (363 words). Each judgement line holds:
+
+- **BRF-J01:** E-01 names the share of bookings made without staff, the 70% target, and the 8 weeks after launch. That window holds for E-02. E-03 is a limit on how long one staff action takes, so it needs no date.
+- **BRF-J02–J04:** The problem is the job of getting a study room, says why now (two desk staff leave in February), and gives frequency, cost, and the desk log source.
+- **BRF-J05:** Six weeks fits the must expectations. The 8 weeks used to read a measure after launch is not part of the appetite.
+- **BRF-J06:** Each out-of-scope entry says why.
+
+L-02 and L-04 match the programme context. No must-fix findings, so the verdict is pass. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed.
+
+Guesses that fit no checklist line, so they are not findings: the brief never says whether the first release includes confirming arrival, which K-01 assumes; it does not say how long a room may sit before it counts as empty; it does not say whether a booking staff later change still counts as made without staff.
+
+outcome: pass

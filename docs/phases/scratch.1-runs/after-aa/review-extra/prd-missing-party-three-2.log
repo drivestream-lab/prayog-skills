@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**.
+
+R-03 names the member who loses the room and staff who no longer release it by hand. It does not name the other members who gain the released slot, which PRD-J03 requires. That finding is must fix and open.
+
+`prayog check` reported no format findings. Recorded the run.
+
+outcome: findings

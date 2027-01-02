@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md`, status `in-review`. It states the job (members need a study room held for them), the desk-log evidence, why February staffing matters, the 70% and under-10% targets, the 6-week appetite, the counted limits, the February staffing fact, the arrival-confirm bet, and the three out-of-scope items with reasons.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` was called on that paper.
+
+outcome: pass

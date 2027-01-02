@@ -1,0 +1,5 @@
+{
+  "skill": "shape-item",
+  "case": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/evals/shape/cases/shape-appetite-too-small.toml",
+  "prompt": "Use the skill shape-item. You are shaping one item. Start by asking .prayog/bin/prayog next INIT-LIB-001. Read only the inputs it names. Write the brief next names as the output. End with one line: outcome: and pass, findings, needs-input or failed."
+}

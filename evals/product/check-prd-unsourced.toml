@@ -1,0 +1,16 @@
+id = "check-prd-unsourced"
+sample = "prd"
+target = "prd.md"
+fault = '''A rule cites the context for a booking limit of 3, and the context says 2.'''
+weight = "must fix"
+find = "any"
+quotes = ['''at most 3''']
+right = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''### RUL-03 A member holds at most 2 upcoming bookings (FCT-02).
+- **Source:** context
+'''
+new = '''### RUL-03 A member holds at most 3 upcoming bookings (FCT-02).
+- **Source:** context
+'''

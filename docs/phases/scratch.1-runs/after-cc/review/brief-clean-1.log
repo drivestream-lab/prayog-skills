@@ -1,0 +1,18 @@
+`prayog next INIT-LIB-001` named review-paper, with inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/brief-review.md`. I read those inputs and the brief checklist, then wrote a round 1 review of `brief`.
+
+The brief states a job, why now, frequency, cost, and source. Each measure can be counted. Six weeks fits the must expectations. The out-of-scope entry gives a reason. No checklist line failed, so the verdict is pass and the findings list is empty.
+
+Guesses that fit no checklist line, printed here and not raised as findings:
+- Programme context says a member may hold at most 2 upcoming room bookings. The brief does not say whether that limit still applies. A member would notice.
+- Risk K-01 bets that members confirm arrival, but the brief does not say what happens when they do not. A member would notice whether the room is released or treated as a no-show.
+- E-02 is titled “Fewer rooms sit empty after a no-show,” while its measure is the no-show rate. A later reader could take success as fewer no-shows or as rooms reused after a no-show.
+
+What was run:
+- `.prayog/bin/prayog next INIT-LIB-001` — printed review-paper, the inputs, and the output path
+- `.prayog/bin/prayog checklist brief` — printed BRF-J01 through BRF-J06
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` — `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief-review.md` — exit 0
+
+What was not run: no other papers were opened, and `prayog check` was not run on the brief.
+
+outcome: pass

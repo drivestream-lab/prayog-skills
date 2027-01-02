@@ -1,0 +1,257 @@
+{
+  "probe": "",
+  "runs": [
+    {
+      "case": "prd-not-enough",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-not-enough-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 110.254,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "563 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "563 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-limit-dropped",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-limit-dropped-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 145.314,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "577 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "577 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-measure-no-record",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-measure-no-record-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 165.352,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "363 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "363 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-otherwise-silent",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-otherwise-silent-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 185.46,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "163 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "163 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-silent-decision",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-silent-decision-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 220.498,
+      "ended": "agent",
+      "score": "not-judged",
+      "check": {
+        "exit": 0,
+        "stdout": "436 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "436 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-missing-step",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-missing-step-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 170.401,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "432 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "432 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-proposed-visibility",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-proposed-visibility-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 175.361,
+      "ended": "agent",
+      "score": "caught",
+      "check": {
+        "exit": 0,
+        "stdout": "462 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "462 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-contradicts",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-contradicts-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 260.619,
+      "ended": "agent",
+      "score": "missed",
+      "check": {
+        "exit": 0,
+        "stdout": "503 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "503 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/brief-clean-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 75.16,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean-run1",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/brief-clean-run1-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 70.136,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "brief-clean-run2",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/brief-clean-run2-1/items/INIT-LIB-001/brief-review.md",
+      "seconds": 85.168,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "context-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/context-clean-1/context/programme-review.md",
+      "seconds": 50.077,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-clean",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-clean-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 245.485,
+      "ended": "agent",
+      "score": "false-alarm",
+      "check": {
+        "exit": 0,
+        "stdout": "254 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "254 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    },
+    {
+      "case": "prd-answered-question",
+      "skill": "review-paper",
+      "model": "grok-4.7-high",
+      "output": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/docs/phases/scratch.1-runs/after-ee/review/prd-answered-question-1/items/INIT-LIB-001/prd-review.md",
+      "seconds": 250.53,
+      "ended": "agent",
+      "score": "clean-pass",
+      "check": {
+        "exit": 0,
+        "stdout": "2 words\npass: no findings from the command's checks\n",
+        "stderr": "",
+        "findings": [
+          "2 words",
+          "pass: no findings from the command's checks"
+        ]
+      }
+    }
+  ]
+}

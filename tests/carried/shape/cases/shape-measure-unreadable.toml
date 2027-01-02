@@ -1,0 +1,9 @@
+id = "shape-measure-unreadable"
+attribute = "BRF-J01"
+target = "intake.md"
+fault = "The intake asks for a measure that cannot be counted."
+quote_has = "feel in control"
+
+[[edit]]
+old = '''Staff must still be able to cancel or move a booking in under a minute.'''
+new = '''Staff must feel in control.'''

@@ -1,0 +1,5 @@
+Reviewed `context/programme.md` against the context checklist and wrote `context/programme-review.md`.
+
+Both facts are facts, and they do not contradict each other. The standing choice is outside the two checklist lines. Verdict is **pass**, with an empty findings list. `prayog check` on the review printed `pass: no findings from the command's checks`. The run was recorded.
+
+outcome: pass

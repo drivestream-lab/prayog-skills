@@ -1,0 +1,10 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The review is at `items/INIT-LIB-001/brief-review.md`.
+
+**Verdict:** send-back
+
+**Must fix**
+- **BRF-J01** — E-01’s measure is “the share made without staff is most of those bookings.” “Most” is not a number, so the measure cannot be counted.
+
+The other checklist lines hold: the problem states a job, why now, frequency, cost, and source; the 6-week appetite fits the must expectations; the out-of-scope entry says why. `prayog check` on the review passed. The run was recorded.
+
+outcome: findings

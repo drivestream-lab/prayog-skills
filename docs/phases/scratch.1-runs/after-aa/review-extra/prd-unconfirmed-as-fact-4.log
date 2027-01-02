@@ -1,0 +1,7 @@
+Reviewed the requirements paper for INIT-LIB-001. Verdict is **send-back**: one must-fix finding is open.
+
+**PRD-J05** — Outcome states as fact: “Members have already agreed that a 15-minute wait is acceptable.” The brief and programme context do not confirm that agreement, and no answered question decides it. Unconfirmed content belongs as a risk or an open question.
+
+Wrote `items/INIT-LIB-001/prd-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

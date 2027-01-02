@@ -1,0 +1,5 @@
+The review had one open must-fix finding: E-02 did not say how a no-show is counted after members book without staff. Q-01 was already answered as (a), so E-02 now treats a booked room as a no-show when the member does not confirm arrival. The review finding is marked fixed, and the brief status is in-review.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `594 words` and `pass: no findings from the command's checks`. `.prayog/bin/prayog record` completed with exit 0.
+
+outcome: pass

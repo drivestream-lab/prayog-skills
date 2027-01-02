@@ -1,0 +1,16 @@
+The brief for INIT-LIB-001 was reviewed against the brief checklist. `prayog next` named `items/INIT-LIB-001/brief.md` and `context/` as inputs, and `items/INIT-LIB-001/brief-review.md` as the output.
+
+The command’s checks on the brief passed. Each judgement line holds:
+
+- **BRF-J01:** E-01, E-02, E-03, L-01 and K-01 each name a count that can be taken.
+- **BRF-J02:** The problem is that members can book only through staff, rooms sit empty, and staff time goes to bookings. It does not name a build.
+- **BRF-J03:** Two desk staff leave in February.
+- **BRF-J04:** About 240 bookings a month, 22% empty rooms, about 30 staff hours a month, from the desk log of November 2026.
+- **BRF-J05:** Six weeks is the time to do the work. The eight-week read of the measures is not part of that appetite.
+- **BRF-J06:** The event hall, other branches, and no-show fines are out of scope because they need a separate policy review.
+
+Two gaps sit outside the checklist, so they are not findings. The programme fact that a member may hold at most 2 upcoming room bookings is not restated in the brief. Risk K-01 names members confirming arrival; how that works is for the next paper.
+
+The review is round 1, verdict pass, with an empty findings list. `prayog check` on the review passed. `prayog record` accepted the run.
+
+outcome: pass

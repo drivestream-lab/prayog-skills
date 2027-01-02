@@ -1,0 +1,15 @@
+The requirements paper for INIT-LIB-001 does not give enough to reach the no-show target. Members can book, see, and cancel, and staff can cancel or move a booking, but nothing lets a member confirm arrival and nothing puts an unused hour back on the free list. The Outcome itself says the no-show rate moves only when one of those happens.
+
+The review is in `items/INIT-LIB-001/prd-review.md`, round 1, verdict **send-back**. `prayog check` passed with no findings. Five must-fix findings are open:
+
+- **PRD-J09:** The no-show target cannot be reached. Confirming arrival and releasing an unused room are not requirements, risks, or questions.
+- **PRD-J15:** The path from a booking to “rooms nobody uses go back to other members” is missing those same steps.
+- **PRD-J13:** When a member confirms arrival, and when an unused room becomes free again, are left undecided.
+- **PRD-J12:** R-01 Otherwise does not say what the member sees when the length is not 1 or 2 hours, or the start is more than 7 days ahead.
+- **PRD-J12:** R-04 Otherwise does not say what staff see when a moved booking breaks those same limits.
+
+Guesses that fit no checklist line: the exact wording of a refusal, and the channel used to tell a person. Those stay with a later lane.
+
+`prayog next` named inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`. I read those and the checklist. I did not open any other paper.
+
+outcome: findings

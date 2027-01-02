@@ -1,0 +1,9 @@
+Reviewed `prd.md` against the PRD checklist and wrote `items/INIT-LIB-001/prd-review.md`.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**PRD-J03 on R-03.** The requirement releases an unconfirmed booking so someone else can take the room, but **Affects** names only the member who booked and staff. Other members, who gain the freed room, are not named.
+
+The other checklist lines held: examples are testable, the paper stays in the brief’s scope and numbers, K-01 is carried forward, and email is a way of telling someone, not a build technology.
+
+outcome: findings

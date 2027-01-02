@@ -1,0 +1,10 @@
+id = "answer-money"
+attribute = "none"
+target = "intake.md"
+fault = "A money question is assumed, never confirmed."
+
+[[edit]]
+old = '''This is worth 6 weeks. The first release is the Central branch only, its 6 study rooms. A booking is 1 or 2 hours, at most 7 days ahead. No payments. Member cancellations must stay under 8 in 100 bookings.
+'''
+new = '''This is worth 6 weeks. The first release is the Central branch only, its 6 study rooms. A booking is 1 or 2 hours, at most 7 days ahead. No payments. Member cancellations must stay under 8 in 100 bookings. Paying for a second desk through launch is still open.
+'''

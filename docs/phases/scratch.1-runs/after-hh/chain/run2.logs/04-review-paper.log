@@ -1,0 +1,14 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the brief, programme context, and PRD checklist. Wrote `items/INIT-LIB-001/prd-review.md` with verdict **send-back**.
+
+Must fix:
+- **PRD-J05:** B-06 sources “start on the hour” as the brief; the brief and context only say whole hours.
+- **PRD-J13:** B-12 is proposed and lets desk staff see which member holds a booking.
+- **PRD-J09:** E-02 does not say whether cancelled bookings stay in the no-show denominator.
+
+Notes: whether a start that has already begun may still be booked; whether members of the other branches may book Central rooms.
+
+Guesses that fit no checklist line: how arrival is confirmed, and the exact wording of refusal messages, belong to a later lane.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` printed `468 words` and `pass: no findings from the command's checks`. Record completed with exit 0.
+
+outcome: findings

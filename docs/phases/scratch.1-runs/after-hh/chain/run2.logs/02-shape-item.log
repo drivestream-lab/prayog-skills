@@ -1,0 +1,10 @@
+`next` named shape-item and listed `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, `items/INIT-LIB-001/brief-review.md`, and `context/`. The review verdict was pass, so the brief status changed from in-review to approved and nothing else was edited.
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001` — named shape-item, those inputs, output `items/INIT-LIB-001/brief.md`
+- `.prayog/bin/prayog checklist --all product` — refused: unknown-paper
+- `.prayog/bin/prayog checklist --all brief` — printed the brief checklist
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — `377 words` / `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — exit 0, no printed output
+
+outcome: pass

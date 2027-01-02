@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`. Verdict is send-back: one open must-fix finding, BRF-J01, because K-01 measures members confirming arrival and the brief never says that step exists or which members are counted.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+Guesses that fit no checklist line, left for later lanes: how a member books, opening hours and slot starts, and whether staff may still create bookings.
+
+outcome: findings

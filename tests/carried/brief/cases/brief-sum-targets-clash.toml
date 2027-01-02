@@ -1,0 +1,15 @@
+id = "brief-sum-targets-clash"
+attribute = "BRF-J13"
+target = "brief.md"
+fault = "EXP-02 counts every unused booking as a miss, so EXP-01 at 70% makes EXP-02 nearly impossible."
+quote_has = "37 of them"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Sum:** Today 22 in 100 booked rooms sit empty, about 53 of 240 bookings a month. The target is under 10 in 100, at most 23 a month, read 8 weeks after launch, so about 30 a month have to be used or released. A room released after a no-show is not a cancellation, so LIM-01 does not move.
+'''
+new = '''- **Sum:** Today 22 in 100 booked rooms sit empty, about 53 of 240 bookings a month. The target is under 10 in 100, at most 23 a month. This sum counts every booking a member made without staff as a miss. If EXP-01 reaches 70 in 100, about 168 of 240 bookings a month are made without staff, and those rooms still sit empty at 22 in 100, about 37 of them. The empty share still falls under 10 in 100. LIM-01 does not move.
+'''

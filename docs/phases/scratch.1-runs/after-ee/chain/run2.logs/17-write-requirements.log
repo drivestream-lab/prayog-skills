@@ -1,0 +1,5 @@
+`prayog next INIT-LIB-001` named write-requirements and the inputs brief, PRD, PRD review, and `context/`. The review findings were already marked fixed, and Q-01 through Q-13 were answered. Q-12 and Q-13 are now rules B-23 and B-24. Four policy gaps still need asha: walk-in use of a free room (Q-14), confirming again after staff move a confirmed booking (Q-15), one member holding two rooms in the same hour (Q-16), and which start the confirmation window uses after a move (Q-17). The paper stays draft.
+
+`prayog check items/INIT-LIB-001/prd.md` printed `5479 words` and `pass: no findings from the command's checks`. `prayog record` on that paper exited 0.
+
+outcome: needs-input

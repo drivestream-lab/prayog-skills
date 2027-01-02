@@ -1,0 +1,3 @@
+`prayog next INIT-LIB-001` named write-requirements, with inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/prd.md`. I wrote that paper from the approved brief and programme context. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` wrote the run record.
+
+outcome: pass

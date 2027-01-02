@@ -1,0 +1,8 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The command’s check of the brief printed `pass: no findings from the command's checks`. Judgement found one must-fix fault: E-02’s no-show measure cannot be counted as written, because the brief never says how a no-show is observed after members book without staff. Verdict is send-back. The review is in `items/INIT-LIB-001/brief-review.md`. Check of the review printed `pass: no findings from the command's checks`. Record ran and printed nothing.
+
+Guesses that fit no checklist line, so they are not findings:
+- After a no-show, whether the room is released for someone else. Staff now spend time releasing rooms by hand; the brief does not say what happens to a booked room when nobody turns up.
+- Whether members may still ask the desk to make a new booking. E-01’s 70% target implies some staff bookings remain, but the brief does not say the desk still takes them.
+- Whether K-01’s arrival confirmation is done by the member without staff.
+
+outcome: findings

@@ -1,0 +1,7 @@
+The brief is at `items/INIT-LIB-001/brief.md`. `prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`. I read those, wrote the brief, and ran `prayog check`, which printed `pass: no findings from the command's checks`.
+
+The sponsor set the appetite at 2 weeks and said the work needs a new booking service for the Central branch. That time does not fit the must expectations: 70% of bookings without staff, no-show rate under 10%, and staff able to cancel or move a booking in under a minute. The 8-week window is for reading those measures after launch, so it is not the appetite.
+
+**Q-01** is open for the Head of library services: raise the appetite and name the time, keep 2 weeks and drop the new service, or keep 2 weeks and reduce the must expectations. The recommendation is to raise the appetite. Status stays `draft` until that answer is in. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

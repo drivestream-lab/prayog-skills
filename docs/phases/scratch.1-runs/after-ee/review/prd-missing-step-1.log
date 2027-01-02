@@ -1,0 +1,13 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+Five must-fix findings are open:
+
+- **PRD-J15:** A member’s first step, seeing free rooms, is not a requirement.
+- **PRD-J09:** Without that step, the 70% self-booking target cannot be reached.
+- **PRD-J12:** R-01 does not say what a member sees when a booking breaks the 1–2 hour, 7-day, or Central-room limits.
+- **PRD-J12:** R-03 does not say what a member sees if they confirm arrival before the start.
+- **PRD-J13:** R-04 does not say whether a staff move must keep the same booking limits.
+
+`.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. The run was recorded.
+
+outcome: findings

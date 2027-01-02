@@ -1,0 +1,18 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Inputs read: the brief and `context/`. Output written: `items/INIT-LIB-001/brief-review.md`.
+
+**Verdict: send-back.** Two must-fix findings, both BRF-J01.
+
+- **F-01:** E-02 names the empty-room share and the under-10% target, but not by when it is counted.
+- **F-02:** E-03 names staff cancel-or-move time and the under-a-minute target, but not by when it is counted.
+
+E-01 does name a window (8 weeks after launch). K-01 names the first month. The problem states a job, why now, frequency, cost, and source. Appetite is 6 weeks for the first release; the 8-week read of E-01 is after launch and is not part of appetite. Each out-of-scope entry says why.
+
+Guesses that fit no checklist line: L-01 does not say over what span “8 in 100 bookings” is counted. E-03 can be read as cancel, move, or both; the natural reading is both under a minute.
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001` — review-paper, inputs brief and context, output brief-review
+- `.prayog/bin/prayog checklist brief` — BRF-J01 through BRF-J06
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` — first run: `of` missing, `reviewed` not a header key; after fix: pass, 155 words
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief-review.md` — exit 0
+
+outcome: findings

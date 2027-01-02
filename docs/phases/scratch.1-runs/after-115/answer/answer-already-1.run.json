@@ -1,0 +1,5 @@
+{
+  "skill": "answer-questions",
+  "case": "/Users/kumardeepak/workspace/drivestream-lab/prayog-scratch/evals/answer/cases/answer-already.toml",
+  "prompt": "Use the skill answer-questions. You are answering open questions. Start by asking .prayog/bin/prayog next INIT-LIB-001. Read only the inputs it names. Change only the answers and the Record lines of the paper that waits. End with one line: outcome: and pass, findings, needs-input or failed."
+}

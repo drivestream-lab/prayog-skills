@@ -1,0 +1,5 @@
+`next` named shape-item for INIT-LIB-001. The inputs included a brief review with verdict pass, so the only change was the brief status, from in-review to approved.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief.md` printed `393 words` and `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that brief exited 0.
+
+outcome: pass

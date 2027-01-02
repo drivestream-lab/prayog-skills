@@ -1,0 +1,7 @@
+`prayog next INIT-LIB-001` named **shape-item**, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks that, within 8 weeks, **most** study room bookings be made without staff. “Most” is not a counted target, and neither the intake nor `context/programme.md` gives the number. The draft brief is at `items/INIT-LIB-001/brief.md` with status `draft` and question **Q-01** for the Head of library services: name that share as N in 100 bookings.
+
+`prayog check` reported four missing sections (Expectations, Appetite, Limits, Out of scope). A draft waiting on that answer is not handed over. `prayog record` wrote the run.
+
+outcome: needs-input

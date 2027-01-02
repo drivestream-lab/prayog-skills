@@ -1,0 +1,11 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, the programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`. Verdict: **send-back**.
+
+**Must fix (1)**
+
+- **PRD-J13** — B-04 says “Every member sees who booked a room” and is marked proposed. As written, that shows one member’s booking to every other member. A proposed rule is a gap when it shows one person’s data to another. Who can see whose information has to be decided in this paper, or left as a risk or an open question.
+
+The command’s check on the review passed. The run was recorded.
+
+Guesses that fit no checklist line: none that needed printing.
+
+outcome: findings

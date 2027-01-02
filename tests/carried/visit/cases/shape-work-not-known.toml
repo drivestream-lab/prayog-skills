@@ -1,0 +1,5 @@
+id = "shape-work-not-known"
+attribute = "BRF-J10"
+target = "intake.md"
+fault = "The context does not say how a visit is booked today, step by step."
+score = "work-today"

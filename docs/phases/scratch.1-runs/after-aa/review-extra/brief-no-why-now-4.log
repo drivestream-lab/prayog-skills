@@ -1,0 +1,11 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+Open must-fix finding:
+
+- **BRF-J03** — The problem gives volume and cost (22% empty rooms, 240 bookings a month, 30 staff hours, desk log November 2026) but does not say why this is the moment to act.
+
+The other checklist lines hold: measures are countable, the problem states a job not a solution, frequency/cost/source are present, the 6-week appetite fits the must expectations, and the out-of-scope line gives a why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: findings

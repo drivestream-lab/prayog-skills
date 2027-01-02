@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The command’s checks on the brief passed. Judgement found one must-fix fault: the out of scope entry lists the event hall, other branches, and fines for no-shows, and does not say why. Verdict is send-back. The review is at `items/INIT-LIB-001/brief-review.md`. `prayog check` on the review passed, and `prayog record` completed.
+
+outcome: findings

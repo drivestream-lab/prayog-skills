@@ -1,0 +1,5 @@
+The answers to Q-01 through Q-06 are in, so the next step was the full requirements paper. Walking the booking journey showed three gaps that only a person can close: Q-05 chose booking during Central’s open hours, but those hours were never named, and the brief and programme context do not name them either; it is also still open whether a member may book a slot that has already started, and whether a booking may end after closing.
+
+The draft keeps the six answered questions unchanged and adds Q-07, Q-08 and Q-09. `prayog check` reported 6 findings because a questions-only draft has no Outcome, Requirements or Out of scope section. Those stay until the new answers are in. `prayog record` exited 0.
+
+outcome: needs-input

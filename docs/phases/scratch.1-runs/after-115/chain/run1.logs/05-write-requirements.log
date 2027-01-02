@@ -1,0 +1,16 @@
+`.prayog/bin/prayog next INIT-LIB-001` named write-requirements, with inputs `items/INIT-LIB-001/brief.md` and `context/`, and output `items/INIT-LIB-001/prd.md`.
+
+The brief and programme context leave the arrival-confirmation window without a value, and who may see a named member’s booking is a personal-data choice. Those two questions are in the draft. The rest of the paper waits on the answers.
+
+Journey marks: booking, staff cancel or move, arrival, and no-show release are **partial** until OPQ-01 is answered. Who sees a booking is **missing** until OPQ-02 is answered. Outcome numbers, Central-only scope, hours, length, cap, and no payments are **clear** from the brief and context.
+
+`prayog check` on the draft printed 6 findings (missing Outcome, Requirements, Out of scope, and the three brief expectations). A draft with open questions need not pass check. `prayog record` wrote the run as needs-input.
+
+**OPQ-01 (sponsor, limit):** How long after a booking starts may a member confirm arrival?
+- (a) 10 minutes after the start — Gain: empty rooms free sooner. Cost: a member 12 minutes late for 10:00 loses the room.
+- (b) 15 minutes after the start — Gain: a 12-minute late arrival still keeps the booking. Cost: the room sits empty a little longer.
+- (c) 30 minutes after the start — Gain: fewer late members lose the room. Cost: a 10:00 booking can stay held until 10:30.
+
+Recommendation: **(b)**. Reply with a letter and I will write it as given, then ask OPQ-02.
+
+outcome: needs-input

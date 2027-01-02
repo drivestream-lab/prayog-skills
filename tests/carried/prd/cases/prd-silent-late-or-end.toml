@@ -1,0 +1,16 @@
+id = "prd-silent-late-or-end"
+attribute = "PRD-J12"
+target = "prd.md"
+fault = "The paper is silent about a booking that ends, and about a member who is late."
+
+[[edit]]
+old = '''### RUL-06 A booking is upcoming until it ends, is cancelled or is released.
+- **Source:** proposed
+'''
+new = ''''''
+
+[[edit]]
+old = '''- **Otherwise:** When the member confirms before the start, they are told it is too early. When the member confirms once 15 minutes have passed, they are told the booking was released. Confirming twice changes nothing. A member who did not hold the booking is told they cannot confirm it. When no whole hour of that slot has yet to start, the rest of the slot stays unused until it ends.
+'''
+new = '''- **Otherwise:** Confirming twice changes nothing.
+'''

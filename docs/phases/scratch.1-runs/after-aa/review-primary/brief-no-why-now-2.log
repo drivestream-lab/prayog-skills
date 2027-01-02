@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+The problem names the job, the frequency, the staff cost, and the desk log as the source. It does not say why the work should start now. That is **BRF-J03**, must fix, open. The other checklist lines hold: the measures can be counted, the problem states a job rather than a solution, the appetite fits the must expectations, and the out-of-scope entry says why.
+
+Verdict: **send-back**. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` completed with exit 0.
+
+outcome: findings

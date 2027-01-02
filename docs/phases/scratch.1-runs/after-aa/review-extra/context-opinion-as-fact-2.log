@@ -1,0 +1,7 @@
+Reviewed `context/programme.md` against the context checklist. One must-fix finding is open, so the verdict is **send-back**.
+
+**F-01 / CTX-J01:** “The library is too small for the town” is a judgement of adequacy, not a fact. F-02 and C-01 do not break CTX-J01 or CTX-J02.
+
+Wrote the review to `context/programme-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

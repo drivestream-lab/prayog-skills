@@ -1,0 +1,12 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The command’s check of the brief passed. The review is `items/INIT-LIB-001/brief-review.md`, round 1, verdict **send-back**.
+
+**Must fix**
+- **BRF-J01** on K-01: “Fewer than 7 in 10 members confirm arrival in the first month.” The brief never says members confirm arrival, so that measure cannot be counted, and a release with or without that step would be two different products.
+
+**Guesses that fit no checklist line**
+- E-02 does not name the period over which the empty-room share is counted.
+- E-03 does not say whether “under a minute” is every cancel or move, or a typical time.
+
+`prayog check` on the review passed. `prayog record` wrote the run record.
+
+outcome: findings

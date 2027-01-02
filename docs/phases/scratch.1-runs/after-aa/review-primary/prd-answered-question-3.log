@@ -1,0 +1,7 @@
+Reviewed the PRD for INIT-LIB-001 against the PRD checklist, using the brief and programme context named by `next`.
+
+The outcome uses the brief’s measures and numbers: 70% of bookings without staff, and a no-show rate under 10% from 22%, both at 8 weeks. Each requirement stays inside Central, 1- or 2-hour bookings, and 7 days ahead. Examples can be run and scored. Parties on each action are named. The brief’s risk on members confirming arrival is carried over. Q-01 is answered by its owner, so R-06 is confirmed. Email in R-04 is how the member is told, so it is not a build technology.
+
+The review is at `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings. The run was recorded.
+
+outcome: pass

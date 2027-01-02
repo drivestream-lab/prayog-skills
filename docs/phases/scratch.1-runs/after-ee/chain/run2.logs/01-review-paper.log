@@ -1,0 +1,11 @@
+Reviewed the brief for INIT-LIB-001 against the judgement checklist. The command’s check of the brief printed `pass: no findings from the command's checks`. The review is `items/INIT-LIB-001/brief-review.md`: verdict **send-back**, round 1, one open must-fix finding.
+
+**F-01 / BRF-J01.** K-01’s measure is “If fewer than 7 in 10 members confirm arrival in the first month, this bet is false.” The brief never says that members confirm arrival and names no record of it, so that measure cannot really be counted.
+
+The other checklist lines held: the problem states a job, why now, frequency, cost, and sources; E-01, E-02, and E-03 can be counted from the sources they name; the 6-week appetite is separate from the 8 weeks used to read measures; each out-of-scope entry says why.
+
+Guesses that fit no checklist line, so they are not findings: how a member books without staff, and whether “without staff” includes phone or in-person requests. Those belong to the next paper.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `checklist brief`, `check` on the brief and on the review, and `record` on the review. The review check printed `pass: no findings from the command's checks`. Record exited 0. Did not run a second review round.
+
+outcome: findings

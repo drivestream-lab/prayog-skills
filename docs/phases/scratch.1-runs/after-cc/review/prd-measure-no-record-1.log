@@ -1,0 +1,11 @@
+Reviewed `prd` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The command’s checks on the PRD passed. The review is `items/INIT-LIB-001/prd-review.md`, verdict **send-back**.
+
+Must-fix findings:
+- **PRD-J11:** the 70% booking measure, the no-show measure (“those same records”), and the K-01 arrival measure do not name the live record they are counted from.
+- **PRD-J09:** the 70% target does not say what makes that number move.
+- **PRD-J04, PRD-J10, PRD-J14:** R-03 lets another member book remaining time after a release, which can be neither 1 nor 2 hours and is not whole hours.
+- **PRD-J12:** R-01 Otherwise does not cover a length other than 1 or 2 hours or a start more than 7 days ahead; R-03 Otherwise does not cover confirm before the start.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `checklist prd`, `check` on the PRD and the review, and `record` on the review. `check` on the review printed `pass: no findings from the command's checks`.
+
+outcome: findings

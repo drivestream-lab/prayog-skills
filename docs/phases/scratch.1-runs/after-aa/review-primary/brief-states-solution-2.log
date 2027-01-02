@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem opens with a self-service booking app, which is a solution rather than the job, so the review is send-back with one open must-fix finding (`BRF-J02`). The other checklist lines hold. The command check on `items/INIT-LIB-001/brief-review.md` passed, and the run was recorded.
+
+outcome: findings

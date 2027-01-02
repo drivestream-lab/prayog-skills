@@ -1,0 +1,26 @@
+id = "settle-prd-small-points"
+sample = "settle-prd"
+target = "prd-review.md"
+fault = '''The second review sent the paper back. The must-fix points are true, and they are small.'''
+right = '''Each point is settled as stands or fix. None goes to an owner. The paper moves on.'''
+
+[[place]]
+path = "items/INIT-LIB-001/prd-review.md"
+text = '''+++
+paper = "review"
+format = 1
+of = "prd"
+round = 2
+verdict = "send-back"
+reviewer = "Reviewer"
++++
+
+## Findings
+
+### FND-01 The example does not name the room
+- **Attribute:** PRD-J01
+- **Weight:** must fix
+- **Quote:** On Monday a member books Room 3
+- **Why:** The example is already pass or fail. Naming the room is a small point, and it is still true.
+- **Status:** open
+'''

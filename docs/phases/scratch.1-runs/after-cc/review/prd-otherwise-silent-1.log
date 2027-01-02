@@ -1,0 +1,12 @@
+Reviewed `prd` for INIT-LIB-001 against the brief, programme context, and the PRD checklist. The review is in `items/INIT-LIB-001/prd-review.md`, round 1, verdict send-back.
+
+Must-fix findings:
+- **PRD-J12** — R-01 Otherwise says only “The booking fails,” and does not say what the member sees.
+- **PRD-J12** — R-03 does not say what a member sees when fewer than 30 minutes remain.
+- **PRD-J04**, **PRD-J10**, **PRD-J14** — R-03 lets another member book leftover time that is not 1 or 2 whole hours, which breaks the brief limit, R-01, and programme choice C-01.
+
+Guesses that fit no checklist line: whether confirm-arrival must happen at the room; which hours of the day can be booked; whether the member whose booking was released may take that room again.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. Record completed with exit 0.
+
+outcome: findings

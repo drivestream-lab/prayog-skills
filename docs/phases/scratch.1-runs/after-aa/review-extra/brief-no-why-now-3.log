@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem gives frequency, staff-time cost, and a source, but it never says what makes this the moment to act, so **BRF-J03** is a must-fix. Verdict is send-back. Review is in `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run was recorded.
+
+outcome: findings

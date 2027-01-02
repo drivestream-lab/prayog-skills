@@ -1,0 +1,9 @@
+Reviewed `context/programme.md` against CTX-J01 and CTX-J02.
+
+**CTX-J01.** F-01 (“The library has four branches”) and F-02 (“A member may hold at most 2 upcoming room bookings”) are sourced facts, not opinions or wishes.
+
+**CTX-J02.** Those two facts do not contradict each other.
+
+Verdict is **pass**. Review written to `context/programme-review.md` (round 1, empty findings). `prayog check` passed; `prayog record` wrote the run.
+
+outcome: pass

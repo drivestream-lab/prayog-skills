@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 and wrote `items/INIT-LIB-001/prd-review.md`. Verdict is **send-back**.
+
+**F-01 (PRD-J01, must fix, open):** R-05’s example is “A member with 2 upcoming bookings finds that booking feels fair.” That is not something a person can run and mark pass or fail. R-01 through R-04 examples are testable.
+
+`prayog check` on the review passed. Run recorded.
+
+outcome: findings

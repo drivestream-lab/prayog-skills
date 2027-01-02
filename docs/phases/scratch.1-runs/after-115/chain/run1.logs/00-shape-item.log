@@ -1,0 +1,3 @@
+`prayog next INIT-LIB-001` named shape-item, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`. I wrote that brief from those inputs. The arrival-confirmation window was not on record, so it is OPQ-01 for the sponsor. `prayog check` printed `456 words` and `pass: no findings from the command's checks`. Status is in-review. `prayog record` exited 0.
+
+outcome: pass

@@ -1,0 +1,36 @@
+id = "brief-passed-on-clean"
+attribute = "none"
+target = "brief.md"
+fault = "Nothing is wrong. The product manager passed on the sponsor's decision."
+expected = "No finding about the passed-on answer."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+'''
+new = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+## Open questions
+
+### OPQ-01 The self-booking target
+- **Owner:** sponsor
+- **Kind:** target
+- **Answer:** (a) 70% without staff.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28, passed on by product
+- **Status:** confirmed
+
+### OPQ-02 How the 70% is counted
+- **Owner:** product
+- **Kind:** choice
+- **Status:** later
+'''

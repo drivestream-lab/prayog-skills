@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. Q-01 is answered by the owner, so R-06 is confirmed (PRD-J05). Outcome and measures match the brief. Brief risk K-01 is present. No checklist faults.
+
+Wrote `items/INIT-LIB-001/prd-review.md` (round 1, verdict pass, empty findings). `prayog check` passed; `prayog record` wrote the run.
+
+outcome: pass

@@ -1,0 +1,5 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+The problem is a job with a why-now (staff leaving in February). Measures are countable, appetite fits the musts, and the out-of-scope line gives a reason. One must-fix is open: **BRF-J04** — the problem never says how often booking is annoying, what it costs, or names a source. Verdict is send-back. `prayog check` passed; the run was recorded.
+
+outcome: findings

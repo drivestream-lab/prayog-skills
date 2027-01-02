@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding: **BRF-J02** — the problem names a self-service booking app instead of the job. Verdict is send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` ran.
+
+outcome: findings

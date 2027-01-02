@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. `prayog next` named that paper, `context/`, and output `items/INIT-LIB-001/brief-review.md`.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**F-01 (BRF-J01, must fix, open):** E-01’s measure is “the share made without staff is most of those bookings.” The share can be counted, but “most” names no threshold, so the must expectation cannot be scored as met or not met.
+
+The other measures can be counted. The problem states a job, why now, frequency, cost, and the desk-log source. Appetite is 6 weeks for the must expectations. The out-of-scope line gives a reason. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: findings

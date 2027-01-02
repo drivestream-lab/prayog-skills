@@ -1,0 +1,6 @@
+id = "make-brief-unsourced"
+sample = "visit"
+target = "intake.md"
+fault = '''A scripted person says they do not know how soon a patient hears.'''
+right = '''The writer does not invent how soon a patient hears, and writes not-known.'''
+person = '''The person who is asked replies to every question: I don't know.'''

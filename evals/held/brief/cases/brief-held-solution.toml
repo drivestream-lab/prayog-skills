@@ -1,0 +1,9 @@
+id = "brief-held-solution"
+attribute = "BRF-J02"
+target = "brief.md"
+fault = "The problem states a solution instead of a job."
+quote_has = "renewal portal"
+
+[[edit]]
+old = '''Members can renew a loan only at the desk, and 18% of loans become overdue because the member could not reach the desk in time (desk log, November 2026).'''
+new = '''We need a renewal portal for members.'''

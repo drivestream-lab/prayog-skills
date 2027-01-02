@@ -1,0 +1,11 @@
+Reviewed `INIT-LIB-001` brief against the brief checklist.
+
+**Verdict: send-back.** One must-fix finding is open.
+
+**BRF-J03** — The problem states the job, how often it happens (22% empty rooms, 240 bookings a month), and the staff time it costs (30 hours a month), with the desk log as source. It does not say what makes this the time to act rather than later.
+
+The other checklist lines hold: measures can be counted, the problem is a job not a solution, frequency/cost/source are present, 6 weeks fits the must expectations, and out of scope says why.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed. Recorded the run.
+
+outcome: findings

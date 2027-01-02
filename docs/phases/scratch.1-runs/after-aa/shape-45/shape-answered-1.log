@@ -1,0 +1,5 @@
+`prayog next INIT-LIB-001` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md`, `items/INIT-LIB-001/brief.md`, and `context/`. The draft brief already held Q-01 with an Answer from the Head of library services: members may confirm arrival until 15 minutes after the booking starts.
+
+The brief is written from the intake, the programme context, and that answer. It keeps Q-01 and the Answer unchanged. `prayog check` printed `pass: no findings from the command's checks`. Status is `in-review`. `prayog record` wrote the run record.
+
+outcome: pass

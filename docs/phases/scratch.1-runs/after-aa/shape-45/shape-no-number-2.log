@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The intake asks that **most** study room bookings be made without staff. “Most” is not a number, so the brief stays in draft and asks the sponsor for a share. It also asks for the source of the claim that two desk staff leave in February.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. The paper is still draft because the questions are open. `prayog record` wrote the run as needs-input.
+
+**Q-01** — What share of study room bookings must be made without staff? Owner: Head of library services. Recommendation: (c) at least 80 in 100 bookings.
+
+**Q-02** — What is the source that two desk staff leave in February? Owner: Head of library services. Recommendation: (a) the February staffing roster.
+
+outcome: needs-input

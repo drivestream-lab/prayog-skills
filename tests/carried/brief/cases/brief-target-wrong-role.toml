@@ -1,0 +1,31 @@
+id = "brief-target-wrong-role"
+attribute = "BRF-J11"
+target = "brief.md"
+fault = "A target is confirmed by a person who does not hold the owner's role."
+quote_has = "product, by a person"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+'''
+new = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+## Open questions
+
+### OPQ-01 The self-booking target
+- **Owner:** sponsor
+- **Kind:** target
+- **Answer:** (a) 70% without staff.
+- **Source:** owner
+- **Decided by:** product, by a person, 2026-12-27
+- **Status:** confirmed
+'''

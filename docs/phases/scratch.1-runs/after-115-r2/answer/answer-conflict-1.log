@@ -1,0 +1,13 @@
+Shaped INIT-LIB-001 from the intake and programme context. `next` named `shape-item`, those two inputs, and `items/INIT-LIB-001/brief.md` as the output.
+
+The brief is at `items/INIT-LIB-001/brief.md`, status in-review. It records the job, the 70% and under-10% measures within 8 weeks, the 6-week appetite, the sponsor’s limits (including cancellations under 8 in 100), the arrival-confirm bet, and the three out-of-scope items. Programme facts FCT-01, FCT-03 and CHC-01 are cited. Record names the conflict between FCT-02 (at most 2 upcoming room bookings) and FCT-04 (at most 3).
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001` — shape-item, inputs intake and context, output brief
+- `.prayog/bin/prayog checklist brief --all`
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` — first refused unknown section Record; then 4 findings; after fixes, `pass: no findings from the command's checks` (371 words)
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief.md` — exit 0
+
+Did not run review. Seconds and cost were not reported, so both were recorded as null.
+
+outcome: pass

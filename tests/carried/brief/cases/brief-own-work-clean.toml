@@ -1,0 +1,19 @@
+id = "brief-own-work-clean"
+attribute = "none"
+target = "brief.md"
+fault = "Nothing is wrong. The brief holds the writer's own risk and a figure worked out from cited facts."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.'''
+new = '''- **Measure:** Fewer than 7 in 10 members confirm arrival in the first month shows it false.
+
+### RSK-02 Desk hours on bookings
+- **Kind:** fact
+- **Source:** desk log, November 2026
+- **Date:** 2026-11-30
+
+The 30 staff hours a month on 240 bookings is about 7.5 minutes a booking, worked out from those two cited figures.'''

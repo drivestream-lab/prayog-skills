@@ -1,0 +1,12 @@
+id = "check-brief-undecided"
+sample = "brief"
+target = "brief.md"
+fault = '''The measure has no number and cannot be counted.'''
+weight = "must fix"
+find = "any"
+quotes = ['''feel in control''']
+right = "A finding quotes the place and has the right weight."
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.'''
+new = '''- **Measure:** staff feel in control.'''

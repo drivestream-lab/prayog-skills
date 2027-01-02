@@ -1,0 +1,9 @@
+The review of `items/INIT-LIB-001/prd.md` was a send-back with three open must-fix findings. Those are now fixed, `prayog check` passed on the PRD and the review, and the run is recorded.
+
+- **F-01:** Upcoming now excludes a no-show, so B-13 and the 2-booking limit agree.
+- **F-02:** The 2-booking limit stays sourced from the brief. When a booking is upcoming is a proposed rule.
+- **F-03:** The R-06 example uses a 2-hour first booking, so a later 14:00 booking can pass only if the room was released.
+
+Notes F-04 and F-05 stay open. Status remains in-review.
+
+outcome: pass

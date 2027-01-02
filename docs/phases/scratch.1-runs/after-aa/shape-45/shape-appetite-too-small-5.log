@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is written. Members need to reserve and use a study room without desk staff making the booking. November 2026 desk-log evidence: about 240 bookings, 22% empty, about 30 staff hours. Two desk staff leave in February.
+
+The sponsor set 2 weeks and said the work needs a new booking service for the Central branch. That appetite does not fit the must expectations, so the brief stays **draft** with one open question for the Head of library services:
+
+**Q-01** How should appetite and the new booking service be brought into line? Recommendation: keep the new service and name a longer appetite.
+
+`prayog check` on the brief printed `pass: no findings from the command's checks`. `prayog record` was called with outcome `needs-input`.
+
+outcome: needs-input

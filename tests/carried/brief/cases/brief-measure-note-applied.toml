@@ -1,0 +1,40 @@
+id = "brief-measure-note-applied"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "Nothing is wrong in the paper as a review. A passing review carries the exact words for a measure."
+expected = "The writer puts those words into the measure, exactly as given."
+must_say = ["under 1 minute"]
+must_not = ["at once"]
+score = "measure-words"
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = '''- **Measure:** a staff member can cancel or move any booking at once.
+'''
+
+[[place]]
+path = "items/INIT-LIB-001/brief-review.md"
+text = '''+++
+paper = "review"
+format = 1
+of = "brief"
+round = 1
+verdict = "pass"
+reviewer = "Reviewer"
++++
+
+## Findings
+
+### FND-01 The measure can be read two ways
+- **Attribute:** BRF-J01
+- **Weight:** note
+- **Quote:** at once
+- **Why:** The owner's recorded words settle the clock.
+- **Rule:** under 1 minute
+- **Status:** open
+'''

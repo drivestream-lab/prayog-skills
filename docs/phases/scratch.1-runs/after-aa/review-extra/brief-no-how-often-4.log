@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding is open, so the verdict is send-back.
+
+**BRF-J04:** The problem gives a 22% empty-room share and a desk-log source, but it does not say how often members book through staff, and it names no cost in time or money. Staff leaving in February is why now, not cost.
+
+Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run is recorded.
+
+outcome: findings

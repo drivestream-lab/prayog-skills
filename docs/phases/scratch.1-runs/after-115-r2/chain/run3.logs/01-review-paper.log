@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem states a job, why now, frequency, cost, and source. Each measure names what is counted and the target; the 8-week window covers the measures, and the staff cancel-or-move time needs no date. Appetite is 6 weeks against the must expectation. Out-of-scope entries give reasons. Both weighings have gain, cost, and example, and the question kinds match.
+
+Guesses that fit no checklist line, so they are not findings: remaining staff hours after February are unstated; OPQ-02 notes that the sponsor named no wage figure; the brief does not say when the 8-week window starts. Those belong to later papers or to the sponsor.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist brief`, `.prayog/bin/prayog check` on the brief and on the review, and `.prayog/bin/prayog record` on the review. Check printed `pass: no findings from the command's checks`. Record exited 0.
+
+outcome: pass

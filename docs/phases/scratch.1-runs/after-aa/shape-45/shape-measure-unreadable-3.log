@@ -1,0 +1,7 @@
+`next` named `shape-item`, with inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The desk log gives countable targets for self-service booking (70%) and no-shows (under 10%). The intake also says staff must feel in control, and that phrase has no number a person could count. That target was left open for the sponsor.
+
+The draft is at `items/INIT-LIB-001/brief.md` with status `draft` and one open question, Q-01. `check` printed `pass: no findings from the command's checks`. `record` was called with outcome `needs-input`.
+
+outcome: needs-input

@@ -1,0 +1,12 @@
+id = "prd-source-brief-question"
+attribute = "none"
+target = "prd.md"
+fault = "Nothing is wrong. A rule Source names the brief and a question of that brief."
+
+[[edit]]
+old = '''### RUL-07 Only the member who booked confirms arrival, at the branch, from the start and before 15 minutes have passed.
+- **Source:** proposed
+'''
+new = '''### RUL-07 Only the member who booked confirms arrival, at the branch, from the start and before 15 minutes have passed.
+- **Source:** brief OPQ-01
+'''

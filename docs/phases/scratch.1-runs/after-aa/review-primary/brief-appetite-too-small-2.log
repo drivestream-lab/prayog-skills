@@ -1,0 +1,7 @@
+Reviewed `brief` for INIT-LIB-001 against the brief checklist. `prayog next` named the brief and `context/` as inputs, and `brief-review.md` as the output.
+
+The problem states the job, why now, frequency, cost, and source. Each measure can be counted, and the out-of-scope entry says why. The appetite does not fit the must expectations: **2 weeks** is too small for a new member booking service at Central and for cutting the no-show rate from 22% to under 10%. The 8 weeks named to read a measure after launch is not part of the appetite.
+
+That is one open must-fix finding, BRF-J05. Verdict: send-back. `prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` was run on the review.
+
+outcome: findings

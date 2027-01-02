@@ -1,0 +1,36 @@
+id = "brief-assumed-clean"
+attribute = "none"
+target = "brief.md"
+fault = "Nothing is wrong. The brief holds an assumed answer."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+'''
+new = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+## Open questions
+
+### OPQ-01 How long after a booking starts may a member confirm arrival?
+- **Owner:** sponsor
+- **Kind:** limit
+- **Options:** (a) 15 minutes. (b) 30 minutes.
+- **Weighing:**
+  (a) Gives: a late member can still confirm. Costs: a room stays held a little longer. Example: a member confirms 10 minutes after the start.
+  (b) Gives: more time to arrive. Costs: empty rooms stay held longer. Example: a member confirms 25 minutes after the start.
+- **Recommendation:** (a) 15 minutes is enough for a member who is a little late.
+- **Reason:** no basis found
+- **Answer:** (a).
+- **Source:** recommendation
+- **Decided by:** product, by an agent, 2026-12-27
+- **Status:** assumed
+'''

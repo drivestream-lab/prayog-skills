@@ -1,0 +1,13 @@
+The PRD review sent the paper back with 14 open must-fix findings. I fixed the ones the paper could settle, and I left three policy gaps as questions for the Head of library services.
+
+The no-show measure no longer claims that a missing arrival confirmation is counted the same way as the November desk log. That unconfirmed match is now risk K-03. Staff-see example R-09 now sets up the booking it checks. Look-up, booking, staff booking, and staff move now say what the person sees for a past hour, a closed hour, or an hour that is not a whole hour. Staff booking twice now says the member still holds one booking. Arrival may be confirmed at exactly 10 minutes after the start; an unconfirmed booking ends only after more than 10 minutes.
+
+These three questions are still open:
+
+- **Q-06** May a study room be booked for a whole hour that has already started?
+- **Q-07** May one member hold two study rooms for the same hour?
+- **Q-08** After staff move a booking, must the member confirm arrival again?
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `3541 words` and `pass: no findings from the command's checks`. The paper stays a draft until those answers are in. The 14 review findings are marked fixed. `.prayog/bin/prayog record` was called on the paper.
+
+outcome: needs-input

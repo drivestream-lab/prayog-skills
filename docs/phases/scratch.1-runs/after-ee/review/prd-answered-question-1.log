@@ -1,0 +1,13 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and the PRD checklist.
+
+`prayog next INIT-LIB-001` named `review-paper`, inputs `items/INIT-LIB-001/prd.md`, `items/INIT-LIB-001/brief.md`, and `context/`, and output `items/INIT-LIB-001/prd-review.md`.
+
+Q-01 is answered `(a)`: no booking limit after missed visits in the first release. R-06 follows that answer. Q-02 is answered `(a)`: a member sees only their own bookings, staff see who booked each room, and the free-room list names no member. B-04 follows that answer. Those answers are the owner’s decisions, so they count as confirmed.
+
+The outcome numbers match the brief: 70% self-booking within 8 weeks, no-show rate under 10% from 22%, and cancellations under 8 in 100. Brief risk K-01 is carried over. Scope stays on the Central branch and its 6 study rooms.
+
+Guesses that fit no checklist line: study-room opening hours; whether one member may hold two rooms in the same hour; whether a member may stay for the rest of a started hour after a release.
+
+`prayog check` on the PRD printed `pass`. `prayog check` on the review printed `pass`. `prayog record` on the review exited 0.
+
+outcome: pass

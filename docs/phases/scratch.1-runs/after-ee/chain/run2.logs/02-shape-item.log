@@ -1,0 +1,11 @@
+`prayog next INIT-LIB-001` named shape-item. I read the intake, the brief, the round-1 review, and programme context. Review finding F-01 is still open: the arrival-confirmation bet cannot be counted until the brief names the record that holds each confirmation. The intake and context do not give that source, so I left the brief in draft and asked the sponsor.
+
+**Q-01** (owner: asha): Where is a member's arrival confirmation recorded?
+- (a) The desk log, the same record that already counts rooms sitting empty
+- (b) The booking records
+- (c) A separate arrival record kept for the first month
+- Recommendation: (a)
+
+`prayog check items/INIT-LIB-001/brief.md` printed `544 words` and `pass: no findings from the command's checks`. I then ran `prayog record` on the brief. F-01 stays open until Q-01 is answered. I did not change the review.
+
+outcome: needs-input

@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named write-requirements, with the approved brief, the draft PRD, and programme context as inputs. The five questions on the draft already had answers from the Head of library services, so those answers were kept and the full requirements paper was written to `items/INIT-LIB-001/prd.md`.
+
+The paper covers the booking journey: seeing free rooms, booking, staff booking, seeing and cancelling a booking, confirming arrival, releasing a no-show, staff cancel and move, and the booking ending. Outcome measures and limits use the brief’s numbers. Status is `in-review`.
+
+Checklist marks for this run: mechanical items clear after the paper was written; judgement items clear once the remaining journey choices were decided in the requirements (open hours visible, leftover whole hours after a no-show, staff cancel or move in under a minute, who can see whose booking). No new person-only question was left open.
+
+Ran `.prayog/bin/prayog check items/INIT-LIB-001/prd.md`: `3169 words` and `pass: no findings from the command's checks`. Then recorded the run with outcome `pass`. Seconds and cost were not reported, so both were recorded as null.
+
+outcome: pass

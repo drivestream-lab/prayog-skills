@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Wrote `items/INIT-LIB-001/brief-review.md` (round 1, verdict send-back).
+
+One must-fix finding: **BRF-J04**. The problem gives a 22% empty-room share and a source (desk log, November 2026), but not how often the job happens in a period, and not at what cost.
+
+`prayog check` passed; `prayog record` wrote the run.
+
+outcome: findings

@@ -1,0 +1,15 @@
+Reviewed `prd` for INIT-LIB-001 against the brief and programme context. The command check on the review passed. Verdict is **send-back**.
+
+Must-fix findings:
+- **PRD-J10:** Brief limit L-01 (member cancellations under 8 in 100 bookings) is not held by a requirement, and the Outcome does not say how it is counted.
+- **PRD-J04:** After a release, another member may book remaining time that is not 1 or 2 hours, beyond the brief’s booking-length limit.
+- **PRD-J14:** The release example frees a room from 10:15 until 12:00, which contradicts the programme choice that rooms are booked in whole hours.
+- **PRD-J12:** R-01 Otherwise does not say what the member sees when the branch, length, or 7-day horizon is not met.
+- **PRD-J12:** R-03 Otherwise does not say what the member sees if they confirm before the start.
+- **PRD-J13:** R-04 does not decide whether staff may move a booking past 7 days ahead or to a length other than 1 or 2 hours.
+
+Guesses that did not match a checklist line: how a member confirms arrival, and which opening hours can be booked.
+
+Wrote `items/INIT-LIB-001/prd-review.md` and recorded the run.
+
+outcome: findings

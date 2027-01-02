@@ -1,0 +1,15 @@
+id = "brief-behaviour-weaker"
+attribute = "BRF-J18"
+target = "brief.md"
+fault = "The words in Says are weaker than the intake: the member becomes most members."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Says:** When staff move a booking, the member is told.
+- **Source:** intake'''
+new = '''- **Says:** When staff move a booking, most members are told.
+- **Source:** intake
+- **Replaced:** When staff move a booking, the member is told. intake, 2026-12-28'''

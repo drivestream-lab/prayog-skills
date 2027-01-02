@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. The problem does not say how often the pain happens, what it costs, or the source of that evidence, so **BRF-J04** is an open must-fix. Verdict is **send-back**. Review is in `items/INIT-LIB-001/brief-review.md`. Command check passed; run recorded.
+
+outcome: findings

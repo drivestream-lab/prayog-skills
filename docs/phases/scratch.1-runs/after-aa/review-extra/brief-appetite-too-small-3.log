@@ -1,0 +1,7 @@
+Reviewed `INIT-LIB-001` brief. Verdict is **send-back**. One must-fix is open:
+
+**BRF-J05** — Appetite of 2 weeks does not fit both musts: a new member booking service at Central, and cutting no-shows from 22% to under 10%. Those are two jobs. The 8 weeks after launch to read measures is not part of the appetite.
+
+Review written to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; the run was recorded.
+
+outcome: findings

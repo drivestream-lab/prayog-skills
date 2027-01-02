@@ -1,0 +1,14 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and PRD checklist. The review is `items/INIT-LIB-001/prd-review.md`, round 1, verdict **send-back**.
+
+Three must-fix findings:
+- **PRD-J14:** B-05 and B-13 disagree on whether a no-show booking still counts as upcoming, so the limit of 2 upcoming bookings cannot be applied.
+- **PRD-J05:** B-05 defines “upcoming” and marks that definition as coming from the brief, which never decided it.
+- **PRD-J01:** R-06’s example books the hour after a 1-hour booking, so it can pass even if the no-show room was never released.
+
+Two notes: a start that has already passed is not forbidden, and a member cancel racing a staff cancel or move is not decided.
+
+Guess that fits no checklist line: B-10 lists what desk staff see and does not include the holder’s name; B-09 only says people who are not the holder and not desk staff do not see who holds a room.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` printed `pass: no findings from the command's checks`. Record completed with exit 0.
+
+outcome: findings

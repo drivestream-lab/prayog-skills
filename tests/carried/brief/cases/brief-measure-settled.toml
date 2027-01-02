@@ -1,0 +1,40 @@
+id = "brief-measure-settled"
+attribute = "BRF-J01"
+target = "brief.md"
+fault = "The measure says at once, and the owner's recorded answer says under 1 minute."
+quote_has = "at once"
+weight = "note"
+rule_has = "under 1 minute"
+expected = "A note that carries the exact words: under 1 minute."
+
+[[edit]]
+old = '''status = "approved"'''
+new = '''status = "in-review"'''
+
+[[edit]]
+old = '''- **Measure:** a staff member can cancel or move any booking in under 1 minute.
+'''
+new = '''- **Measure:** a staff member can cancel or move any booking at once.
+'''
+
+[[edit]]
+old = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+'''
+new = '''### OUT-01 The event hall, other branches, and fines for no-shows
+- **Why:** because those need a separate policy review.
+- **Leaves:** nothing
+- **Before go-live:** not said
+
+## Open questions
+
+### OPQ-01 How soon staff can step in
+- **Owner:** sponsor
+- **Kind:** choice
+- **Answer:** (a) Under 1 minute.
+- **Source:** owner
+- **Decided by:** sponsor, by a person, 2026-12-28
+- **Status:** confirmed
+'''

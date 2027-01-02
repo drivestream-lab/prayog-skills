@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. `prayog next` named that paper, `context/`, and the output `items/INIT-LIB-001/brief-review.md`.
+
+E-03’s measure is “staff feel in control.” That has no count, scale, or record, so it fails BRF-J01. The other measures (E-01, E-02, K-01, and the L-01 guardrail) can be counted. The problem, why-now, evidence, appetite, and out-of-scope why all hold. Verdict is send-back.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: findings

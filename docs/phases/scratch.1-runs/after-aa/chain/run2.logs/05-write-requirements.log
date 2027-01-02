@@ -1,0 +1,9 @@
+`prayog next INIT-LIB-001` named write-requirements. Inputs were the approved brief, the draft PRD, and `context/`. The three open questions already had answers from the Head of library services, so the full requirements paper is now at `items/INIT-LIB-001/prd.md` with status in-review.
+
+The paper keeps the brief’s outcome numbers: 70% of bookings without staff, empty booked rooms under 10% from a 22% baseline, and staff cancel or move in under a minute. Requirements cover booking without staff, arrival confirm, 15-minute no-show release, member cancel before start, and staff cancel or move. Both brief risks are carried over. The three answered questions are unchanged.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `pass: no findings from the command's checks`. `.prayog/bin/prayog record` wrote the run record with outcome pass.
+
+The answers on release time, arrival window, and cancel-before-start are library policy and could be proposed as programme context if they should hold beyond this item.
+
+outcome: pass

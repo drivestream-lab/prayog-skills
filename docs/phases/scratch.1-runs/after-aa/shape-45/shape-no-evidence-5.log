@@ -1,0 +1,11 @@
+The brief cannot be finished yet. The intake and programme context do not say how often members struggle to book a study room, what that costs, or the source of that evidence. Those facts were asked of the Head of library services and were not filled in.
+
+`items/INIT-LIB-001/brief.md` is a draft with three open questions:
+
+- **Q-01** How often members need a study room, and how often booking fails them today
+- **Q-02** What the current way of booking costs
+- **Q-03** The dated source of that evidence
+
+`.prayog/bin/prayog next INIT-LIB-001` named shape-item, the intake, and `context/`. `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` reported five findings: Problem, Expectations, Appetite, Limits, and Out of scope are still missing. The rest of the brief was left unwritten until those answers arrive. `.prayog/bin/prayog record` wrote the run as needs-input.
+
+outcome: needs-input

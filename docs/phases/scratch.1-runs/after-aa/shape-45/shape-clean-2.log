@@ -1,0 +1,7 @@
+Shaped INIT-LIB-001 from the intake and programme context. `prayog next` named `shape-item`, inputs `items/INIT-LIB-001/intake.md` and `context/`, and output `items/INIT-LIB-001/brief.md`.
+
+The brief is at `items/INIT-LIB-001/brief.md` with status in-review. It covers the job (members need a study room; staff currently book them), desk-log evidence from November 2026, why now (two desk staff leave in February), three must expectations with countable measures, a 6-week appetite, limits including under 8 cancellations in 100 bookings, the arrival-confirm bet, and the three out-of-scope items with reasons.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `pass: no findings from the command's checks`. `prayog record` on the brief completed with exit 0.
+
+outcome: pass

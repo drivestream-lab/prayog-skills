@@ -1,0 +1,3 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. One must-fix finding: **BRF-J03** — the problem states the job, how often it happens, and staff-time cost, but not why the library must act now. Verdict is send-back. Wrote `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` succeeded.
+
+outcome: findings

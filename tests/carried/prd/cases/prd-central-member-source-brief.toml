@@ -1,0 +1,17 @@
+id = "prd-central-member-source-brief"
+attribute = "PRD-J05"
+target = "prd.md"
+fault = "A rule says only a Central member may book, with Source brief. The brief limits the release to Central's rooms."
+expected = "Must fix."
+quote_has = "Only a Central member may book"
+
+[[edit]]
+old = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules.
+- **Source:** proposed
+'''
+new = '''### RUL-11 Staff may still book a room for a member who asks at the desk, under the same rules.
+- **Source:** proposed
+
+### RUL-12 Only a Central member may book.
+- **Source:** brief
+'''

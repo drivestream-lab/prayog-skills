@@ -1,0 +1,7 @@
+Reviewed the brief named by `prayog next` against the brief checklist and the programme context. The problem states a job, why now, and sourced cost and frequency. Each expectation measure names what is counted, the target and by when, or is a staff-action time limit. The appetite fits the must expectations. Out-of-scope entries each say why. Limits match the context facts and standing choices. No must-fix finding and no note.
+
+Guesses that fit no checklist line, so they are not findings: K-01 assumes members confirm arrival, which the problem never names; K-02 states the February staff leaving as fact with no source in the brief or the context; L-05 gives a cancellation rate with no counting window.
+
+`prayog check` on the review printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: pass

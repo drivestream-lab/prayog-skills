@@ -1,0 +1,9 @@
+Reviewed `prd` for INIT-LIB-001 (round 2). Round 1 findings F-01 through F-14 are confirmed fixed. Seven must-fix findings remain open, so the verdict is send-back.
+
+Open findings: the free-room example has no room setup (PRD-J01); a 2-hour booking into a closed hour is undecided (PRD-J13); booking, staff booking, and staff move do not say what happens when the second hour is taken (PRD-J12); staff cancel and staff move do not say what happens after a no-show end or a cancel (PRD-J12).
+
+Guesses that fit no checklist line: the PRD is 4002 words and 4000 is a signal; branch opening hours are not listed; the paper does not say whether a member is told of the 10-minute confirmation window.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist prd`, `.prayog/bin/prayog check items/INIT-LIB-001/prd-review.md` (first run: 1674 words, over the 1200 limit; after shortening: pass), and `.prayog/bin/prayog record items/INIT-LIB-001/prd-review.md` (exit 0).
+
+outcome: findings

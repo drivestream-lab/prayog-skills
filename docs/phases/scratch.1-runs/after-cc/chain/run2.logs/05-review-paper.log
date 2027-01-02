@@ -1,0 +1,9 @@
+The brief was reviewed against the brief checklist. Round 1 finding F-01 is confirmed fixed: E-02 now defines a no-show as a booked study room whose member does not confirm arrival, and Q-01 is answered (a).
+
+One must-fix finding stays open. E-02 still says the no-show share falls from 22% to under 10%, but that 22% came from the desk log when staff saw that nobody turned up. After launch the measure counts missing arrival confirmations. Those are different events, so the drop from 22% cannot be counted as written. Verdict: send-back.
+
+Guesses that fit no checklist line, so they are not findings: E-02 is titled as rooms being used, while the measure counts confirmation; how a member confirms arrival is left to later lanes.
+
+Ran `.prayog/bin/prayog next INIT-LIB-001`, `.prayog/bin/prayog checklist brief`, `.prayog/bin/prayog check` on the brief and on the review, and `.prayog/bin/prayog record` on the review. Check of the review first reported that Status must be open, fixed, or accepted; that was corrected and the second check passed.
+
+outcome: findings

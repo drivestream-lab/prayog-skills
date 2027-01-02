@@ -1,0 +1,9 @@
+The review of INIT-LIB-001 sent the PRD back with three open must-fix findings. I fixed those in `items/INIT-LIB-001/prd.md` and set each finding’s Status to `fixed` in the review.
+
+- Members are now told, when a booking is made and when they view it, that they must confirm arrival and in which window.
+- A member may cancel only before the start, so a cancel after the start cannot leave E-02 uncountable. A staff cancel after the start is not counted as sat empty.
+- After arrival is confirmed, the booking stays held until its end time, which matches the used-booking rule.
+
+`.prayog/bin/prayog next INIT-LIB-001` named this skill and those inputs. `.prayog/bin/prayog check items/INIT-LIB-001/prd.md` printed `2897 words` and `pass: no findings from the command's checks`. `.prayog/bin/prayog record` on that paper exited 0 and printed nothing. I did not run check on the review file.
+
+outcome: pass

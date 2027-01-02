@@ -1,0 +1,10 @@
+Reviewed `items/INIT-LIB-001/prd.md` against the PRD checklist, using only the named inputs (`prd.md`, `brief.md`, `context/`). Wrote `items/INIT-LIB-001/prd-review.md`.
+
+**Verdict:** send-back
+
+- **F-01 (PRD-J03, must fix, open):** R-04 Affects names other members who lose a room. Staff cancel frees a slot for other members; staff move also frees the original slot. Those parties are missing.
+- **F-02 (PRD-J07, note, open):** Q-02 asks how many upcoming bookings a member may hold. Programme fact F-02 already answers that: at most 2.
+
+`prayog check` on the PRD and on the review both printed `pass: no findings from the command's checks`. `prayog record` on the review exited 0.
+
+outcome: findings

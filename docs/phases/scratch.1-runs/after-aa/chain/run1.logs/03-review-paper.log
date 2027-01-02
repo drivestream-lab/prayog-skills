@@ -1,0 +1,3 @@
+Reviewed the INIT-LIB-001 brief against the brief checklist. Round 1 findings F-01 and F-02 are confirmed fixed: E-01 and E-02 now measure the Central branch only, so the appetite fits the must expectations. No new checklist faults. `prayog check` printed `pass: no findings from the command's checks`. `prayog record` exited 0.
+
+outcome: pass

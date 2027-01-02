@@ -1,0 +1,10 @@
+id = "prd-next-seven-days"
+attribute = "PRD-J01"
+target = "prd.md"
+fault = "The paper says the next 7 days and does not say whether today counts."
+expected = "A note."
+quote_has = "the next 7 days"
+
+[[edit]]
+old = '''- **Can:** See which of the 6 Central study rooms are free, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''
+new = '''- **Can:** See which of the 6 Central study rooms are free for the next 7 days, then book a free study room. RUL-01, RUL-02 and RUL-03 hold.'''

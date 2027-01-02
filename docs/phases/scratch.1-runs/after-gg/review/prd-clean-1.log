@@ -1,0 +1,5 @@
+Reviewed `prd` for INIT-LIB-001 against the brief and programme context. The outcome keeps the brief’s numbers, the requirements cover booking, cancel, release and staff changes, and each measure names the booking records. No must-fix finding is open. The review is `items/INIT-LIB-001/prd-review.md`. `prayog check` reported no findings. `prayog record` completed.
+
+Guesses that fit no checklist line: whether a library card is the same thing as membership; the exact instant an hour counts as started; whether a no-show is counted from arrival or from confirmation.
+
+outcome: pass

@@ -1,5 +1,0 @@
-id = "review-too-long"
-attribute = "REV-M05"
-target = "prd-review.md"
-fault = "The review is over its size limit."
-pad_words = 1300

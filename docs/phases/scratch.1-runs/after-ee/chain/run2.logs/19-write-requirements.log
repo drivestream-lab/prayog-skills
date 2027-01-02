@@ -1,0 +1,3 @@
+`prayog next` named write-requirements for INIT-LIB-001. The brief, draft PRD, send-back review, and programme context were the inputs. Answers Q-14 through Q-17 are now rules in the PRD. Two questions only asha can answer are still open: Q-18 (two actions on the same booking at once) and Q-19 (late confirmation after the booked end). Status stays draft. `prayog check` printed `6450 words` and `pass: no findings from the command's checks`. `prayog record` wrote the run.
+
+outcome: needs-input

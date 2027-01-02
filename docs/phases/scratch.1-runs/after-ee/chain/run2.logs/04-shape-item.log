@@ -1,0 +1,5 @@
+`prayog next` named shape-item. The review still had an open must-fix: the arrival-confirmation measure could not be counted. Q-01 was already answered as the desk log, so the brief now commits members to confirm arrival, names that record, and sets the 7-in-10 first-month measure. The finding is marked fixed. Status is in-review.
+
+`prayog check items/INIT-LIB-001/brief.md` printed `580 words` and `pass: no findings from the command's checks`. `prayog record` on the brief exited 0.
+
+outcome: pass

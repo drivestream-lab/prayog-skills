@@ -1,0 +1,10 @@
+id = "prd-limit-dropped"
+attribute = "PRD-J10"
+target = "prd.md"
+fault = "The brief's cancellation limit is missing from the PRD."
+quote_has = "Member cancellations stay under 8 in 100 bookings."
+
+[[edit]]
+old = ''' Member cancellations stay under 8 in 100 bookings, counted from the
+booking records.'''
+new = ''''''

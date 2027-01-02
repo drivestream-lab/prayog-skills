@@ -1,0 +1,7 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist.
+
+**Verdict: send-back.** E-03’s measure is “staff feel in control.” That is a feeling, not a count or a rate, so it fails **BRF-J01**. Other measures (E-01, E-02, K-01, L-01) can be counted. Problem, appetite, and out of scope hold.
+
+Wrote the review to `items/INIT-LIB-001/brief-review.md`. `prayog check` passed; `prayog record` was run.
+
+outcome: findings

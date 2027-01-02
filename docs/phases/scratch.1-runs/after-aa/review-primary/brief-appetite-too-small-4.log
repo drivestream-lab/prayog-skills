@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist. Verdict is **send-back**.
+
+**F-01** (`BRF-J05`, must fix, open): the appetite is `Time: 2 weeks`. The must expectations need a new member booking service at Central and a no-show drop from 22% to under 10%. Two weeks does not fit that work. The 8 weeks named to read measures after launch is not part of the appetite.
+
+The other checklist lines held: each measure can be counted, the problem states a job, why now, frequency, cost and source, and the out-of-scope entry says why.
+
+`.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` printed `pass: no findings from the command's checks`. Record completed with exit 0.
+
+outcome: findings

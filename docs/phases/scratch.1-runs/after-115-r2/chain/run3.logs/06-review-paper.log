@@ -1,0 +1,5 @@
+Reviewed the PRD for INIT-LIB-001 against the brief, programme context, and PRD checklist. Round 1 must-fix items FND-01, FND-02, and FND-03 are fixed: staff seeing a member is now OPQ-01, and members are told when staff move or book for them. Two notes stay open: whether same-day hours are in the booking window, and whether staff may cancel or move a booking after it starts. `prayog check` reported 525 words and no findings. The review was recorded.
+
+Guesses that fit no checklist line: after a no-show the leftover minutes of that hour cannot be booked, because rooms are booked in whole hours; how a person checks in, and the exact wording of a message, belong to a later lane.
+
+outcome: pass

@@ -1,0 +1,14 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and `context/programme.md`. The paper states the job, why now, frequency, cost, and source. Each measure names what is counted and the target; one window of within 8 weeks covers the measures that need a date. Appetite is 6 weeks and leaves that reading window outside it. Limits match the programme facts and the whole-hour standing choice. Each out-of-scope entry says why. Verdict: **pass**. No must-fix findings and no notes.
+
+Guesses that fit no checklist line, so they are not findings: whether a 2-hour booking may start at 17:00 when Central closes at 18:00; whether “7 days ahead” means calendar days or open days; whether the November desk-log figures are Central-only; how “confirm arrival” in RSK-01 relates to “nobody turned up” in EXP-02; over what period LIM-01’s 8-in-100 cancellation guardrail is counted.
+
+Ran:
+- `.prayog/bin/prayog next INIT-LIB-001` → review-paper, inputs brief and context, output `brief-review.md`
+- `.prayog/bin/prayog checklist brief` and `checklist brief --all`
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief.md` → `518 words` / `pass: no findings from the command's checks`
+- `.prayog/bin/prayog check items/INIT-LIB-001/brief-review.md` → first run reported missing header `of`; after the fix, `71 words` / `pass: no findings from the command's checks`
+- `.prayog/bin/prayog record items/INIT-LIB-001/brief-review.md` → exit 0
+
+Did not run a later paper, and did not open intake or any case file.
+
+outcome: pass

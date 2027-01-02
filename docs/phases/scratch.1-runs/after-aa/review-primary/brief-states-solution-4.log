@@ -1,0 +1,9 @@
+Reviewed `items/INIT-LIB-001/brief.md` against the brief checklist and wrote `items/INIT-LIB-001/brief-review.md`.
+
+The problem opens with “We need a self-service booking app for study rooms.” That names a solution. The job in the rest of the problem is desk booking load and rooms sitting empty after no-shows. That is **BRF-J02**, must fix, so the verdict is send-back.
+
+The other checklist lines hold: measures can be counted, why now is the February staff leavers, frequency and cost cite the November 2026 desk log, the 6-week appetite fits the must expectations, and the out-of-scope entry gives a reason.
+
+`.prayog/bin/prayog check` on the review printed `pass: no findings from the command's checks`. The run was recorded.
+
+outcome: findings

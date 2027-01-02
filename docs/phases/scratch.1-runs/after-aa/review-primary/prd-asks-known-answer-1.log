@@ -1,0 +1,7 @@
+Reviewed `prd` for INIT-LIB-001 against the PRD checklist. The command check on the review passed.
+
+**Verdict:** pass (no open must-fix findings)
+
+**Note:** PRD-J07 — Q-02 asks how many upcoming bookings one member may hold. Programme context F-02 already states that a member may hold at most 2 upcoming room bookings.
+
+outcome: findings
