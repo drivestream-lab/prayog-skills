@@ -887,30 +887,6 @@ def look_up(place_name: str, event_name: str) -> dict | None:
     return None
 
 
-def read_event(root: Path, arg: str, paper: str) -> str:
-    here = of_paper(root, arg, paper) if paper and "/" not in arg else work(root, arg)
-    place_name = here.get("place")
-    waits = here.get("waits") or []
-    step = here.get("step") or {}
-    if place_name == "make" and any(row.get("why") == "no-answer" for row in waits):
-        return "no-answer"
-    if place_name == "make" and any(row.get("why") == "ask" and not row.get("holds_approval") for row in waits):
-        return "small-asks"
-    if place_name == "make":
-        return "handover"
-    if place_name == "check":
-        return "no-must-fix"
-    if place_name == "settle" and step.get("by") == "person":
-        return "must-fix-second"
-    if place_name == "settle":
-        return "orders"
-    if place_name == "approve":
-        return "owner-confirms"
-    if place_name == "done":
-        return "text-changed"
-    return ""
-
-
 def event(root: Path, arg: str, paper: str, name: str) -> dict:
     if paper and "/" not in arg:
         try:
@@ -920,7 +896,6 @@ def event(root: Path, arg: str, paper: str, name: str) -> dict:
     else:
         here = work(root, arg)
     place_name = here.get("place")
-    read_event(root, arg, paper)
     row = look_up(str(place_name or ""), name)
     if not row:
         expected = sorted({event_name for place, event_name, _, _ in TABLE if place == place_name})

@@ -75,7 +75,7 @@ class AfterThePass(CourseCase):
     def test_an_ordinary_change_that_names_nothing_is_refused(self):
         self.ready()
         self.change("- **Leaves:** nothing", "- **Leaves:** the other branches book as today")
-        said = self.refused(tried=[row("OUT-01", "OUT-01")])
+        said = self.refused()
         self.assertIn("OUT-01", said)
 
     def test_a_limit_without_the_owners_answer_is_refused(self):
@@ -99,14 +99,14 @@ class AfterASettlement(CourseCase):
 
     def test_a_change_that_names_the_order_is_taken(self):
         self.ready()
-        self.change("- **Leaves:** nothing", "- **Leaves:** the other members")
-        self.took(tried=[row("OUT-01", "FND-01")])
+        self.change(LIMIT, LIMIT.replace("8", "7"))
+        self.took(tried=[row("LIM-01", "FND-01")])
 
     def test_a_change_that_names_no_order_is_refused(self):
         self.ready()
-        self.change("- **Leaves:** nothing", "- **Leaves:** the other members")
-        said = self.refused(tried=[row("OUT-01", "OUT-01")])
-        self.assertIn("OUT-01", said)
+        self.change(LIMIT, LIMIT.replace("8", "7"))
+        said = self.refused(tried=[row("LIM-01", "LIM-01")])
+        self.assertIn("LIM-01", said)
 
 
 class WhatTheOwnerDoes(CourseCase):

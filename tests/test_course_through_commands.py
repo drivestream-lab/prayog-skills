@@ -153,9 +153,9 @@ class BeforeThePass(CourseCase):
     def test_after_a_send_back_a_change_names_its_finding(self):
         self.took()
         self.look(finding(1, "must fix"))
-        self.change("- **Leaves:** nothing", "- **Leaves:** the other branches book as today")
-        self.assertIn("OUT-01", self.refused(tried=[row("OUT-01", "EXP-01")]))
-        self.took(tried=[row("OUT-01", "FND-01")])
+        self.change(LIMIT, LIMIT.replace("8", "7"))
+        self.assertIn("LIM-01", self.refused(tried=[row("LIM-01", "EXP-01")]))
+        self.took(tried=[row("LIM-01", "FND-01")])
 
     def test_a_limit_is_not_taken_out_without_a_row(self):
         self.took()
