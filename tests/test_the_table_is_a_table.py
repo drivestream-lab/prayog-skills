@@ -135,6 +135,8 @@ class TableWalk(CourseCase):
                     from prayog import formats
                     moments = formats.load("prd")["journey"]["moments"]
                     table_j = {"member": {moment: "REQ-01" for moment in moments}}
+                    for line in table_j.values():
+                        line.update({f"{moment} alone": "nothing" for moment in moments})
                     code, said = self.put("write-requirements", path=prd, journey=table_j)
                     self.assertEqual(code, 0, said)
                     about = self.item / "prd-review.md"

@@ -553,6 +553,7 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
             _refuse("this run needs a journey table; give one row for each person the format names")
         known = {item.id for item in _items(looked)}
         moments = list(journey.get("moments") or [])
+        wants_alone = bool(journey.get("alone"))
         faults = []
         for person, row in offered.items():
             if not isinstance(row, dict):
@@ -563,13 +564,14 @@ def tables(root: Path, path: Path, given: dict | None) -> None:
                 if not cell:
                     faults.append(f"journey cell {person!r} / {moment!r} is empty")
                     continue
-                if cell.lower() == "design":
-                    continue
-                for ident in re.split(r"[,\s]+", cell):
-                    if ident and ident not in known:
-                        faults.append(f"journey names {ident}, which this paper does not hold")
+                if cell.lower() != "design":
+                    for ident in re.split(r"[,\s]+", cell):
+                        if ident and ident not in known:
+                            faults.append(f"journey names {ident}, which this paper does not hold")
+                if wants_alone and not str(row.get(f"{moment} alone") or "").strip():
+                    faults.append(f"journey cell {person!r} / {moment!r} alone is empty")
         if faults:
-            _refuse("; ".join(faults) + "; name only ids that stand in the paper")
+            _refuse("; ".join(faults) + "; name only ids that stand in the paper, and fill each alone cell or write nothing")
     if paper.header.get("of"):
         return
     if not _review_seen(root, paper):

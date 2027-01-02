@@ -258,6 +258,8 @@ class TwoPapers(CourseCase):
         prd.write_text(text, encoding="utf-8")
         moments = formats.load("prd")["journey"]["moments"]
         table = {"member": {moment: "REQ-01" for moment in moments}}
+        for line in table.values():
+            line.update({f"{moment} alone": "nothing" for moment in moments})
         code, said = self.put("write-requirements", path=prd, journey=table)
         self.assertEqual(code, 0, said)
         about = self.item / "prd-review.md"

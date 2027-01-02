@@ -380,6 +380,57 @@ class Tables(GuardCase):
         self.refused(self.guards.tables, self.root, prd, dict(STDIN, skill="write-requirements"))
         self.guards.tables(self.root, prd, PRD_STDIN)
 
+    def _prd_ready(self):
+        shutil.copy(ROOT / "evals/prd/base/items/INIT-LIB-001/prd.md", self.item / "prd.md")
+        shutil.copy(ROOT / "evals/brief/base/items/INIT-LIB-001/brief.md", self.brief)
+        prd = self.item / "prd.md"
+        text = prd.read_text(encoding="utf-8").replace('status = "in-review"', 'status = "draft"')
+        text = text.replace("- **Affects:**", "- **Carries:** BHV-01\n- **Affects:**", 1)
+        prd.write_text(text, encoding="utf-8")
+        return prd
+
+    def _without_alone(self):
+        held = json.loads(json.dumps(PRD_STDIN["journey"]))
+        for row in held.values():
+            for key in [name for name in row if str(name).endswith(" alone")]:
+                del row[key]
+        return held
+
+    def test_a_writer_table_without_the_alone_cell_is_refused(self):
+        prd = self._prd_ready()
+        code, _, err = self.run_cmd(
+            ["record", str(prd)],
+            json.dumps(dict(PRD_STDIN, journey=self._without_alone())),
+        )
+        self.assertEqual(code, 2, err)
+        self.assertIn("alone", err.lower())
+        code, _, err = self.run_cmd(["record", str(prd)], json.dumps(PRD_STDIN))
+        self.assertEqual(code, 0, err)
+
+    def test_a_review_table_without_the_alone_cell_is_refused(self):
+        prd = self._prd_ready()
+        code, _, err = self.run_cmd(["record", str(prd)], json.dumps(PRD_STDIN))
+        self.assertEqual(code, 0, err)
+        prd.write_text(
+            prd.read_text(encoding="utf-8").replace('status = "draft"', 'status = "in-review"'),
+            encoding="utf-8",
+        )
+        code, _, err = self.run_cmd(["record", str(prd)], json.dumps(PRD_STDIN))
+        self.assertEqual(code, 0, err)
+        review = self.item / "prd-review.md"
+        review.write_text(
+            '+++\npaper = "review"\nformat = 1\nof = "prd"\nround = 1\n'
+            'verdict = "pass"\nreviewer = "Reviewer"\n+++\n\n## Findings\n',
+            encoding="utf-8",
+        )
+        given = dict(STDIN, skill="review-paper", journey=self._without_alone())
+        code, _, err = self.run_cmd(["record", str(review)], json.dumps(given))
+        self.assertEqual(code, 2, err)
+        self.assertIn("alone", err.lower())
+        given["journey"] = PRD_STDIN["journey"]
+        code, _, err = self.run_cmd(["record", str(review)], json.dumps(given))
+        self.assertEqual(code, 0, err)
+
     def test_tried_that_quotes_words_not_in_the_paper_is_refused(self):
         given = dict(STDIN, must_fix=0, notes=0, questions=0)
         code, _, err = self.run_cmd(["record", str(self.brief)], json.dumps(given))

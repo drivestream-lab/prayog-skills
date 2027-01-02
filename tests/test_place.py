@@ -189,7 +189,9 @@ class PlaceCase(unittest.TestCase):
             if paper == "prd":
                 from prayog import formats
                 moments = formats.load("prd")["journey"]["moments"]
-                given["journey"] = {"member": {moment: "REQ-01" for moment in moments}}
+                row = {moment: "REQ-01" for moment in moments}
+                row.update({f"{moment} alone": "nothing" for moment in moments})
+                given["journey"] = {"member": row}
             code, _, err = self.run_cmd(["record", str(path)], json.dumps(given))
         self.assertEqual(code, 0, err)
 
