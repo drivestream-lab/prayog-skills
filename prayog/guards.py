@@ -485,7 +485,7 @@ def list_point_not_only_reason(root: Path, path: Path, given: dict | None) -> No
             settled = (item.fields.get("Settled") or "").strip().lower()
             if weight == "note" or settled.startswith("stands:"):
                 notes.add(item.id)
-    if not passed and not settlement_on_record(root, paper.header.get("id") or "", paper.header.get("paper") or ""):
+    if not passed and not _settlement_seen(root, paper.header.get("id") or "", paper.header.get("paper") or ""):
         return
     reasons = _reasons(given)
     named = set(NAMED.findall(reasons))
@@ -594,17 +594,41 @@ def settlement_hands(root: Path, path: Path) -> None:
             _refuse(f"{item.id}: not-known names no question; name the question")
 
 
-def settlement_on_record(root: Path, item: str, paper: str) -> bool:
-    about = steps.about_format(steps.load_all()) or {}
-    settle = str(about.get("settle_skill") or "")
+def _paper_runs(root: Path, item: str, paper: str) -> list[dict]:
+    found = []
     for row in _runs(root):
         if item and row.get("item") != item:
             continue
         if paper and row.get("paper") != paper:
             continue
+        found.append(row)
+    return found
+
+
+def _settlement_seen(root: Path, item: str, paper: str) -> bool:
+    about = steps.about_format(steps.load_all()) or {}
+    settle = str(about.get("settle_skill") or "")
+    for row in _paper_runs(root, item, paper):
         if row.get("override") or row.get("skill") == settle:
             return True
     return False
+
+
+def settlement_on_record(root: Path, item: str, paper: str) -> bool:
+    about = steps.about_format(steps.load_all()) or {}
+    settle = str(about.get("settle_skill") or "")
+    look = str(about.get("skill") or "")
+    last = None
+    for row in _paper_runs(root, item, paper):
+        if row.get("override") or row.get("skill") == settle:
+            last = row
+    if not last:
+        return False
+    stamp = str(last.get("at") or "")
+    for row in _paper_runs(root, item, paper):
+        if row.get("skill") == look and str(row.get("at") or "") > stamp:
+            return False
+    return True
 
 
 def tables(root: Path, path: Path, given: dict | None) -> None:

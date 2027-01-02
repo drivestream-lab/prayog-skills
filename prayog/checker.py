@@ -43,7 +43,11 @@ class Finding:
 
 
 def _section(paper: Paper, fmt: dict, key: str) -> Section | None:
-    return paper.sections.get(formats.section_title(fmt, key).lower())
+    try:
+        title = formats.section_title(fmt, key)
+    except Unreadable:
+        return None
+    return paper.sections.get(title.lower())
 
 
 def _ids(text: str) -> list[str]:
