@@ -186,16 +186,20 @@ def _rounds_since_pass(rows: list[dict]) -> int:
     return count
 
 
-def _agent_settled(rows: list[dict]) -> bool:
+def agent_settled(rows: list[dict]) -> bool:
+    """True when an agent has already settled this paper on this side of its first pass."""
     settle = _settle_skill()
+    first = _first_pass_at(rows)
     for row in rows:
         if row.get("skill") != settle and not row.get("override"):
             continue
-        if row.get("skill") == settle or row.get("override"):
-            for item in row.get("settled") or []:
-                by = str(item.get("Settled by") or item.get("by") or "")
-                if "by an agent" in by:
-                    return True
+        stamp = str(row.get("at") or "")
+        if first and stamp <= first:
+            continue
+        for item in row.get("settled") or []:
+            by = str(item.get("Settled by") or item.get("by") or "")
+            if "by an agent" in by:
+                return True
     return False
 
 
@@ -423,7 +427,7 @@ def _senior(fmt: dict, prog: dict) -> str:
 
 def _by_for_settle(rows: list[dict], prog: dict, role: str) -> str:
     holders = list((prog.get("roles") or {}).get(role) or [])
-    if _agent_settled(rows):
+    if agent_settled(rows):
         return "person"
     return "any"
 

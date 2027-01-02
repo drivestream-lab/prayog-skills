@@ -547,16 +547,15 @@ def settlement_role(root: Path, path: Path) -> None:
     item = looked_paper.header.get("id") or ""
     paper = looked_paper.header.get("paper") or ""
     if agent_now:
+        rows = []
         for row in _runs(root):
             if item and row.get("item") != item:
                 continue
             if paper and row.get("paper") != paper:
                 continue
-            if not row.get("override"):
-                continue
-            for settled in row.get("settled") or []:
-                if "by an agent" in str(settled.get("Settled by") or ""):
-                    _refuse("an agent settled this paper before; only a person can settle it now")
+            rows.append(row)
+        if place.agent_settled(rows):
+            _refuse("an agent settled this paper before; only a person can settle it now")
 
 
 def settlement_must_fix(root: Path, path: Path) -> None:
